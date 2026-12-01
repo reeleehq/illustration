@@ -1,4 +1,4 @@
-> built 2026-11-23 08:30 UTC from 3d56204 (main) · illustration 0.0.27. Details: build_info.json
+> built 2026-12-01 18:44 UTC from a2794cb (main) · illustration 0.0.28. Details: build_info.json
 
 # index.html.md
 
@@ -685,8 +685,11 @@ idiom:
 
 Environment variable holding an operator’s own contact (an email or URL) for
 the User-Agent. Wikimedia’s policy asks every client for a way to reach its
-operator, and throttles clients that give none; set this in deployments.
-Note the User-Agent is shared, so every provider sees this contact too.
+operator; the project URL already gives one. Measured (#53): at a polite serial
+rate, `upload.wikimedia.org` answered the URL-only form, the default and the
+default with a contact alike (no 429, same render time), and refused only a
+bare library User-Agent (403). Set it so Wikimedia can reach the operator of a
+heavy deployment. Note the User-Agent is shared, so every provider sees it.
 
 ### illustration.config.DFLT_DEDUPE *= 'auto'*
 
@@ -788,9 +791,10 @@ True
 
 A policy-compliant User-Agent: `name/version (contact) library/version`.
 
-That is the shape Wikimedia’s User-Agent policy documents, and
-`upload.wikimedia.org` throttles anything vaguer, in a way that looks
-exactly like a rate limit. The contact is `contact`, else the
+That is the shape Wikimedia’s User-Agent policy documents.
+`upload.wikimedia.org` refuses a bare library User-Agent outright (403
+on every request, measured in #53); any form naming the project passed at a
+polite serial rate. The contact is `contact`, else the
 [`CONTACT_ENV_VAR`](_autosummary/illustration.config.html.md#illustration.config.CONTACT_ENV_VAR) environment variable (an operator’s own email or
 URL), else the project URL.
 
@@ -5777,18 +5781,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-11-23 08:30 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/3d562041e60def924f2a47c2e9639107d094f9f7"><code>3d56204</code></a> on branch <code>main</code>, for **illustration 0.0.27** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-01 18:44 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/a2794cb078772c2a3bfda7451f385ebec8b8575f"><code>a2794cb</code></a> on branch <code>main</code>, for **illustration 0.0.28** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.27) is behind the latest release on PyPI (0.0.28): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.28) is behind the latest release on PyPI (0.0.29): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/3d562041e60def924f2a47c2e9639107d094f9f7"><code>3d562041e60def924f2a47c2e9639107d094f9f7</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/a2794cb078772c2a3bfda7451f385ebec8b8575f"><code>a2794cb078772c2a3bfda7451f385ebec8b8575f</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -5799,9 +5803,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/45138981573">45138981573</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/46717996216">46717996216</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>3d562041e60def924f2a47c2e9639107d094f9f7</code> (in the history of the built commit)  |
+| Event commit | <code>a2794cb078772c2a3bfda7451f385ebec8b8575f</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -5826,13 +5830,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.28/">0.0.28</a>, newer than the documented version (0.0.27).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.29/">0.0.29</a>, newer than the documented version (0.0.28).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 3d562041e60def924f2a47c2e9639107d094f9f7
+git checkout a2794cb078772c2a3bfda7451f385ebec8b8575f
 pip install "epythet==0.2.25"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

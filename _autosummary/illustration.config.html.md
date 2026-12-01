@@ -46,8 +46,11 @@ idiom:
 
 Environment variable holding an operator’s own contact (an email or URL) for
 the User-Agent. Wikimedia’s policy asks every client for a way to reach its
-operator, and throttles clients that give none; set this in deployments.
-Note the User-Agent is shared, so every provider sees this contact too.
+operator; the project URL already gives one. Measured (#53): at a polite serial
+rate, `upload.wikimedia.org` answered the URL-only form, the default and the
+default with a contact alike (no 429, same render time), and refused only a
+bare library User-Agent (403). Set it so Wikimedia can reach the operator of a
+heavy deployment. Note the User-Agent is shared, so every provider sees it.
 
 ### illustration.config.DFLT_DEDUPE *= 'auto'*
 
@@ -149,9 +152,10 @@ True
 
 A policy-compliant User-Agent: `name/version (contact) library/version`.
 
-That is the shape Wikimedia’s User-Agent policy documents, and
-`upload.wikimedia.org` throttles anything vaguer, in a way that looks
-exactly like a rate limit. The contact is `contact`, else the
+That is the shape Wikimedia’s User-Agent policy documents.
+`upload.wikimedia.org` refuses a bare library User-Agent outright (403
+on every request, measured in #53); any form naming the project passed at a
+polite serial rate. The contact is `contact`, else the
 [`CONTACT_ENV_VAR`](#illustration.config.CONTACT_ENV_VAR) environment variable (an operator’s own email or
 URL), else the project URL.
 

@@ -269,8 +269,11 @@ idiom:</p>
 <span class="sig-prename descclassname"><span class="pre">illustration.config.</span></span><span class="sig-name descname"><span class="pre">CONTACT_ENV_VAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ILLUSTRATION_CONTACT'</span></span><a class="headerlink" href="#illustration.config.CONTACT_ENV_VAR" title="Link to this definition">#</a></dt>
 <dd><p>Environment variable holding an operator’s own contact (an email or URL) for
 the User-Agent. Wikimedia’s policy asks every client for a way to reach its
-operator, and throttles clients that give none; set this in deployments.
-Note the User-Agent is shared, so every provider sees this contact too.</p>
+operator; the project URL already gives one. Measured (#53): at a polite serial
+rate, <code class="docutils literal notranslate"><span class="pre">upload.wikimedia.org</span></code> answered the URL-only form, the default and the
+default with a contact alike (no 429, same render time), and refused only a
+bare library User-Agent (403). Set it so Wikimedia can reach the operator of a
+heavy deployment. Note the User-Agent is shared, so every provider sees it.</p>
 </dd></dl>
 
 <dl class="py data">
@@ -409,9 +412,10 @@ real work. 1280 and 1024 are reliable buckets; 1600 answers 400 for many files.<
 <dt class="sig sig-object py" id="illustration.config.user_agent">
 <span class="sig-prename descclassname"><span class="pre">illustration.config.</span></span><span class="sig-name descname"><span class="pre">user_agent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">contact</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/config.html#user_agent"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.config.user_agent" title="Link to this definition">#</a></dt>
 <dd><p>A policy-compliant User-Agent: <code class="docutils literal notranslate"><span class="pre">name/version</span> <span class="pre">(contact)</span> <span class="pre">library/version</span></code>.</p>
-<p>That is the shape Wikimedia’s User-Agent policy documents, and
-<code class="docutils literal notranslate"><span class="pre">upload.wikimedia.org</span></code> throttles anything vaguer, in a way that looks
-exactly like a rate limit. The contact is <code class="docutils literal notranslate"><span class="pre">contact</span></code>, else the
+<p>That is the shape Wikimedia’s User-Agent policy documents.
+<code class="docutils literal notranslate"><span class="pre">upload.wikimedia.org</span></code> refuses a bare library User-Agent outright (403
+on every request, measured in #53); any form naming the project passed at a
+polite serial rate. The contact is <code class="docutils literal notranslate"><span class="pre">contact</span></code>, else the
 <a class="reference internal" href="#illustration.config.CONTACT_ENV_VAR" title="illustration.config.CONTACT_ENV_VAR"><code class="xref py py-data docutils literal notranslate"><span class="pre">CONTACT_ENV_VAR</span></code></a> environment variable (an operator’s own email or
 URL), else the project URL.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">user_agent</span><span class="p">()</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'illustration/'</span><span class="p">)</span>
@@ -469,7 +473,7 @@ URL), else the project URL.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=cee5022b"></script>
+      <script src="../_static/documentation_options.js?v=26ffa1e9"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
