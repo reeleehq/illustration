@@ -1,0 +1,174 @@
+"""Europeana video source — archival and cultural footage, **API key required**.
+
+Europeana (``https://api.europeana.eu/record/v2/search.json``) aggregates European
+heritage collections (newsreels, broadcast archives; Open Beelden and EUscreen among
+them) and is the free source with the cleanest machine-readable rights: every record
+carries a ``rights`` **URI**, a Creative Commons licence or a rightsstatements.org
+statement. :func:`illustration.licensing.license_from_url` folds the first onto the
+package's one licence vocabulary; a rights statement (``InC``, ``NoC-NC``, ...) folds
+to its own code, which never passes the allowlist.
+
+The search asks for ``TYPE:VIDEO`` records that are playable (``media=true``) and open
+(``reusability=open``). The key is a query parameter, ``wskey``. A search hit carries no
+duration: it comes from the record endpoint's ``webResources``, so :meth:`resolve`
+fetches it for the items a caller shortlists (and the façade's ``min_duration`` /
+``max_duration`` apply to a hit that has one).
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable, Mapping
+
+from illustration.base import RetrievalSource, SourceInfo
+from illustration.credentials import check_requirements
+from illustration.licensing import display_license, license_from_url, normalize_license
+from illustration.schema import MediaResult, Rendition, VideoResult
+
+__all__ = ["EuropeanaVideoSource"]
+
+#: A record's JSON, by its Europeana id (``/<dataset>/<local id>``).
+_RECORD_ENDPOINT = "https://api.europeana.eu/record/v2{id}.json"
+#: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
+_CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
+
+
+def _first(value: Any) -> "str | None":
+    """Europeana wraps most fields in a list: its first non-empty string."""
+    if isinstance(value, (list, tuple)):
+        value = next((v for v in value if v), None)
+    return str(value) if value else None
+
+
+class EuropeanaVideoSource(RetrievalSource):
+    """Pure-search adapter for Europeana's video records (``europeana_video``)."""
+
+    name = "europeana_video"
+    endpoint = "https://api.europeana.eu/record/v2/search.json"
+    query_param = "query"
+    max_per_page = 100
+    fixed_params = {
+        "qf": ["TYPE:VIDEO"],
+        "media": "true",
+        "reusability": "open",
+        "profile": "standard",
+    }
+    info = SourceInfo(
+        name="europeana_video",
+        description="European archival and cultural video; per-record CC or rights-statement URIs.",
+        requires_key=True,
+        homepage="https://www.europeana.eu",
+        default_cacheable=False,
+        license_note="Per-record rights URI (CC / rightsstatements.org): gate with license_allow.",
+        rate_limit="no throttling, but pauses between calls are requested",
+        tags=("archival", "heritage", "editorial", "keyed", "rights-uris"),
+        media_type="video",
+    )
+
+    def _auth_params(self, api_key: "str | None") -> dict:
+        return {"wskey": api_key} if api_key else {}
+
+    def _page_params(self, *, page: int, per_page: int) -> dict:
+        # `start` is a 1-based offset, `rows` the page size
+        return {"rows": per_page, "start": (page - 1) * per_page + 1}
+
+    def _items(self, response: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
+        return response.get("items") or []
+
+    def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
+        rights = _first(item.get("rights"))
+        license_ = license_from_url(rights)
+        creator = _first(item.get("dcCreator"))
+        provider = _first(item.get("dataProvider"))
+        shown_by = _first(item.get("edmIsShownBy"))
+        if not shown_by:
+            raise ValueError("no playable media")  # dropped by _safe_normalize
+        preview = _first(item.get("edmPreview"))
+        return VideoResult(
+            provider=self.name,
+            id=str(item["id"]),
+            url=shown_by,
+            thumbnail_url=preview,
+            poster_url=preview,
+            title=_first(item.get("title")),
+            description=_first(item.get("dcDescription")),
+            license=license_ or rights,
+            license_url=rights,
+            attribution=_attribution(creator, provider, rights),
+            source_page_url=_first(item.get("edmIsShownAt")) or item.get("guid"),
+            author=creator,
+            # Only an open Creative Commons / public-domain licence may be downloaded;
+            # a rights statement (in copyright, restricted, unknown) may not.
+            cacheable=normalize_license(license_ or rights) in _CC_CODES,
+            query=query,
+            raw=dict(item),
+        )
+
+    def resolve(self, result: MediaResult) -> MediaResult:
+        """Add the duration and the renditions the record's ``webResources`` list.
+
+        One call to the record endpoint (``wskey`` as for search). A result that is
+        not a video, or a record with no matching web resource, is returned as it is.
+        """
+        if not isinstance(result, VideoResult):
+            return result
+        key = check_requirements(self.name)
+        record = self._get({}, api_key=key, url=_RECORD_ENDPOINT.format(id=result.id))
+        resources = [
+            w
+            for agg in (record.get("object") or {}).get("aggregations") or []
+            for w in agg.get("webResources") or []
+        ]
+        video = [w for w in resources if str(w.get("ebucoreHasMimeType", "")).startswith("video/")]
+        shown = next((w for w in video if w.get("about") == result.url), None)
+        shown = shown or next(iter(video), None)
+        update: dict[str, Any] = {
+            "renditions": [_rendition(w) for w in video if w.get("about")]
+        }
+        if shown:
+            update["duration_s"] = _duration_s(shown.get("ebucoreDuration"))
+            update["width"] = _int(shown.get("ebucoreWidth")) or result.width
+            update["height"] = _int(shown.get("ebucoreHeight")) or result.height
+            update["fps"] = _float(shown.get("ebucoreFrameRate"))
+        return result.model_copy(update=update)
+
+
+def _attribution(
+    creator: "str | None", provider: "str | None", rights: "str | None"
+) -> "str | None":
+    """Credit the creator, name the rights, name the holding institution, and Europeana."""
+    parts = [p for p in (creator, display_license(rights)) if p]
+    credit = " / ".join(parts)
+    where = f"{provider} via Europeana" if provider else "via Europeana"
+    return f"{credit}, {where}" if credit else where
+
+
+def _int(value: Any) -> "int | None":
+    try:
+        return int(float(value))
+    except (TypeError, ValueError):
+        return None
+
+
+def _float(value: Any) -> "float | None":
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _duration_s(ms: Any) -> "float | None":
+    """``ebucoreDuration`` is milliseconds (a number or a string)."""
+    value = _float(ms)
+    return value / 1000 if value is not None else None
+
+
+def _rendition(web_resource: Mapping[str, Any]) -> Rendition:
+    return Rendition(
+        url=web_resource["about"],
+        mime_type=web_resource.get("ebucoreHasMimeType"),
+        video_codec=web_resource.get("edmCodecName"),
+        width=_int(web_resource.get("ebucoreWidth")),
+        height=_int(web_resource.get("ebucoreHeight")),
+        fps=_float(web_resource.get("ebucoreFrameRate")),
+        size_bytes=_int(web_resource.get("ebucoreFileByteSize")),
+    )

@@ -45,12 +45,14 @@ __all__ = [
 PROVIDER_ENV_VARS: dict[str, str] = {
     "pexels": "PEXELS_API_KEY",
     "pixabay": "PIXABAY_API_KEY",
+    "europeana_video": "EUROPEANA_API_KEY",
 }
 
 #: Provider name -> where a user obtains a key (shown in the missing-key error).
 PROVIDER_CONSOLE_URLS: dict[str, str] = {
     "pexels": "https://www.pexels.com/api/new/",
     "pixabay": "https://pixabay.com/api/docs/",
+    "europeana_video": "https://pro.europeana.eu/page/get-api",
 }
 
 #: A source that shares another source's credential (one account, one key): its

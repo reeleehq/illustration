@@ -269,8 +269,17 @@ class RetrievalSource(ABC):
         except Exception:  # one bad item must not sink the whole search
             return None
 
-    def _get(self, params: Mapping[str, Any], *, api_key: "str | None" = None) -> dict:
-        """Perform the HTTP GET and return decoded JSON, translating errors."""
+    def _get(
+        self,
+        params: Mapping[str, Any],
+        *,
+        api_key: "str | None" = None,
+        url: "str | None" = None,
+    ) -> dict:
+        """Perform the HTTP GET and return decoded JSON, translating errors.
+
+        ``url`` overrides :attr:`endpoint` (for a lookup on another endpoint of the
+        same API, e.g. a :meth:`resolve` call)."""
         import requests  # lazy: keep `import illustration` light
 
         session = self._session or requests
@@ -284,7 +293,7 @@ class RetrievalSource(ABC):
         request_params = {k: v for k, v in merged.items() if v is not None}
         try:
             resp = session.get(
-                self.endpoint,
+                url or self.endpoint,
                 params=request_params,
                 headers=headers,
                 timeout=HTTP_TIMEOUT,

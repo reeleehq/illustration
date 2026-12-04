@@ -37,6 +37,7 @@ from __future__ import annotations
 import re
 
 __all__ = [
+    "license_from_url",
     "attribution_names_license",
     "normalize_license",
     "display_license",
@@ -78,6 +79,85 @@ _VERSION_SUFFIX_RE = re.compile(r"[-_ ]v?\d+(?:\.\d+)*$")
 _CC_PREFIX_RE = re.compile(r"^cc[-_ ]")
 _SEPARATORS_RE = re.compile(r"[\s_]+")
 
+# --- licence URIs (Europeana's `rights`, the CC deed URL) --------------------------
+#
+# A URI names a licence exactly, so it folds onto the same code a provider's own
+# spelling does: ``license_from_url`` turns it into the spelling ``cc-by-sa-4.0``
+# and :func:`normalize_license` takes it from there, so the one gate sees one
+# vocabulary. The invariant holds for URIs too: every restriction token in the path
+# is kept (``by-nc-nd`` stays ``by-nc-nd``), and anything not recognised is not
+# folded (it stays itself, and unknown is not allowed).
+#
+# A **rights statement** (rightsstatements.org) is not a licence: ``InC``, ``InC-EDU``,
+# ``NoC-NC``, ``NoC-OKLR``, ``CNE`` and the rest say a work is in copyright, or its
+# status is unknown, or its use is restricted. Each folds to its own ``rs-<id>`` code,
+# which no alias, prefix strip or allowlist entry reaches: **none of them can pass the
+# default allowlist**.
+
+_CC_URL_RE = re.compile(
+    r"^https?://(?:www\.)?creativecommons\.org/(?P<kind>licenses|publicdomain)/"
+    r"(?P<what>[a-z0-9-]+)/(?P<version>\d+(?:\.\d+)*)(?:/[a-z-]+)?/?"
+    r"(?:deed(?:\.[a-z-]+)?)?/?$",
+    re.I,
+)
+_RS_URL_RE = re.compile(
+    r"^https?://(?:www\.)?rightsstatements\.org/(?:vocab|page)/"
+    r"(?P<id>[a-z-]+)/(?P<version>\d+(?:\.\d+)*)/?$",
+    re.I,
+)
+_CC_ELEMENTS_RE = re.compile(r"^by(?:-(?:nc|nd|sa))*$")
+_PUBLICDOMAIN_KINDS = {"mark": "pdm", "zero": "cc0"}
+
+#: Display labels of the rights statements (rightsstatements.org), by lower-cased id.
+_RIGHTS_STATEMENT_LABELS = {
+    "inc": "In Copyright",
+    "inc-edu": "In Copyright - Educational Use Permitted",
+    "inc-nc": "In Copyright - Non-Commercial Use Permitted",
+    "inc-ruu": "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable",
+    "inc-ow-eu": "In Copyright - EU Orphan Work",
+    "noc-cr": "No Copyright - Contractual Restrictions",
+    "noc-nc": "No Copyright - Non-Commercial Use Only",
+    "noc-oklr": "No Copyright - Other Known Legal Restrictions",
+    "noc-us": "No Copyright - United States",
+    "cne": "Copyright Not Evaluated",
+    "und": "Copyright Undetermined",
+    "nkc": "No Known Copyright",
+}
+
+
+def license_from_url(value: "str | None") -> "str | None":
+    """The spelling (``cc-by-sa-4.0``) a licence or rights-statement URI names, or ``None``.
+
+    Creative Commons licence URLs (``creativecommons.org/licenses/by-sa/4.0/``, with
+    or without a jurisdiction, ``deed`` page or ``www``), the public-domain tools
+    (``/publicdomain/mark/1.0/`` -> ``pdm-1.0``, ``/publicdomain/zero/1.0/`` ->
+    ``cc0-1.0``) and rightsstatements.org URIs (``/vocab/InC/1.0/`` ->
+    ``rs-inc-1.0``). A licence element outside ``by``/``nc``/``nd``/``sa``, or a URI
+    that is none of these, gives ``None``: it is never guessed at.
+
+    >>> license_from_url("http://creativecommons.org/licenses/by-nc-nd/4.0/")
+    'cc-by-nc-nd-4.0'
+    >>> license_from_url("https://creativecommons.org/publicdomain/zero/1.0/deed.en")
+    'cc0-1.0'
+    >>> license_from_url("http://rightsstatements.org/vocab/NoC-NC/1.0/")
+    'rs-noc-nc-1.0'
+    >>> license_from_url("http://creativecommons.org/licenses/by-xx/4.0/") is None
+    True
+    >>> license_from_url("Pixabay License") is None
+    True
+    """
+    text = (value or "").strip()
+    if cc := _CC_URL_RE.match(text):
+        what, version = cc["what"].lower(), cc["version"]
+        if cc["kind"].lower() == "licenses":
+            return f"cc-{what}-{version}" if _CC_ELEMENTS_RE.match(what) else None
+        code = _PUBLICDOMAIN_KINDS.get(what)
+        return f"{code}-{version}" if code else None
+    if rs := _RS_URL_RE.match(text):
+        return f"rs-{rs['id'].lower()}-{rs['version']}"
+    return None
+
+
 #: Conventional human spelling for every canonical permission code
 #: :func:`normalize_license` can produce (the six CC by-family combinations,
 #: plus the two public-domain-flavoured codes). Deliberately does not cover
@@ -113,9 +193,14 @@ def normalize_license(value: "str | None") -> "str | None":
     'cc0'
     >>> normalize_license("")  is None
     True
+    >>> normalize_license("http://creativecommons.org/licenses/by-sa/4.0/")
+    'by-sa'
+    >>> normalize_license("http://rightsstatements.org/vocab/InC/1.0/")  # never an open code
+    'rs-inc'
     """
     if not value or not value.strip():
         return None
+    value = license_from_url(value) or value  # a licence URI names its code
     code = _SEPARATORS_RE.sub("-", value.strip().lower())
     if code in LICENSE_ALIASES:  # before the version strip, which eats "cc-0"'s "-0"
         return LICENSE_ALIASES[code]
@@ -165,12 +250,21 @@ def display_license(value: "str | None") -> "str | None":
     'CC0'
     >>> display_license("GFDL 1.3"), display_license("PD-US-expired")
     ('GFDL 1.3', 'PD-US-expired')
+    >>> display_license("http://creativecommons.org/licenses/by-sa/4.0/")
+    'CC BY-SA 4.0'
+    >>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
+    'In Copyright'
     >>> display_license(None) is None
     True
     """
     if not value or not value.strip():
         return None
+    value = license_from_url(value) or value  # a licence URI names its spelling
     raw = _SEPARATORS_RE.sub("-", value.strip().lower())
+    if raw.startswith("rs-"):  # a rights statement: its own label, never a CC name
+        statement = _VERSION_SUFFIX_RE.sub("", raw)[3:]
+        if statement in _RIGHTS_STATEMENT_LABELS:
+            return _RIGHTS_STATEMENT_LABELS[statement]
     if raw in LICENSE_ALIASES:
         # A whole-code alias carries no version: check it *before* the version
         # strip, which would read "cc-0" as code "cc" at version "0" -- the

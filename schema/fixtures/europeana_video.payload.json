@@ -1,0 +1,40 @@
+{
+  "apikey": "REDACTED",
+  "success": true,
+  "requestNumber": 1,
+  "itemsCount": 3,
+  "totalResults": 3,
+  "items": [
+    {
+      "id": "/2021803/Beeld_en_Geluid_BG_1234",
+      "title": ["Storm over the harbour"],
+      "dcDescription": ["Newsreel item about a storm."],
+      "dcCreator": ["Polygoon-Profilti"],
+      "dataProvider": ["Netherlands Institute for Sound and Vision"],
+      "rights": ["http://creativecommons.org/licenses/by-sa/4.0/"],
+      "type": "VIDEO",
+      "edmIsShownBy": ["https://media.europeana.example/BG_1234.mp4"],
+      "edmIsShownAt": ["https://www.openbeelden.example/media/1234"],
+      "edmPreview": ["https://api.europeana.example/thumbnail/v3/400/abc"],
+      "guid": "https://www.europeana.eu/item/2021803/Beeld_en_Geluid_BG_1234",
+      "link": "https://api.europeana.eu/record/v2/2021803/Beeld_en_Geluid_BG_1234.json"
+    },
+    {
+      "id": "/9200/InCopyright_77",
+      "title": ["A film still in copyright"],
+      "dcCreator": [],
+      "dataProvider": ["A Regional Archive"],
+      "rights": ["http://rightsstatements.org/vocab/InC-EDU/1.0/"],
+      "type": "VIDEO",
+      "edmIsShownBy": ["https://media.europeana.example/77.mp4"],
+      "edmPreview": ["https://api.europeana.example/thumbnail/v3/400/def"],
+      "guid": "https://www.europeana.eu/item/9200/InCopyright_77"
+    },
+    {
+      "id": "/9200/NoMedia_1",
+      "title": ["A record with no playable file"],
+      "rights": ["http://creativecommons.org/publicdomain/mark/1.0/"],
+      "type": "VIDEO"
+    }
+  ]
+}
