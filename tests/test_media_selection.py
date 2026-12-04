@@ -91,7 +91,7 @@ def test_duration_bounds_need_video_and_order(sources):
 
 
 def test_rerank_and_dedupe_are_image_only(sources):
-    with pytest.raises(ValueError, match="rerank is for images"):
+    with pytest.raises(ValueError, match="rerank is for images|built-in rerank"):
         facade.search("q", media="video", rerank=True, cache=False)
     with pytest.raises(ValueError, match="dedupe is for images"):
         facade.search("q", media="video", dedupe=True, cache=False)
@@ -112,3 +112,15 @@ def test_resolve_hook_defaults_to_a_noop_and_is_per_item(sources):
 def test_media_type_must_be_known():
     with pytest.raises(ValueError, match="media_type must be one of"):
         _Fake("bad", "audio", [])
+
+
+def test_duration_bounds_are_validated_and_callable_rerank_allowed(sources):
+    for bad in ("3", float("nan"), -1):
+        with pytest.raises(ValueError, match="finite number"):
+            facade.search("q", media="video", min_duration=bad, cache=False)
+    with pytest.raises(ValueError, match="media must be"):
+        default_sources("audio")
+    with pytest.raises(ValueError, match="media_type must be one of"):
+        SourceInfo(name="x", media_type="audio")
+    facade.search("q", media="video", dedupe=None, cache=False)  # falsy: fine
+    assert facade.search("q", media="video", rerank=lambda q, r: [1.0] * len(r), cache=False)

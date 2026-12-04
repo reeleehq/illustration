@@ -19,6 +19,7 @@ from typing import Iterator, Mapping
 from illustration.base import RetrievalSource
 from illustration.config import DFLT_SOURCES
 from illustration.errors import UnknownSourceError
+from illustration.schema import MEDIA_TYPES
 
 __all__ = [
     "register_source",
@@ -76,6 +77,8 @@ def default_sources(media: str = "image") -> list[str]:
     >>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
     True
     """
+    if media not in MEDIA_TYPES:
+        raise ValueError(f"media must be one of {MEDIA_TYPES}, got {media!r}")
     of_media = [n for n in list_sources() if _SOURCES[n].info.media_type == media]
     if media != "image":
         return of_media

@@ -50,6 +50,15 @@ class SourceInfo:
     #: so each subclass stays single-endpoint.
     media_type: str = "image"
 
+    def __post_init__(self):
+        from illustration.schema import MEDIA_TYPES
+
+        if self.media_type not in MEDIA_TYPES:
+            raise ValueError(
+                f"source {self.name!r}: media_type must be one of {MEDIA_TYPES}, "
+                f"got {self.media_type!r}"
+            )
+
     def to_dict(self) -> dict:
         from dataclasses import asdict
 
@@ -199,8 +208,8 @@ class RetrievalSource(ABC):
         overrides it when renditions or a duration take another request (an asset
         manifest, a metadata record) or when a signed rendition URL has expired.
         It is called for the items a caller shortlists or chooses
-        (:func:`illustration.resolve`), never per search hit. Return the completed
-        result, a copy (a result is not mutated in place).
+        (:func:`illustration.resolve`), never per search hit. Never mutates
+        ``result``; returns it as it is, or a completed copy.
         """
         return result
 

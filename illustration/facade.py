@@ -42,6 +42,7 @@ The escape hatch is the four-rung ladder from the design doc:
 
 from __future__ import annotations
 
+import math
 import warnings
 from typing import Any, Callable, Iterable, Mapping
 
@@ -109,11 +110,12 @@ def search(
             (``info.media_type == "video"``, e.g. ``pexels_video``) and returns
             :class:`~illustration.schema.VideoResult`\\ s. With none registered the
             result is ``[]`` and a :class:`~illustration.errors.NoSourcesWarning`
-            says why. ``rerank`` and ``dedupe`` are image-only and refused for video.
+            says why. The built-in ``rerank=True`` and ``dedupe`` are image-only and refused for video.
         min_duration, max_duration: Seconds, ``media="video"`` only. Applied by the
             façade to the assembled results, so the bound holds whatever the
             provider filters natively; a hit with no recorded duration is dropped
             (it cannot be shown to meet the bound). Not part of the cache identity.
+            There is no over-fetch: with bounds, a search can return fewer than ``n``.
         license_allow: License gate (R3). ``False`` (default) = no gate; ``True``
             = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
             an iterable of license codes = keep only those. Aggregators disclaim
@@ -161,15 +163,20 @@ def search(
     if media not in MEDIA_TYPES:
         raise ValueError(f"media must be one of {MEDIA_TYPES}, got {media!r}")
     bounds = (min_duration, max_duration)
+    for label, b in zip(("min_duration", "max_duration"), bounds):
+        if b is not None and not (
+            isinstance(b, (int, float)) and math.isfinite(b) and b >= 0
+        ):
+            raise ValueError(f"{label} must be a finite number of seconds >= 0, got {b!r}")
     if media != "video" and any(b is not None for b in bounds):
         raise ValueError("min_duration/max_duration need media='video'")
     if None not in bounds and min_duration > max_duration:
         raise ValueError(
             f"min_duration ({min_duration}) is above max_duration ({max_duration})"
         )
-    if media == "video" and rerank:
-        raise ValueError("rerank is for images; use media='image'")
-    if media == "video" and dedupe not in ("auto", False):
+    if media == "video" and rerank is True:
+        raise ValueError("the built-in rerank is for images; use media='image'")
+    if media == "video" and dedupe and dedupe != "auto":
         raise ValueError("dedupe is for images; use media='image'")
     names = _resolve_source_names(source, media)
     if not names:

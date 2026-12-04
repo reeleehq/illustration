@@ -160,6 +160,8 @@ from illustration import providers as _builtin_providers  # noqa: F401,E402  (si
 __all__ = [
     # façade
     "search",
+    "resolve",
+    "NoSourcesWarning",
     # schema + helpers
     "ImageResult",
     "VideoResult",
