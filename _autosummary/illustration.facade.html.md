@@ -79,8 +79,9 @@ Search for up to `n` images (or videos) matching `query` from one or more source
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
   * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
-    `"video"` with `source=None` queries every registered video source
-    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    `"video"` with `source=None` queries the default video sources
+    (`DFLT_VIDEO_SOURCES`: the keyless ones; name a keyed one, e.g.
+    `source="pexels_video"`) and returns
     [`VideoResult`](illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
     result is `[]` and a [`NoSourcesWarning`](illustration.errors.html.md#illustration.errors.NoSourcesWarning)
     says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.

@@ -161,7 +161,7 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="17"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">Mapping</span>
 </span><span data-line="18">
 </span><span data-line="19"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetrievalSource</span>
-</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_SOURCES</span>
+</span><span data-line="20"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_SOURCES</span><span class="p">,</span> <span class="n">DFLT_VIDEO_SOURCES</span>
 </span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">UnknownSourceError</span>
 </span><span data-line="22"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">MEDIA_TYPES</span>
 </span><span data-line="23">
@@ -227,59 +227,58 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="69"><span class="k">def</span><span class="w"> </span><span class="nf">default_sources</span><span class="p">(</span><span class="n">media</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"image"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
 </span><span data-line="70"><span class="w">    </span><span class="sd">"""The default source set for ``media`` (``"image"`` or ``"video"``).</span>
 </span><span data-line="71">
-</span><span data-line="72"><span class="sd">    Images: config ``DFLT_SOURCES`` filtered to registered, falling back to every</span>
-</span><span data-line="73"><span class="sd">    registered image source if none of the configured defaults are present, so the</span>
-</span><span data-line="74"><span class="sd">    façade always has something to query. Video has no configured default: every</span>
-</span><span data-line="75"><span class="sd">    registered video source, or ``[]`` when there is none.</span>
+</span><span data-line="72"><span class="sd">    Config ``DFLT_SOURCES`` (images) or ``DFLT_VIDEO_SOURCES`` (video), filtered to</span>
+</span><span data-line="73"><span class="sd">    registered, falling back to every registered source of that media if none of the</span>
+</span><span data-line="74"><span class="sd">    configured defaults are present, so the façade always has something to query</span>
+</span><span data-line="75"><span class="sd">    (``[]`` when there is none).</span>
 </span><span data-line="76">
-</span><span data-line="77"><span class="sd">    &gt;&gt;&gt; default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]</span>
-</span><span data-line="78"><span class="sd">    True</span>
+</span><span data-line="77"><span class="sd">    &gt;&gt;&gt; default_sources("video")</span>
+</span><span data-line="78"><span class="sd">    ['wikimedia_video']</span>
 </span><span data-line="79"><span class="sd">    """</span>
 </span><span data-line="80">    <span class="k">if</span> <span class="n">media</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">MEDIA_TYPES</span><span class="p">:</span>
 </span><span data-line="81">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"media must be one of </span><span class="si">{</span><span class="n">MEDIA_TYPES</span><span class="si">}</span><span class="s2">, got </span><span class="si">{</span><span class="n">media</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
 </span><span data-line="82">    <span class="n">of_media</span> <span class="o">=</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">list_sources</span><span class="p">()</span> <span class="k">if</span> <span class="n">_SOURCES</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">==</span> <span class="n">media</span><span class="p">]</span>
-</span><span data-line="83">    <span class="k">if</span> <span class="n">media</span> <span class="o">!=</span> <span class="s2">"image"</span><span class="p">:</span>
-</span><span data-line="84">        <span class="k">return</span> <span class="n">of_media</span>
-</span><span data-line="85">    <span class="n">defaults</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">DFLT_SOURCES</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">of_media</span><span class="p">]</span>
-</span><span data-line="86">    <span class="k">return</span> <span class="n">defaults</span> <span class="ow">or</span> <span class="n">of_media</span></div>
+</span><span data-line="83">    <span class="n">configured</span> <span class="o">=</span> <span class="n">DFLT_SOURCES</span> <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"image"</span> <span class="k">else</span> <span class="n">DFLT_VIDEO_SOURCES</span>
+</span><span data-line="84">    <span class="n">defaults</span> <span class="o">=</span> <span class="p">[</span><span class="n">name</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">configured</span> <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">of_media</span><span class="p">]</span>
+</span><span data-line="85">    <span class="k">return</span> <span class="n">defaults</span> <span class="ow">or</span> <span class="n">of_media</span></div>
 
+</span><span data-line="86">
 </span><span data-line="87">
-</span><span data-line="88">
 <div class="viewcode-block" id="SourcesView">
 <a class="viewcode-back" href="../../_autosummary/illustration.registry.html#illustration.SourcesView">[docs]</a>
-</span><span data-line="89"><span class="k">class</span><span class="w"> </span><span class="nc">SourcesView</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
-</span><span data-line="90"><span class="w">    </span><span class="sd">"""A live ``Mapping`` over the registry with dict- *and* attribute-access.</span>
-</span><span data-line="91">
-</span><span data-line="92"><span class="sd">    Attribute access (``sources.openverse``) is a convenience; dict access</span>
-</span><span data-line="93"><span class="sd">    (``sources["openverse"]``) is the canonical form and the only one that works</span>
-</span><span data-line="94"><span class="sd">    for a source whose name collides with a ``Mapping`` method (``get``,</span>
-</span><span data-line="95"><span class="sd">    ``keys``, ``values``, …).</span>
-</span><span data-line="96"><span class="sd">    """</span>
-</span><span data-line="97">
-</span><span data-line="98">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RetrievalSource</span><span class="p">:</span>
-</span><span data-line="99">        <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="100">
-</span><span data-line="101">    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RetrievalSource</span><span class="p">:</span>
-</span><span data-line="102">        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">):</span>
-</span><span data-line="103">            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="104">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="105">            <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="106">        <span class="k">except</span> <span class="n">UnknownSourceError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-</span><span data-line="107">            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
-</span><span data-line="108">
-</span><span data-line="109">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="110">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_SOURCES</span><span class="p">))</span>
-</span><span data-line="111">
-</span><span data-line="112">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
-</span><span data-line="113">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">_SOURCES</span><span class="p">)</span>
-</span><span data-line="114">
-</span><span data-line="115">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="116">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"SourcesView(</span><span class="si">{</span><span class="n">list_sources</span><span class="p">()</span><span class="si">}</span><span class="s2">)"</span></div>
+</span><span data-line="88"><span class="k">class</span><span class="w"> </span><span class="nc">SourcesView</span><span class="p">(</span><span class="n">Mapping</span><span class="p">):</span>
+</span><span data-line="89"><span class="w">    </span><span class="sd">"""A live ``Mapping`` over the registry with dict- *and* attribute-access.</span>
+</span><span data-line="90">
+</span><span data-line="91"><span class="sd">    Attribute access (``sources.openverse``) is a convenience; dict access</span>
+</span><span data-line="92"><span class="sd">    (``sources["openverse"]``) is the canonical form and the only one that works</span>
+</span><span data-line="93"><span class="sd">    for a source whose name collides with a ``Mapping`` method (``get``,</span>
+</span><span data-line="94"><span class="sd">    ``keys``, ``values``, …).</span>
+</span><span data-line="95"><span class="sd">    """</span>
+</span><span data-line="96">
+</span><span data-line="97">    <span class="k">def</span><span class="w"> </span><span class="fm">__getitem__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RetrievalSource</span><span class="p">:</span>
+</span><span data-line="98">        <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="99">
+</span><span data-line="100">    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RetrievalSource</span><span class="p">:</span>
+</span><span data-line="101">        <span class="k">if</span> <span class="n">name</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"_"</span><span class="p">):</span>
+</span><span data-line="102">            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="103">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="104">            <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="105">        <span class="k">except</span> <span class="n">UnknownSourceError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="106">            <span class="k">raise</span> <span class="ne">AttributeError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="107">
+</span><span data-line="108">    <span class="k">def</span><span class="w"> </span><span class="fm">__iter__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Iterator</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="109">        <span class="k">return</span> <span class="nb">iter</span><span class="p">(</span><span class="nb">sorted</span><span class="p">(</span><span class="n">_SOURCES</span><span class="p">))</span>
+</span><span data-line="110">
+</span><span data-line="111">    <span class="k">def</span><span class="w"> </span><span class="fm">__len__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+</span><span data-line="112">        <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">_SOURCES</span><span class="p">)</span>
+</span><span data-line="113">
+</span><span data-line="114">    <span class="k">def</span><span class="w"> </span><span class="fm">__repr__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="115">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"SourcesView(</span><span class="si">{</span><span class="n">list_sources</span><span class="p">()</span><span class="si">}</span><span class="s2">)"</span></div>
 
+</span><span data-line="116">
 </span><span data-line="117">
-</span><span data-line="118">
-</span><span data-line="119"><span class="c1">#: Singleton view: ``illustration.sources["openverse"]`` or ``.openverse``.</span>
-</span><span data-line="120"><span class="n">sources</span> <span class="o">=</span> <span class="n">SourcesView</span><span class="p">()</span>
+</span><span data-line="118"><span class="c1">#: Singleton view: ``illustration.sources["openverse"]`` or ``.openverse``.</span>
+</span><span data-line="119"><span class="n">sources</span> <span class="o">=</span> <span class="n">SourcesView</span><span class="p">()</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -307,7 +306,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

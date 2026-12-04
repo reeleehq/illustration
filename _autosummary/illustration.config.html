@@ -118,6 +118,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.config.DFLT_LICENSE_ALLOWLIST"><code class="docutils literal notranslate"><span class="pre">DFLT_LICENSE_ALLOWLIST</span></code></a></li>
 <li><a class="reference internal" href="#illustration.config.DFLT_N"><code class="docutils literal notranslate"><span class="pre">DFLT_N</span></code></a></li>
 <li><a class="reference internal" href="#illustration.config.DFLT_SOURCES"><code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.config.DFLT_VIDEO_SOURCES"><code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code></a></li>
 <li><a class="reference internal" href="#illustration.config.HTTP_TIMEOUT"><code class="docutils literal notranslate"><span class="pre">HTTP_TIMEOUT</span></code></a></li>
 <li><a class="reference internal" href="#illustration.config.MAX_PAGES"><code class="docutils literal notranslate"><span class="pre">MAX_PAGES</span></code></a></li>
 <li><a class="reference internal" href="#illustration.config.PROJECT_URL"><code class="docutils literal notranslate"><span class="pre">PROJECT_URL</span></code></a></li>
@@ -227,16 +228,19 @@ idiom:</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.config.DFLT_SOURCES" title="illustration.config.DFLT_SOURCES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code></a></p></td>
 <td><p>Default source set used when <code class="docutils literal notranslate"><span class="pre">search(...,</span> <span class="pre">source=None)</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.config.DFLT_LICENSE_ALLOWLIST" title="illustration.config.DFLT_LICENSE_ALLOWLIST"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_LICENSE_ALLOWLIST</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.config.DFLT_VIDEO_SOURCES" title="illustration.config.DFLT_VIDEO_SOURCES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code></a></p></td>
+<td><p>the keyless one, so a bare video search works out of the box and never fails for a missing key.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.config.DFLT_LICENSE_ALLOWLIST" title="illustration.config.DFLT_LICENSE_ALLOWLIST"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_LICENSE_ALLOWLIST</span></code></a></p></td>
 <td><p>Conservative default license allowlist for the (opt-in) license gate.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.config.HTTP_TIMEOUT" title="illustration.config.HTTP_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HTTP_TIMEOUT</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.config.HTTP_TIMEOUT" title="illustration.config.HTTP_TIMEOUT"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HTTP_TIMEOUT</span></code></a></p></td>
 <td><p>HTTP request timeout, seconds.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.config.MAX_PAGES" title="illustration.config.MAX_PAGES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_PAGES</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.config.MAX_PAGES" title="illustration.config.MAX_PAGES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_PAGES</span></code></a></p></td>
 <td><p>Hard safety cap on how many pages a single <code class="docutils literal notranslate"><span class="pre">search</span></code> will fetch, so an unbounded <code class="docutils literal notranslate"><span class="pre">n</span></code> (or a misbehaving provider) can never loop forever.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.config.SEARCH_CACHE_SCHEMA" title="illustration.config.SEARCH_CACHE_SCHEMA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEARCH_CACHE_SCHEMA</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.config.SEARCH_CACHE_SCHEMA" title="illustration.config.SEARCH_CACHE_SCHEMA"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SEARCH_CACHE_SCHEMA</span></code></a></p></td>
 <td><p>Version token folded into every cache key, so a result-schema change invalidates the cache <em>structurally</em> (a new key) rather than by deletion.</p></td>
 </tr>
 </tbody>
@@ -325,6 +329,19 @@ runs over both sides, so a provider’s own spelling (<code class="docutils lite
 <span class="sig-prename descclassname"><span class="pre">illustration.config.</span></span><span class="sig-name descname"><span class="pre">DFLT_SOURCES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('openverse',)</span></span><a class="headerlink" href="#illustration.config.DFLT_SOURCES" title="Link to this definition">#</a></dt>
 <dd><p>Default source set used when <code class="docutils literal notranslate"><span class="pre">search(...,</span> <span class="pre">source=None)</span></code>. Openverse first
 because it needs no API key (works out of the box).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.config.DFLT_VIDEO_SOURCES">
+<span class="sig-prename descclassname"><span class="pre">illustration.config.</span></span><span class="sig-name descname"><span class="pre">DFLT_VIDEO_SOURCES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('wikimedia_video',)</span></span><a class="headerlink" href="#illustration.config.DFLT_VIDEO_SOURCES" title="Link to this definition">#</a></dt>
+<dd><p>the
+keyless one, so a bare video search works out of the box and never fails for a
+missing key. A keyed video source (<code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>) is asked by name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The sources <code class="docutils literal notranslate"><span class="pre">search(q,</span> <span class="pre">media=&quot;video&quot;)</span></code> asks when no <code class="docutils literal notranslate"><span class="pre">source=</span></code> is given</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py data">
@@ -473,7 +490,7 @@ URL), else the project URL.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

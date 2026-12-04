@@ -15,6 +15,7 @@ shadow the public `illustration.sources` registry view.)
 | [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])      | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 |--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])         | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])    | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
 | [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])        | Pure-search adapter for the Pixabay image API.                                                                                                 |
 | [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
 | [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
@@ -96,6 +97,36 @@ Native name of the results-per-page parameter.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.PexelsVideoSource(, session=None)
+
+Bases: [`PexelsSource`](illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)
+
+Pure-search adapter for the Pexels video API (`pexels_video`).
+
+The photo source’s auth (raw `Authorization` key, the same `PEXELS_API_KEY`),
+paging and licence; its own endpoint and result. There is no duration filter on
+this endpoint (only on the popular one), so `min_duration` / `max_duration`
+are the façade’s post-filter. `has_audio` is not in the API and stays `None`.
+The file links are signed player URLs: each rendition records no expiry, and a
+link is never an identity (the video’s `id` is).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.pexels.com/v1/videos/search'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels_video', description='Curated stock video under the Pexels License.', requires_key=True, homepage='https://www.pexels.com/videos/', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit the videographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'video', 'keyed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pexels_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': {'choices': {'landscape', 'portrait', 'square'}, 'name': 'orientation'}, 'safe': None, 'size': {'choices': {'large', 'medium', 'small'}, 'name': 'size'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
 
 ### *class* illustration.providers.PixabaySource(, session=None)
 

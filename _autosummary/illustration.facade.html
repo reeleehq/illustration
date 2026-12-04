@@ -242,8 +242,9 @@ of <code class="docutils literal notranslate"><span class="pre">media</span></co
 <li><p><strong>content_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">photo</span></code> | <code class="docutils literal notranslate"><span class="pre">illustration</span></code> | <code class="docutils literal notranslate"><span class="pre">vector</span></code> (Openverse,
 Pixabay; providers map/skip values they don’t support).</p></li>
 <li><p><strong>media</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> (default: <code class="docutils literal notranslate"><span class="pre">search(&quot;x&quot;)</span></code> is unchanged) or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>.
-<code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">source=None</span></code> queries every registered video source
-(<code class="docutils literal notranslate"><span class="pre">info.media_type</span> <span class="pre">==</span> <span class="pre">&quot;video&quot;</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>) and returns
+<code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">source=None</span></code> queries the default video sources
+(<code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code>: the keyless ones; name a keyed one, e.g.
+<code class="docutils literal notranslate"><span class="pre">source=&quot;pexels_video&quot;</span></code>) and returns
 <a class="reference internal" href="illustration.schema.html#illustration.schema.VideoResult" title="illustration.schema.VideoResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VideoResult</span></code></a>s. With none registered the
 result is <code class="docutils literal notranslate"><span class="pre">[]</span></code> and a <a class="reference internal" href="illustration.errors.html#illustration.errors.NoSourcesWarning" title="illustration.errors.NoSourcesWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a>
 says why. The built-in <code class="docutils literal notranslate"><span class="pre">rerank=True</span></code> and <code class="docutils literal notranslate"><span class="pre">dedupe</span></code> are image-only and refused for video.</p></li>
@@ -346,7 +347,7 @@ and Layer-2 adds rank fusion via <code class="docutils literal notranslate"><spa
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,4 +1,4 @@
-> built 2026-12-04 21:08 UTC from 49bb2fc (main) · illustration 0.0.30. Details: build_info.json
+> built 2026-12-04 21:15 UTC from f211928 (main) · illustration 0.0.31. Details: build_info.json
 
 # index.html.md
 
@@ -691,6 +691,7 @@ idiom:
 | [`DFLT_DEDUPE`](_autosummary/illustration.config.html.md#illustration.config.DFLT_DEDUPE)            | Collapse same-subject duplicates in `search()`.                                                                                                |
 | [`DFLT_DEDUPE_STRATEGY`](_autosummary/illustration.config.html.md#illustration.config.DFLT_DEDUPE_STRATEGY)   | the largest reproduction.                                                                                                                      |
 | [`DFLT_SOURCES`](_autosummary/illustration.config.html.md#illustration.config.DFLT_SOURCES)           | Default source set used when `search(..., source=None)`.                                                                                       |
+| [`DFLT_VIDEO_SOURCES`](_autosummary/illustration.config.html.md#illustration.config.DFLT_VIDEO_SOURCES)     | the keyless one, so a bare video search works out of the box and never fails for a missing key.                                                |
 | [`DFLT_LICENSE_ALLOWLIST`](_autosummary/illustration.config.html.md#illustration.config.DFLT_LICENSE_ALLOWLIST) | Conservative default license allowlist for the (opt-in) license gate.                                                                          |
 | [`HTTP_TIMEOUT`](_autosummary/illustration.config.html.md#illustration.config.HTTP_TIMEOUT)           | HTTP request timeout, seconds.                                                                                                                 |
 | [`MAX_PAGES`](_autosummary/illustration.config.html.md#illustration.config.MAX_PAGES)              | Hard safety cap on how many pages a single `search` will fetch, so an unbounded `n` (or a misbehaving provider) can never loop forever.        |
@@ -754,6 +755,15 @@ Default number of results requested *per source*.
 
 Default source set used when `search(..., source=None)`. Openverse first
 because it needs no API key (works out of the box).
+
+### illustration.config.DFLT_VIDEO_SOURCES *= ('wikimedia_video',)*
+
+the
+keyless one, so a bare video search works out of the box and never fails for a
+missing key. A keyed video source (`pexels_video`) is asked by name.
+
+* **Type:**
+  The sources `search(q, media="video")` asks when no `source=` is given
 
 ### illustration.config.HTTP_TIMEOUT *= 30*
 
@@ -861,14 +871,16 @@ True
 
 ### Module Attributes
 
-| [`PROVIDER_ENV_VARS`](_autosummary/illustration.credentials.html.md#illustration.credentials.PROVIDER_ENV_VARS)     | Provider name -> the environment variable that holds its API key.             |
-|------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| [`PROVIDER_CONSOLE_URLS`](_autosummary/illustration.credentials.html.md#illustration.credentials.PROVIDER_CONSOLE_URLS) | Provider name -> where a user obtains a key (shown in the missing-key error). |
+| [`PROVIDER_ENV_VARS`](_autosummary/illustration.credentials.html.md#illustration.credentials.PROVIDER_ENV_VARS)         | Provider name -> the environment variable that holds its API key.             |
+|----------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| [`PROVIDER_CONSOLE_URLS`](_autosummary/illustration.credentials.html.md#illustration.credentials.PROVIDER_CONSOLE_URLS)     | Provider name -> where a user obtains a key (shown in the missing-key error). |
+| [`PROVIDER_CREDENTIAL_ALIAS`](_autosummary/illustration.credentials.html.md#illustration.credentials.PROVIDER_CREDENTIAL_ALIAS) | its name -> the name its key is bound, stored and looked up under.            |
 
 ### Functions
 
-| [`resolve_api_key`](_autosummary/illustration.credentials.html.md#illustration.credentials.resolve_api_key)(provider, \*[, api_key])    | Resolve the API key for `provider` by precedence, or `None` if absent.                                              |
+| [`credential_name`](_autosummary/illustration.credentials.html.md#illustration.credentials.credential_name)(provider)                   | The name `provider`'s API key lives under (itself, unless it shares one).                                           |
 |----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| [`resolve_api_key`](_autosummary/illustration.credentials.html.md#illustration.credentials.resolve_api_key)(provider, \*[, api_key])    | Resolve the API key for `provider` by precedence, or `None` if absent.                                              |
 | [`check_requirements`](_autosummary/illustration.credentials.html.md#illustration.credentials.check_requirements)(provider, \*[, api_key]) | Return the key for `provider`, raising if a *required* key is missing.                                              |
 | [`requires_credentials`](_autosummary/illustration.credentials.html.md#illustration.credentials.requires_credentials)(provider)              | Decorator separating credential-checking from a function's business logic.                                          |
 | [`using_credentials`](_autosummary/illustration.credentials.html.md#illustration.credentials.using_credentials)(\*\*provider_keys)        | Bind per-request provider API keys for the duration of the `with` block.                                            |
@@ -877,6 +889,16 @@ True
 ### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
+
+### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels'}*
+
+its
+name -> the name its key is bound, stored and looked up under. The one place
+that says so: key resolution, the missing-key error and the schema export all
+read it through [`credential_name()`](_autosummary/illustration.credentials.html.md#illustration.credentials.credential_name).
+
+* **Type:**
+  A source that shares another source’s credential (one account, one key)
 
 ### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
 
@@ -893,6 +915,18 @@ returns `None`. Otherwise a missing key raises
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.credentials.credential_name(provider)
+
+The name `provider`’s API key lives under (itself, unless it shares one).
+
+```pycon
+>>> credential_name("pexels_video"), credential_name("pixabay")
+('pexels', 'pixabay')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### illustration.credentials.current_credentials()
 
@@ -1769,8 +1803,9 @@ Search for up to `n` images (or videos) matching `query` from one or more source
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
   * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
-    `"video"` with `source=None` queries every registered video source
-    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    `"video"` with `source=None` queries the default video sources
+    (`DFLT_VIDEO_SOURCES`: the keyless ones; name a keyed one, e.g.
+    `source="pexels_video"`) and returns
     [`VideoResult`](_autosummary/illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
     result is `[]` and a [`NoSourcesWarning`](_autosummary/illustration.errors.html.md#illustration.errors.NoSourcesWarning)
     says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.
@@ -2985,14 +3020,14 @@ back on the network and drop the `kwargs` on the floor. Ask for it by name.
 
 The default source set for `media` (`"image"` or `"video"`).
 
-Images: config `DFLT_SOURCES` filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or `[]` when there is none.
+Config `DFLT_SOURCES` (images) or `DFLT_VIDEO_SOURCES` (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(`[]` when there is none).
 
 ```pycon
->>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
-True
+>>> default_sources("video")
+['wikimedia_video']
 ```
 
 * **Return type:**
@@ -3585,8 +3620,9 @@ Search for up to `n` images (or videos) matching `query` from one or more source
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
   * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
-    `"video"` with `source=None` queries every registered video source
-    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    `"video"` with `source=None` queries the default video sources
+    (`DFLT_VIDEO_SOURCES`: the keyless ones; name a keyed one, e.g.
+    `source="pexels_video"`) and returns
     [`VideoResult`](_autosummary/illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
     result is `[]` and a [`NoSourcesWarning`](_autosummary/illustration.errors.html.md#illustration.errors.NoSourcesWarning)
     says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.
@@ -4436,6 +4472,7 @@ shadow the public `illustration.sources` registry view.)
 | [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])      | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 |--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])         | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])    | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
 | [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])        | Pure-search adapter for the Pixabay image API.                                                                                                 |
 | [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
 | [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
@@ -4517,6 +4554,36 @@ Native name of the results-per-page parameter.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.PexelsVideoSource(, session=None)
+
+Bases: [`PexelsSource`](_autosummary/illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)
+
+Pure-search adapter for the Pexels video API (`pexels_video`).
+
+The photo source’s auth (raw `Authorization` key, the same `PEXELS_API_KEY`),
+paging and licence; its own endpoint and result. There is no duration filter on
+this endpoint (only on the popular one), so `min_duration` / `max_duration`
+are the façade’s post-filter. `has_audio` is not in the API and stays `None`.
+The file links are signed player URLs: each rendition records no expiry, and a
+link is never an identity (the video’s `id` is).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.pexels.com/v1/videos/search'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels_video', description='Curated stock video under the Pexels License.', requires_key=True, homepage='https://www.pexels.com/videos/', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit the videographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'video', 'keyed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pexels_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': {'choices': {'landscape', 'portrait', 'square'}, 'name': 'orientation'}, 'safe': None, 'size': {'choices': {'large', 'medium', 'small'}, 'name': 'size'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
 
 ### *class* illustration.providers.PixabaySource(, session=None)
 
@@ -4714,8 +4781,9 @@ tags and no per-result license (all content is the single Pexels License).
 
 ### Classes
 
-| [`PexelsSource`](_autosummary/illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)(\*[, session])   | Pure-search adapter for the Pexels photo API.   |
-|--------------------------------------------------------------------------------|-------------------------------------------------|
+| [`PexelsSource`](_autosummary/illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)(\*[, session])      | Pure-search adapter for the Pexels photo API.                  |
+|-----------------------------------------------------------------------------------|----------------------------------------------------------------|
+| [`PexelsVideoSource`](_autosummary/illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsVideoSource)(\*[, session]) | Pure-search adapter for the Pexels video API (`pexels_video`). |
 
 ### *class* illustration.providers.pexels.PexelsSource(, session=None)
 
@@ -4755,6 +4823,36 @@ Native name of the results-per-page parameter.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.pexels.PexelsVideoSource(, session=None)
+
+Bases: [`PexelsSource`](_autosummary/illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)
+
+Pure-search adapter for the Pexels video API (`pexels_video`).
+
+The photo source’s auth (raw `Authorization` key, the same `PEXELS_API_KEY`),
+paging and licence; its own endpoint and result. There is no duration filter on
+this endpoint (only on the popular one), so `min_duration` / `max_duration`
+are the façade’s post-filter. `has_audio` is not in the API and stays `None`.
+The file links are signed player URLs: each rendition records no expiry, and a
+link is never an identity (the video’s `id` is).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.pexels.com/v1/videos/search'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels_video', description='Curated stock video under the Pexels License.', requires_key=True, homepage='https://www.pexels.com/videos/', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit the videographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'video', 'keyed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pexels_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': {'choices': {'landscape', 'portrait', 'square'}, 'name': 'orientation'}, 'safe': None, 'size': {'choices': {'large', 'medium', 'small'}, 'name': 'size'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
 
 
 # _autosummary/illustration.providers.pixabay.html.md
@@ -5014,14 +5112,14 @@ for a source whose name collides with a `Mapping` method (`get`,
 
 The default source set for `media` (`"image"` or `"video"`).
 
-Images: config `DFLT_SOURCES` filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or `[]` when there is none.
+Config `DFLT_SOURCES` (images) or `DFLT_VIDEO_SOURCES` (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(`[]` when there is none).
 
 ```pycon
->>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
-True
+>>> default_sources("video")
+['wikimedia_video']
 ```
 
 * **Return type:**
@@ -5050,7 +5148,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pixabay', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -5973,18 +6071,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:08 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/49bb2fcb8b2f067af60b126a0e5797d82d930a4f"><code>49bb2fc</code></a> on branch <code>main</code>, for **illustration 0.0.30** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:15 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/f21192804c26524d8497dfc423209c18c0e9e25b"><code>f211928</code></a> on branch <code>main</code>, for **illustration 0.0.31** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.30) is behind the latest release on PyPI (0.0.31): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.31) is behind the latest release on PyPI (0.0.32): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/49bb2fcb8b2f067af60b126a0e5797d82d930a4f"><code>49bb2fcb8b2f067af60b126a0e5797d82d930a4f</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/f21192804c26524d8497dfc423209c18c0e9e25b"><code>f21192804c26524d8497dfc423209c18c0e9e25b</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -5995,9 +6093,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47425338794">47425338794</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47426597677">47426597677</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>49bb2fcb8b2f067af60b126a0e5797d82d930a4f</code> (in the history of the built commit)  |
+| Event commit | <code>f21192804c26524d8497dfc423209c18c0e9e25b</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6022,13 +6120,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.31/">0.0.31</a>, newer than the documented version (0.0.30).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.32/">0.0.32</a>, newer than the documented version (0.0.31).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 49bb2fcb8b2f067af60b126a0e5797d82d930a4f
+git checkout f21192804c26524d8497dfc423209c18c0e9e25b
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

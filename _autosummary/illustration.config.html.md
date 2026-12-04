@@ -28,6 +28,7 @@ idiom:
 | [`DFLT_DEDUPE`](#illustration.config.DFLT_DEDUPE)            | Collapse same-subject duplicates in `search()`.                                                                                                |
 | [`DFLT_DEDUPE_STRATEGY`](#illustration.config.DFLT_DEDUPE_STRATEGY)   | the largest reproduction.                                                                                                                      |
 | [`DFLT_SOURCES`](#illustration.config.DFLT_SOURCES)           | Default source set used when `search(..., source=None)`.                                                                                       |
+| [`DFLT_VIDEO_SOURCES`](#illustration.config.DFLT_VIDEO_SOURCES)     | the keyless one, so a bare video search works out of the box and never fails for a missing key.                                                |
 | [`DFLT_LICENSE_ALLOWLIST`](#illustration.config.DFLT_LICENSE_ALLOWLIST) | Conservative default license allowlist for the (opt-in) license gate.                                                                          |
 | [`HTTP_TIMEOUT`](#illustration.config.HTTP_TIMEOUT)           | HTTP request timeout, seconds.                                                                                                                 |
 | [`MAX_PAGES`](#illustration.config.MAX_PAGES)              | Hard safety cap on how many pages a single `search` will fetch, so an unbounded `n` (or a misbehaving provider) can never loop forever.        |
@@ -91,6 +92,15 @@ Default number of results requested *per source*.
 
 Default source set used when `search(..., source=None)`. Openverse first
 because it needs no API key (works out of the box).
+
+### illustration.config.DFLT_VIDEO_SOURCES *= ('wikimedia_video',)*
+
+the
+keyless one, so a bare video search works out of the box and never fails for a
+missing key. A keyed video source (`pexels_video`) is asked by name.
+
+* **Type:**
+  The sources `search(q, media="video")` asks when no `source=` is given
 
 ### illustration.config.HTTP_TIMEOUT *= 30*
 

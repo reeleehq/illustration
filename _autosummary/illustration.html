@@ -1584,12 +1584,12 @@ back on the network and drop the <code class="docutils literal notranslate"><spa
 <dt class="sig sig-object py" id="illustration.default_sources">
 <span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">media</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.default_sources" title="Link to this definition">#</a></dt>
 <dd><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p>
-<p>Images: config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">list_sources</span><span class="p">()</span> <span class="k">if</span> <span class="n">_SOURCES</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">]</span>
-</span><span data-line="2"><span class="go">True</span>
+<p>Config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> (images) or <code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code> (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(<code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">['wikimedia_video']</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -2286,8 +2286,9 @@ of <code class="docutils literal notranslate"><span class="pre">media</span></co
 <li><p><strong>content_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">photo</span></code> | <code class="docutils literal notranslate"><span class="pre">illustration</span></code> | <code class="docutils literal notranslate"><span class="pre">vector</span></code> (Openverse,
 Pixabay; providers map/skip values they don’t support).</p></li>
 <li><p><strong>media</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> (default: <code class="docutils literal notranslate"><span class="pre">search(&quot;x&quot;)</span></code> is unchanged) or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>.
-<code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">source=None</span></code> queries every registered video source
-(<code class="docutils literal notranslate"><span class="pre">info.media_type</span> <span class="pre">==</span> <span class="pre">&quot;video&quot;</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>) and returns
+<code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">source=None</span></code> queries the default video sources
+(<code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code>: the keyless ones; name a keyed one, e.g.
+<code class="docutils literal notranslate"><span class="pre">source=&quot;pexels_video&quot;</span></code>) and returns
 <a class="reference internal" href="illustration.schema.html#illustration.schema.VideoResult" title="illustration.schema.VideoResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VideoResult</span></code></a>s. With none registered the
 result is <code class="docutils literal notranslate"><span class="pre">[]</span></code> and a <a class="reference internal" href="illustration.errors.html#illustration.errors.NoSourcesWarning" title="illustration.errors.NoSourcesWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a>
 says why. The built-in <code class="docutils literal notranslate"><span class="pre">rerank=True</span></code> and <code class="docutils literal notranslate"><span class="pre">dedupe</span></code> are image-only and refused for video.</p></li>
@@ -2608,7 +2609,7 @@ through). Bindings nest: an inner block overlays the outer.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -228,12 +228,12 @@ for a source whose name collides with a <code class="docutils literal notranslat
 <dt class="sig sig-object py" id="illustration.registry.default_sources">
 <span class="sig-prename descclassname"><span class="pre">illustration.registry.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">media</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.registry.default_sources" title="Link to this definition">#</a></dt>
 <dd><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p>
-<p>Images: config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none.</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">list_sources</span><span class="p">()</span> <span class="k">if</span> <span class="n">_SOURCES</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">]</span>
-</span><span data-line="2"><span class="go">True</span>
+<p>Config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> (images) or <code class="docutils literal notranslate"><span class="pre">DFLT_VIDEO_SOURCES</span></code> (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(<code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">['wikimedia_video']</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -279,7 +279,7 @@ registered video source, or <code class="docutils literal notranslate"><span cla
 
 <dl class="py data">
 <dt class="sig sig-object py" id="illustration.registry.sources">
-<span class="sig-prename descclassname"><span class="pre">illustration.registry.</span></span><span class="sig-name descname"><span class="pre">sources</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourcesView(['openverse',</span> <span class="pre">'pexels',</span> <span class="pre">'pixabay',</span> <span class="pre">'wikimedia',</span> <span class="pre">'wikimedia_video'])</span></span><a class="headerlink" href="#illustration.registry.sources" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">illustration.registry.</span></span><span class="sig-name descname"><span class="pre">sources</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourcesView(['openverse',</span> <span class="pre">'pexels',</span> <span class="pre">'pexels_video',</span> <span class="pre">'pixabay',</span> <span class="pre">'wikimedia',</span> <span class="pre">'wikimedia_video'])</span></span><a class="headerlink" href="#illustration.registry.sources" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">illustration.sources[&quot;openverse&quot;]</span></code> or <code class="docutils literal notranslate"><span class="pre">.openverse</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Type<span class="colon">:</span></dt>
@@ -341,7 +341,7 @@ registered video source, or <code class="docutils literal notranslate"><span cla
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

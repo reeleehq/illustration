@@ -49,14 +49,14 @@ for a source whose name collides with a `Mapping` method (`get`,
 
 The default source set for `media` (`"image"` or `"video"`).
 
-Images: config `DFLT_SOURCES` filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or `[]` when there is none.
+Config `DFLT_SOURCES` (images) or `DFLT_VIDEO_SOURCES` (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(`[]` when there is none).
 
 ```pycon
->>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
-True
+>>> default_sources("video")
+['wikimedia_video']
 ```
 
 * **Return type:**
@@ -85,7 +85,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pixabay', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 

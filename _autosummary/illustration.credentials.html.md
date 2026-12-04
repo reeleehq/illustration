@@ -24,14 +24,16 @@ True
 
 ### Module Attributes
 
-| [`PROVIDER_ENV_VARS`](#illustration.credentials.PROVIDER_ENV_VARS)     | Provider name -> the environment variable that holds its API key.             |
-|------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| [`PROVIDER_CONSOLE_URLS`](#illustration.credentials.PROVIDER_CONSOLE_URLS) | Provider name -> where a user obtains a key (shown in the missing-key error). |
+| [`PROVIDER_ENV_VARS`](#illustration.credentials.PROVIDER_ENV_VARS)         | Provider name -> the environment variable that holds its API key.             |
+|----------------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| [`PROVIDER_CONSOLE_URLS`](#illustration.credentials.PROVIDER_CONSOLE_URLS)     | Provider name -> where a user obtains a key (shown in the missing-key error). |
+| [`PROVIDER_CREDENTIAL_ALIAS`](#illustration.credentials.PROVIDER_CREDENTIAL_ALIAS) | its name -> the name its key is bound, stored and looked up under.            |
 
 ### Functions
 
-| [`resolve_api_key`](#illustration.credentials.resolve_api_key)(provider, \*[, api_key])    | Resolve the API key for `provider` by precedence, or `None` if absent.                                              |
+| [`credential_name`](#illustration.credentials.credential_name)(provider)                   | The name `provider`'s API key lives under (itself, unless it shares one).                                           |
 |----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
+| [`resolve_api_key`](#illustration.credentials.resolve_api_key)(provider, \*[, api_key])    | Resolve the API key for `provider` by precedence, or `None` if absent.                                              |
 | [`check_requirements`](#illustration.credentials.check_requirements)(provider, \*[, api_key]) | Return the key for `provider`, raising if a *required* key is missing.                                              |
 | [`requires_credentials`](#illustration.credentials.requires_credentials)(provider)              | Decorator separating credential-checking from a function's business logic.                                          |
 | [`using_credentials`](#illustration.credentials.using_credentials)(\*\*provider_keys)        | Bind per-request provider API keys for the duration of the `with` block.                                            |
@@ -40,6 +42,16 @@ True
 ### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
+
+### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels'}*
+
+its
+name -> the name its key is bound, stored and looked up under. The one place
+that says so: key resolution, the missing-key error and the schema export all
+read it through [`credential_name()`](#illustration.credentials.credential_name).
+
+* **Type:**
+  A source that shares another source’s credential (one account, one key)
 
 ### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
 
@@ -56,6 +68,18 @@ returns `None`. Otherwise a missing key raises
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.credentials.credential_name(provider)
+
+The name `provider`’s API key lives under (itself, unless it shares one).
+
+```pycon
+>>> credential_name("pexels_video"), credential_name("pixabay")
+('pexels', 'pixabay')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### illustration.credentials.current_credentials()
 

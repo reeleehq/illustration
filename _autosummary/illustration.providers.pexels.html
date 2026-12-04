@@ -123,6 +123,13 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.providers.pexels.PexelsSource.query_param"><code class="docutils literal notranslate"><span class="pre">PexelsSource.query_param</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource"><code class="docutils literal notranslate"><span class="pre">PexelsVideoSource</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource.endpoint"><code class="docutils literal notranslate"><span class="pre">PexelsVideoSource.endpoint</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource.info"><code class="docutils literal notranslate"><span class="pre">PexelsVideoSource.info</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource.name"><code class="docutils literal notranslate"><span class="pre">PexelsVideoSource.name</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource.param_map"><code class="docutils literal notranslate"><span class="pre">PexelsVideoSource.param_map</span></code></a></li>
+</ul>
+</li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -181,6 +188,9 @@ tags and no per-result license (all content is the single Pexels License).</p>
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.pexels.PexelsSource" title="illustration.providers.pexels.PexelsSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pexels photo API.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.pexels.PexelsVideoSource" title="illustration.providers.pexels.PexelsVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsVideoSource</span></code></a>(*[, session])</p></td>
+<td><p>Pure-search adapter for the Pexels video API (<code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -243,6 +253,46 @@ Immutable empty default so subclasses never share one mutable dict.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.providers.pexels.PexelsVideoSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.providers.pexels.</span></span><span class="sig-name descname"><span class="pre">PexelsVideoSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/pexels.html#PexelsVideoSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.pexels.PexelsVideoSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#illustration.providers.pexels.PexelsSource" title="illustration.providers.pexels.PexelsSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">PexelsSource</span></code></a></p>
+<p>Pure-search adapter for the Pexels video API (<code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>).</p>
+<p>The photo source’s auth (raw <code class="docutils literal notranslate"><span class="pre">Authorization</span></code> key, the same <code class="docutils literal notranslate"><span class="pre">PEXELS_API_KEY</span></code>),
+paging and licence; its own endpoint and result. There is no duration filter on
+this endpoint (only on the popular one), so <code class="docutils literal notranslate"><span class="pre">min_duration</span></code> / <code class="docutils literal notranslate"><span class="pre">max_duration</span></code>
+are the façade’s post-filter. <code class="docutils literal notranslate"><span class="pre">has_audio</span></code> is not in the API and stays <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+The file links are signed player URLs: each rendition records no expiry, and a
+link is never an identity (the video’s <code class="docutils literal notranslate"><span class="pre">id</span></code> is).</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pexels.PexelsVideoSource.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://api.pexels.com/v1/videos/search'</span></span><a class="headerlink" href="#illustration.providers.pexels.PexelsVideoSource.endpoint" title="Link to this definition">#</a></dt>
+<dd><p>Search endpoint URL. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pexels.PexelsVideoSource.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='pexels_video',</span> <span class="pre">description='Curated</span> <span class="pre">stock</span> <span class="pre">video</span> <span class="pre">under</span> <span class="pre">the</span> <span class="pre">Pexels</span> <span class="pre">License.',</span> <span class="pre">requires_key=True,</span> <span class="pre">homepage='https://www.pexels.com/videos/',</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='Single</span> <span class="pre">Pexels</span> <span class="pre">License</span> <span class="pre">(commercial</span> <span class="pre">OK);</span> <span class="pre">credit</span> <span class="pre">the</span> <span class="pre">videographer</span> <span class="pre">+</span> <span class="pre">backlink.',</span> <span class="pre">rate_limit='200/hour,</span> <span class="pre">20,000/month',</span> <span class="pre">tags=('stock',</span> <span class="pre">'video',</span> <span class="pre">'keyed'),</span> <span class="pre">media_type='video')</span></span><a class="headerlink" href="#illustration.providers.pexels.PexelsVideoSource.info" title="Link to this definition">#</a></dt>
+<dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pexels.PexelsVideoSource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'pexels_video'</span></span><a class="headerlink" href="#illustration.providers.pexels.PexelsVideoSource.name" title="Link to this definition">#</a></dt>
+<dd><p>Registry key, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;openverse&quot;</span></code>. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pexels.PexelsVideoSource.param_map">
+<span class="sig-name descname"><span class="pre">param_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'color':</span> <span class="pre">None,</span> <span class="pre">'content_type':</span> <span class="pre">None,</span> <span class="pre">'license_type':</span> <span class="pre">None,</span> <span class="pre">'orientation':</span> <span class="pre">{'choices':</span> <span class="pre">{'landscape',</span> <span class="pre">'portrait',</span> <span class="pre">'square'},</span> <span class="pre">'name':</span> <span class="pre">'orientation'},</span> <span class="pre">'safe':</span> <span class="pre">None,</span> <span class="pre">'size':</span> <span class="pre">{'choices':</span> <span class="pre">{'large',</span> <span class="pre">'medium',</span> <span class="pre">'small'},</span> <span class="pre">'name':</span> <span class="pre">'size'}}</span></span><a class="headerlink" href="#illustration.providers.pexels.PexelsVideoSource.param_map" title="Link to this definition">#</a></dt>
+<dd><p>Canonical→native parameter spec (see <a class="reference internal" href="illustration.translation.html#module-illustration.translation" title="illustration.translation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.translation</span></code></a>).
+Immutable empty default so subclasses never share one mutable dict.</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -285,7 +335,7 @@ Immutable empty default so subclasses never share one mutable dict.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=61a342a2"></script>
+      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

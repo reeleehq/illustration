@@ -847,14 +847,14 @@ back on the network and drop the `kwargs` on the floor. Ask for it by name.
 
 The default source set for `media` (`"image"` or `"video"`).
 
-Images: config `DFLT_SOURCES` filtered to registered, falling back to every
-registered image source if none of the configured defaults are present, so the
-façade always has something to query. Video has no configured default: every
-registered video source, or `[]` when there is none.
+Config `DFLT_SOURCES` (images) or `DFLT_VIDEO_SOURCES` (video), filtered to
+registered, falling back to every registered source of that media if none of the
+configured defaults are present, so the façade always has something to query
+(`[]` when there is none).
 
 ```pycon
->>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
-True
+>>> default_sources("video")
+['wikimedia_video']
 ```
 
 * **Return type:**
@@ -1447,8 +1447,9 @@ Search for up to `n` images (or videos) matching `query` from one or more source
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
   * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
-    `"video"` with `source=None` queries every registered video source
-    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    `"video"` with `source=None` queries the default video sources
+    (`DFLT_VIDEO_SOURCES`: the keyless ones; name a keyed one, e.g.
+    `source="pexels_video"`) and returns
     [`VideoResult`](illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
     result is `[]` and a [`NoSourcesWarning`](illustration.errors.html.md#illustration.errors.NoSourcesWarning)
     says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.

@@ -9,4 +9,5 @@ illustration.providers.pexels
    .. autosummary::
    
       PexelsSource
+      PexelsVideoSource
    
