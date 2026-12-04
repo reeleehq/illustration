@@ -6,7 +6,7 @@ import pytest
 
 from illustration import NoSourcesWarning, facade, resolve
 from illustration.base import RetrievalSource, SourceInfo
-from illustration.registry import default_sources, register_source, unregister_source
+from illustration.registry import default_sources, get_source, register_source, unregister_source
 from illustration.schema import ImageResult, VideoResult
 
 
@@ -40,6 +40,10 @@ def _video(i, duration):
 def sources():
     img = _Fake("img", "image", [ImageResult(provider="img", id="1", url="u")])
     vid = _Fake("vid", "video", [_video(1, 3), _video(2, 8), _video(3, None), _video(4, 20)])
+    # the built-in video sources are set aside: these tests own the video registry
+    builtin = [get_source(n) for n in default_sources("video")]
+    for b in builtin:
+        unregister_source(b.name)
     register_source(img)
     register_source(vid)
     try:
@@ -47,6 +51,8 @@ def sources():
     finally:
         unregister_source("img")
         unregister_source("vid")
+        for b in builtin:
+            register_source(b)
 
 
 def test_default_media_is_image_and_unchanged(sources):
@@ -61,7 +67,8 @@ def test_video_search_selects_video_sources(sources):
     assert all(h.media_type == "video" for h in hits)
 
 
-def test_no_video_source_is_an_empty_result_with_a_reason():
+def test_no_video_source_is_an_empty_result_with_a_reason(sources):
+    unregister_source("vid")
     with pytest.warns(NoSourcesWarning, match="no video source"):
         assert facade.search("q", media="video", cache=False) == []
 

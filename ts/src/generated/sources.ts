@@ -261,5 +261,59 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
     },
     "per_page_param": "page_size",
     "query_param": "gsrsearch"
+  },
+  {
+    "api_user_agent": true,
+    "auth": {
+      "format": null,
+      "kind": "none",
+      "name": null
+    },
+    "console_url": null,
+    "endpoint": "https://commons.wikimedia.org/w/api.php",
+    "env_var": null,
+    "fixed_params": {
+      "action": "query",
+      "format": "json",
+      "formatversion": "2",
+      "generator": "search",
+      "gsrnamespace": "6",
+      "iiprop": "url|extmetadata|size|mime|user|mediatype",
+      "iiurlwidth": "320",
+      "origin": "*",
+      "prop": "imageinfo|videoinfo",
+      "viprop": "derivatives"
+    },
+    "info": {
+      "default_cacheable": true,
+      "description": "Free video files from Wikimedia Commons (WebM/Ogg); no key.",
+      "homepage": "https://commons.wikimedia.org",
+      "license_note": "Per-file license varies (CC/PD; some share-alike) — gate for commercial use.",
+      "media_type": "video",
+      "name": "wikimedia_video",
+      "rate_limit": "etiquette-bound (descriptive User-Agent required)",
+      "requires_key": false,
+      "tags": [
+        "open",
+        "historical",
+        "editorial",
+        "archival",
+        "no-key"
+      ]
+    },
+    "max_per_page": 50,
+    "min_per_page": 1,
+    "name": "wikimedia_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
+      "safe": null,
+      "size": null
+    },
+    "per_page_param": "page_size",
+    "query_param": "gsrsearch"
   }
 ];

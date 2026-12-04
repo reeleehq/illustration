@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from illustration.registry import list_sources
+from illustration.registry import get_source, list_sources
 from illustration.schema import RIGHTS_FIELDS
 from illustration.schema_export import export_schema
 
@@ -58,7 +58,7 @@ def test_export_is_deterministic(tmp_path):
     assert first == second
 
 
-@pytest.mark.parametrize("name", list_sources())
+@pytest.mark.parametrize("name", [n for n in list_sources() if get_source(n).info.media_type == "image"])
 def test_every_registered_source_has_a_payload_and_an_expected_fixture(name):
     """A provider without a canned payload has no parity test on the TS side."""
     assert (SCHEMA_DIR / "fixtures" / f"{name}.payload.json").exists()

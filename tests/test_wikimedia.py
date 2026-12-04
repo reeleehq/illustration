@@ -253,3 +253,96 @@ def test_an_attribution_of_only_via_commons_still_credits_the_author(raw):
 
     credit = _attribution(raw, "Alice", "CC BY-SA 4.0")
     assert credit == "Alice / CC BY-SA 4.0, via Wikimedia Commons"
+
+
+# --- Commons video (#35) -------------------------------------------------------
+
+_VIDEO_PAGE = {
+    "pageid": 777, "ns": 6, "title": "File:Harbour storm.webm", "index": 1,
+    "imageinfo": [{
+        "mime": "video/webm", "mediatype": "VIDEO", "duration": 12.5, "width": 1280, "height": 720,
+        "url": "https://upload.wikimedia.example/Harbour_storm.webm",
+        "thumburl": "https://upload.wikimedia.example/thumb/Harbour_storm.webm/320px--Harbour_storm.webm.jpg",
+        "descriptionurl": "https://commons.wikimedia.org/wiki/File:Harbour_storm.webm",
+        "extmetadata": {
+            "License": {"value": "cc-by-4.0"}, "LicenseShortName": {"value": "CC BY 4.0"},
+            "LicenseUrl": {"value": "https://creativecommons.org/licenses/by/4.0"},
+            "Artist": {"value": "<a href=\"//commons.wikimedia.org/wiki/User:Bob\">Bob</a>"},
+            "ImageDescription": {"value": "A <b>storm</b>."},
+        },
+    }],
+    "videoinfo": [{"derivatives": [
+        {"src": "https://upload.wikimedia.example/Harbour_storm.480p.vp9.webm",
+         "type": 'video/webm; codecs="vp9, opus"', "transcodekey": "480p.vp9.webm",
+         "shorttitle": "WebM 480P", "width": 854, "height": 480},
+        {"src": "https://upload.wikimedia.example/Harbour_storm.360p.webm",
+         "type": 'video/webm; codecs="vp8, vorbis"', "transcodekey": "360p.webm", "width": 640, "height": 360},
+        {"type": "video/webm"},  # no src: dropped
+        {"src": "https://upload.wikimedia.example/Harbour_storm.webm", "type": "video/webm"},  # the original
+        {"src": "https://upload.wikimedia.example/p.m3u8", "type": "application/vnd.apple.mpegurl"},  # a playlist
+    ]}],
+}
+_IMAGE_PAGE = {
+    "pageid": 5, "ns": 6, "title": "File:Still.jpg", "index": 2,
+    "imageinfo": [{"mime": "image/jpeg", "mediatype": "BITMAP", "url": "u", "width": 1, "height": 1,
+                   "descriptionurl": "d", "extmetadata": {}}],
+}
+
+
+def test_video_source_normalizes_derivatives_and_drops_non_video(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    sess = make_session({1: {"query": {"pages": [_VIDEO_PAGE, _IMAGE_PAGE]}}})
+    results = WikimediaVideoSource(session=sess).search("storm", n=10)
+    assert [r.id for r in results] == ["777"]
+    r = results[0]
+    assert r.media_type == "video" and r.provider == "wikimedia_video"
+    assert r.duration_s == 12.5 and r.width == 1280
+    assert r.url.endswith("Harbour_storm.webm") and r.poster_url.endswith(".jpg")
+    assert [(x.mime_type, x.video_codec, x.height, x.quality_label) for x in r.renditions] == [
+        ("video/webm", "vp9", 480, "WebM 480P"),
+        ("video/webm", "vp8", 360, "360p.webm"),
+    ]
+    # the licence / attribution path is the image source's
+    assert r.license == "cc-by-4.0" and r.author == "Bob"
+    assert r.attribution == "Bob / CC BY 4.0, via Wikimedia Commons"
+    assert r.description == "A storm."
+
+
+def test_video_source_asks_for_filetype_video_and_derivatives(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    sess = make_session({1: {"query": {"pages": [_VIDEO_PAGE]}}})
+    WikimediaVideoSource(session=sess).search("storm", n=1)
+    sent = sess.calls[0]["params"]
+    assert sent["gsrsearch"] == "storm filetype:video"
+    assert sent["prop"] == "imageinfo|videoinfo" and sent["viprop"] == "derivatives"
+    # a file-title lookup is not a search: no filter appended
+    sess = make_session({1: {"query": {"pages": [_VIDEO_PAGE]}}})
+    WikimediaVideoSource(session=sess).search("File:Harbour storm.webm", n=1)
+    assert "gsrsearch" not in sess.calls[0]["params"]
+
+
+def test_video_source_is_registered_and_does_not_disturb_the_image_source():
+    from illustration import default_sources, sources
+
+    assert sources["wikimedia_video"].info.media_type == "video"
+    assert "wikimedia_video" not in default_sources()
+    assert "wikimedia_video" in default_sources("video")
+    assert "viprop" not in WikimediaSource.fixed_params  # the image source is unchanged
+
+
+def test_video_category_query_searches_inside_the_category_with_paging(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    src = WikimediaVideoSource(session=make_session({1: {"query": {"pages": []}}}))
+    p = src._query_params("Category:Storms in harbours", page=2, per_page=10)
+    assert p["gsrsearch"] == 'incategory:"Storms in harbours" filetype:video'
+    assert p["gsroffset"] == 10 and "gcmtitle" not in p
+
+
+def test_audio_only_webm_is_not_a_video(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    audio = {**_VIDEO_PAGE, "imageinfo": [{**_VIDEO_PAGE["imageinfo"][0], "mediatype": "AUDIO"}]}
+    assert WikimediaVideoSource(session=make_session({1: {"query": {"pages": [audio]}}})).search("x", n=3) == []

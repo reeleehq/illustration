@@ -155,7 +155,9 @@ def export_schema(
     ``fixtures/<name>.payload.json`` gets no expected-fixture file (its
     registry record is still written), so a provider can be registered before
     its canned payload exists, but the TS parity suite will then have nothing
-    to replay for it.
+    to replay for it. A **video** source gets none either: the TS twin has no
+    video sources yet (its ``media: "video"`` throws), so its record is exported
+    and its tests live on the Python side.
     """
     out = _resolve_out_dir(out_dir)
     fixtures_dir = out / "fixtures"
@@ -169,6 +171,10 @@ def export_schema(
         _write(out / "constants.json", _constants()),
     ]
     for name in names:
+        if get_source(name).info.media_type != "image":
+            # TODO: the TS twin has no video sources yet (its `media: "video"` throws),
+            # so there is nothing for it to replay; add a fixture with the TS video port.
+            continue
         payload_path = fixtures_dir / f"{name}.payload.json"
         if not payload_path.exists():
             continue

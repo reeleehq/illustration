@@ -33,9 +33,9 @@ import re
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
-from illustration.schema import ImageResult
+from illustration.schema import ImageResult, Rendition, VideoResult
 
-__all__ = ["WikimediaSource", "thumbnail_at_width"]
+__all__ = ["WikimediaSource", "WikimediaVideoSource", "thumbnail_at_width"]
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _HREF_RE = re.compile(r'href=["\']([^"\']+)["\']', re.IGNORECASE)
@@ -265,6 +265,12 @@ class WikimediaSource(RetrievalSource):
         info = (item.get("imageinfo") or [{}])[0]
         if not str(info.get("mime", "")).startswith("image/"):
             raise ValueError("not an image file")  # dropped by _safe_normalize
+        return ImageResult(**self._media_fields(item, query=query))
+
+    def _media_fields(self, item: Mapping[str, Any], *, query: str) -> dict:
+        """The fields every Commons file carries, image or video: title, licence,
+        attribution, author, page. One extmetadata reading shared by both sources."""
+        info = (item.get("imageinfo") or [{}])[0]
         em = info.get("extmetadata") or {}
 
         def _em(key: str) -> "str | None":
@@ -276,7 +282,7 @@ class WikimediaSource(RetrievalSource):
         if title.startswith("File:"):
             title = title[len("File:") :]
         license_short = _em("LicenseShortName")
-        return ImageResult(
+        return dict(
             provider=self.name,
             id=str(item["pageid"]),  # KeyError -> the item is skipped, not id "None"
             url=info.get("url"),
@@ -303,6 +309,98 @@ class WikimediaSource(RetrievalSource):
             query=query,
             raw=dict(item),
         )
+
+
+class WikimediaVideoSource(WikimediaSource):
+    """Wikimedia Commons **video** (``wikimedia_video``): the image source's search
+    restricted to ``filetype:video``, asking for ``videoinfo`` derivatives.
+
+    Shares the image source's paging, query shapes (``Category:``, ``File:``) and
+    metadata reading; only the filter, the extra ``prop`` and the result differ.
+    Commons serves WebM/Ogg only (no H.264), so each rendition records its
+    ``mime_type`` and codecs and a consumer is expected to transcode. ``url`` is the
+    original upload (the best quality); ``renditions`` lists the derivatives.
+    """
+
+    name = "wikimedia_video"
+    fixed_params = {
+        **WikimediaSource.fixed_params,
+        "prop": "imageinfo|videoinfo",
+        "iiprop": "url|extmetadata|size|mime|user|mediatype",  # `size` carries duration
+        "viprop": "derivatives",
+    }
+    info = SourceInfo(
+        name="wikimedia_video",
+        description="Free video files from Wikimedia Commons (WebM/Ogg); no key.",
+        requires_key=False,
+        homepage="https://commons.wikimedia.org",
+        default_cacheable=True,
+        license_note="Per-file license varies (CC/PD; some share-alike) — gate for commercial use.",
+        rate_limit="etiquette-bound (descriptive User-Agent required)",
+        tags=("open", "historical", "editorial", "archival", "no-key"),
+        media_type="video",
+    )
+
+    def _query_params(self, query: str, *, page: int, per_page: int) -> dict:
+        if _is_category(query):
+            # The category-members generator cannot filter by file type, and a page
+            # of mostly images would be dropped whole with no way to page on. Search
+            # inside the category instead: same members, filtered, with offset paging.
+            title = _category_title(query)
+            search = f'incategory:"{title.removeprefix("Category:")}" {_VIDEO_FILTER}'
+            return {
+                self.query_param: search,
+                **self._page_params(page=page, per_page=per_page),
+            }
+        params = super()._query_params(query, page=page, per_page=per_page)
+        if "gsrsearch" in params:  # a text search (not a File: lookup)
+            params["gsrsearch"] = f"{params['gsrsearch']} {_VIDEO_FILTER}"
+        return params
+
+    def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
+        info = (item.get("imageinfo") or [{}])[0]
+        mediatype = str(info.get("mediatype") or "").upper()
+        if mediatype:  # Commons' own classification wins (an audio-only .webm is AUDIO)
+            is_video = mediatype == "VIDEO"
+        else:
+            is_video = str(info.get("mime", "")).startswith("video/")
+        if not is_video:
+            raise ValueError("not a video file")  # dropped by _safe_normalize
+        derivatives = ((item.get("videoinfo") or [{}])[0]).get("derivatives") or []
+        duration = info.get("duration")
+        return VideoResult(
+            **self._media_fields(item, query=query),
+            duration_s=float(duration) if duration is not None else None,
+            poster_url=info.get("thumburl"),
+            renditions=[
+                _rendition(d)
+                for d in derivatives
+                # playable video only (not a playlist), and not the original again
+                if d.get("src")
+                and d["src"] != info.get("url")
+                and str(d.get("type") or "").startswith("video/")
+            ],
+        )
+
+
+_VIDEO_FILTER = "filetype:video"
+_CODECS_RE = re.compile(r'codecs="?([^"]*)"?', re.I)
+
+
+def _rendition(derivative: Mapping[str, Any]) -> Rendition:
+    """One ``videoinfo`` derivative as a :class:`Rendition`: ``type`` is
+    ``video/webm; codecs="vp9, opus"``, split into the mime type and the video codec."""
+    mime, _, params = str(derivative.get("type") or "").partition(";")
+    codecs = _CODECS_RE.search(params)
+    video_codec = codecs.group(1).split(",")[0].strip() if codecs else None
+    return Rendition(
+        url=derivative["src"],
+        mime_type=mime.strip() or None,
+        video_codec=video_codec or None,
+        width=derivative.get("width"),
+        height=derivative.get("height"),
+        quality_label=derivative.get("shorttitle") or derivative.get("transcodekey"),
+    )
 
 
 def _attribution(
