@@ -138,7 +138,9 @@ class PexelsVideoSource(PexelsSource):
     def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
         files = [f for f in item.get("video_files") or [] if f.get("link")]
         renditions = [
-            _rendition(f) for f in files if str(f.get("file_type", "")).startswith("video/")
+            _rendition(f)
+            for f in files
+            if str(f.get("file_type", "")).startswith("video/")
         ]
         # the best progressive file: the widest (the 4K one when there is one: large);
         # a clip with none falls back to its page
@@ -152,16 +154,22 @@ class PexelsVideoSource(PexelsSource):
             thumbnail_url=item.get("image"),
             width=item.get("width"),
             height=item.get("height"),
-            duration_s=float(item["duration"]) if item.get("duration") is not None else None,
+            duration_s=float(item["duration"])
+            if item.get("duration") is not None
+            else None,
             fps=best.fps if best else None,
             renditions=renditions,
             poster_url=item.get("image"),
             preview_frames=[
-                p["picture"] for p in item.get("video_pictures") or [] if p.get("picture")
+                p["picture"]
+                for p in item.get("video_pictures") or []
+                if p.get("picture")
             ],
             license=_PEXELS_LICENSE,
             license_url=_PEXELS_LICENSE_URL,
-            attribution=f"Video by {author} on Pexels" if author else "Video from Pexels",
+            attribution=f"Video by {author} on Pexels"
+            if author
+            else "Video from Pexels",
             source_page_url=item.get("url"),
             author=author,
             author_url=user.get("url") or None,
