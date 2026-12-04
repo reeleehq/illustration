@@ -22,6 +22,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import Any, Iterable, Mapping
+from urllib.parse import urlsplit
 
 from illustration.config import HTTP_TIMEOUT, MAX_PAGES, user_agent
 from illustration.credentials import check_requirements, resolve_api_key
@@ -269,8 +270,17 @@ class RetrievalSource(ABC):
         except Exception:  # one bad item must not sink the whole search
             return None
 
-    def _get(self, params: Mapping[str, Any], *, api_key: "str | None" = None) -> dict:
-        """Perform the HTTP GET and return decoded JSON, translating errors."""
+    def _get(
+        self,
+        params: Mapping[str, Any],
+        *,
+        api_key: "str | None" = None,
+        url: "str | None" = None,
+    ) -> dict:
+        """Perform the HTTP GET and return decoded JSON, translating errors.
+
+        ``url`` overrides :attr:`endpoint` (for a lookup on another endpoint of the
+        same API, e.g. a :meth:`resolve` call)."""
         import requests  # lazy: keep `import illustration` light
 
         session = self._session or requests
@@ -282,15 +292,23 @@ class RetrievalSource(ABC):
         # exact titles — without every caller having to rebuild the base set.
         merged = {**dict(params), **self._auth_params(api_key)}
         request_params = {k: v for k, v in merged.items() if v is not None}
+        if url and urlsplit(url).netloc != urlsplit(self.endpoint).netloc:
+            # the key rides on the request: it goes only to this API's own host
+            raise ProviderError(self.name, f"refusing a request to another host: {url}")
         try:
             resp = session.get(
-                self.endpoint,
+                url or self.endpoint,
                 params=request_params,
                 headers=headers,
                 timeout=HTTP_TIMEOUT,
             )
         except Exception as e:  # network/transport failure
-            raise ProviderError(self.name, f"request failed: {e}") from e
+            # a transport error quotes the URL, and a key sent as a query param is in it
+            message = str(e)
+            for secret in (api_key, *self._auth_params(api_key).values()):
+                if secret:
+                    message = message.replace(str(secret), "***")
+            raise ProviderError(self.name, f"request failed: {message}") from e
         status = getattr(resp, "status_code", None)
         if status == 429:
             raise RateLimitError(self.name, "rate limit exceeded", status=429)

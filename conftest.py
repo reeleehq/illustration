@@ -256,6 +256,12 @@ def pexels_video_payload():
 
 
 @pytest.fixture
+def europeana_video_payload():
+    """A canned Europeana search response: a CC BY-SA film, an in-copyright one, one with no playable media (from ``schema/fixtures/europeana_video.payload.json``; hand-authored to the documented shape)."""
+    return canned_payload("europeana_video")
+
+
+@pytest.fixture
 def pixabay_payload():
     """A canned 1-result Pixabay response (from ``schema/fixtures/pixabay.payload.json``)."""
     return canned_payload("pixabay")

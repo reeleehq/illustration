@@ -259,3 +259,147 @@ def test_every_alias_key_is_reachable():
         "alias key(s) never fire — {key: (intended, actual)}: "
         f"{unreachable}. Check the transform's step order in normalize_license."
     )
+
+
+# --- licence URIs (illustration#36) -------------------------------------------
+
+_CC = "http://creativecommons.org"
+_RS = "http://rightsstatements.org/vocab"
+
+#: URI -> the canonical code it must fold to (every spelling a deed or a record uses)
+_URI_CODES = {
+    f"{_CC}/licenses/by/4.0/": "by",
+    f"{_CC}/licenses/by/3.0/de/": "by",  # a jurisdiction port
+    f"https://www.creativecommons.org/licenses/by-sa/4.0/deed.en": "by-sa",
+    f"{_CC}/licenses/by-nc/4.0": "by-nc",  # no trailing slash
+    f"{_CC}/licenses/by-nd/2.5/": "by-nd",
+    f"{_CC}/licenses/by-nc-sa/4.0/": "by-nc-sa",
+    f"{_CC}/licenses/by-nc-nd/4.0/": "by-nc-nd",
+    f"{_CC}/licenses/BY-SA/4.0/": "by-sa",
+    f"{_CC}/publicdomain/zero/1.0/": "cc0",
+    f"{_CC}/publicdomain/zero/1.0/deed.nl": "cc0",
+    f"{_CC}/publicdomain/mark/1.0/": "pdm",
+}
+
+#: rightsstatements.org ids: none may fold onto an open code
+_RIGHTS_STATEMENTS = ["InC", "InC-EDU", "InC-NC", "InC-RUU", "InC-OW-EU", "NoC-CR",
+                      "NoC-NC", "NoC-OKLR", "NoC-US", "CNE", "UND", "NKC"]  # fmt: skip
+
+
+@pytest.mark.parametrize("uri, code", _URI_CODES.items())
+def test_licence_uris_fold_onto_the_canonical_code(uri, code):
+    assert normalize_license(uri) == code
+
+
+@pytest.mark.parametrize("uri, code", _URI_CODES.items())
+def test_licence_uris_agree_with_the_providers_own_spelling(uri, code):
+    # the same licence reached by URI and by Commons' spelling is one code to the gate
+    from illustration.licensing import license_from_url
+
+    assert normalize_license(license_from_url(uri)) == code
+
+
+@pytest.mark.parametrize("name", _RIGHTS_STATEMENTS)
+@pytest.mark.parametrize("scheme", ["http", "https"])
+def test_no_rights_statement_ever_passes_the_default_allowlist(name, scheme):
+    uri = f"{scheme}://rightsstatements.org/vocab/{name}/1.0/"
+    code = normalize_license(uri)
+    assert code == f"rs-{name.lower()}"
+    assert code not in DFLT_LICENSE_ALLOWLIST
+    hit = ImageResult(provider="p", id="1", url="u", license=uri, license_url=uri)
+    assert license_allowlist([hit], allow=DFLT_LICENSE_ALLOWLIST) == []
+    # not even when the caller's allowlist names a spelling of an open code
+    assert license_allowlist([hit], allow={"cc0", "pdm", "by", "by-sa"}) == []
+
+
+def test_uri_restrictions_survive_and_fail_the_default_gate():
+    for uri, code in _URI_CODES.items():
+        hit = ImageResult(provider="p", id="1", url="u", license=uri)
+        passes = bool(license_allowlist([hit]))
+        assert passes == (code in DFLT_LICENSE_ALLOWLIST), uri
+    for restricted in ("by-nc", "by-nd", "by-nc-sa", "by-nc-nd"):
+        assert any(c == restricted for c in _URI_CODES.values())  # the table covers each
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [
+        f"{_CC}/licenses/by-xx/4.0/",  # an element that is not a licence element
+        f"{_CC}/licenses/sa/4.0/",  # not by-family
+        f"{_CC}/licenses/by-nc-by/4.0/x/y",
+        f"{_CC}/publicdomain/other/1.0/",
+        "https://example.org/licenses/by/4.0/",  # not the CC host
+        f"{_CC}/licenses/by/",  # no version
+        "http://rightsstatements.org/",
+    ],
+)
+def test_unrecognised_uris_are_not_folded_and_fail_the_gate(uri):
+    from illustration.licensing import license_from_url
+
+    assert license_from_url(uri) is None
+    assert normalize_license(uri) not in DFLT_LICENSE_ALLOWLIST
+    assert license_allowlist([ImageResult(provider="p", id="1", url="u", license=uri)]) == []
+
+
+def test_uri_display_names():
+    assert display_license(f"{_CC}/licenses/by-sa/4.0/") == "CC BY-SA 4.0"
+    assert display_license(f"{_CC}/licenses/by-nc-nd/3.0/") == "CC BY-NC-ND 3.0"
+    assert display_license(f"{_CC}/publicdomain/zero/1.0/") == "CC0 1.0"
+    assert display_license(f"{_CC}/publicdomain/mark/1.0/") == "Public Domain Mark 1.0"
+    assert display_license(f"{_RS}/InC/1.0/") == "In Copyright"
+    assert display_license(f"{_RS}/NoC-NC/1.0/") == "No Copyright - Non-Commercial Use Only"
+    assert display_license(f"{_RS}/CNE/1.0/") == "Copyright Not Evaluated"
+
+
+def test_every_rights_statement_label_is_reachable():
+    # a label that no URI reaches would record nothing (same drift guard as the aliases)
+    from illustration.licensing import _RIGHTS_STATEMENT_LABELS
+
+    reached = {display_license(f"{_RS}/{n}/1.0/") for n in _RIGHTS_STATEMENTS}
+    assert reached == set(_RIGHTS_STATEMENT_LABELS.values())
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [  # restrictions hidden after the version (review of #36): none may fold to an open code
+        f"{_CC}/licenses/by/4.0/nc/",
+        f"{_CC}/licenses/by/4.0/nc-nd/",
+        f"{_CC}/licenses/by/4.0/deed.nc-nd",
+        f"{_CC}/licenses/by-sa/4.0/nd/deed.en",
+        f"{_CC}/publicdomain/zero/1.0/nc/",
+        f"{_CC}/licenses/by/4.0/-nc",
+        f"{_CC}/licenses/by/4.0/by-nc/",
+        f"{_CC}/licenses/by/4.0/\nnc",
+        f"{_CC}/licenses/by/4.0/ nc",
+        "http://creativecommons.org.evil.example/licenses/by/4.0/",
+        "http://user@creativecommons.org/licenses/by/4.0/",
+        f"{_CC}/licenses/by/4.0/?x=1",
+        f"{_CC}/licenses/by/4.0/#nc",
+        f"{_CC}/licenses/by/%6Ec/4.0/",
+        "http://creativecommonſ.org/licenses/by/4.0/",  # long s
+        f"{_CC}/publicdomain/mar\u212a/1.0/",  # Kelvin sign
+        f"{_CC}/licenses/by/４.0/",  # full-width digit
+    ],
+)
+def test_restrictions_after_the_version_and_lookalikes_never_fold_open(uri):
+    from illustration.licensing import license_from_url
+
+    assert license_from_url(uri) is None
+    assert normalize_license(uri) not in DFLT_LICENSE_ALLOWLIST
+    assert normalize_license(uri) not in {"by", "by-sa", "cc0", "pdm"}
+    assert license_allowlist([ImageResult(provider="p", id="1", url="u", license=uri)]) == []
+    assert display_license(uri) not in {"CC BY", "CC BY 4.0", "CC0 1.0", "CC BY-SA 4.0"}
+
+
+@pytest.mark.parametrize(
+    "uri, code",
+    [
+        (f"{_CC}/licenses/by/4.0/legalcode", "by"),
+        (f"{_CC}/licenses/by-sa/3.0/de/legalcode", "by-sa"),
+        (f"{_CC}/licenses/by-nc/3.0/de/", "by-nc"),
+        (f"{_CC}/licenses/by/2.0/en-gb/", "by"),
+        (f"{_CC}/licenses/by-sa/4.0/deed.zh-hans", "by-sa"),
+    ],
+)
+def test_real_ports_legalcode_and_deed_pages_still_fold(uri, code):
+    assert normalize_license(uri) == code

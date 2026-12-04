@@ -2,6 +2,56 @@
   {
     "api_user_agent": false,
     "auth": {
+      "format": "{key}",
+      "kind": "query",
+      "name": "wskey"
+    },
+    "console_url": "https://pro.europeana.eu/page/get-api",
+    "endpoint": "https://api.europeana.eu/record/v2/search.json",
+    "env_var": "EUROPEANA_API_KEY",
+    "fixed_params": {
+      "media": "true",
+      "profile": "standard",
+      "qf": [
+        "TYPE:VIDEO"
+      ],
+      "reusability": "open"
+    },
+    "info": {
+      "default_cacheable": false,
+      "description": "European archival and cultural video; per-record CC or rights-statement URIs.",
+      "homepage": "https://www.europeana.eu",
+      "license_note": "Per-record rights URI (CC / rightsstatements.org): gate with license_allow.",
+      "media_type": "video",
+      "name": "europeana_video",
+      "rate_limit": "no throttling, but pauses between calls are requested",
+      "requires_key": true,
+      "tags": [
+        "archival",
+        "heritage",
+        "editorial",
+        "keyed",
+        "rights-uris"
+      ]
+    },
+    "max_per_page": 100,
+    "min_per_page": 1,
+    "name": "europeana_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
+      "safe": null,
+      "size": null
+    },
+    "per_page_param": "page_size",
+    "query_param": "query"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
       "format": null,
       "kind": "none",
       "name": null

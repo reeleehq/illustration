@@ -135,10 +135,12 @@ export const CONSTANTS = {
     }
   ],
   "provider_console_urls": {
+    "europeana_video": "https://pro.europeana.eu/page/get-api",
     "pexels": "https://www.pexels.com/api/new/",
     "pixabay": "https://pixabay.com/api/docs/"
   },
   "provider_env_vars": {
+    "europeana_video": "EUROPEANA_API_KEY",
     "pexels": "PEXELS_API_KEY",
     "pixabay": "PIXABAY_API_KEY"
   },
