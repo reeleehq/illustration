@@ -31,6 +31,8 @@ from illustration.errors import MissingCredentialError
 __all__ = [
     "PROVIDER_ENV_VARS",
     "PROVIDER_CONSOLE_URLS",
+    "PROVIDER_CREDENTIAL_ALIAS",
+    "credential_name",
     "resolve_api_key",
     "check_requirements",
     "requires_credentials",
@@ -50,6 +52,22 @@ PROVIDER_CONSOLE_URLS: dict[str, str] = {
     "pexels": "https://www.pexels.com/api/new/",
     "pixabay": "https://pixabay.com/api/docs/",
 }
+
+#: A source that shares another source's credential (one account, one key): its
+#: name -> the name its key is bound, stored and looked up under. The one place
+#: that says so: key resolution, the missing-key error and the schema export all
+#: read it through :func:`credential_name`.
+PROVIDER_CREDENTIAL_ALIAS: dict[str, str] = {"pexels_video": "pexels"}
+
+
+def credential_name(provider: str) -> str:
+    """The name ``provider``'s API key lives under (itself, unless it shares one).
+
+    >>> credential_name("pexels_video"), credential_name("pixabay")
+    ('pexels', 'pixabay')
+    """
+    return PROVIDER_CREDENTIAL_ALIAS.get(provider, provider)
+
 
 # Per-request key bindings (BYO keys), e.g. {"pexels": "..."}; never mutated in
 # place — `using_credentials` swaps the whole mapping and resets on exit.
@@ -94,6 +112,7 @@ def resolve_api_key(provider: str, *, api_key: "str | None" = None) -> "str | No
     """
     if api_key:
         return api_key
+    provider = credential_name(provider)
     bound = current_credentials().get(provider)
     if bound:
         return bound
@@ -118,6 +137,7 @@ def check_requirements(provider: str, *, api_key: "str | None" = None) -> "str |
     key = resolve_api_key(provider, api_key=api_key)
     if key:
         return key
+    provider = credential_name(provider)
     if provider not in PROVIDER_ENV_VARS:
         return None  # keyless provider (e.g. openverse)
     raise MissingCredentialError(

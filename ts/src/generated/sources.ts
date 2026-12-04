@@ -139,6 +139,63 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
     "api_user_agent": false,
     "auth": {
       "format": "{key}",
+      "kind": "header",
+      "name": "Authorization"
+    },
+    "console_url": "https://www.pexels.com/api/new/",
+    "endpoint": "https://api.pexels.com/v1/videos/search",
+    "env_var": "PEXELS_API_KEY",
+    "fixed_params": {},
+    "info": {
+      "default_cacheable": true,
+      "description": "Curated stock video under the Pexels License.",
+      "homepage": "https://www.pexels.com/videos/",
+      "license_note": "Single Pexels License (commercial OK); credit the videographer + backlink.",
+      "media_type": "video",
+      "name": "pexels_video",
+      "rate_limit": "200/hour, 20,000/month",
+      "requires_key": true,
+      "tags": [
+        "stock",
+        "video",
+        "keyed"
+      ]
+    },
+    "max_per_page": 80,
+    "min_per_page": 1,
+    "name": "pexels_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": {
+        "choices": [
+          "landscape",
+          "portrait",
+          "square"
+        ],
+        "coerce": false,
+        "name": "orientation"
+      },
+      "safe": null,
+      "size": {
+        "choices": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "coerce": false,
+        "name": "size"
+      }
+    },
+    "per_page_param": "per_page",
+    "query_param": "query"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
+      "format": "{key}",
       "kind": "query",
       "name": "key"
     },

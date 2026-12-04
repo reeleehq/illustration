@@ -17,7 +17,7 @@ from __future__ import annotations
 from typing import Iterator, Mapping
 
 from illustration.base import RetrievalSource
-from illustration.config import DFLT_SOURCES
+from illustration.config import DFLT_SOURCES, DFLT_VIDEO_SOURCES
 from illustration.errors import UnknownSourceError
 from illustration.schema import MEDIA_TYPES
 
@@ -69,20 +69,19 @@ def list_sources() -> list[str]:
 def default_sources(media: str = "image") -> list[str]:
     """The default source set for ``media`` (``"image"`` or ``"video"``).
 
-    Images: config ``DFLT_SOURCES`` filtered to registered, falling back to every
-    registered image source if none of the configured defaults are present, so the
-    façade always has something to query. Video has no configured default: every
-    registered video source, or ``[]`` when there is none.
+    Config ``DFLT_SOURCES`` (images) or ``DFLT_VIDEO_SOURCES`` (video), filtered to
+    registered, falling back to every registered source of that media if none of the
+    configured defaults are present, so the façade always has something to query
+    (``[]`` when there is none).
 
-    >>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
-    True
+    >>> default_sources("video")
+    ['wikimedia_video']
     """
     if media not in MEDIA_TYPES:
         raise ValueError(f"media must be one of {MEDIA_TYPES}, got {media!r}")
     of_media = [n for n in list_sources() if _SOURCES[n].info.media_type == media]
-    if media != "image":
-        return of_media
-    defaults = [name for name in DFLT_SOURCES if name in of_media]
+    configured = DFLT_SOURCES if media == "image" else DFLT_VIDEO_SOURCES
+    defaults = [name for name in configured if name in of_media]
     return defaults or of_media
 
 
