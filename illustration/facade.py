@@ -167,7 +167,9 @@ def search(
         if b is not None and not (
             isinstance(b, (int, float)) and math.isfinite(b) and b >= 0
         ):
-            raise ValueError(f"{label} must be a finite number of seconds >= 0, got {b!r}")
+            raise ValueError(
+                f"{label} must be a finite number of seconds >= 0, got {b!r}"
+            )
     if media != "video" and any(b is not None for b in bounds):
         raise ValueError("min_duration/max_duration need media='video'")
     if None not in bounds and min_duration > max_duration:
