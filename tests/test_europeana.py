@@ -104,3 +104,52 @@ def test_registered_and_not_a_default(monkeypatch):
 
     assert sources["europeana_video"].info.media_type == "video"
     assert "europeana_video" not in default_sources("video")  # keyed: asked for by name
+
+
+def test_two_different_rights_on_one_record_are_unknown_not_the_first(make_session):
+    item = {"id": "/1/a", "rights": ["http://creativecommons.org/licenses/by/4.0/", "http://rightsstatements.org/vocab/InC/1.0/"],
+            "edmIsShownBy": ["https://m.example/a.mp4"]}  # fmt: skip
+    (hit,) = EuropeanaVideoSource(session=make_session({1: {"items": [item]}})).search("x", n=1, api_key="K")
+    assert hit.license is None and hit.license_url is None and hit.cacheable is False
+    same = {**item, "rights": ["http://creativecommons.org/licenses/by/4.0/"] * 2}
+    (hit,) = EuropeanaVideoSource(session=make_session({1: {"items": [same]}})).search("x", n=1, api_key="K")
+    assert hit.license == "cc-by-4.0"
+
+
+def test_resolve_uses_only_the_matching_resource_and_honours_resource_rights(make_session, europeana_video_payload, monkeypatch):
+    (cc, _), _ = _search(make_session, europeana_video_payload)
+    record = {"object": {"aggregations": [{"webResources": [
+        {"about": "https://other.example/x.mp4", "ebucoreHasMimeType": "video/mp4", "ebucoreDuration": "1000"},
+        {"about": cc.url, "ebucoreHasMimeType": "video/mp4", "ebucoreDuration": "5000"},
+        {"about": "https://other.example/nc.mp4", "ebucoreHasMimeType": "video/mp4",
+         "webResourceEdmRights": "http://creativecommons.org/licenses/by-nc/4.0/"},
+    ]}]}}  # fmt: skip
+    monkeypatch.setenv("EUROPEANA_API_KEY", "K")
+    out = EuropeanaVideoSource(session=make_session(response=record)).resolve(cc)
+    assert out.duration_s == 5.0  # the hit's own file, not the first one listed
+    assert [r.url for r in out.renditions] == ["https://other.example/x.mp4", cc.url]  # the NC file is not offered
+
+
+def test_resolve_does_not_send_the_key_for_a_foreign_or_odd_id(make_session, europeana_video_payload, monkeypatch):
+    (cc, _), _ = _search(make_session, europeana_video_payload)
+    sess = make_session(response=_RECORD)
+    monkeypatch.setenv("EUROPEANA_API_KEY", "K")
+    src = EuropeanaVideoSource(session=sess)
+    for bad in (cc.model_copy(update={"provider": "pexels_video"}),
+                cc.model_copy(update={"id": "/../../evil?x=1"})):  # fmt: skip
+        assert src.resolve(bad) is bad
+    assert sess.calls == []
+    with pytest.raises(Exception, match="another host"):
+        src._get({}, api_key="K", url="https://evil.example/x.json")
+
+
+def test_a_transport_error_does_not_leak_the_key(monkeypatch):
+    from illustration.errors import ProviderError
+
+    class Boom:
+        def get(self, url, params=None, headers=None, timeout=None):
+            raise RuntimeError(f"cannot connect to {url}?wskey={params['wskey']}")
+
+    with pytest.raises(ProviderError) as exc:
+        EuropeanaVideoSource(session=Boom()).search("x", n=1, api_key="SECRETKEY")
+    assert "SECRETKEY" not in str(exc.value) and "***" in str(exc.value)

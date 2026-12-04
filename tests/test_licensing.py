@@ -357,3 +357,49 @@ def test_every_rights_statement_label_is_reachable():
 
     reached = {display_license(f"{_RS}/{n}/1.0/") for n in _RIGHTS_STATEMENTS}
     assert reached == set(_RIGHTS_STATEMENT_LABELS.values())
+
+
+@pytest.mark.parametrize(
+    "uri",
+    [  # restrictions hidden after the version (review of #36): none may fold to an open code
+        f"{_CC}/licenses/by/4.0/nc/",
+        f"{_CC}/licenses/by/4.0/nc-nd/",
+        f"{_CC}/licenses/by/4.0/deed.nc-nd",
+        f"{_CC}/licenses/by-sa/4.0/nd/deed.en",
+        f"{_CC}/publicdomain/zero/1.0/nc/",
+        f"{_CC}/licenses/by/4.0/-nc",
+        f"{_CC}/licenses/by/4.0/by-nc/",
+        f"{_CC}/licenses/by/4.0/\nnc",
+        f"{_CC}/licenses/by/4.0/ nc",
+        "http://creativecommons.org.evil.example/licenses/by/4.0/",
+        "http://user@creativecommons.org/licenses/by/4.0/",
+        f"{_CC}/licenses/by/4.0/?x=1",
+        f"{_CC}/licenses/by/4.0/#nc",
+        f"{_CC}/licenses/by/%6Ec/4.0/",
+        "http://creativecommonſ.org/licenses/by/4.0/",  # long s
+        f"{_CC}/publicdomain/mar\u212a/1.0/",  # Kelvin sign
+        f"{_CC}/licenses/by/４.0/",  # full-width digit
+    ],
+)
+def test_restrictions_after_the_version_and_lookalikes_never_fold_open(uri):
+    from illustration.licensing import license_from_url
+
+    assert license_from_url(uri) is None
+    assert normalize_license(uri) not in DFLT_LICENSE_ALLOWLIST
+    assert normalize_license(uri) not in {"by", "by-sa", "cc0", "pdm"}
+    assert license_allowlist([ImageResult(provider="p", id="1", url="u", license=uri)]) == []
+    assert display_license(uri) not in {"CC BY", "CC BY 4.0", "CC0 1.0", "CC BY-SA 4.0"}
+
+
+@pytest.mark.parametrize(
+    "uri, code",
+    [
+        (f"{_CC}/licenses/by/4.0/legalcode", "by"),
+        (f"{_CC}/licenses/by-sa/3.0/de/legalcode", "by-sa"),
+        (f"{_CC}/licenses/by-nc/3.0/de/", "by-nc"),
+        (f"{_CC}/licenses/by/2.0/en-gb/", "by"),
+        (f"{_CC}/licenses/by-sa/4.0/deed.zh-hans", "by-sa"),
+    ],
+)
+def test_real_ports_legalcode_and_deed_pages_still_fold(uri, code):
+    assert normalize_license(uri) == code

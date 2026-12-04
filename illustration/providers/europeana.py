@@ -17,6 +17,7 @@ fetches it for the items a caller shortlists (and the façade's ``min_duration``
 
 from __future__ import annotations
 
+import re
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
@@ -28,6 +29,8 @@ __all__ = ["EuropeanaVideoSource"]
 
 #: A record's JSON, by its Europeana id (``/<dataset>/<local id>``).
 _RECORD_ENDPOINT = "https://api.europeana.eu/record/v2{id}.json"
+#: ``/<dataset>/<local id>``: what may be put in the record URL (never a path of its own).
+_RECORD_ID_RE = re.compile(r"^/[\w-]+/[\w.-]+$")
 #: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
 _CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 
@@ -75,7 +78,10 @@ class EuropeanaVideoSource(RetrievalSource):
         return response.get("items") or []
 
     def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
-        rights = _first(item.get("rights"))
+        rights_values = {r for r in item.get("rights") or [] if r}
+        # Two different rights on one record: which one governs is not ours to pick,
+        # so the licence is unknown (it fails the gate) rather than the first listed.
+        rights = next(iter(rights_values)) if len(rights_values) == 1 else None
         license_ = license_from_url(rights)
         creator = _first(item.get("dcCreator"))
         provider = _first(item.get("dataProvider"))
@@ -111,6 +117,8 @@ class EuropeanaVideoSource(RetrievalSource):
         """
         if not isinstance(result, VideoResult):
             return result
+        if result.provider != self.name or not _RECORD_ID_RE.match(result.id):
+            return result  # not one of ours: its id is not sent, nor is our key
         key = check_requirements(self.name)
         record = self._get({}, api_key=key, url=_RECORD_ENDPOINT.format(id=result.id))
         resources = [
@@ -118,18 +126,33 @@ class EuropeanaVideoSource(RetrievalSource):
             for agg in (record.get("object") or {}).get("aggregations") or []
             for w in agg.get("webResources") or []
         ]
-        video = [w for w in resources if str(w.get("ebucoreHasMimeType", "")).startswith("video/")]
+        video = [
+            w
+            for w in resources
+            if str(w.get("ebucoreHasMimeType", "")).startswith("video/")
+            and _same_rights(w, result)
+        ]
         shown = next((w for w in video if w.get("about") == result.url), None)
-        shown = shown or next(iter(video), None)
         update: dict[str, Any] = {
             "renditions": [_rendition(w) for w in video if w.get("about")]
         }
-        if shown:
+        if shown:  # only the resource the hit plays: another file's length is not its
             update["duration_s"] = _duration_s(shown.get("ebucoreDuration"))
             update["width"] = _int(shown.get("ebucoreWidth")) or result.width
             update["height"] = _int(shown.get("ebucoreHeight")) or result.height
             update["fps"] = _float(shown.get("ebucoreFrameRate"))
         return result.model_copy(update=update)
+
+
+def _same_rights(web_resource: Mapping[str, Any], result: MediaResult) -> bool:
+    """A web resource may carry its own rights (``webResourceEdmRights``), which
+    override the record's: one that says something else is not offered under the hit's."""
+    own = _first(web_resource.get("webResourceEdmRights"))
+    if not own:
+        return True
+    return normalize_license(license_from_url(own) or own) == normalize_license(
+        result.license_url and (license_from_url(result.license_url) or result.license_url)
+    )
 
 
 def _attribution(

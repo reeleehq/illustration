@@ -94,16 +94,24 @@ _SEPARATORS_RE = re.compile(r"[\s_]+")
 # which no alias, prefix strip or allowlist entry reaches: **none of them can pass the
 # default allowlist**.
 
+# After the version a CC URL may carry only a jurisdiction port (``/de``, ``/nl``,
+# ``/en-gb``), ``/legalcode`` and a ``deed`` page (``deed.en``): NEVER another token. A
+# loose slot there once read ``by/4.0/nc/`` as plain ``by``, dropping a restriction. The
+# port may not itself be a licence element (``nc``, ``nd``, ``sa``) or ``by``. ASCII
+# only: a look-alike letter (a long s, a Kelvin sign, full-width digits) is not a match.
+_CC_NOT_ELEMENT = r"(?!(?:nc|nd|sa|by)\b)"
+_CC_PORT = rf"{_CC_NOT_ELEMENT}[a-z]{{2}}(?:-[a-z]{{2}})?"
+_CC_DEED = rf"deed(?:\.{_CC_NOT_ELEMENT}[a-z]{{2,3}}(?:[-_][a-z]{{2,4}})?)?"
 _CC_URL_RE = re.compile(
     r"^https?://(?:www\.)?creativecommons\.org/(?P<kind>licenses|publicdomain)/"
-    r"(?P<what>[a-z0-9-]+)/(?P<version>\d+(?:\.\d+)*)(?:/[a-z-]+)?/?"
-    r"(?:deed(?:\.[a-z-]+)?)?/?$",
-    re.I,
+    r"(?P<what>[a-z0-9-]+)/(?P<version>[0-9]+(?:\.[0-9]+)*)"
+    rf"(?:/{_CC_PORT})?(?:/legalcode)?/?(?:{_CC_DEED})?/?$",
+    re.I | re.A,
 )
 _RS_URL_RE = re.compile(
     r"^https?://(?:www\.)?rightsstatements\.org/(?:vocab|page)/"
-    r"(?P<id>[a-z-]+)/(?P<version>\d+(?:\.\d+)*)/?$",
-    re.I,
+    r"(?P<id>[a-z-]+)/(?P<version>[0-9]+(?:\.[0-9]+)*)/?$",
+    re.I | re.A,
 )
 _CC_ELEMENTS_RE = re.compile(r"^by(?:-(?:nc|nd|sa))*$")
 _PUBLICDOMAIN_KINDS = {"mark": "pdm", "zero": "cc0"}
