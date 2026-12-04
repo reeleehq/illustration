@@ -250,6 +250,12 @@ def pexels_payload():
 
 
 @pytest.fixture
+def pexels_video_payload():
+    """A canned Pexels Videos response: one clip with sd/hd/hls files, one bare clip (from ``schema/fixtures/pexels_video.payload.json``; hand-authored to the documented shape)."""
+    return canned_payload("pexels_video")
+
+
+@pytest.fixture
 def pixabay_payload():
     """A canned 1-result Pixabay response (from ``schema/fixtures/pixabay.payload.json``)."""
     return canned_payload("pixabay")

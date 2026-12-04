@@ -42,12 +42,14 @@ __all__ = [
 #: Appendable: add a row when a new keyed provider is registered.
 PROVIDER_ENV_VARS: dict[str, str] = {
     "pexels": "PEXELS_API_KEY",
+    "pexels_video": "PEXELS_API_KEY",  # the same key as the photo API
     "pixabay": "PIXABAY_API_KEY",
 }
 
 #: Provider name -> where a user obtains a key (shown in the missing-key error).
 PROVIDER_CONSOLE_URLS: dict[str, str] = {
     "pexels": "https://www.pexels.com/api/new/",
+    "pexels_video": "https://www.pexels.com/api/new/",
     "pixabay": "https://pixabay.com/api/docs/",
 }
 

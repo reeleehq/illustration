@@ -66,3 +66,51 @@ def test_color_passthrough_and_content_type_dropped(make_session, pexels_payload
     sent = sess.calls[0]["params"]
     assert sent["color"] == "red"  # color passes through to Pexels
     assert "content_type" not in sent and "image_type" not in sent  # unsupported -> dropped
+
+
+# --- Pexels videos (#34) --------------------------------------------------------
+
+
+def test_video_normalizer_and_rights_record(make_session, pexels_video_payload):
+    from illustration.providers.pexels import PexelsVideoSource
+
+    src = PexelsVideoSource(session=make_session({1: pexels_video_payload}))
+    first, bare = src.search("harbour", n=10, api_key="K")
+    assert first.media_type == "video" and first.provider == "pexels_video"
+    assert first.id == "2499611" and first.duration_s == 22.0
+    assert first.url.endswith("1.hd.mp4?s=bbb&profile_id=175")  # the widest progressive file
+    assert [(r.quality_label, r.width, r.fps) for r in first.renditions] == [("sd", 960, 25.0), ("hd", 1920, 25.0)]
+    assert all(r.mime_type == "video/mp4" for r in first.renditions)  # the hls playlist is not a rendition
+    assert first.poster_url.endswith("fit=crop&h=630&w=1200") and len(first.preview_frames) == 2
+    # rights: one constant licence, the videographer credited, cacheable, audio unknown
+    assert first.license == "Pexels License" and first.license_url == "https://www.pexels.com/license/"
+    assert first.attribution == "Video by Joey Farina on Pexels"
+    assert first.author == "Joey Farina" and first.author_url == "https://www.pexels.com/@joey"
+    assert first.cacheable is True and first.has_audio is None
+    assert first.source_page_url.endswith("stormy-harbour-2499611/")
+    # a clip with no files falls back to its page; no name -> a generic credit
+    assert bare.url == bare.source_page_url and bare.renditions == []
+    assert bare.attribution == "Video from Pexels" and bare.author is None and bare.author_url is None
+
+
+def test_video_request_shape(make_session, pexels_video_payload):
+    from illustration.providers.pexels import PexelsVideoSource
+
+    sess = make_session({1: pexels_video_payload})
+    PexelsVideoSource(session=sess).search("harbour", n=3, api_key="K", orientation="landscape", size="medium", color="red")
+    call = sess.calls[0]
+    assert call["url"] == "https://api.pexels.com/v1/videos/search"
+    assert call["headers"]["Authorization"] == "K"  # raw key, no Bearer
+    assert call["params"]["query"] == "harbour" and call["params"]["orientation"] == "landscape"
+    assert call["params"]["size"] == "medium" and "color" not in call["params"]
+
+
+def test_video_source_shares_the_photo_key_and_is_registered(monkeypatch):
+    from illustration import default_sources, resolve_api_key, sources
+    from illustration.credentials import PROVIDER_ENV_VARS
+
+    assert PROVIDER_ENV_VARS["pexels_video"] == PROVIDER_ENV_VARS["pexels"]
+    monkeypatch.setenv("PEXELS_API_KEY", "ENVKEY")
+    assert resolve_api_key("pexels_video") == "ENVKEY"
+    assert sources["pexels_video"].info.media_type == "video"
+    assert "pexels_video" in default_sources("video") and "pexels_video" not in default_sources()

@@ -1,0 +1,41 @@
+{
+  "page": 1,
+  "per_page": 15,
+  "total_results": 2,
+  "url": "https://www.pexels.com/search/videos/harbour/",
+  "videos": [
+    {
+      "id": 2499611,
+      "width": 1920,
+      "height": 1080,
+      "url": "https://www.pexels.com/video/stormy-harbour-2499611/",
+      "image": "https://images.pexels.example/videos/2499611/free-video-2499611.jpg?fit=crop&h=630&w=1200",
+      "duration": 22,
+      "user": {
+        "id": 680589,
+        "name": "Joey Farina",
+        "url": "https://www.pexels.com/@joey"
+      },
+      "video_files": [
+        {"id": 1, "quality": "sd", "file_type": "video/mp4", "width": 960, "height": 540, "fps": 25.0, "link": "https://player.pexels.example/external/1.sd.mp4?s=aaa&profile_id=164"},
+        {"id": 2, "quality": "hd", "file_type": "video/mp4", "width": 1920, "height": 1080, "fps": 25.0, "link": "https://player.pexels.example/external/1.hd.mp4?s=bbb&profile_id=175"},
+        {"id": 3, "quality": "hls", "file_type": "application/vnd.apple.mpegurl", "width": null, "height": null, "fps": null, "link": "https://player.pexels.example/external/1.m3u8?s=ccc"}
+      ],
+      "video_pictures": [
+        {"id": 10, "nr": 0, "picture": "https://images.pexels.example/videos/2499611/pictures/preview-0.jpg"},
+        {"id": 11, "nr": 1, "picture": "https://images.pexels.example/videos/2499611/pictures/preview-1.jpg"}
+      ]
+    },
+    {
+      "id": 3,
+      "width": 640,
+      "height": 360,
+      "url": "https://www.pexels.com/video/quiet-3/",
+      "image": "https://images.pexels.example/videos/3/free-video-3.jpg",
+      "duration": 5,
+      "user": {"id": 1, "name": "", "url": ""},
+      "video_files": [],
+      "video_pictures": []
+    }
+  ]
+}
