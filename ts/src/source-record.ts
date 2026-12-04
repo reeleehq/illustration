@@ -17,6 +17,7 @@ export interface SourceInfo {
   readonly license_note: string;
   readonly rate_limit: string;
   readonly tags: readonly string[];
+  readonly media_type: 'image' | 'video';
 }
 
 /** How the key travels: a header (`Authorization: <key>`), a query param (`key=`), or not at all. */

@@ -45,7 +45,7 @@ export interface SearchOptions {
   /** `'caller'` (default): keyed providers need `credentials`. `'transport'`: the
    *  `fetch` you pass is a relay that adds keys itself — none required, none sent. */
   readonly auth?: 'caller' | 'transport';
-  /** `"image"` (default). `"video"` is reserved for illustration#33. */
+  /** `"image"` (default). The TS twin has no video sources yet: `"video"` throws, where the Python façade returns `[]` with a warning. */
   readonly media?: MediaType;
   /** The transport seam (default `globalThis.fetch`). */
   readonly fetch?: typeof globalThis.fetch;
@@ -63,7 +63,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<I
   const media = opts.media ?? 'image';
   if (media !== 'image') {
     throw new IllustrationError(
-      `no ${media} sources are registered yet (illustration#33); only media: "image" is available`,
+      `the TS twin has no ${media} sources yet; only media: "image" is available`,
     );
   }
   const names = resolveSourceNames(opts.source);

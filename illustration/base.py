@@ -26,7 +26,7 @@ from typing import Any, Iterable, Mapping
 from illustration.config import HTTP_TIMEOUT, MAX_PAGES, user_agent
 from illustration.credentials import check_requirements, resolve_api_key
 from illustration.errors import ProviderError, RateLimitError
-from illustration.schema import ImageResult
+from illustration.schema import MEDIA_TYPES, ImageResult, MediaResult
 from illustration.translation import make_param_translator
 
 __all__ = ["RetrievalSource", "SourceInfo"]
@@ -44,6 +44,20 @@ class SourceInfo:
     license_note: str = ""
     rate_limit: str = ""
     tags: tuple[str, ...] = field(default_factory=tuple)
+    #: What the source returns: ``"image"`` or ``"video"`` (one of
+    #: :data:`illustration.schema.MEDIA_TYPES`). A provider that serves both from
+    #: different endpoints is two sources, e.g. ``pexels`` and ``pexels_video``,
+    #: so each subclass stays single-endpoint.
+    media_type: str = "image"
+
+    def __post_init__(self):
+        from illustration.schema import MEDIA_TYPES
+
+        if self.media_type not in MEDIA_TYPES:
+            raise ValueError(
+                f"source {self.name!r}: media_type must be one of {MEDIA_TYPES}, "
+                f"got {self.media_type!r}"
+            )
 
     def to_dict(self) -> dict:
         from dataclasses import asdict
@@ -114,6 +128,11 @@ class RetrievalSource(ABC):
         self._session = session
         if not self.info.name:  # never leave a nameless shared SourceInfo sentinel
             self.info = SourceInfo(name=self.name)
+        if self.info.media_type not in MEDIA_TYPES:
+            raise ValueError(
+                f"source {self.name!r}: media_type must be one of {MEDIA_TYPES}, "
+                f"got {self.info.media_type!r}"
+            )
         self._translate = make_param_translator(
             self.param_map, on_unsupported="ignore", source_name=self.name
         )
@@ -181,6 +200,18 @@ class RetrievalSource(ABC):
         # include fixed_params as a base so raw_search to APIs with mandatory
         # constant params (e.g. action=query) still works; caller params win.
         return self._get({**self.fixed_params, **native_params}, api_key=key)
+
+    def resolve(self, result: MediaResult) -> MediaResult:
+        """Complete a shortlisted ``result`` with what needs a second call.
+
+        The default is a no-op: the hit already carries everything. A provider
+        overrides it when renditions or a duration take another request (an asset
+        manifest, a metadata record) or when a signed rendition URL has expired.
+        It is called for the items a caller shortlists or chooses
+        (:func:`illustration.resolve`), never per search hit. Never mutates
+        ``result``; returns it as it is, or a completed copy.
+        """
+        return result
 
     # -- hooks for subclasses ------------------------------------------------
 
