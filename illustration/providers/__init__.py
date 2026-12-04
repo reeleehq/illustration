@@ -17,7 +17,13 @@ from illustration.providers.pixabay import PixabaySource
 from illustration.providers.wikimedia import WikimediaSource, WikimediaVideoSource
 from illustration.registry import register_source
 
-__all__ = ["OpenverseSource", "PexelsSource", "PixabaySource", "WikimediaSource", "WikimediaVideoSource"]
+__all__ = [
+    "OpenverseSource",
+    "PexelsSource",
+    "PixabaySource",
+    "WikimediaSource",
+    "WikimediaVideoSource",
+]
 
 # Register the built-ins (idempotent: re-registering overwrites the same key).
 register_source(OpenverseSource())
