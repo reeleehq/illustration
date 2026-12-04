@@ -151,7 +151,8 @@ def _same_rights(web_resource: Mapping[str, Any], result: MediaResult) -> bool:
     if not own:
         return True
     return normalize_license(license_from_url(own) or own) == normalize_license(
-        result.license_url and (license_from_url(result.license_url) or result.license_url)
+        result.license_url
+        and (license_from_url(result.license_url) or result.license_url)
     )
 
 
