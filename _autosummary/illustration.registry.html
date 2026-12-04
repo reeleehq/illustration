@@ -197,8 +197,8 @@ access — the <code class="docutils literal notranslate"><span class="pre">deno
 <tr class="row-even"><td><p><a class="reference internal" href="#illustration.registry.list_sources" title="illustration.registry.list_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_sources</span></code></a>()</p></td>
 <td><p>Sorted names of all registered sources.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.registry.default_sources" title="illustration.registry.default_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_sources</span></code></a>()</p></td>
-<td><p>The default source set (config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code>), filtered to registered.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.registry.default_sources" title="illustration.registry.default_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_sources</span></code></a>([media])</p></td>
+<td><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -226,10 +226,16 @@ for a source whose name collides with a <code class="docutils literal notranslat
 
 <dl class="py function">
 <dt class="sig sig-object py" id="illustration.registry.default_sources">
-<span class="sig-prename descclassname"><span class="pre">illustration.registry.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.registry.default_sources" title="Link to this definition">#</a></dt>
-<dd><p>The default source set (config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code>), filtered to registered.</p>
-<p>Falls back to all registered sources if none of the configured defaults are
-present, so the façade always has something to query.</p>
+<span class="sig-prename descclassname"><span class="pre">illustration.registry.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">media</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.registry.default_sources" title="Link to this definition">#</a></dt>
+<dd><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p>
+<p>Images: config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> filtered to registered, falling back to every
+registered image source if none of the configured defaults are present, so the
+façade always has something to query. Video has no configured default: every
+registered video source, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">list_sources</span><span class="p">()</span> <span class="k">if</span> <span class="n">_SOURCES</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">]</span>
+</span><span data-line="2"><span class="go">True</span>
+</span></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
@@ -335,7 +341,7 @@ present, so the façade always has something to query.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=26ffa1e9"></script>
+      <script src="../_static/documentation_options.js?v=828725f0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

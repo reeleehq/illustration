@@ -9,6 +9,7 @@
    .. autosummary::
    
       search
+      resolve
       parse_media_result
       require_image
       license_allowlist
@@ -101,6 +102,7 @@
 
    .. autosummary::
    
+      NoSourcesWarning
       IllustrationError
       UnknownSourceError
       MissingCredentialError

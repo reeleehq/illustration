@@ -52,7 +52,7 @@ Search endpoint URL. Required.
 
 Constant native params sent on every request (e.g. an API mode/format).
 
-#### info *: [SourceInfo](#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=())*
+#### info *: [SourceInfo](#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=(), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -98,6 +98,20 @@ query parameters; the raw decoded JSON response is returned.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+#### resolve(result)
+
+Complete a shortlisted `result` with what needs a second call.
+
+The default is a no-op: the hit already carries everything. A provider
+overrides it when renditions or a duration take another request (an asset
+manifest, a metadata record) or when a signed rendition URL has expired.
+It is called for the items a caller shortlists or chooses
+([`illustration.resolve()`](illustration.html.md#illustration.resolve)), never per search hit. Never mutates
+`result`; returns it as it is, or a completed copy.
+
+* **Return type:**
+  [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
+
 #### search(query, , n=10, api_key=None, native_params=None, \*\*canonical)
 
 Search `query` and return up to `n` normalized `ImageResult`.
@@ -111,8 +125,18 @@ translated ones.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)]
 
-### *class* illustration.base.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple())
+### *class* illustration.base.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple(), media_type='image')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Static, human-facing metadata about a source (for discovery + the gate).
+
+#### media_type *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'image'*
+
+`"image"` or `"video"` (one of
+[`illustration.schema.MEDIA_TYPES`](illustration.schema.html.md#illustration.schema.MEDIA_TYPES)). A provider that serves both from
+different endpoints is two sources, e.g. `pexels` and `pexels_video`,
+so each subclass stays single-endpoint.
+
+* **Type:**
+  What the source returns

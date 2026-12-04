@@ -9,4 +9,5 @@ illustration.facade
    .. autosummary::
    
       search
+      resolve
    

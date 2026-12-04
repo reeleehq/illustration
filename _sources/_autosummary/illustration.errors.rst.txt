@@ -12,6 +12,7 @@ illustration.errors
       UnknownSourceError
       MissingCredentialError
       ProviderError
+      NoSourcesWarning
       RateLimitError
       RerankDependencyError
       CurateDependencyError

@@ -22,12 +22,12 @@ True
 
 ### Functions
 
-| [`register_source`](#illustration.registry.register_source)(source, \*[, name])   | Register a source instance under `name` (default `source.name`).        |
-|----------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`unregister_source`](#illustration.registry.unregister_source)(name)               | Remove a source from the registry (no error if absent).                 |
-| [`get_source`](#illustration.registry.get_source)(name)                      | Return the registered source named `name` (raises if unknown).          |
-| [`list_sources`](#illustration.registry.list_sources)()                        | Sorted names of all registered sources.                                 |
-| [`default_sources`](#illustration.registry.default_sources)()                     | The default source set (config `DFLT_SOURCES`), filtered to registered. |
+| [`register_source`](#illustration.registry.register_source)(source, \*[, name])   | Register a source instance under `name` (default `source.name`).   |
+|----------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| [`unregister_source`](#illustration.registry.unregister_source)(name)               | Remove a source from the registry (no error if absent).            |
+| [`get_source`](#illustration.registry.get_source)(name)                      | Return the registered source named `name` (raises if unknown).     |
+| [`list_sources`](#illustration.registry.list_sources)()                        | Sorted names of all registered sources.                            |
+| [`default_sources`](#illustration.registry.default_sources)([media])              | The default source set for `media` (`"image"` or `"video"`).       |
 
 ### Classes
 
@@ -45,12 +45,19 @@ Attribute access (`sources.openverse`) is a convenience; dict access
 for a source whose name collides with a `Mapping` method (`get`,
 `keys`, `values`, …).
 
-### illustration.registry.default_sources()
+### illustration.registry.default_sources(media='image')
 
-The default source set (config `DFLT_SOURCES`), filtered to registered.
+The default source set for `media` (`"image"` or `"video"`).
 
-Falls back to all registered sources if none of the configured defaults are
-present, so the façade always has something to query.
+Images: config `DFLT_SOURCES` filtered to registered, falling back to every
+registered image source if none of the configured defaults are present, so the
+façade always has something to query. Video has no configured default: every
+registered video source, or `[]` when there is none.
+
+```pycon
+>>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
+True
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]

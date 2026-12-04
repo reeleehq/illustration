@@ -125,10 +125,14 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.per_page_param"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.per_page_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.query_param"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.query_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.raw_search"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.raw_search()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.base.RetrievalSource.resolve"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.resolve()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.search"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.search()</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#illustration.base.SourceInfo"><code class="docutils literal notranslate"><span class="pre">SourceInfo</span></code></a></li>
+<li><a class="reference internal" href="#illustration.base.SourceInfo"><code class="docutils literal notranslate"><span class="pre">SourceInfo</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.base.SourceInfo.media_type"><code class="docutils literal notranslate"><span class="pre">SourceInfo.media_type</span></code></a></li>
+</ul>
+</li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -232,7 +236,7 @@ list the header refuses; so the TS twin sends it to flagged sources only.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="illustration.base.RetrievalSource.info">
-<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='',</span> <span class="pre">description='',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage=None,</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='',</span> <span class="pre">rate_limit='',</span> <span class="pre">tags=())</span></span><a class="headerlink" href="#illustration.base.RetrievalSource.info" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='',</span> <span class="pre">description='',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage=None,</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='',</span> <span class="pre">rate_limit='',</span> <span class="pre">tags=(),</span> <span class="pre">media_type='image')</span></span><a class="headerlink" href="#illustration.base.RetrievalSource.info" title="Link to this definition">#</a></dt>
 <dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
 </dd></dl>
 
@@ -296,6 +300,23 @@ query parameters; the raw decoded JSON response is returned.</p>
 </dd></dl>
 
 <dl class="py method">
+<dt class="sig sig-object py" id="illustration.base.RetrievalSource.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#RetrievalSource.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.base.RetrievalSource.resolve" title="Link to this definition">#</a></dt>
+<dd><p>Complete a shortlisted <code class="docutils literal notranslate"><span class="pre">result</span></code> with what needs a second call.</p>
+<p>The default is a no-op: the hit already carries everything. A provider
+overrides it when renditions or a duration take another request (an asset
+manifest, a metadata record) or when a signed rendition URL has expired.
+It is called for the items a caller shortlists or chooses
+(<a class="reference internal" href="illustration.html#illustration.resolve" title="illustration.resolve"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.resolve()</span></code></a>), never per search hit. Never mutates
+<code class="docutils literal notranslate"><span class="pre">result</span></code>; returns it as it is, or a completed copy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="illustration.base.RetrievalSource.search">
 <span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">native_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">canonical</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#RetrievalSource.search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.base.RetrievalSource.search" title="Link to this definition">#</a></dt>
 <dd><p>Search <code class="docutils literal notranslate"><span class="pre">query</span></code> and return up to <code class="docutils literal notranslate"><span class="pre">n</span></code> normalized <code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code>.</p>
@@ -315,11 +336,25 @@ translated ones.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="illustration.base.SourceInfo">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.base.</span></span><span class="sig-name descname"><span class="pre">SourceInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">homepage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_cacheable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">tuple()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#SourceInfo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.base.SourceInfo" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.base.</span></span><span class="sig-name descname"><span class="pre">SourceInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">homepage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_cacheable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">tuple()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#SourceInfo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.base.SourceInfo" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Static, human-facing metadata about a source (for discovery + the gate).</p>
 <dl class="field-list simple">
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.base.SourceInfo.media_type">
+<span class="sig-name descname"><span class="pre">media_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'image'</span></span><a class="headerlink" href="#illustration.base.SourceInfo.media_type" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> (one of
+<a class="reference internal" href="illustration.schema.html#illustration.schema.MEDIA_TYPES" title="illustration.schema.MEDIA_TYPES"><code class="xref py py-data docutils literal notranslate"><span class="pre">illustration.schema.MEDIA_TYPES</span></code></a>). A provider that serves both from
+different endpoints is two sources, e.g. <code class="docutils literal notranslate"><span class="pre">pexels</span></code> and <code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>,
+so each subclass stays single-endpoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>What the source returns</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 </section>
@@ -364,7 +399,7 @@ translated ones.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=26ffa1e9"></script>
+      <script src="../_static/documentation_options.js?v=828725f0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -115,6 +115,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.errors.CurateDependencyError"><code class="docutils literal notranslate"><span class="pre">CurateDependencyError</span></code></a></li>
 <li><a class="reference internal" href="#illustration.errors.IllustrationError"><code class="docutils literal notranslate"><span class="pre">IllustrationError</span></code></a></li>
 <li><a class="reference internal" href="#illustration.errors.MissingCredentialError"><code class="docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a></li>
+<li><a class="reference internal" href="#illustration.errors.NoSourcesWarning"><code class="docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a></li>
 <li><a class="reference internal" href="#illustration.errors.ProviderError"><code class="docutils literal notranslate"><span class="pre">ProviderError</span></code></a></li>
 <li><a class="reference internal" href="#illustration.errors.RateLimitError"><code class="docutils literal notranslate"><span class="pre">RateLimitError</span></code></a></li>
 <li><a class="reference internal" href="#illustration.errors.RerankDependencyError"><code class="docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a></li>
@@ -185,13 +186,16 @@ the key value itself.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#illustration.errors.ProviderError" title="illustration.errors.ProviderError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProviderError</span></code></a>(provider, message, *[, status])</p></td>
 <td><p>A provider's HTTP API returned an error or an unusable response.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.errors.RateLimitError" title="illustration.errors.RateLimitError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RateLimitError</span></code></a>(provider, message, *[, status])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.errors.NoSourcesWarning" title="illustration.errors.NoSourcesWarning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a></p></td>
+<td><p>A search had no source to ask (e.g. <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> with no video source registered): the result is empty, and this says why.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.errors.RateLimitError" title="illustration.errors.RateLimitError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RateLimitError</span></code></a>(provider, message, *[, status])</p></td>
 <td><p>A provider returned HTTP 429 (rate limit exceeded).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.errors.RerankDependencyError" title="illustration.errors.RerankDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a>([missing])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.errors.RerankDependencyError" title="illustration.errors.RerankDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a>([missing])</p></td>
 <td><p>The optional local-rerank dependencies are not installed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.errors.CurateDependencyError" title="illustration.errors.CurateDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurateDependencyError</span></code></a>([missing, extra, purpose])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.errors.CurateDependencyError" title="illustration.errors.CurateDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurateDependencyError</span></code></a>([missing, extra, purpose])</p></td>
 <td><p>An optional Layer-2 (agentic curation) dependency is not installed.</p></td>
 </tr>
 </tbody>
@@ -223,6 +227,14 @@ so the failure is actionable (e.g. <code class="docutils literal notranslate"><s
 <p>The message tells the user exactly what to do; key values are never logged.</p>
 <dl class="field-list simple">
 </dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="illustration.errors.NoSourcesWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.errors.</span></span><span class="sig-name descname"><span class="pre">NoSourcesWarning</span></span><a class="reference internal" href="../_modules/illustration/errors.html#NoSourcesWarning"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.errors.NoSourcesWarning" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#UserWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UserWarning</span></code></a></p>
+<p>A search had no source to ask (e.g. <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> with no video source
+registered): the result is empty, and this says why.</p>
 </dd></dl>
 
 <dl class="py exception">
@@ -304,7 +316,7 @@ so the failure is actionable (e.g. <code class="docutils literal notranslate"><s
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=26ffa1e9"></script>
+      <script src="../_static/documentation_options.js?v=828725f0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

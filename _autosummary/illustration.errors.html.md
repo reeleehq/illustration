@@ -15,14 +15,15 @@ illustration.errors.MissingCredentialError: ...
 
 ### Exceptions
 
-| [`IllustrationError`](#illustration.errors.IllustrationError)                                | Base class for every error raised by [`illustration`](illustration.html.md#module-illustration).   |
-|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| [`UnknownSourceError`](#illustration.errors.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                                                  |
-| [`MissingCredentialError`](#illustration.errors.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                                     |
-| [`ProviderError`](#illustration.errors.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                                          |
-| [`RateLimitError`](#illustration.errors.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                                       |
-| [`RerankDependencyError`](#illustration.errors.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                 |
-| [`CurateDependencyError`](#illustration.errors.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                       |
+| [`IllustrationError`](#illustration.errors.IllustrationError)                                | Base class for every error raised by [`illustration`](illustration.html.md#module-illustration).       |
+|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| [`UnknownSourceError`](#illustration.errors.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                                                      |
+| [`MissingCredentialError`](#illustration.errors.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                                         |
+| [`ProviderError`](#illustration.errors.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                                              |
+| [`NoSourcesWarning`](#illustration.errors.NoSourcesWarning)                                 | A search had no source to ask (e.g. `media="video"` with no video source registered): the result is empty, and this says why. |
+| [`RateLimitError`](#illustration.errors.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                                           |
+| [`RerankDependencyError`](#illustration.errors.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                     |
+| [`CurateDependencyError`](#illustration.errors.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                           |
 
 ### *exception* illustration.errors.CurateDependencyError(missing=None, , extra='curate', purpose='agentic curation')
 
@@ -46,6 +47,13 @@ Bases: [`IllustrationError`](#illustration.errors.IllustrationError)
 A source needs an API key that could not be resolved.
 
 The message tells the user exactly what to do; key values are never logged.
+
+### *exception* illustration.errors.NoSourcesWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+A search had no source to ask (e.g. `media="video"` with no video source
+registered): the result is empty, and this says why.
 
 ### *exception* illustration.errors.ProviderError(provider, message, , status=None)
 

@@ -168,6 +168,7 @@ data-aria-dark="Switch to auto color mode">
 </ul>
 </li>
 <li><a class="reference internal" href="#illustration.MissingCredentialError"><code class="docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a></li>
+<li><a class="reference internal" href="#illustration.NoSourcesWarning"><code class="docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a></li>
 <li><a class="reference internal" href="#illustration.PrefilterReport"><code class="docutils literal notranslate"><span class="pre">PrefilterReport</span></code></a><ul>
 <li><a class="reference internal" href="#illustration.PrefilterReport.model_config"><code class="docutils literal notranslate"><span class="pre">PrefilterReport.model_config</span></code></a></li>
 </ul>
@@ -196,6 +197,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.RetrievalSource.per_page_param"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.per_page_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.RetrievalSource.query_param"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.query_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.RetrievalSource.raw_search"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.raw_search()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.RetrievalSource.resolve"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.resolve()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.RetrievalSource.search"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.search()</span></code></a></li>
 </ul>
 </li>
@@ -222,7 +224,10 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.SequenceSelection.model_config"><code class="docutils literal notranslate"><span class="pre">SequenceSelection.model_config</span></code></a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#illustration.SourceInfo"><code class="docutils literal notranslate"><span class="pre">SourceInfo</span></code></a></li>
+<li><a class="reference internal" href="#illustration.SourceInfo"><code class="docutils literal notranslate"><span class="pre">SourceInfo</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.SourceInfo.media_type"><code class="docutils literal notranslate"><span class="pre">SourceInfo.media_type</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#illustration.SourcesView"><code class="docutils literal notranslate"><span class="pre">SourcesView</span></code></a></li>
 <li><a class="reference internal" href="#illustration.TimeSpan"><code class="docutils literal notranslate"><span class="pre">TimeSpan</span></code></a><ul>
 <li><a class="reference internal" href="#illustration.TimeSpan.model_config"><code class="docutils literal notranslate"><span class="pre">TimeSpan.model_config</span></code></a></li>
@@ -278,6 +283,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.require_image"><code class="docutils literal notranslate"><span class="pre">require_image()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.requires_credentials"><code class="docutils literal notranslate"><span class="pre">requires_credentials()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.rerank"><code class="docutils literal notranslate"><span class="pre">rerank()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.resolve"><code class="docutils literal notranslate"><span class="pre">resolve()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.resolve_api_key"><code class="docutils literal notranslate"><span class="pre">resolve_api_key()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.resolve_selection"><code class="docutils literal notranslate"><span class="pre">resolve_selection()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.resolved_selections"><code class="docutils literal notranslate"><span class="pre">resolved_selections()</span></code></a></li>
@@ -343,177 +349,180 @@ so an identical second call is free.</p>
 <table class="autosummary longtable docutils align-default">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.search" title="illustration.search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search</span></code></a>(query, *[, n, source, orientation, ...])</p></td>
-<td><p>Search for up to <code class="docutils literal notranslate"><span class="pre">n</span></code> images matching <code class="docutils literal notranslate"><span class="pre">query</span></code> from one or more sources.</p></td>
+<td><p>Search for up to <code class="docutils literal notranslate"><span class="pre">n</span></code> images (or videos) matching <code class="docutils literal notranslate"><span class="pre">query</span></code> from one or more sources.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.parse_media_result" title="illustration.parse_media_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_media_result</span></code></a>(obj)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.resolve" title="illustration.resolve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve</span></code></a>(result, *[, source])</p></td>
+<td><p>Complete a shortlisted <code class="docutils literal notranslate"><span class="pre">result</span></code> through its source's <code class="docutils literal notranslate"><span class="pre">resolve</span></code> hook.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.parse_media_result" title="illustration.parse_media_result"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_media_result</span></code></a>(obj)</p></td>
 <td><p>Validate a dict (or pass through a model) into the right result type.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.require_image" title="illustration.require_image"><code class="xref py py-obj docutils literal notranslate"><span class="pre">require_image</span></code></a>(obj, *[, where, strict])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.require_image" title="illustration.require_image"><code class="xref py py-obj docutils literal notranslate"><span class="pre">require_image</span></code></a>(obj, *[, where, strict])</p></td>
 <td><p>Return <code class="docutils literal notranslate"><span class="pre">obj</span></code> if it is an <a class="reference internal" href="#illustration.ImageResult" title="illustration.ImageResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code></a>, else raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.license_allowlist" title="illustration.license_allowlist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">license_allowlist</span></code></a>(results, *[, allow])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.license_allowlist" title="illustration.license_allowlist"><code class="xref py py-obj docutils literal notranslate"><span class="pre">license_allowlist</span></code></a>(results, *[, allow])</p></td>
 <td><p>Keep only results whose license is on the allowlist (R3's license gate).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.check_attributions" title="illustration.check_attributions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_attributions</span></code></a>(results)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.check_attributions" title="illustration.check_attributions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_attributions</span></code></a>(results)</p></td>
 <td><p>Return the results whose <code class="docutils literal notranslate"><span class="pre">attribution</span></code> does not visibly name a licence.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.normalize_license" title="illustration.normalize_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_license</span></code></a>(value)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.normalize_license" title="illustration.normalize_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_license</span></code></a>(value)</p></td>
 <td><p>Fold a provider's licence spelling onto one canonical, comparable code.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.display_license" title="illustration.display_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">display_license</span></code></a>(value)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.display_license" title="illustration.display_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">display_license</span></code></a>(value)</p></td>
 <td><p>The conventional human spelling of a licence, for on-screen credit.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.to_search_hit" title="illustration.to_search_hit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_search_hit</span></code></a>(result)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.to_search_hit" title="illustration.to_search_hit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_search_hit</span></code></a>(result)</p></td>
 <td><p>Map an <a class="reference internal" href="#illustration.ImageResult" title="illustration.ImageResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code></a> to an <code class="docutils literal notranslate"><span class="pre">ir.SearchHit</span></code> for Layer-2 fusion.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.register_source" title="illustration.register_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_source</span></code></a>(source, *[, name])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.register_source" title="illustration.register_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_source</span></code></a>(source, *[, name])</p></td>
 <td><p>Register a source instance under <code class="docutils literal notranslate"><span class="pre">name</span></code> (default <code class="docutils literal notranslate"><span class="pre">source.name</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.unregister_source" title="illustration.unregister_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unregister_source</span></code></a>(name)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.unregister_source" title="illustration.unregister_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unregister_source</span></code></a>(name)</p></td>
 <td><p>Remove a source from the registry (no error if absent).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.get_source" title="illustration.get_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_source</span></code></a>(name)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.get_source" title="illustration.get_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_source</span></code></a>(name)</p></td>
 <td><p>Return the registered source named <code class="docutils literal notranslate"><span class="pre">name</span></code> (raises if unknown).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.list_sources" title="illustration.list_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_sources</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.list_sources" title="illustration.list_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">list_sources</span></code></a>()</p></td>
 <td><p>Sorted names of all registered sources.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.default_sources" title="illustration.default_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_sources</span></code></a>()</p></td>
-<td><p>The default source set (config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code>), filtered to registered.</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.default_sources" title="illustration.default_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_sources</span></code></a>([media])</p></td>
+<td><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.search_cache_key" title="illustration.search_cache_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_cache_key</span></code></a>(source, query, params)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.search_cache_key" title="illustration.search_cache_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_cache_key</span></code></a>(source, query, params)</p></td>
 <td><p>Content-addressed SHA-256 key for <code class="docutils literal notranslate"><span class="pre">(source,</span> <span class="pre">query,</span> <span class="pre">params)</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.default_search_store" title="illustration.default_search_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_search_store</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.default_search_store" title="illustration.default_search_store"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_search_store</span></code></a>()</p></td>
 <td><p>A <code class="docutils literal notranslate"><span class="pre">JsonFiles</span></code> store under <code class="docutils literal notranslate"><span class="pre">&lt;cache_dir&gt;/search</span></code> (created on demand).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.using_credentials" title="illustration.using_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_credentials</span></code></a>(**provider_keys)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.using_credentials" title="illustration.using_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">using_credentials</span></code></a>(**provider_keys)</p></td>
 <td><p>Bind per-request provider API keys for the duration of the <code class="docutils literal notranslate"><span class="pre">with</span></code> block.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.resolve_api_key" title="illustration.resolve_api_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_api_key</span></code></a>(provider, *[, api_key])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.resolve_api_key" title="illustration.resolve_api_key"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_api_key</span></code></a>(provider, *[, api_key])</p></td>
 <td><p>Resolve the API key for <code class="docutils literal notranslate"><span class="pre">provider</span></code> by precedence, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if absent.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.check_requirements" title="illustration.check_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_requirements</span></code></a>(provider, *[, api_key])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.check_requirements" title="illustration.check_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_requirements</span></code></a>(provider, *[, api_key])</p></td>
 <td><p>Return the key for <code class="docutils literal notranslate"><span class="pre">provider</span></code>, raising if a <em>required</em> key is missing.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.requires_credentials" title="illustration.requires_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">requires_credentials</span></code></a>(provider)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.requires_credentials" title="illustration.requires_credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">requires_credentials</span></code></a>(provider)</p></td>
 <td><p>Decorator separating credential-checking from a function's business logic.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.make_param_translator" title="illustration.make_param_translator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_param_translator</span></code></a>(param_map, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.make_param_translator" title="illustration.make_param_translator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_param_translator</span></code></a>(param_map, *[, ...])</p></td>
 <td><p>Build a translator from a <code class="docutils literal notranslate"><span class="pre">param_map</span></code> (see module docstring).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cache_dir" title="illustration.cache_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_dir</span></code></a>(*[, ensure])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.cache_dir" title="illustration.cache_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cache_dir</span></code></a>(*[, ensure])</p></td>
 <td><p>Directory for regenerable caches (the default search-result store).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.package_version" title="illustration.package_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_version</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.package_version" title="illustration.package_version"><code class="xref py py-obj docutils literal notranslate"><span class="pre">package_version</span></code></a>()</p></td>
 <td><p>The installed package version, or <code class="docutils literal notranslate"><span class="pre">'0+unknown'</span></code> if not installed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.rerank" title="illustration.rerank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rerank</span></code></a>(query, results, *[, scorer, descending])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.rerank" title="illustration.rerank"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rerank</span></code></a>(query, results, *[, scorer, descending])</p></td>
 <td><p>Re-score <code class="docutils literal notranslate"><span class="pre">results</span></code> against <code class="docutils literal notranslate"><span class="pre">query</span></code> and return them sorted by score.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.make_siglip_scorer" title="illustration.make_siglip_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_siglip_scorer</span></code></a>(*[, model, cache, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.make_siglip_scorer" title="illustration.make_siglip_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_siglip_scorer</span></code></a>(*[, model, cache, ...])</p></td>
 <td><p>Build a SigLIP <code class="xref py py-class docutils literal notranslate"><span class="pre">SiglipScorer</span></code> (raises if the extra is missing).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.check_rerank_requirements" title="illustration.check_rerank_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_rerank_requirements</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.check_rerank_requirements" title="illustration.check_rerank_requirements"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_rerank_requirements</span></code></a>()</p></td>
 <td><p>Raise <a class="reference internal" href="#illustration.RerankDependencyError" title="illustration.RerankDependencyError"><code class="xref py py-class docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a> if the rerank extra isn't installed.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.curate" title="illustration.curate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curate</span></code></a>(beat, *[, sources, n, budget, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.curate" title="illustration.curate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curate</span></code></a>(beat, *[, sources, n, budget, ...])</p></td>
 <td><p>Curate the single best image for a narration <code class="docutils literal notranslate"><span class="pre">beat</span></code> via the CRAG loop.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.score_grade" title="illustration.score_grade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_grade</span></code></a>(results, selection)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.score_grade" title="illustration.score_grade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">score_grade</span></code></a>(results, selection)</p></td>
 <td><p>The default, model-free grader — scale-robust via <code class="docutils literal notranslate"><span class="pre">ir.select</span></code> structure.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.expand_query" title="illustration.expand_query"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expand_query</span></code></a>(beat, *[, n, expander, model, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.expand_query" title="illustration.expand_query"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expand_query</span></code></a>(beat, *[, n, expander, model, ...])</p></td>
 <td><p>Expand a narration <code class="docutils literal notranslate"><span class="pre">beat</span></code> into a deduped list of image-search queries.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.refine_query" title="illustration.refine_query"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine_query</span></code></a>(beat, critique, *[, refiner, model])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.refine_query" title="illustration.refine_query"><code class="xref py py-obj docutils literal notranslate"><span class="pre">refine_query</span></code></a>(beat, critique, *[, refiner, model])</p></td>
 <td><p>Refine a query for <code class="docutils literal notranslate"><span class="pre">beat</span></code> given a short <code class="docutils literal notranslate"><span class="pre">critique</span></code> of the last round.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.prefilter" title="illustration.prefilter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prefilter</span></code></a>(results, *[, checks, field, fetch])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.prefilter" title="illustration.prefilter"><code class="xref py py-obj docutils literal notranslate"><span class="pre">prefilter</span></code></a>(results, *[, checks, field, fetch])</p></td>
 <td><p>Run <code class="docutils literal notranslate"><span class="pre">checks</span></code> over <code class="docutils literal notranslate"><span class="pre">results</span></code>, keeping only candidates that pass all.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.blur_check" title="illustration.blur_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blur_check</span></code></a>(*[, min_variance])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.blur_check" title="illustration.blur_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">blur_check</span></code></a>(*[, min_variance])</p></td>
 <td><p>Reject blurry images via variance of the Laplacian (R2 §3; OpenCV-free).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.brightness_check" title="illustration.brightness_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brightness_check</span></code></a>(*[, min_brightness, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.brightness_check" title="illustration.brightness_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">brightness_check</span></code></a>(*[, min_brightness, ...])</p></td>
 <td><p>Reject near-black / blown-out images.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.nsfw_check" title="illustration.nsfw_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nsfw_check</span></code></a>(*[, max_prob, classifier])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.nsfw_check" title="illustration.nsfw_check"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nsfw_check</span></code></a>(*[, max_prob, classifier])</p></td>
 <td><p>Hard-drop unsafe images (R2: NSFW is a non-negotiable drop).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.inspect_candidate" title="illustration.inspect_candidate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inspect_candidate</span></code></a>(query, result, *[, mode, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.inspect_candidate" title="illustration.inspect_candidate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inspect_candidate</span></code></a>(query, result, *[, mode, ...])</p></td>
 <td><p>Inspect one candidate: a cheap caption (default) or a full rubric judge.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.judge_candidate" title="illustration.judge_candidate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">judge_candidate</span></code></a>(query, result, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.judge_candidate" title="illustration.judge_candidate"><code class="xref py py-obj docutils literal notranslate"><span class="pre">judge_candidate</span></code></a>(query, result, *[, ...])</p></td>
 <td><p>Score one candidate against <code class="docutils literal notranslate"><span class="pre">query</span></code> with a pointwise VLM rubric.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.select_sequence" title="illustration.select_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_sequence</span></code></a>(per_beat_candidates, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.select_sequence" title="illustration.select_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">select_sequence</span></code></a>(per_beat_candidates, *[, ...])</p></td>
 <td><p>Choose one image per beat optimizing relevance + coherence − redundancy.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.curate_sequence" title="illustration.curate_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curate_sequence</span></code></a>(beats, *[, sources, n, per_beat])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.curate_sequence" title="illustration.curate_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curate_sequence</span></code></a>(beats, *[, sources, n, per_beat])</p></td>
 <td><p>Curate a whole sequence: gather a candidate pool per beat, then select.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.phash" title="illustration.phash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">phash</span></code></a>(image, *[, hash_size, highfreq_factor])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.phash" title="illustration.phash"><code class="xref py py-obj docutils literal notranslate"><span class="pre">phash</span></code></a>(image, *[, hash_size, highfreq_factor])</p></td>
 <td><p>A DCT perceptual hash of a PIL image, as a <code class="docutils literal notranslate"><span class="pre">hash_size**2</span></code>-bit integer.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.dedupe" title="illustration.dedupe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dedupe</span></code></a>(results, *[, strategy, signature, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.dedupe" title="illustration.dedupe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dedupe</span></code></a>(results, *[, strategy, signature, ...])</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">results</span></code> with same-subject duplicates collapsed, original order kept.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.dedupe_paths" title="illustration.dedupe_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dedupe_paths</span></code></a>(paths, *[, strategy, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.dedupe_paths" title="illustration.dedupe_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dedupe_paths</span></code></a>(paths, *[, strategy, ...])</p></td>
 <td><p>The paths in <code class="docutils literal notranslate"><span class="pre">paths</span></code> with same-subject duplicates collapsed, order kept.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.group_duplicates" title="illustration.group_duplicates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_duplicates</span></code></a>(results, *[, signature, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.group_duplicates" title="illustration.group_duplicates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_duplicates</span></code></a>(results, *[, signature, ...])</p></td>
 <td><p>Partition <code class="docutils literal notranslate"><span class="pre">results</span></code> into groups of the same subject.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.group_duplicate_paths" title="illustration.group_duplicate_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_duplicate_paths</span></code></a>(paths, *[, signature, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.group_duplicate_paths" title="illustration.group_duplicate_paths"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_duplicate_paths</span></code></a>(paths, *[, signature, ...])</p></td>
 <td><p>Partition image files on disk into groups of the same subject.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.default_signature" title="illustration.default_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_signature</span></code></a>(**kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.default_signature" title="illustration.default_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_signature</span></code></a>(**kwargs)</p></td>
 <td><p>The strongest signature whose dependencies are installed.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.local_signature" title="illustration.local_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_signature</span></code></a>([tier])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.local_signature" title="illustration.local_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">local_signature</span></code></a>([tier])</p></td>
 <td><p>A signature that reads its pixels off the filesystem instead of the network.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.dinov2_signature" title="illustration.dinov2_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dinov2_signature</span></code></a>([model, field, fetch])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.dinov2_signature" title="illustration.dinov2_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dinov2_signature</span></code></a>([model, field, fetch])</p></td>
 <td><p>DINOv2 embeddings — the preferred tier for &quot;is this the same thing?&quot;.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.siglip_signature" title="illustration.siglip_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">siglip_signature</span></code></a>([model])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.siglip_signature" title="illustration.siglip_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">siglip_signature</span></code></a>([model])</p></td>
 <td><p>SigLIP image embeddings, reusing the reranker's on-disk embedding cache.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.phash_signature" title="illustration.phash_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">phash_signature</span></code></a>(*[, field, fetch])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.phash_signature" title="illustration.phash_signature"><code class="xref py py-obj docutils literal notranslate"><span class="pre">phash_signature</span></code></a>(*[, field, fetch])</p></td>
 <td><p>Perceptual hash as ±1 bits — the always-available tier.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.hamming_distance" title="illustration.hamming_distance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hamming_distance</span></code></a>(a, b)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.hamming_distance" title="illustration.hamming_distance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hamming_distance</span></code></a>(a, b)</p></td>
 <td><p>Number of differing bits between two perceptual hashes.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.make_phash_hasher" title="illustration.make_phash_hasher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_phash_hasher</span></code></a>(*[, field, fetch])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.make_phash_hasher" title="illustration.make_phash_hasher"><code class="xref py py-obj docutils literal notranslate"><span class="pre">make_phash_hasher</span></code></a>(*[, field, fetch])</p></td>
 <td><p>A pHash hasher that fetches each result's image once (cached for the pass).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.persist_sequence" title="illustration.persist_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persist_sequence</span></code></a>(result, *[, store, actor, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.persist_sequence" title="illustration.persist_sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persist_sequence</span></code></a>(result, *[, store, actor, ...])</p></td>
 <td><p>Persist a <a class="reference internal" href="illustration.sequence.html#illustration.sequence.SequenceResult" title="illustration.sequence.SequenceResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">SequenceResult</span></code></a> as lacing annotations.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.record_override" title="illustration.record_override"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_override</span></code></a>(store, beat_index, chosen, *)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.record_override" title="illustration.record_override"><code class="xref py py-obj docutils literal notranslate"><span class="pre">record_override</span></code></a>(store, beat_index, chosen, *)</p></td>
 <td><p>Append a director override for <code class="docutils literal notranslate"><span class="pre">beat_index</span></code> (a new, superseding annotation).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.resolve_selection" title="illustration.resolve_selection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_selection</span></code></a>(store, beat_index)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.resolve_selection" title="illustration.resolve_selection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolve_selection</span></code></a>(store, beat_index)</p></td>
 <td><p>The <em>active</em> selection body for a beat — the latest annotation wins.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.resolved_selections" title="illustration.resolved_selections"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolved_selections</span></code></a>(store)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.resolved_selections" title="illustration.resolved_selections"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resolved_selections</span></code></a>(store)</p></td>
 <td><p>The active selection body per beat index (resolved over all overrides).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.export_otio" title="illustration.export_otio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">export_otio</span></code></a>(store[, target])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.export_otio" title="illustration.export_otio"><code class="xref py py-obj docutils literal notranslate"><span class="pre">export_otio</span></code></a>(store[, target])</p></td>
 <td><p>Export the annotation store to OpenTimelineIO (needs <code class="docutils literal notranslate"><span class="pre">lacing[otio]</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.index_video_frames" title="illustration.index_video_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index_video_frames</span></code></a>(videos, *[, store, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.index_video_frames" title="illustration.index_video_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">index_video_frames</span></code></a>(videos, *[, store, ...])</p></td>
 <td><p>Embed every frame of <code class="docutils literal notranslate"><span class="pre">videos</span></code> into the corpus; return what happened.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.search_frames" title="illustration.search_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_frames</span></code></a>(text, *[, store, scorer, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.search_frames" title="illustration.search_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search_frames</span></code></a>(text, *[, store, scorer, ...])</p></td>
 <td><p>The <code class="docutils literal notranslate"><span class="pre">k</span></code> frames that best match <code class="docutils literal notranslate"><span class="pre">text</span></code>, best first.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.render_sequence_video" title="illustration.render_sequence_video"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_sequence_video</span></code></a>(selections, *, saveas)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.render_sequence_video" title="illustration.render_sequence_video"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render_sequence_video</span></code></a>(selections, *, saveas)</p></td>
 <td><p>Render chosen images into a single Ken-Burns film via <code class="docutils literal notranslate"><span class="pre">burns</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.to_walkthru_document" title="illustration.to_walkthru_document"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_walkthru_document</span></code></a>(selections, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.to_walkthru_document" title="illustration.to_walkthru_document"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_walkthru_document</span></code></a>(selections, *[, ...])</p></td>
 <td><p>Build a <code class="docutils literal notranslate"><span class="pre">walkthru.DemoDocument</span></code> from the selections (pure data, no render).</p></td>
 </tr>
 </tbody>
@@ -605,25 +614,28 @@ so an identical second call is free.</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
 <tbody>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.IllustrationError" title="illustration.IllustrationError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IllustrationError</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.NoSourcesWarning" title="illustration.NoSourcesWarning"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a></p></td>
+<td><p>A search had no source to ask (e.g. <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> with no video source registered): the result is empty, and this says why.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.IllustrationError" title="illustration.IllustrationError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">IllustrationError</span></code></a></p></td>
 <td><p>Base class for every error raised by <a class="reference internal" href="#module-illustration" title="illustration"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration</span></code></a>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.UnknownSourceError" title="illustration.UnknownSourceError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnknownSourceError</span></code></a>(name[, known])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.UnknownSourceError" title="illustration.UnknownSourceError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">UnknownSourceError</span></code></a>(name[, known])</p></td>
 <td><p>A source name was requested that is not in the registry.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.MissingCredentialError" title="illustration.MissingCredentialError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a>(provider, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.MissingCredentialError" title="illustration.MissingCredentialError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MissingCredentialError</span></code></a>(provider, *[, ...])</p></td>
 <td><p>A source needs an API key that could not be resolved.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.ProviderError" title="illustration.ProviderError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProviderError</span></code></a>(provider, message, *[, status])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.ProviderError" title="illustration.ProviderError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ProviderError</span></code></a>(provider, message, *[, status])</p></td>
 <td><p>A provider's HTTP API returned an error or an unusable response.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.RateLimitError" title="illustration.RateLimitError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RateLimitError</span></code></a>(provider, message, *[, status])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.RateLimitError" title="illustration.RateLimitError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RateLimitError</span></code></a>(provider, message, *[, status])</p></td>
 <td><p>A provider returned HTTP 429 (rate limit exceeded).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.RerankDependencyError" title="illustration.RerankDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a>([missing])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.RerankDependencyError" title="illustration.RerankDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RerankDependencyError</span></code></a>([missing])</p></td>
 <td><p>The optional local-rerank dependencies are not installed.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.CurateDependencyError" title="illustration.CurateDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurateDependencyError</span></code></a>([missing, extra, purpose])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.CurateDependencyError" title="illustration.CurateDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CurateDependencyError</span></code></a>([missing, extra, purpose])</p></td>
 <td><p>An optional Layer-2 (agentic curation) dependency is not installed.</p></td>
 </tr>
 </tbody>
@@ -928,6 +940,14 @@ byte-for-byte what it was; a payload with no tag <em>is</em> an image
 </dl>
 </dd></dl>
 
+<dl class="py exception">
+<dt class="sig sig-object py" id="illustration.NoSourcesWarning">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">NoSourcesWarning</span></span><a class="reference internal" href="../_modules/illustration/errors.html#NoSourcesWarning"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.NoSourcesWarning" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#UserWarning" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">UserWarning</span></code></a></p>
+<p>A search had no source to ask (e.g. <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> with no video source
+registered): the result is empty, and this says why.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="illustration.PrefilterReport">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">PrefilterReport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">passed</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reasons</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/inspection.html#PrefilterReport"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.PrefilterReport" title="Link to this definition">#</a></dt>
@@ -1038,7 +1058,7 @@ list the header refuses; so the TS twin sends it to flagged sources only.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="illustration.RetrievalSource.info">
-<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='',</span> <span class="pre">description='',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage=None,</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='',</span> <span class="pre">rate_limit='',</span> <span class="pre">tags=())</span></span><a class="headerlink" href="#illustration.RetrievalSource.info" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='',</span> <span class="pre">description='',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage=None,</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='',</span> <span class="pre">rate_limit='',</span> <span class="pre">tags=(),</span> <span class="pre">media_type='image')</span></span><a class="headerlink" href="#illustration.RetrievalSource.info" title="Link to this definition">#</a></dt>
 <dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
 </dd></dl>
 
@@ -1097,6 +1117,23 @@ query parameters; the raw decoded JSON response is returned.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="illustration.RetrievalSource.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#RetrievalSource.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.RetrievalSource.resolve" title="Link to this definition">#</a></dt>
+<dd><p>Complete a shortlisted <code class="docutils literal notranslate"><span class="pre">result</span></code> with what needs a second call.</p>
+<p>The default is a no-op: the hit already carries everything. A provider
+overrides it when renditions or a duration take another request (an asset
+manifest, a metadata record) or when a signed rendition URL has expired.
+It is called for the items a caller shortlists or chooses
+(<a class="reference internal" href="#illustration.resolve" title="illustration.resolve"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.resolve()</span></code></a>), never per search hit. Never mutates
+<code class="docutils literal notranslate"><span class="pre">result</span></code>; returns it as it is, or a completed copy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -1231,11 +1268,25 @@ translated ones.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="illustration.SourceInfo">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">SourceInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">homepage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_cacheable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">tuple()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#SourceInfo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.SourceInfo" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">SourceInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">homepage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_cacheable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_note</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rate_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tags</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">tuple()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/base.html#SourceInfo"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.SourceInfo" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Static, human-facing metadata about a source (for discovery + the gate).</p>
 <dl class="field-list simple">
 </dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.SourceInfo.media_type">
+<span class="sig-name descname"><span class="pre">media_type</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'image'</span></span><a class="headerlink" href="#illustration.SourceInfo.media_type" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> (one of
+<a class="reference internal" href="illustration.schema.html#illustration.schema.MEDIA_TYPES" title="illustration.schema.MEDIA_TYPES"><code class="xref py py-data docutils literal notranslate"><span class="pre">illustration.schema.MEDIA_TYPES</span></code></a>). A provider that serves both from
+different endpoints is two sources, e.g. <code class="docutils literal notranslate"><span class="pre">pexels</span></code> and <code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>,
+so each subclass stays single-endpoint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>What the source returns</p>
+</dd>
+</dl>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -1531,10 +1582,16 @@ back on the network and drop the <code class="docutils literal notranslate"><spa
 
 <dl class="py function">
 <dt class="sig sig-object py" id="illustration.default_sources">
-<span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.default_sources" title="Link to this definition">#</a></dt>
-<dd><p>The default source set (config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code>), filtered to registered.</p>
-<p>Falls back to all registered sources if none of the configured defaults are
-present, so the façade always has something to query.</p>
+<span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">default_sources</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">media</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/registry.html#default_sources"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.default_sources" title="Link to this definition">#</a></dt>
+<dd><p>The default source set for <code class="docutils literal notranslate"><span class="pre">media</span></code> (<code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>).</p>
+<p>Images: config <code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code> filtered to registered, falling back to every
+registered image source if none of the configured defaults are present, so the
+façade always has something to query. Video has no configured default: every
+registered video source, or <code class="docutils literal notranslate"><span class="pre">[]</span></code> when there is none.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">default_sources</span><span class="p">(</span><span class="s2">"video"</span><span class="p">)</span> <span class="o">==</span> <span class="p">[</span><span class="n">n</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">list_sources</span><span class="p">()</span> <span class="k">if</span> <span class="n">_SOURCES</span><span class="p">[</span><span class="n">n</span><span class="p">]</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">]</span>
+</span><span data-line="2"><span class="go">True</span>
+</span></pre></div>
+</div>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
@@ -2142,6 +2199,21 @@ or a test double. An empty <code class="docutils literal notranslate"><span clas
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="illustration.resolve">
+<span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/facade.html#resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.resolve" title="Link to this definition">#</a></dt>
+<dd><p>Complete a shortlisted <code class="docutils literal notranslate"><span class="pre">result</span></code> through its source’s <code class="docutils literal notranslate"><span class="pre">resolve</span></code> hook.</p>
+<p>For what a second call provides (renditions, duration, a fresh signed URL):
+ask it for the items a caller shortlisted or chose, not for every hit. The
+source is <code class="docutils literal notranslate"><span class="pre">source</span></code>, else the one named <code class="docutils literal notranslate"><span class="pre">result.provider</span></code>. A source with
+nothing to add returns the result as it is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="illustration.resolve_api_key">
 <span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">resolve_api_key</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">provider</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/credentials.html#resolve_api_key"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.resolve_api_key" title="Link to this definition">#</a></dt>
 <dd><p>Resolve the API key for <code class="docutils literal notranslate"><span class="pre">provider</span></code> by precedence, or <code class="docutils literal notranslate"><span class="pre">None</span></code> if absent.</p>
@@ -2196,14 +2268,15 @@ lives in the rubric (0-1), applied only on the Ambiguous path.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="illustration.search">
-<span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orientation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_allow</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rerank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dedupe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">provider_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/facade.html#search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.search" title="Link to this definition">#</a></dt>
-<dd><p>Search for up to <code class="docutils literal notranslate"><span class="pre">n</span></code> images matching <code class="docutils literal notranslate"><span class="pre">query</span></code> from one or more sources.</p>
+<span class="sig-prename descclassname"><span class="pre">illustration.</span></span><span class="sig-name descname"><span class="pre">search</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orientation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">safe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">content_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">media</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'image'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">license_allow</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rerank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dedupe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'auto'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refresh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">provider_kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/facade.html#search"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.search" title="Link to this definition">#</a></dt>
+<dd><p>Search for up to <code class="docutils literal notranslate"><span class="pre">n</span></code> images (or videos) matching <code class="docutils literal notranslate"><span class="pre">query</span></code> from one or more sources.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>query</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – The free-text query (first positional; required).</p></li>
 <li><p><strong>n</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a></span>) – Number of results wanted <strong>per source</strong> (default <code class="docutils literal notranslate"><span class="pre">DFLT_N</span></code>).</p></li>
-<li><p><strong>source</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – A source name, list of names, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the default set.</p></li>
+<li><p><strong>source</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – A source name, list of names, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for the default set
+of <code class="docutils literal notranslate"><span class="pre">media</span></code>. A named source must serve <code class="docutils literal notranslate"><span class="pre">media</span></code>.</p></li>
 <li><p><strong>orientation</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">landscape</span></code> | <code class="docutils literal notranslate"><span class="pre">portrait</span></code> | <code class="docutils literal notranslate"><span class="pre">square</span></code>.</p></li>
 <li><p><strong>size</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">large</span></code> | <code class="docutils literal notranslate"><span class="pre">medium</span></code> | <code class="docutils literal notranslate"><span class="pre">small</span></code> (minimum-size filter).</p></li>
 <li><p><strong>safe</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a></span>) – Exclude mature content where the provider supports it (default True).</p></li>
@@ -2212,6 +2285,22 @@ lives in the rubric (0-1), applied only on the Ambiguous path.</p>
 <li><p><strong>color</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – A named color or <code class="docutils literal notranslate"><span class="pre">#hex</span></code> (Pexels, Pixabay).</p></li>
 <li><p><strong>content_type</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – <code class="docutils literal notranslate"><span class="pre">photo</span></code> | <code class="docutils literal notranslate"><span class="pre">illustration</span></code> | <code class="docutils literal notranslate"><span class="pre">vector</span></code> (Openverse,
 Pixabay; providers map/skip values they don’t support).</p></li>
+<li><p><strong>media</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span>) – <code class="docutils literal notranslate"><span class="pre">&quot;image&quot;</span></code> (default: <code class="docutils literal notranslate"><span class="pre">search(&quot;x&quot;)</span></code> is unchanged) or <code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code>.
+<code class="docutils literal notranslate"><span class="pre">&quot;video&quot;</span></code> with <code class="docutils literal notranslate"><span class="pre">source=None</span></code> queries every registered video source
+(<code class="docutils literal notranslate"><span class="pre">info.media_type</span> <span class="pre">==</span> <span class="pre">&quot;video&quot;</span></code>, e.g. <code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>) and returns
+<a class="reference internal" href="illustration.schema.html#illustration.schema.VideoResult" title="illustration.schema.VideoResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VideoResult</span></code></a>s. With none registered the
+result is <code class="docutils literal notranslate"><span class="pre">[]</span></code> and a <a class="reference internal" href="illustration.errors.html#illustration.errors.NoSourcesWarning" title="illustration.errors.NoSourcesWarning"><code class="xref py py-class docutils literal notranslate"><span class="pre">NoSourcesWarning</span></code></a>
+says why. The built-in <code class="docutils literal notranslate"><span class="pre">rerank=True</span></code> and <code class="docutils literal notranslate"><span class="pre">dedupe</span></code> are image-only and refused for video.</p></li>
+<li><p><strong>min_duration</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Seconds, <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> only. Applied by the
+façade to the assembled results, so the bound holds whatever the
+provider filters natively; a hit with no recorded duration is dropped
+(it cannot be shown to meet the bound). Not part of the cache identity.
+There is no over-fetch: with bounds, a search can return fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p></li>
+<li><p><strong>max_duration</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span>) – Seconds, <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code> only. Applied by the
+façade to the assembled results, so the bound holds whatever the
+provider filters natively; a hit with no recorded duration is dropped
+(it cannot be shown to meet the bound). Not part of the cache identity.
+There is no over-fetch: with bounds, a search can return fewer than <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p></li>
 <li><p><strong>license_allow</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bool</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Iterable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Iterable</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]]</span>) – License gate (R3). <code class="docutils literal notranslate"><span class="pre">False</span></code> (default) = no gate; <code class="docutils literal notranslate"><span class="pre">True</span></code>
 = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
 an iterable of license codes = keep only those. Aggregators disclaim
@@ -2250,7 +2339,7 @@ sources the per-source lists are concatenated (up to <code class="docutils liter
 and Layer-2 adds rank fusion via <code class="docutils literal notranslate"><span class="pre">ir</span></code>.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.ImageResult" title="illustration.schema.ImageResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code></a>]</span></p>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.ImageResult" title="illustration.schema.ImageResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code></a>] | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a>]</span></p>
 </dd>
 </dl>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="nb">isinstance</span><span class="p">(</span><span class="n">search</span><span class="o">.</span><span class="vm">__doc__</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span>
@@ -2519,7 +2608,7 @@ through). Bindings nest: an inner block overlays the outer.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=26ffa1e9"></script>
+      <script src="../_static/documentation_options.js?v=828725f0"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

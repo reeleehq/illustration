@@ -1,4 +1,4 @@
-> built 2026-12-01 18:44 UTC from a2794cb (main) · illustration 0.0.28. Details: build_info.json
+> built 2026-12-04 21:02 UTC from 25aaa28 (main) · illustration 0.0.29. Details: build_info.json
 
 # index.html.md
 
@@ -418,7 +418,7 @@ Search endpoint URL. Required.
 
 Constant native params sent on every request (e.g. an API mode/format).
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=())*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=(), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -464,6 +464,20 @@ query parameters; the raw decoded JSON response is returned.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
+#### resolve(result)
+
+Complete a shortlisted `result` with what needs a second call.
+
+The default is a no-op: the hit already carries everything. A provider
+overrides it when renditions or a duration take another request (an asset
+manifest, a metadata record) or when a signed rendition URL has expired.
+It is called for the items a caller shortlists or chooses
+([`illustration.resolve()`](_autosummary/illustration.html.md#illustration.resolve)), never per search hit. Never mutates
+`result`; returns it as it is, or a completed copy.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
 #### search(query, , n=10, api_key=None, native_params=None, \*\*canonical)
 
 Search `query` and return up to `n` normalized `ImageResult`.
@@ -477,11 +491,21 @@ translated ones.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)]
 
-### *class* illustration.base.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple())
+### *class* illustration.base.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple(), media_type='image')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Static, human-facing metadata about a source (for discovery + the gate).
+
+#### media_type *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'image'*
+
+`"image"` or `"video"` (one of
+[`illustration.schema.MEDIA_TYPES`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_TYPES)). A provider that serves both from
+different endpoints is two sources, e.g. `pexels` and `pexels_video`,
+so each subclass stays single-endpoint.
+
+* **Type:**
+  What the source returns
 
 
 # _autosummary/illustration.caching.html.md
@@ -1499,14 +1523,15 @@ illustration.errors.MissingCredentialError: ...
 
 ### Exceptions
 
-| [`IllustrationError`](_autosummary/illustration.errors.html.md#illustration.errors.IllustrationError)                                | Base class for every error raised by [`illustration`](_autosummary/illustration.html.md#module-illustration).   |
-|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| [`UnknownSourceError`](_autosummary/illustration.errors.html.md#illustration.errors.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                                                  |
-| [`MissingCredentialError`](_autosummary/illustration.errors.html.md#illustration.errors.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                                     |
-| [`ProviderError`](_autosummary/illustration.errors.html.md#illustration.errors.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                                          |
-| [`RateLimitError`](_autosummary/illustration.errors.html.md#illustration.errors.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                                       |
-| [`RerankDependencyError`](_autosummary/illustration.errors.html.md#illustration.errors.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                 |
-| [`CurateDependencyError`](_autosummary/illustration.errors.html.md#illustration.errors.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                       |
+| [`IllustrationError`](_autosummary/illustration.errors.html.md#illustration.errors.IllustrationError)                                | Base class for every error raised by [`illustration`](_autosummary/illustration.html.md#module-illustration).       |
+|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------|
+| [`UnknownSourceError`](_autosummary/illustration.errors.html.md#illustration.errors.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                                                      |
+| [`MissingCredentialError`](_autosummary/illustration.errors.html.md#illustration.errors.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                                         |
+| [`ProviderError`](_autosummary/illustration.errors.html.md#illustration.errors.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                                              |
+| [`NoSourcesWarning`](_autosummary/illustration.errors.html.md#illustration.errors.NoSourcesWarning)                                 | A search had no source to ask (e.g. `media="video"` with no video source registered): the result is empty, and this says why. |
+| [`RateLimitError`](_autosummary/illustration.errors.html.md#illustration.errors.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                                           |
+| [`RerankDependencyError`](_autosummary/illustration.errors.html.md#illustration.errors.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                     |
+| [`CurateDependencyError`](_autosummary/illustration.errors.html.md#illustration.errors.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                           |
 
 ### *exception* illustration.errors.CurateDependencyError(missing=None, , extra='curate', purpose='agentic curation')
 
@@ -1530,6 +1555,13 @@ Bases: [`IllustrationError`](_autosummary/illustration.errors.html.md#illustrati
 A source needs an API key that could not be resolved.
 
 The message tells the user exactly what to do; key values are never logged.
+
+### *exception* illustration.errors.NoSourcesWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+A search had no source to ask (e.g. `media="video"` with no video source
+registered): the result is empty, and this says why.
 
 ### *exception* illustration.errors.ProviderError(provider, message, , status=None)
 
@@ -1703,17 +1735,31 @@ The escape hatch is the four-rung ladder from the design doc:
 
 ### Functions
 
-| [`search`](_autosummary/illustration.facade.html.md#illustration.facade.search)(query, \*[, n, source, orientation, ...])   | Search for up to `n` images matching `query` from one or more sources.   |
-|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+| [`search`](_autosummary/illustration.facade.html.md#illustration.facade.search)(query, \*[, n, source, orientation, ...])   | Search for up to `n` images (or videos) matching `query` from one or more sources.   |
+|-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`resolve`](_autosummary/illustration.facade.html.md#illustration.facade.resolve)(result, \*[, source])                      | Complete a shortlisted `result` through its source's `resolve` hook.                 |
 
-### illustration.facade.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.facade.resolve(result, , source=None)
 
-Search for up to `n` images matching `query` from one or more sources.
+Complete a shortlisted `result` through its source’s `resolve` hook.
+
+For what a second call provides (renditions, duration, a fresh signed URL):
+ask it for the items a caller shortlisted or chose, not for every hit. The
+source is `source`, else the one named `result.provider`. A source with
+nothing to add returns the result as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
+### illustration.facade.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+
+Search for up to `n` images (or videos) matching `query` from one or more sources.
 
 * **Parameters:**
   * **query** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The free-text query (first positional; required).
   * **n** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Number of results wanted **per source** (default `DFLT_N`).
-  * **source** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A source name, list of names, or `None` for the default set.
+  * **source** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A source name, list of names, or `None` for the default set
+    of `media`. A named source must serve `media`.
   * **orientation** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `landscape` | `portrait` | `square`.
   * **size** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `large` | `medium` | `small` (minimum-size filter).
   * **safe** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Exclude mature content where the provider supports it (default True).
@@ -1722,6 +1768,22 @@ Search for up to `n` images matching `query` from one or more sources.
   * **color** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A named color or `#hex` (Pexels, Pixabay).
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
+  * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
+    `"video"` with `source=None` queries every registered video source
+    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    [`VideoResult`](_autosummary/illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
+    result is `[]` and a [`NoSourcesWarning`](_autosummary/illustration.errors.html.md#illustration.errors.NoSourcesWarning)
+    says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.
+  * **min_duration** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Seconds, `media="video"` only. Applied by the
+    façade to the assembled results, so the bound holds whatever the
+    provider filters natively; a hit with no recorded duration is dropped
+    (it cannot be shown to meet the bound). Not part of the cache identity.
+    There is no over-fetch: with bounds, a search can return fewer than `n`.
+  * **max_duration** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Seconds, `media="video"` only. Applied by the
+    façade to the assembled results, so the bound holds whatever the
+    provider filters natively; a hit with no recorded duration is dropped
+    (it cannot be shown to meet the bound). Not part of the cache identity.
+    There is no over-fetch: with bounds, a search can return fewer than `n`.
   * **license_allow** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – License gate (R3). `False` (default) = no gate; `True`
     = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
     an iterable of license codes = keep only those. Aggregators disclaim
@@ -1757,7 +1819,7 @@ Search for up to `n` images matching `query` from one or more sources.
   sources the per-source lists are concatenated (up to `n × len(sources)`)
   and Layer-2 adds rank fusion via `ir`.
 * **Return type:**
-  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)]
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)] | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)]
 
 ```pycon
 >>> isinstance(search.__doc__, str)
@@ -2104,8 +2166,9 @@ See `misc/docs/design/illustration_design.md` for the full design.
 
 ### Functions
 
-| [`search`](_autosummary/illustration.html.md#illustration.search)(query, \*[, n, source, orientation, ...])   | Search for up to `n` images matching `query` from one or more sources.                                                                |
+| [`search`](_autosummary/illustration.html.md#illustration.search)(query, \*[, n, source, orientation, ...])   | Search for up to `n` images (or videos) matching `query` from one or more sources.                                                    |
 |-----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| [`resolve`](_autosummary/illustration.html.md#illustration.resolve)(result, \*[, source])                      | Complete a shortlisted `result` through its source's `resolve` hook.                                                                  |
 | [`parse_media_result`](_autosummary/illustration.html.md#illustration.parse_media_result)(obj)                            | Validate a dict (or pass through a model) into the right result type.                                                                 |
 | [`require_image`](_autosummary/illustration.html.md#illustration.require_image)(obj, \*[, where, strict])            | Return `obj` if it is an [`ImageResult`](_autosummary/illustration.html.md#illustration.ImageResult), else raise `TypeError`.                        |
 | [`license_allowlist`](_autosummary/illustration.html.md#illustration.license_allowlist)(results, \*[, allow])            | Keep only results whose license is on the allowlist (R3's license gate).                                                              |
@@ -2117,7 +2180,7 @@ See `misc/docs/design/illustration_design.md` for the full design.
 | [`unregister_source`](_autosummary/illustration.html.md#illustration.unregister_source)(name)                            | Remove a source from the registry (no error if absent).                                                                               |
 | [`get_source`](_autosummary/illustration.html.md#illustration.get_source)(name)                                   | Return the registered source named `name` (raises if unknown).                                                                        |
 | [`list_sources`](_autosummary/illustration.html.md#illustration.list_sources)()                                     | Sorted names of all registered sources.                                                                                               |
-| [`default_sources`](_autosummary/illustration.html.md#illustration.default_sources)()                                  | The default source set (config `DFLT_SOURCES`), filtered to registered.                                                               |
+| [`default_sources`](_autosummary/illustration.html.md#illustration.default_sources)([media])                           | The default source set for `media` (`"image"` or `"video"`).                                                                          |
 | [`search_cache_key`](_autosummary/illustration.html.md#illustration.search_cache_key)(source, query, params)            | Content-addressed SHA-256 key for `(source, query, params)`.                                                                          |
 | [`default_search_store`](_autosummary/illustration.html.md#illustration.default_search_store)()                             | A `JsonFiles` store under `<cache_dir>/search` (created on demand).                                                                   |
 | [`using_credentials`](_autosummary/illustration.html.md#illustration.using_credentials)(\*\*provider_keys)               | Bind per-request provider API keys for the duration of the `with` block.                                                              |
@@ -2195,14 +2258,15 @@ See `misc/docs/design/illustration_design.md` for the full design.
 
 ### Exceptions
 
-| [`IllustrationError`](_autosummary/illustration.html.md#illustration.IllustrationError)                                | Base class for every error raised by [`illustration`](_autosummary/illustration.html.md#module-illustration).   |
-|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------|
-| [`UnknownSourceError`](_autosummary/illustration.html.md#illustration.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                              |
-| [`MissingCredentialError`](_autosummary/illustration.html.md#illustration.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                 |
-| [`ProviderError`](_autosummary/illustration.html.md#illustration.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                      |
-| [`RateLimitError`](_autosummary/illustration.html.md#illustration.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                   |
-| [`RerankDependencyError`](_autosummary/illustration.html.md#illustration.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                             |
-| [`CurateDependencyError`](_autosummary/illustration.html.md#illustration.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                   |
+| [`NoSourcesWarning`](_autosummary/illustration.html.md#illustration.NoSourcesWarning)                                 | A search had no source to ask (e.g. `media="video"` with no video source registered): the result is empty, and this says why.   |
+|---------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------|
+| [`IllustrationError`](_autosummary/illustration.html.md#illustration.IllustrationError)                                | Base class for every error raised by [`illustration`](_autosummary/illustration.html.md#module-illustration).                             |
+| [`UnknownSourceError`](_autosummary/illustration.html.md#illustration.UnknownSourceError)(name[, known])                | A source name was requested that is not in the registry.                                                                        |
+| [`MissingCredentialError`](_autosummary/illustration.html.md#illustration.MissingCredentialError)(provider, \*[, ...])      | A source needs an API key that could not be resolved.                                                                           |
+| [`ProviderError`](_autosummary/illustration.html.md#illustration.ProviderError)(provider, message, \*[, status])   | A provider's HTTP API returned an error or an unusable response.                                                                |
+| [`RateLimitError`](_autosummary/illustration.html.md#illustration.RateLimitError)(provider, message, \*[, status])  | A provider returned HTTP 429 (rate limit exceeded).                                                                             |
+| [`RerankDependencyError`](_autosummary/illustration.html.md#illustration.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                       |
+| [`CurateDependencyError`](_autosummary/illustration.html.md#illustration.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                             |
 
 ### *class* illustration.BeatSelection(, beat_index, chosen, relevance=0.0, coherence=0.0, redundancy=0.0, forced_duplicate=False, n_candidates=0)
 
@@ -2425,6 +2489,13 @@ A source needs an API key that could not be resolved.
 
 The message tells the user exactly what to do; key values are never logged.
 
+### *exception* illustration.NoSourcesWarning
+
+Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWarning)
+
+A search had no source to ask (e.g. `media="video"` with no video source
+registered): the result is empty, and this says why.
+
 ### *class* illustration.PrefilterReport(\*, provider, id, passed, reasons=<factory>, values=<factory>)
 
 Bases: `BaseModel`
@@ -2504,7 +2575,7 @@ Search endpoint URL. Required.
 
 Constant native params sent on every request (e.g. an API mode/format).
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=())*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='', description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=(), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -2549,6 +2620,20 @@ query parameters; the raw decoded JSON response is returned.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
+
+#### resolve(result)
+
+Complete a shortlisted `result` with what needs a second call.
+
+The default is a no-op: the hit already carries everything. A provider
+overrides it when renditions or a duration take another request (an asset
+manifest, a metadata record) or when a signed rendition URL has expired.
+It is called for the items a caller shortlists or chooses
+([`illustration.resolve()`](_autosummary/illustration.html.md#illustration.resolve)), never per search hit. Never mutates
+`result`; returns it as it is, or a completed copy.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
 
 #### search(query, , n=10, api_key=None, native_params=None, \*\*canonical)
 
@@ -2637,11 +2722,21 @@ The chosen image per beat, in order (`None` where a beat was empty).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple())
+### *class* illustration.SourceInfo(name, description='', requires_key=False, homepage=None, default_cacheable=True, license_note='', rate_limit='', tags=tuple(), media_type='image')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Static, human-facing metadata about a source (for discovery + the gate).
+
+#### media_type *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'image'*
+
+`"image"` or `"video"` (one of
+[`illustration.schema.MEDIA_TYPES`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_TYPES)). A provider that serves both from
+different endpoints is two sources, e.g. `pexels` and `pexels_video`,
+so each subclass stays single-endpoint.
+
+* **Type:**
+  What the source returns
 
 ### *class* illustration.SourcesView
 
@@ -2886,12 +2981,19 @@ back on the network and drop the `kwargs` on the floor. Ask for it by name.
 * **Return type:**
   [`Signature`](_autosummary/illustration.duplicates.html.md#illustration.duplicates.Signature)
 
-### illustration.default_sources()
+### illustration.default_sources(media='image')
 
-The default source set (config `DFLT_SOURCES`), filtered to registered.
+The default source set for `media` (`"image"` or `"video"`).
 
-Falls back to all registered sources if none of the configured defaults are
-present, so the façade always has something to query.
+Images: config `DFLT_SOURCES` filtered to registered, falling back to every
+registered image source if none of the configured defaults are present, so the
+façade always has something to query. Video has no configured default: every
+registered video source, or `[]` when there is none.
+
+```pycon
+>>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
+True
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -3413,6 +3515,18 @@ or a test double. An empty `results` returns `[]` without loading a model.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)]
 
+### illustration.resolve(result, , source=None)
+
+Complete a shortlisted `result` through its source’s `resolve` hook.
+
+For what a second call provides (renditions, duration, a fresh signed URL):
+ask it for the items a caller shortlisted or chose, not for every hit. The
+source is `source`, else the one named `result.provider`. A source with
+nothing to add returns the result as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
 ### illustration.resolve_api_key(provider, , api_key=None)
 
 Resolve the API key for `provider` by precedence, or `None` if absent.
@@ -3453,14 +3567,15 @@ lives in the rubric (0-1), applied only on the Ambiguous path.
 * **Return type:**
   [`Grade`](_autosummary/illustration.curation.html.md#illustration.curation.Grade)
 
-### illustration.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
 
-Search for up to `n` images matching `query` from one or more sources.
+Search for up to `n` images (or videos) matching `query` from one or more sources.
 
 * **Parameters:**
   * **query** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – The free-text query (first positional; required).
   * **n** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Number of results wanted **per source** (default `DFLT_N`).
-  * **source** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A source name, list of names, or `None` for the default set.
+  * **source** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A source name, list of names, or `None` for the default set
+    of `media`. A named source must serve `media`.
   * **orientation** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `landscape` | `portrait` | `square`.
   * **size** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `large` | `medium` | `small` (minimum-size filter).
   * **safe** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Exclude mature content where the provider supports it (default True).
@@ -3469,6 +3584,22 @@ Search for up to `n` images matching `query` from one or more sources.
   * **color** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – A named color or `#hex` (Pexels, Pixabay).
   * **content_type** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – `photo` | `illustration` | `vector` (Openverse,
     Pixabay; providers map/skip values they don’t support).
+  * **media** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – `"image"` (default: `search("x")` is unchanged) or `"video"`.
+    `"video"` with `source=None` queries every registered video source
+    (`info.media_type == "video"`, e.g. `pexels_video`) and returns
+    [`VideoResult`](_autosummary/illustration.schema.html.md#illustration.schema.VideoResult)s. With none registered the
+    result is `[]` and a [`NoSourcesWarning`](_autosummary/illustration.errors.html.md#illustration.errors.NoSourcesWarning)
+    says why. The built-in `rerank=True` and `dedupe` are image-only and refused for video.
+  * **min_duration** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Seconds, `media="video"` only. Applied by the
+    façade to the assembled results, so the bound holds whatever the
+    provider filters natively; a hit with no recorded duration is dropped
+    (it cannot be shown to meet the bound). Not part of the cache identity.
+    There is no over-fetch: with bounds, a search can return fewer than `n`.
+  * **max_duration** ([`float`](https://docs.python.org/3/builtins/functions.html#float) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – Seconds, `media="video"` only. Applied by the
+    façade to the assembled results, so the bound holds whatever the
+    provider filters natively; a hit with no recorded duration is dropped
+    (it cannot be shown to meet the bound). Not part of the cache identity.
+    There is no over-fetch: with bounds, a search can return fewer than `n`.
   * **license_allow** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – License gate (R3). `False` (default) = no gate; `True`
     = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
     an iterable of license codes = keep only those. Aggregators disclaim
@@ -3504,7 +3635,7 @@ Search for up to `n` images matching `query` from one or more sources.
   sources the per-source lists are concatenated (up to `n × len(sources)`)
   and Layer-2 adds rank fusion via `ir`.
 * **Return type:**
-  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)]
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](_autosummary/illustration.schema.html.md#illustration.schema.ImageResult)] | [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)]
 
 ```pycon
 >>> isinstance(search.__doc__, str)
@@ -4318,7 +4449,7 @@ Pure-search adapter for the Openverse image API (anonymous tier).
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='openverse', description='800M+ CC / public-domain images aggregated from 50+ sources.', requires_key=False, homepage='https://openverse.org', default_cacheable=True, license_note='Per-result CC/PD license; preserve attribution for BY-family.', rate_limit='anonymous: 20/min, 200/day', tags=('open', 'cc', 'public-domain', 'breadth'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='openverse', description='800M+ CC / public-domain images aggregated from 50+ sources.', requires_key=False, homepage='https://openverse.org', default_cacheable=True, license_note='Per-result CC/PD license; preserve attribution for BY-family.', rate_limit='anonymous: 20/min, 200/day', tags=('open', 'cc', 'public-domain', 'breadth'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4357,7 +4488,7 @@ Pure-search adapter for the Pexels photo API.
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels', description='Curated high-quality stock photos under the Pexels License.', requires_key=True, homepage='https://www.pexels.com', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit photographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'photos', 'keyed'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels', description='Curated high-quality stock photos under the Pexels License.', requires_key=True, homepage='https://www.pexels.com', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit photographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'photos', 'keyed'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4396,7 +4527,7 @@ Pure-search adapter for the Pixabay image API.
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay', description='Free commercial-use images; license permits caching + self-hosting.', requires_key=True, homepage='https://pixabay.com', default_cacheable=True, license_note='Single Pixabay Content License; download-to-own-server (no hotlink).', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'free-commercial', 'keyed', 'cacheable'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay', description='Free commercial-use images; license permits caching + self-hosting.', requires_key=True, homepage='https://pixabay.com', default_cacheable=True, license_note='Single Pixabay Content License; download-to-own-server (no hotlink).', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'free-commercial', 'keyed', 'cacheable'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4453,7 +4584,7 @@ Search endpoint URL. Required.
 
 Constant native params sent on every request (e.g. an API mode/format).
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia', description='140M+ free media files with deep per-file metadata; no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'breadth', 'no-key'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia', description='140M+ free media files with deep per-file metadata; no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'breadth', 'no-key'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4510,7 +4641,7 @@ Pure-search adapter for the Openverse image API (anonymous tier).
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='openverse', description='800M+ CC / public-domain images aggregated from 50+ sources.', requires_key=False, homepage='https://openverse.org', default_cacheable=True, license_note='Per-result CC/PD license; preserve attribution for BY-family.', rate_limit='anonymous: 20/min, 200/day', tags=('open', 'cc', 'public-domain', 'breadth'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='openverse', description='800M+ CC / public-domain images aggregated from 50+ sources.', requires_key=False, homepage='https://openverse.org', default_cacheable=True, license_note='Per-result CC/PD license; preserve attribution for BY-family.', rate_limit='anonymous: 20/min, 200/day', tags=('open', 'cc', 'public-domain', 'breadth'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4570,7 +4701,7 @@ Pure-search adapter for the Pexels photo API.
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels', description='Curated high-quality stock photos under the Pexels License.', requires_key=True, homepage='https://www.pexels.com', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit photographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'photos', 'keyed'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pexels', description='Curated high-quality stock photos under the Pexels License.', requires_key=True, homepage='https://www.pexels.com', default_cacheable=True, license_note='Single Pexels License (commercial OK); credit photographer + backlink.', rate_limit='200/hour, 20,000/month', tags=('stock', 'photos', 'keyed'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4636,7 +4767,7 @@ Pure-search adapter for the Pixabay image API.
 
 Search endpoint URL. Required.
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay', description='Free commercial-use images; license permits caching + self-hosting.', requires_key=True, homepage='https://pixabay.com', default_cacheable=True, license_note='Single Pixabay Content License; download-to-own-server (no hotlink).', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'free-commercial', 'keyed', 'cacheable'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay', description='Free commercial-use images; license permits caching + self-hosting.', requires_key=True, homepage='https://pixabay.com', default_cacheable=True, license_note='Single Pixabay Content License; download-to-own-server (no hotlink).', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'free-commercial', 'keyed', 'cacheable'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4732,7 +4863,7 @@ Search endpoint URL. Required.
 
 Constant native params sent on every request (e.g. an API mode/format).
 
-#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia', description='140M+ free media files with deep per-file metadata; no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'breadth', 'no-key'))*
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia', description='140M+ free media files with deep per-file metadata; no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'breadth', 'no-key'), media_type='image')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
@@ -4804,12 +4935,12 @@ True
 
 ### Functions
 
-| [`register_source`](_autosummary/illustration.registry.html.md#illustration.registry.register_source)(source, \*[, name])   | Register a source instance under `name` (default `source.name`).        |
-|----------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [`unregister_source`](_autosummary/illustration.registry.html.md#illustration.registry.unregister_source)(name)               | Remove a source from the registry (no error if absent).                 |
-| [`get_source`](_autosummary/illustration.registry.html.md#illustration.registry.get_source)(name)                      | Return the registered source named `name` (raises if unknown).          |
-| [`list_sources`](_autosummary/illustration.registry.html.md#illustration.registry.list_sources)()                        | Sorted names of all registered sources.                                 |
-| [`default_sources`](_autosummary/illustration.registry.html.md#illustration.registry.default_sources)()                     | The default source set (config `DFLT_SOURCES`), filtered to registered. |
+| [`register_source`](_autosummary/illustration.registry.html.md#illustration.registry.register_source)(source, \*[, name])   | Register a source instance under `name` (default `source.name`).   |
+|----------------------------------------------------------------------------------------|--------------------------------------------------------------------|
+| [`unregister_source`](_autosummary/illustration.registry.html.md#illustration.registry.unregister_source)(name)               | Remove a source from the registry (no error if absent).            |
+| [`get_source`](_autosummary/illustration.registry.html.md#illustration.registry.get_source)(name)                      | Return the registered source named `name` (raises if unknown).     |
+| [`list_sources`](_autosummary/illustration.registry.html.md#illustration.registry.list_sources)()                        | Sorted names of all registered sources.                            |
+| [`default_sources`](_autosummary/illustration.registry.html.md#illustration.registry.default_sources)([media])              | The default source set for `media` (`"image"` or `"video"`).       |
 
 ### Classes
 
@@ -4827,12 +4958,19 @@ Attribute access (`sources.openverse`) is a convenience; dict access
 for a source whose name collides with a `Mapping` method (`get`,
 `keys`, `values`, …).
 
-### illustration.registry.default_sources()
+### illustration.registry.default_sources(media='image')
 
-The default source set (config `DFLT_SOURCES`), filtered to registered.
+The default source set for `media` (`"image"` or `"video"`).
 
-Falls back to all registered sources if none of the configured defaults are
-present, so the façade always has something to query.
+Images: config `DFLT_SOURCES` filtered to registered, falling back to every
+registered image source if none of the configured defaults are present, so the
+façade always has something to query. Video has no configured default: every
+registered video source, or `[]` when there is none.
+
+```pycon
+>>> default_sources("video") == [n for n in list_sources() if _SOURCES[n].info.media_type == "video"]
+True
+```
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -5781,18 +5919,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-01 18:44 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/a2794cb078772c2a3bfda7451f385ebec8b8575f"><code>a2794cb</code></a> on branch <code>main</code>, for **illustration 0.0.28** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:02 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea"><code>25aaa28</code></a> on branch <code>main</code>, for **illustration 0.0.29** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.28) is behind the latest release on PyPI (0.0.29): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.29) is behind the latest release on PyPI (0.0.30): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/a2794cb078772c2a3bfda7451f385ebec8b8575f"><code>a2794cb078772c2a3bfda7451f385ebec8b8575f</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea"><code>25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -5803,15 +5941,15 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/46717996216">46717996216</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47424313313">47424313313</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>a2794cb078772c2a3bfda7451f385ebec8b8575f</code> (in the history of the built commit)  |
+| Event commit | <code>25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea</code> (in the history of the built commit)  |
 
 ## Tools
 
 |          |         |
 |----------|---------|
-| epythet  | 0.2.25  |
+| epythet  | 0.2.26  |
 | Sphinx   | 9.1.1   |
 | docutils | 0.22.4  |
 | Python   | 3.12.16 |
@@ -5830,14 +5968,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.29/">0.0.29</a>, newer than the documented version (0.0.28).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.30/">0.0.30</a>, newer than the documented version (0.0.29).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout a2794cb078772c2a3bfda7451f385ebec8b8575f
-pip install "epythet==0.2.25"
+git checkout 25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 
