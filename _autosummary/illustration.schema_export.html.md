@@ -88,7 +88,9 @@ with no payload fixtures — it refuses rather than scattering a partial
 `fixtures/<name>.payload.json` gets no expected-fixture file (its
 registry record is still written), so a provider can be registered before
 its canned payload exists, but the TS parity suite will then have nothing
-to replay for it.
+to replay for it. A **video** source gets none either: the TS twin has no
+video sources yet (its `media: "video"` throws), so its record is exported
+and its tests live on the Python side.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]

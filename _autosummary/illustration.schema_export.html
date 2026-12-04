@@ -267,7 +267,9 @@ with no payload fixtures — it refuses rather than scattering a partial
 <code class="docutils literal notranslate"><span class="pre">fixtures/&lt;name&gt;.payload.json</span></code> gets no expected-fixture file (its
 registry record is still written), so a provider can be registered before
 its canned payload exists, but the TS parity suite will then have nothing
-to replay for it.</p>
+to replay for it. A <strong>video</strong> source gets none either: the TS twin has no
+video sources yet (its <code class="docutils literal notranslate"><span class="pre">media:</span> <span class="pre">&quot;video&quot;</span></code> throws), so its record is exported
+and its tests live on the Python side.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a>]</span></p>
@@ -317,7 +319,7 @@ to replay for it.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=828725f0"></script>
+      <script src="../_static/documentation_options.js?v=61a342a2"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

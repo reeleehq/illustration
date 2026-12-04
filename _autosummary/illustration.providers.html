@@ -156,6 +156,12 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.providers.WikimediaSource.query_param"><code class="docutils literal notranslate"><span class="pre">WikimediaSource.query_param</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#illustration.providers.WikimediaVideoSource"><code class="docutils literal notranslate"><span class="pre">WikimediaVideoSource</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.providers.WikimediaVideoSource.fixed_params"><code class="docutils literal notranslate"><span class="pre">WikimediaVideoSource.fixed_params</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.WikimediaVideoSource.info"><code class="docutils literal notranslate"><span class="pre">WikimediaVideoSource.info</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.WikimediaVideoSource.name"><code class="docutils literal notranslate"><span class="pre">WikimediaVideoSource.name</span></code></a></li>
+</ul>
+</li>
 </ul>
 </div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
   </aside>
@@ -218,6 +224,9 @@ shadow the public <code class="xref py py-data docutils literal notranslate"><sp
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.WikimediaSource" title="illustration.providers.WikimediaSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for Wikimedia Commons (MediaWiki Action API).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.WikimediaVideoSource" title="illustration.providers.WikimediaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaVideoSource</span></code></a>(*[, session])</p></td>
+<td><p>Wikimedia Commons <strong>video</strong> (<code class="docutils literal notranslate"><span class="pre">wikimedia_video</span></code>): the image source's search restricted to <code class="docutils literal notranslate"><span class="pre">filetype:video</span></code>, asking for <code class="docutils literal notranslate"><span class="pre">videoinfo</span></code> derivatives.</p></td>
 </tr>
 </tbody>
 </table>
@@ -459,6 +468,39 @@ list the header refuses; so the TS twin sends it to flagged sources only.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.providers.WikimediaVideoSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.providers.</span></span><span class="sig-name descname"><span class="pre">WikimediaVideoSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/wikimedia.html#WikimediaVideoSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.WikimediaVideoSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="illustration.providers.wikimedia.html#illustration.providers.wikimedia.WikimediaSource" title="illustration.providers.wikimedia.WikimediaSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">WikimediaSource</span></code></a></p>
+<p>Wikimedia Commons <strong>video</strong> (<code class="docutils literal notranslate"><span class="pre">wikimedia_video</span></code>): the image source’s search
+restricted to <code class="docutils literal notranslate"><span class="pre">filetype:video</span></code>, asking for <code class="docutils literal notranslate"><span class="pre">videoinfo</span></code> derivatives.</p>
+<p>Shares the image source’s paging, query shapes (<code class="docutils literal notranslate"><span class="pre">Category:</span></code>, <code class="docutils literal notranslate"><span class="pre">File:</span></code>) and
+metadata reading; only the filter, the extra <code class="docutils literal notranslate"><span class="pre">prop</span></code> and the result differ.
+Commons serves WebM/Ogg only (no H.264), so each rendition records its
+<code class="docutils literal notranslate"><span class="pre">mime_type</span></code> and codecs and a consumer is expected to transcode. <code class="docutils literal notranslate"><span class="pre">url</span></code> is the
+original upload (the best quality); <code class="docutils literal notranslate"><span class="pre">renditions</span></code> lists the derivatives.</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.WikimediaVideoSource.fixed_params">
+<span class="sig-name descname"><span class="pre">fixed_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'action':</span> <span class="pre">'query',</span> <span class="pre">'format':</span> <span class="pre">'json',</span> <span class="pre">'formatversion':</span> <span class="pre">'2',</span> <span class="pre">'generator':</span> <span class="pre">'search',</span> <span class="pre">'gsrnamespace':</span> <span class="pre">'6',</span> <span class="pre">'iiprop':</span> <span class="pre">'url|extmetadata|size|mime|user|mediatype',</span> <span class="pre">'iiurlwidth':</span> <span class="pre">'320',</span> <span class="pre">'origin':</span> <span class="pre">'*',</span> <span class="pre">'prop':</span> <span class="pre">'imageinfo|videoinfo',</span> <span class="pre">'viprop':</span> <span class="pre">'derivatives'}</span></span><a class="headerlink" href="#illustration.providers.WikimediaVideoSource.fixed_params" title="Link to this definition">#</a></dt>
+<dd><p>Constant native params sent on every request (e.g. an API mode/format).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.WikimediaVideoSource.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='wikimedia_video',</span> <span class="pre">description='Free</span> <span class="pre">video</span> <span class="pre">files</span> <span class="pre">from</span> <span class="pre">Wikimedia</span> <span class="pre">Commons</span> <span class="pre">(WebM/Ogg);</span> <span class="pre">no</span> <span class="pre">key.',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage='https://commons.wikimedia.org',</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='Per-file</span> <span class="pre">license</span> <span class="pre">varies</span> <span class="pre">(CC/PD;</span> <span class="pre">some</span> <span class="pre">share-alike)</span> <span class="pre">—</span> <span class="pre">gate</span> <span class="pre">for</span> <span class="pre">commercial</span> <span class="pre">use.',</span> <span class="pre">rate_limit='etiquette-bound</span> <span class="pre">(descriptive</span> <span class="pre">User-Agent</span> <span class="pre">required)',</span> <span class="pre">tags=('open',</span> <span class="pre">'historical',</span> <span class="pre">'editorial',</span> <span class="pre">'archival',</span> <span class="pre">'no-key'),</span> <span class="pre">media_type='video')</span></span><a class="headerlink" href="#illustration.providers.WikimediaVideoSource.info" title="Link to this definition">#</a></dt>
+<dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.WikimediaVideoSource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'wikimedia_video'</span></span><a class="headerlink" href="#illustration.providers.WikimediaVideoSource.name" title="Link to this definition">#</a></dt>
+<dd><p>Registry key, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;openverse&quot;</span></code>. Required.</p>
+</dd></dl>
+
+</dd></dl>
+
 <p class="rubric">Modules</p>
 <div class="table-wrapper autosummary longtable docutils container">
 <table class="autosummary longtable docutils align-default">
@@ -520,7 +562,7 @@ list the header refuses; so the TS twin sends it to flagged sources only.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=828725f0"></script>
+      <script src="../_static/documentation_options.js?v=61a342a2"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

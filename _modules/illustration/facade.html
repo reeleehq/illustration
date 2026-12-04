@@ -313,170 +313,172 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="167">        <span class="k">if</span> <span class="n">b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span>
 </span><span data-line="168">            <span class="nb">isinstance</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="p">(</span><span class="nb">int</span><span class="p">,</span> <span class="nb">float</span><span class="p">))</span> <span class="ow">and</span> <span class="n">math</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="ow">and</span> <span class="n">b</span> <span class="o">&gt;=</span> <span class="mi">0</span>
 </span><span data-line="169">        <span class="p">):</span>
-</span><span data-line="170">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> must be a finite number of seconds &gt;= 0, got </span><span class="si">{</span><span class="n">b</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="171">    <span class="k">if</span> <span class="n">media</span> <span class="o">!=</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bounds</span><span class="p">):</span>
-</span><span data-line="172">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"min_duration/max_duration need media='video'"</span><span class="p">)</span>
-</span><span data-line="173">    <span class="k">if</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">bounds</span> <span class="ow">and</span> <span class="n">min_duration</span> <span class="o">&gt;</span> <span class="n">max_duration</span><span class="p">:</span>
-</span><span data-line="174">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="175">            <span class="sa">f</span><span class="s2">"min_duration (</span><span class="si">{</span><span class="n">min_duration</span><span class="si">}</span><span class="s2">) is above max_duration (</span><span class="si">{</span><span class="n">max_duration</span><span class="si">}</span><span class="s2">)"</span>
-</span><span data-line="176">        <span class="p">)</span>
-</span><span data-line="177">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="178">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the built-in rerank is for images; use media='image'"</span><span class="p">)</span>
-</span><span data-line="179">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="n">dedupe</span> <span class="ow">and</span> <span class="n">dedupe</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">:</span>
-</span><span data-line="180">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"dedupe is for images; use media='image'"</span><span class="p">)</span>
-</span><span data-line="181">    <span class="n">names</span> <span class="o">=</span> <span class="n">_resolve_source_names</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">media</span><span class="p">)</span>
-</span><span data-line="182">    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
-</span><span data-line="183">        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-</span><span data-line="184">            <span class="sa">f</span><span class="s2">"no </span><span class="si">{</span><span class="n">media</span><span class="si">}</span><span class="s2"> source is registered, so there is nothing to search; "</span>
-</span><span data-line="185">            <span class="sa">f</span><span class="s2">"register one (a RetrievalSource whose info.media_type == </span><span class="si">{</span><span class="n">media</span><span class="si">!r}</span><span class="s2">)."</span><span class="p">,</span>
-</span><span data-line="186">            <span class="n">NoSourcesWarning</span><span class="p">,</span>
-</span><span data-line="187">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-</span><span data-line="188">        <span class="p">)</span>
-</span><span data-line="189">        <span class="k">return</span> <span class="p">[]</span>
-</span><span data-line="190">    <span class="n">cache_obj</span> <span class="o">=</span> <span class="n">_resolve_cache</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
-</span><span data-line="191">    <span class="n">provider_params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">provider_params</span> <span class="ow">or</span> <span class="p">{})</span>
-</span><span data-line="192">
-</span><span data-line="193">    <span class="c1"># Single-source-only conveniences must not silently mis-apply on fan-out:</span>
-</span><span data-line="194">    <span class="c1"># flat **provider_kwargs and a flat api_key can't be disambiguated across</span>
-</span><span data-line="195">    <span class="c1"># providers (use namespaced provider_params / using_credentials instead).</span>
-</span><span data-line="196">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="197">        <span class="k">if</span> <span class="n">provider_kwargs</span><span class="p">:</span>
-</span><span data-line="198">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="199">                <span class="s2">"flat native params (**provider_kwargs) are single-source only; "</span>
-</span><span data-line="200">                <span class="s2">"for multiple sources pass provider_params={source: {...}}."</span>
-</span><span data-line="201">            <span class="p">)</span>
-</span><span data-line="202">        <span class="k">if</span> <span class="n">api_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="203">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="204">                <span class="s2">"api_key= is single-source only; for multiple keyed sources use "</span>
-</span><span data-line="205">                <span class="s2">"illustration.using_credentials(provider='...')."</span>
-</span><span data-line="206">            <span class="p">)</span>
-</span><span data-line="207">
-</span><span data-line="208">    <span class="n">_values</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="209">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="n">orientation</span><span class="p">,</span>
-</span><span data-line="210">        <span class="s2">"size"</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span>
-</span><span data-line="211">        <span class="s2">"safe"</span><span class="p">:</span> <span class="n">safe</span><span class="p">,</span>
-</span><span data-line="212">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="n">license_type</span><span class="p">,</span>
-</span><span data-line="213">        <span class="s2">"color"</span><span class="p">:</span> <span class="n">color</span><span class="p">,</span>
-</span><span data-line="214">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="n">content_type</span><span class="p">,</span>
-</span><span data-line="215">    <span class="p">}</span>
-</span><span data-line="216">    <span class="n">canonical</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_CANONICAL_PARAMS</span><span class="p">}</span>
-</span><span data-line="217">
-</span><span data-line="218">    <span class="n">all_results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ImageResult</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="219">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-</span><span data-line="220">        <span class="n">src</span> <span class="o">=</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="221">        <span class="c1"># rung 3: native passthrough — namespaced per-source + flat (single-source)</span>
-</span><span data-line="222">        <span class="n">native</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">provider_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{}))</span>
-</span><span data-line="223">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="224">            <span class="n">native</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">provider_kwargs</span><span class="p">)</span>
-</span><span data-line="225">
-</span><span data-line="226">        <span class="c1"># the params that define the cache identity for this source</span>
-</span><span data-line="227">        <span class="n">key_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">canonical</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}}</span>
-</span><span data-line="228">        <span class="k">if</span> <span class="n">native</span><span class="p">:</span>
-</span><span data-line="229">            <span class="n">key_params</span><span class="p">[</span><span class="s2">"native"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">native</span><span class="p">)</span>
-</span><span data-line="230">
-</span><span data-line="231">        <span class="n">results</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="232">        <span class="k">if</span> <span class="n">cache_obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">refresh</span><span class="p">:</span>
-</span><span data-line="233">            <span class="n">results</span> <span class="o">=</span> <span class="n">cache_obj</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">key_params</span><span class="p">)</span>
-</span><span data-line="234">        <span class="k">if</span> <span class="n">results</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="235">            <span class="n">results</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
-</span><span data-line="236">                <span class="n">query</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span> <span class="n">native_params</span><span class="o">=</span><span class="n">native</span><span class="p">,</span> <span class="o">**</span><span class="n">canonical</span>
-</span><span data-line="237">            <span class="p">)</span>
-</span><span data-line="238">            <span class="c1"># Don't negatively-cache an empty result set: a transient zero-hit</span>
-</span><span data-line="239">            <span class="c1"># response shouldn't pin "no results" until the schema token changes.</span>
-</span><span data-line="240">            <span class="k">if</span> <span class="n">cache_obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">results</span><span class="p">:</span>
-</span><span data-line="241">                <span class="n">cache_obj</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">key_params</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
-</span><span data-line="242">        <span class="n">all_results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
-</span><span data-line="243">
-</span><span data-line="244">    <span class="c1"># license gate (R3) — applied as a view over assembled results, after caching</span>
-</span><span data-line="245">    <span class="c1"># (the cache stays provider-truth; the gate re-applies cheaply per call)</span>
-</span><span data-line="246">    <span class="k">if</span> <span class="n">license_allow</span><span class="p">:</span>
-</span><span data-line="247">        <span class="n">allow</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">license_allow</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">license_allow</span>
-</span><span data-line="248">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">license_allowlist</span><span class="p">(</span><span class="n">all_results</span><span class="p">,</span> <span class="n">allow</span><span class="o">=</span><span class="n">allow</span><span class="p">)</span>
-</span><span data-line="249">
-</span><span data-line="250">    <span class="c1"># duration bounds: a view over the assembled results, like the license gate</span>
-</span><span data-line="251">    <span class="k">if</span> <span class="n">min_duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">max_duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="252">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_within_duration</span><span class="p">(</span><span class="n">all_results</span><span class="p">,</span> <span class="n">min_duration</span><span class="p">,</span> <span class="n">max_duration</span><span class="p">)</span>
-</span><span data-line="253">
-</span><span data-line="254">    <span class="c1"># precision rerank (R1) — re-score + sort the assembled (gated) candidates</span>
-</span><span data-line="255">    <span class="k">if</span> <span class="n">rerank</span><span class="p">:</span>
-</span><span data-line="256">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">rerank</span> <span class="k">as</span> <span class="n">_rerank</span>
-</span><span data-line="257">
-</span><span data-line="258">        <span class="n">scorer</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">rerank</span>
-</span><span data-line="259">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_rerank</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">all_results</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">)</span>
-</span><span data-line="260">
-</span><span data-line="261">    <span class="c1"># same-subject dedup (R4) — last, so it chooses among the ranked candidates</span>
-</span><span data-line="262">    <span class="c1"># and the survivor keeps its rank position. "auto" only fires when the call</span>
-</span><span data-line="263">    <span class="c1"># already fetched images (rerank), so a bare metadata search stays offline.</span>
-</span><span data-line="264">    <span class="c1"># Only the built-in SigLIP rerank (rerank=True) actually fetches and embeds</span>
-</span><span data-line="265">    <span class="c1"># images; a caller-supplied scorer may do neither, so it does not license a</span>
-</span><span data-line="266">    <span class="c1"># fetch the caller did not ask for.</span>
-</span><span data-line="267">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">:</span>
-</span><span data-line="268">        <span class="n">dedupe</span> <span class="o">=</span> <span class="kc">False</span>
-</span><span data-line="269">    <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
-</span><span data-line="270">        <span class="n">dedupe</span> <span class="o">=</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span>
-</span><span data-line="271">    <span class="k">if</span> <span class="n">dedupe</span><span class="p">:</span>
-</span><span data-line="272">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.duplicates</span><span class="w"> </span><span class="kn">import</span> <span class="n">dedupe</span> <span class="k">as</span> <span class="n">_dedupe</span><span class="p">,</span> <span class="n">shared_signature</span>
-</span><span data-line="273">
-</span><span data-line="274">        <span class="n">strategy</span> <span class="o">=</span> <span class="n">DFLT_DEDUPE_STRATEGY</span> <span class="k">if</span> <span class="n">dedupe</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">dedupe</span>
-</span><span data-line="275">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_dedupe</span><span class="p">(</span>
-</span><span data-line="276">            <span class="n">all_results</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="n">strategy</span><span class="p">,</span> <span class="n">signature</span><span class="o">=</span><span class="n">shared_signature</span><span class="p">()</span>
-</span><span data-line="277">        <span class="p">)</span>
-</span><span data-line="278">    <span class="k">return</span> <span class="n">all_results</span></div>
+</span><span data-line="170">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="171">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> must be a finite number of seconds &gt;= 0, got </span><span class="si">{</span><span class="n">b</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span data-line="172">            <span class="p">)</span>
+</span><span data-line="173">    <span class="k">if</span> <span class="n">media</span> <span class="o">!=</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="nb">any</span><span class="p">(</span><span class="n">b</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="n">bounds</span><span class="p">):</span>
+</span><span data-line="174">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"min_duration/max_duration need media='video'"</span><span class="p">)</span>
+</span><span data-line="175">    <span class="k">if</span> <span class="kc">None</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">bounds</span> <span class="ow">and</span> <span class="n">min_duration</span> <span class="o">&gt;</span> <span class="n">max_duration</span><span class="p">:</span>
+</span><span data-line="176">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="177">            <span class="sa">f</span><span class="s2">"min_duration (</span><span class="si">{</span><span class="n">min_duration</span><span class="si">}</span><span class="s2">) is above max_duration (</span><span class="si">{</span><span class="n">max_duration</span><span class="si">}</span><span class="s2">)"</span>
+</span><span data-line="178">        <span class="p">)</span>
+</span><span data-line="179">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="180">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"the built-in rerank is for images; use media='image'"</span><span class="p">)</span>
+</span><span data-line="181">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span> <span class="ow">and</span> <span class="n">dedupe</span> <span class="ow">and</span> <span class="n">dedupe</span> <span class="o">!=</span> <span class="s2">"auto"</span><span class="p">:</span>
+</span><span data-line="182">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"dedupe is for images; use media='image'"</span><span class="p">)</span>
+</span><span data-line="183">    <span class="n">names</span> <span class="o">=</span> <span class="n">_resolve_source_names</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">media</span><span class="p">)</span>
+</span><span data-line="184">    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="185">        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="186">            <span class="sa">f</span><span class="s2">"no </span><span class="si">{</span><span class="n">media</span><span class="si">}</span><span class="s2"> source is registered, so there is nothing to search; "</span>
+</span><span data-line="187">            <span class="sa">f</span><span class="s2">"register one (a RetrievalSource whose info.media_type == </span><span class="si">{</span><span class="n">media</span><span class="si">!r}</span><span class="s2">)."</span><span class="p">,</span>
+</span><span data-line="188">            <span class="n">NoSourcesWarning</span><span class="p">,</span>
+</span><span data-line="189">            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="190">        <span class="p">)</span>
+</span><span data-line="191">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="192">    <span class="n">cache_obj</span> <span class="o">=</span> <span class="n">_resolve_cache</span><span class="p">(</span><span class="n">cache</span><span class="p">)</span>
+</span><span data-line="193">    <span class="n">provider_params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">provider_params</span> <span class="ow">or</span> <span class="p">{})</span>
+</span><span data-line="194">
+</span><span data-line="195">    <span class="c1"># Single-source-only conveniences must not silently mis-apply on fan-out:</span>
+</span><span data-line="196">    <span class="c1"># flat **provider_kwargs and a flat api_key can't be disambiguated across</span>
+</span><span data-line="197">    <span class="c1"># providers (use namespaced provider_params / using_credentials instead).</span>
+</span><span data-line="198">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="199">        <span class="k">if</span> <span class="n">provider_kwargs</span><span class="p">:</span>
+</span><span data-line="200">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="201">                <span class="s2">"flat native params (**provider_kwargs) are single-source only; "</span>
+</span><span data-line="202">                <span class="s2">"for multiple sources pass provider_params={source: {...}}."</span>
+</span><span data-line="203">            <span class="p">)</span>
+</span><span data-line="204">        <span class="k">if</span> <span class="n">api_key</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="205">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="206">                <span class="s2">"api_key= is single-source only; for multiple keyed sources use "</span>
+</span><span data-line="207">                <span class="s2">"illustration.using_credentials(provider='...')."</span>
+</span><span data-line="208">            <span class="p">)</span>
+</span><span data-line="209">
+</span><span data-line="210">    <span class="n">_values</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="211">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="n">orientation</span><span class="p">,</span>
+</span><span data-line="212">        <span class="s2">"size"</span><span class="p">:</span> <span class="n">size</span><span class="p">,</span>
+</span><span data-line="213">        <span class="s2">"safe"</span><span class="p">:</span> <span class="n">safe</span><span class="p">,</span>
+</span><span data-line="214">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="n">license_type</span><span class="p">,</span>
+</span><span data-line="215">        <span class="s2">"color"</span><span class="p">:</span> <span class="n">color</span><span class="p">,</span>
+</span><span data-line="216">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="n">content_type</span><span class="p">,</span>
+</span><span data-line="217">    <span class="p">}</span>
+</span><span data-line="218">    <span class="n">canonical</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">_values</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_CANONICAL_PARAMS</span><span class="p">}</span>
+</span><span data-line="219">
+</span><span data-line="220">    <span class="n">all_results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">ImageResult</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="221">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="222">        <span class="n">src</span> <span class="o">=</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="223">        <span class="c1"># rung 3: native passthrough — namespaced per-source + flat (single-source)</span>
+</span><span data-line="224">        <span class="n">native</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">provider_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="p">{}))</span>
+</span><span data-line="225">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="226">            <span class="n">native</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">provider_kwargs</span><span class="p">)</span>
+</span><span data-line="227">
+</span><span data-line="228">        <span class="c1"># the params that define the cache identity for this source</span>
+</span><span data-line="229">        <span class="n">key_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="o">**</span><span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">canonical</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">}}</span>
+</span><span data-line="230">        <span class="k">if</span> <span class="n">native</span><span class="p">:</span>
+</span><span data-line="231">            <span class="n">key_params</span><span class="p">[</span><span class="s2">"native"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">native</span><span class="p">)</span>
+</span><span data-line="232">
+</span><span data-line="233">        <span class="n">results</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="234">        <span class="k">if</span> <span class="n">cache_obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">refresh</span><span class="p">:</span>
+</span><span data-line="235">            <span class="n">results</span> <span class="o">=</span> <span class="n">cache_obj</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">key_params</span><span class="p">)</span>
+</span><span data-line="236">        <span class="k">if</span> <span class="n">results</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="237">            <span class="n">results</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+</span><span data-line="238">                <span class="n">query</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="n">n</span><span class="p">,</span> <span class="n">api_key</span><span class="o">=</span><span class="n">api_key</span><span class="p">,</span> <span class="n">native_params</span><span class="o">=</span><span class="n">native</span><span class="p">,</span> <span class="o">**</span><span class="n">canonical</span>
+</span><span data-line="239">            <span class="p">)</span>
+</span><span data-line="240">            <span class="c1"># Don't negatively-cache an empty result set: a transient zero-hit</span>
+</span><span data-line="241">            <span class="c1"># response shouldn't pin "no results" until the schema token changes.</span>
+</span><span data-line="242">            <span class="k">if</span> <span class="n">cache_obj</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">results</span><span class="p">:</span>
+</span><span data-line="243">                <span class="n">cache_obj</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">query</span><span class="p">,</span> <span class="n">key_params</span><span class="p">,</span> <span class="n">results</span><span class="p">)</span>
+</span><span data-line="244">        <span class="n">all_results</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">results</span><span class="p">)</span>
+</span><span data-line="245">
+</span><span data-line="246">    <span class="c1"># license gate (R3) — applied as a view over assembled results, after caching</span>
+</span><span data-line="247">    <span class="c1"># (the cache stays provider-truth; the gate re-applies cheaply per call)</span>
+</span><span data-line="248">    <span class="k">if</span> <span class="n">license_allow</span><span class="p">:</span>
+</span><span data-line="249">        <span class="n">allow</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">license_allow</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">license_allow</span>
+</span><span data-line="250">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">license_allowlist</span><span class="p">(</span><span class="n">all_results</span><span class="p">,</span> <span class="n">allow</span><span class="o">=</span><span class="n">allow</span><span class="p">)</span>
+</span><span data-line="251">
+</span><span data-line="252">    <span class="c1"># duration bounds: a view over the assembled results, like the license gate</span>
+</span><span data-line="253">    <span class="k">if</span> <span class="n">min_duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">max_duration</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="254">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_within_duration</span><span class="p">(</span><span class="n">all_results</span><span class="p">,</span> <span class="n">min_duration</span><span class="p">,</span> <span class="n">max_duration</span><span class="p">)</span>
+</span><span data-line="255">
+</span><span data-line="256">    <span class="c1"># precision rerank (R1) — re-score + sort the assembled (gated) candidates</span>
+</span><span data-line="257">    <span class="k">if</span> <span class="n">rerank</span><span class="p">:</span>
+</span><span data-line="258">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">rerank</span> <span class="k">as</span> <span class="n">_rerank</span>
+</span><span data-line="259">
+</span><span data-line="260">        <span class="n">scorer</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">rerank</span>
+</span><span data-line="261">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_rerank</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">all_results</span><span class="p">,</span> <span class="n">scorer</span><span class="o">=</span><span class="n">scorer</span><span class="p">)</span>
+</span><span data-line="262">
+</span><span data-line="263">    <span class="c1"># same-subject dedup (R4) — last, so it chooses among the ranked candidates</span>
+</span><span data-line="264">    <span class="c1"># and the survivor keeps its rank position. "auto" only fires when the call</span>
+</span><span data-line="265">    <span class="c1"># already fetched images (rerank), so a bare metadata search stays offline.</span>
+</span><span data-line="266">    <span class="c1"># Only the built-in SigLIP rerank (rerank=True) actually fetches and embeds</span>
+</span><span data-line="267">    <span class="c1"># images; a caller-supplied scorer may do neither, so it does not license a</span>
+</span><span data-line="268">    <span class="c1"># fetch the caller did not ask for.</span>
+</span><span data-line="269">    <span class="k">if</span> <span class="n">media</span> <span class="o">==</span> <span class="s2">"video"</span><span class="p">:</span>
+</span><span data-line="270">        <span class="n">dedupe</span> <span class="o">=</span> <span class="kc">False</span>
+</span><span data-line="271">    <span class="k">if</span> <span class="n">dedupe</span> <span class="o">==</span> <span class="s2">"auto"</span><span class="p">:</span>
+</span><span data-line="272">        <span class="n">dedupe</span> <span class="o">=</span> <span class="n">rerank</span> <span class="ow">is</span> <span class="kc">True</span>
+</span><span data-line="273">    <span class="k">if</span> <span class="n">dedupe</span><span class="p">:</span>
+</span><span data-line="274">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.duplicates</span><span class="w"> </span><span class="kn">import</span> <span class="n">dedupe</span> <span class="k">as</span> <span class="n">_dedupe</span><span class="p">,</span> <span class="n">shared_signature</span>
+</span><span data-line="275">
+</span><span data-line="276">        <span class="n">strategy</span> <span class="o">=</span> <span class="n">DFLT_DEDUPE_STRATEGY</span> <span class="k">if</span> <span class="n">dedupe</span> <span class="ow">is</span> <span class="kc">True</span> <span class="k">else</span> <span class="n">dedupe</span>
+</span><span data-line="277">        <span class="n">all_results</span> <span class="o">=</span> <span class="n">_dedupe</span><span class="p">(</span>
+</span><span data-line="278">            <span class="n">all_results</span><span class="p">,</span> <span class="n">strategy</span><span class="o">=</span><span class="n">strategy</span><span class="p">,</span> <span class="n">signature</span><span class="o">=</span><span class="n">shared_signature</span><span class="p">()</span>
+</span><span data-line="279">        <span class="p">)</span>
+</span><span data-line="280">    <span class="k">return</span> <span class="n">all_results</span></div>
 
-</span><span data-line="279">
-</span><span data-line="280">
-</span><span data-line="281"><span class="c1"># --- internals --------------------------------------------------------------</span>
+</span><span data-line="281">
 </span><span data-line="282">
-</span><span data-line="283">
+</span><span data-line="283"><span class="c1"># --- internals --------------------------------------------------------------</span>
+</span><span data-line="284">
+</span><span data-line="285">
 <div class="viewcode-block" id="resolve">
 <a class="viewcode-back" href="../../_autosummary/illustration.facade.html#illustration.resolve">[docs]</a>
-</span><span data-line="284"><span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">MediaResult</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaResult</span><span class="p">:</span>
-</span><span data-line="285"><span class="w">    </span><span class="sd">"""Complete a shortlisted ``result`` through its source's ``resolve`` hook.</span>
-</span><span data-line="286">
-</span><span data-line="287"><span class="sd">    For what a second call provides (renditions, duration, a fresh signed URL):</span>
-</span><span data-line="288"><span class="sd">    ask it for the items a caller shortlisted or chose, not for every hit. The</span>
-</span><span data-line="289"><span class="sd">    source is ``source``, else the one named ``result.provider``. A source with</span>
-</span><span data-line="290"><span class="sd">    nothing to add returns the result as it is.</span>
-</span><span data-line="291"><span class="sd">    """</span>
-</span><span data-line="292">    <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">source</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
+</span><span data-line="286"><span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">MediaResult</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">source</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaResult</span><span class="p">:</span>
+</span><span data-line="287"><span class="w">    </span><span class="sd">"""Complete a shortlisted ``result`` through its source's ``resolve`` hook.</span>
+</span><span data-line="288">
+</span><span data-line="289"><span class="sd">    For what a second call provides (renditions, duration, a fresh signed URL):</span>
+</span><span data-line="290"><span class="sd">    ask it for the items a caller shortlisted or chose, not for every hit. The</span>
+</span><span data-line="291"><span class="sd">    source is ``source``, else the one named ``result.provider``. A source with</span>
+</span><span data-line="292"><span class="sd">    nothing to add returns the result as it is.</span>
+</span><span data-line="293"><span class="sd">    """</span>
+</span><span data-line="294">    <span class="k">return</span> <span class="n">get_source</span><span class="p">(</span><span class="n">source</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
 
-</span><span data-line="293">
-</span><span data-line="294">
-</span><span data-line="295"><span class="k">def</span><span class="w"> </span><span class="nf">_within_duration</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
-</span><span data-line="296"><span class="w">    </span><span class="sd">"""The results whose ``duration_s`` lies in ``[lo, hi]`` (either bound may be</span>
-</span><span data-line="297"><span class="sd">    ``None``); one with no duration is out."""</span>
-</span><span data-line="298">    <span class="n">kept</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="299">    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
-</span><span data-line="300">        <span class="n">d</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"duration_s"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="301">        <span class="k">if</span> <span class="n">d</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">lo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="n">lo</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">hi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="n">hi</span><span class="p">):</span>
-</span><span data-line="302">            <span class="k">continue</span>
-</span><span data-line="303">        <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
-</span><span data-line="304">    <span class="k">return</span> <span class="n">kept</span>
-</span><span data-line="305">
-</span><span data-line="306">
-</span><span data-line="307"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_source_names</span><span class="p">(</span>
-</span><span data-line="308">    <span class="n">source</span><span class="p">:</span> <span class="s2">"str | list[str] | None"</span><span class="p">,</span> <span class="n">media</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"image"</span>
-</span><span data-line="309"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="310">    <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="311">        <span class="k">return</span> <span class="n">default_sources</span><span class="p">(</span><span class="n">media</span><span class="p">)</span>
-</span><span data-line="312">    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">source</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
-</span><span data-line="313">    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
-</span><span data-line="314">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"source list is empty; pass at least one source name"</span><span class="p">)</span>
-</span><span data-line="315">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-</span><span data-line="316">        <span class="n">served</span> <span class="o">=</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span>
-</span><span data-line="317">        <span class="k">if</span> <span class="n">served</span> <span class="o">!=</span> <span class="n">media</span><span class="p">:</span>
-</span><span data-line="318">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="319">                <span class="sa">f</span><span class="s2">"source </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> serves </span><span class="si">{</span><span class="n">served</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">media</span><span class="si">}</span><span class="s2">: pass media=</span><span class="si">{</span><span class="n">served</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span data-line="320">            <span class="p">)</span>
-</span><span data-line="321">    <span class="k">return</span> <span class="n">names</span>
-</span><span data-line="322">
-</span><span data-line="323">
-</span><span data-line="324"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_cache</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="s2">"bool | SearchCache"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SearchCache | None"</span><span class="p">:</span>
-</span><span data-line="325">    <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
-</span><span data-line="326">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="327">    <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-</span><span data-line="328">        <span class="k">return</span> <span class="n">SearchCache</span><span class="p">()</span>
-</span><span data-line="329">    <span class="k">return</span> <span class="n">cache</span>  <span class="c1"># an injected SearchCache</span>
+</span><span data-line="295">
+</span><span data-line="296">
+</span><span data-line="297"><span class="k">def</span><span class="w"> </span><span class="nf">_within_duration</span><span class="p">(</span><span class="n">results</span><span class="p">,</span> <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
+</span><span data-line="298"><span class="w">    </span><span class="sd">"""The results whose ``duration_s`` lies in ``[lo, hi]`` (either bound may be</span>
+</span><span data-line="299"><span class="sd">    ``None``); one with no duration is out."""</span>
+</span><span data-line="300">    <span class="n">kept</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="301">    <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
+</span><span data-line="302">        <span class="n">d</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"duration_s"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="303">        <span class="k">if</span> <span class="n">d</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="n">lo</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">d</span> <span class="o">&lt;</span> <span class="n">lo</span><span class="p">)</span> <span class="ow">or</span> <span class="p">(</span><span class="n">hi</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">d</span> <span class="o">&gt;</span> <span class="n">hi</span><span class="p">):</span>
+</span><span data-line="304">            <span class="k">continue</span>
+</span><span data-line="305">        <span class="n">kept</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">r</span><span class="p">)</span>
+</span><span data-line="306">    <span class="k">return</span> <span class="n">kept</span>
+</span><span data-line="307">
+</span><span data-line="308">
+</span><span data-line="309"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_source_names</span><span class="p">(</span>
+</span><span data-line="310">    <span class="n">source</span><span class="p">:</span> <span class="s2">"str | list[str] | None"</span><span class="p">,</span> <span class="n">media</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"image"</span>
+</span><span data-line="311"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="312">    <span class="k">if</span> <span class="n">source</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="313">        <span class="k">return</span> <span class="n">default_sources</span><span class="p">(</span><span class="n">media</span><span class="p">)</span>
+</span><span data-line="314">    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">source</span><span class="p">]</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="k">else</span> <span class="nb">list</span><span class="p">(</span><span class="n">source</span><span class="p">)</span>
+</span><span data-line="315">    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="316">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"source list is empty; pass at least one source name"</span><span class="p">)</span>
+</span><span data-line="317">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="318">        <span class="n">served</span> <span class="o">=</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span>
+</span><span data-line="319">        <span class="k">if</span> <span class="n">served</span> <span class="o">!=</span> <span class="n">media</span><span class="p">:</span>
+</span><span data-line="320">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="321">                <span class="sa">f</span><span class="s2">"source </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> serves </span><span class="si">{</span><span class="n">served</span><span class="si">}</span><span class="s2">, not </span><span class="si">{</span><span class="n">media</span><span class="si">}</span><span class="s2">: pass media=</span><span class="si">{</span><span class="n">served</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span data-line="322">            <span class="p">)</span>
+</span><span data-line="323">    <span class="k">return</span> <span class="n">names</span>
+</span><span data-line="324">
+</span><span data-line="325">
+</span><span data-line="326"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_cache</span><span class="p">(</span><span class="n">cache</span><span class="p">:</span> <span class="s2">"bool | SearchCache"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"SearchCache | None"</span><span class="p">:</span>
+</span><span data-line="327">    <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">:</span>
+</span><span data-line="328">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="329">    <span class="k">if</span> <span class="n">cache</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
+</span><span data-line="330">        <span class="k">return</span> <span class="n">SearchCache</span><span class="p">()</span>
+</span><span data-line="331">    <span class="k">return</span> <span class="n">cache</span>  <span class="c1"># an injected SearchCache</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -504,7 +506,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=828725f0"></script>
+      <script src="../../_static/documentation_options.js?v=61a342a2"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -12,6 +12,7 @@ illustration.providers
       PexelsSource
       PixabaySource
       WikimediaSource
+      WikimediaVideoSource
    
 .. rubric:: Modules
 

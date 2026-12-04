@@ -31,8 +31,9 @@ safe/license_type/color/content_type) — they degrade gracefully.
 
 ### Classes
 
-| [`WikimediaSource`](#illustration.providers.wikimedia.WikimediaSource)(\*[, session])   | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).   |
-|-----------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`WikimediaSource`](#illustration.providers.wikimedia.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+|--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`WikimediaVideoSource`](#illustration.providers.wikimedia.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
 ### *class* illustration.providers.wikimedia.WikimediaSource(, session=None)
 
@@ -70,6 +71,31 @@ Registry key, e.g. `"openverse"`. Required.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'gsrsearch'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.wikimedia.WikimediaVideoSource(, session=None)
+
+Bases: [`WikimediaSource`](#illustration.providers.wikimedia.WikimediaSource)
+
+Wikimedia Commons **video** (`wikimedia_video`): the image source’s search
+restricted to `filetype:video`, asking for `videoinfo` derivatives.
+
+Shares the image source’s paging, query shapes (`Category:`, `File:`) and
+metadata reading; only the filter, the extra `prop` and the result differ.
+Commons serves WebM/Ogg only (no H.264), so each rendition records its
+`mime_type` and codecs and a consumer is expected to transcode. `url` is the
+original upload (the best quality); `renditions` lists the derivatives.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
+
+Registry key, e.g. `"openverse"`. Required.
 
 ### illustration.providers.wikimedia.thumbnail_at_width(url, width, , original_width=None)
 

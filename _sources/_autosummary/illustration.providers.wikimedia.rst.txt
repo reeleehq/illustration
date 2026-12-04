@@ -15,4 +15,5 @@ illustration.providers.wikimedia
    .. autosummary::
    
       WikimediaSource
+      WikimediaVideoSource
    

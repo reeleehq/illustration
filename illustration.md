@@ -1,4 +1,4 @@
-> built 2026-12-04 21:02 UTC from 25aaa28 (main) · illustration 0.0.29. Details: build_info.json
+> built 2026-12-04 21:08 UTC from 49bb2fc (main) · illustration 0.0.30. Details: build_info.json
 
 # index.html.md
 
@@ -4433,11 +4433,12 @@ shadow the public `illustration.sources` registry view.)
 
 ### Classes
 
-| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])   | Pure-search adapter for the Openverse image API (anonymous tier).   |
-|-----------------------------------------------------------------------------------|---------------------------------------------------------------------|
-| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])      | Pure-search adapter for the Pexels photo API.                       |
-| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])     | Pure-search adapter for the Pixabay image API.                      |
-| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])   | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).   |
+| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])      | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
+|--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])         | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])        | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+| [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
 ### *class* illustration.providers.OpenverseSource(, session=None)
 
@@ -4599,6 +4600,31 @@ Registry key, e.g. `"openverse"`. Required.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'gsrsearch'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.WikimediaVideoSource(, session=None)
+
+Bases: [`WikimediaSource`](_autosummary/illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaSource)
+
+Wikimedia Commons **video** (`wikimedia_video`): the image source’s search
+restricted to `filetype:video`, asking for `videoinfo` derivatives.
+
+Shares the image source’s paging, query shapes (`Category:`, `File:`) and
+metadata reading; only the filter, the extra `prop` and the result differ.
+Commons serves WebM/Ogg only (no H.264), so each rendition records its
+`mime_type` and codecs and a consumer is expected to transcode. `url` is the
+original upload (the best quality); `renditions` lists the derivatives.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
+
+Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
@@ -4839,8 +4865,9 @@ safe/license_type/color/content_type) — they degrade gracefully.
 
 ### Classes
 
-| [`WikimediaSource`](_autosummary/illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaSource)(\*[, session])   | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).   |
-|-----------------------------------------------------------------------------------|---------------------------------------------------------------------|
+| [`WikimediaSource`](_autosummary/illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+|--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`WikimediaVideoSource`](_autosummary/illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
 ### *class* illustration.providers.wikimedia.WikimediaSource(, session=None)
 
@@ -4878,6 +4905,31 @@ Registry key, e.g. `"openverse"`. Required.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'gsrsearch'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.wikimedia.WikimediaVideoSource(, session=None)
+
+Bases: [`WikimediaSource`](_autosummary/illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaSource)
+
+Wikimedia Commons **video** (`wikimedia_video`): the image source’s search
+restricted to `filetype:video`, asking for `videoinfo` derivatives.
+
+Shares the image source’s paging, query shapes (`Category:`, `File:`) and
+metadata reading; only the filter, the extra `prop` and the result differ.
+Commons serves WebM/Ogg only (no H.264), so each rendition records its
+`mime_type` and codecs and a consumer is expected to transcode. `url` is the
+original upload (the best quality); `renditions` lists the derivatives.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
+
+Registry key, e.g. `"openverse"`. Required.
 
 ### illustration.providers.wikimedia.thumbnail_at_width(url, width, , original_width=None)
 
@@ -4998,7 +5050,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pixabay', 'wikimedia'])*
+### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pixabay', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -5567,7 +5619,9 @@ with no payload fixtures — it refuses rather than scattering a partial
 `fixtures/<name>.payload.json` gets no expected-fixture file (its
 registry record is still written), so a provider can be registered before
 its canned payload exists, but the TS parity suite will then have nothing
-to replay for it.
+to replay for it. A **video** source gets none either: the TS twin has no
+video sources yet (its `media: "video"` throws), so its record is exported
+and its tests live on the Python side.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
@@ -5919,18 +5973,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:02 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea"><code>25aaa28</code></a> on branch <code>main</code>, for **illustration 0.0.29** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:08 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/49bb2fcb8b2f067af60b126a0e5797d82d930a4f"><code>49bb2fc</code></a> on branch <code>main</code>, for **illustration 0.0.30** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.29) is behind the latest release on PyPI (0.0.30): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.30) is behind the latest release on PyPI (0.0.31): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea"><code>25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/49bb2fcb8b2f067af60b126a0e5797d82d930a4f"><code>49bb2fcb8b2f067af60b126a0e5797d82d930a4f</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -5941,9 +5995,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47424313313">47424313313</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47425338794">47425338794</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea</code> (in the history of the built commit)  |
+| Event commit | <code>49bb2fcb8b2f067af60b126a0e5797d82d930a4f</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -5968,13 +6022,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.30/">0.0.30</a>, newer than the documented version (0.0.29).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.31/">0.0.31</a>, newer than the documented version (0.0.30).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 25aaa28be4b0dfaa9d893fa33bc21e5b7201e5ea
+git checkout 49bb2fcb8b2f067af60b126a0e5797d82d930a4f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
