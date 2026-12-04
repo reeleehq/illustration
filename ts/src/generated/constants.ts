@@ -136,12 +136,10 @@ export const CONSTANTS = {
   ],
   "provider_console_urls": {
     "pexels": "https://www.pexels.com/api/new/",
-    "pexels_video": "https://www.pexels.com/api/new/",
     "pixabay": "https://pixabay.com/api/docs/"
   },
   "provider_env_vars": {
     "pexels": "PEXELS_API_KEY",
-    "pexels_video": "PEXELS_API_KEY",
     "pixabay": "PIXABAY_API_KEY"
   },
   "restriction_tokens": [

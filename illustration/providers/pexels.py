@@ -140,14 +140,15 @@ class PexelsVideoSource(PexelsSource):
         renditions = [
             _rendition(f) for f in files if str(f.get("file_type", "")).startswith("video/")
         ]
-        # the best progressive file: the widest; a clip with none falls back to its page
+        # the best progressive file: the widest (the 4K one when there is one: large);
+        # a clip with none falls back to its page
         best = max(renditions, key=lambda r: r.width or 0, default=None)
         user = item.get("user") or {}
         author = user.get("name") or None
         return VideoResult(
             provider=self.name,
             id=str(item["id"]),
-            url=best.url if best else item["url"],
+            url=best.url if best else item.get("url"),
             thumbnail_url=item.get("image"),
             width=item.get("width"),
             height=item.get("height"),

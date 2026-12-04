@@ -37,6 +37,7 @@ __all__ = [
     "DFLT_DEDUPE_STRATEGY",
     "DFLT_N",
     "DFLT_SOURCES",
+    "DFLT_VIDEO_SOURCES",
     "DFLT_LICENSE_ALLOWLIST",
     "HTTP_TIMEOUT",
     "MAX_PAGES",
@@ -84,6 +85,11 @@ DFLT_DEDUPE_STRATEGY = "best"
 #: Default source set used when ``search(..., source=None)``. Openverse first
 #: because it needs no API key (works out of the box).
 DFLT_SOURCES = ("openverse",)
+
+#: The sources ``search(q, media="video")`` asks when no ``source=`` is given: the
+#: keyless one, so a bare video search works out of the box and never fails for a
+#: missing key. A keyed video source (``pexels_video``) is asked by name.
+DFLT_VIDEO_SOURCES = ("wikimedia_video",)
 
 #: Conservative default license allowlist for the (opt-in) license gate.
 #: CC0 / public-domain / CC-BY / CC-BY-SA are commercial-safe (BY-SA imposes

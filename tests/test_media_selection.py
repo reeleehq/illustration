@@ -6,7 +6,13 @@ import pytest
 
 from illustration import NoSourcesWarning, facade, resolve
 from illustration.base import RetrievalSource, SourceInfo
-from illustration.registry import default_sources, get_source, register_source, unregister_source
+from illustration.registry import (
+    default_sources,
+    get_source,
+    list_sources,
+    register_source,
+    unregister_source,
+)
 from illustration.schema import ImageResult, VideoResult
 
 
@@ -37,11 +43,14 @@ def _video(i, duration):
 
 
 @pytest.fixture
-def sources():
+def sources(monkeypatch):
     img = _Fake("img", "image", [ImageResult(provider="img", id="1", url="u")])
     vid = _Fake("vid", "video", [_video(1, 3), _video(2, 8), _video(3, None), _video(4, 20)])
     # the built-in video sources are set aside: these tests own the video registry
-    builtin = [get_source(n) for n in default_sources("video")]
+    builtin = [
+        get_source(n) for n in list_sources() if get_source(n).info.media_type == "video"
+    ]
+    monkeypatch.setattr("illustration.registry.DFLT_VIDEO_SOURCES", ("vid",))
     for b in builtin:
         unregister_source(b.name)
     register_source(img)

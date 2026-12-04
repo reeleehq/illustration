@@ -52,7 +52,11 @@ from illustration.config import (
     HTTP_TIMEOUT,
     MAX_PAGES,
 )
-from illustration.credentials import PROVIDER_CONSOLE_URLS, PROVIDER_ENV_VARS
+from illustration.credentials import (
+    PROVIDER_CONSOLE_URLS,
+    PROVIDER_ENV_VARS,
+    credential_name,
+)
 from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
     LICENSE_ALIASES,
@@ -252,8 +256,8 @@ def _source_record(src: RetrievalSource) -> dict:
             name: _param_record(src.param_map.get(name)) for name in _CANONICAL_PARAMS
         },
         "info": src.info.to_dict(),
-        "env_var": PROVIDER_ENV_VARS.get(src.name),
-        "console_url": PROVIDER_CONSOLE_URLS.get(src.name),
+        "env_var": PROVIDER_ENV_VARS.get(credential_name(src.name)),
+        "console_url": PROVIDER_CONSOLE_URLS.get(credential_name(src.name)),
     }
 
 

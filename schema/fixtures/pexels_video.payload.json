@@ -19,6 +19,7 @@
       "video_files": [
         {"id": 1, "quality": "sd", "file_type": "video/mp4", "width": 960, "height": 540, "fps": 25.0, "link": "https://player.pexels.example/external/1.sd.mp4?s=aaa&profile_id=164"},
         {"id": 2, "quality": "hd", "file_type": "video/mp4", "width": 1920, "height": 1080, "fps": 25.0, "link": "https://player.pexels.example/external/1.hd.mp4?s=bbb&profile_id=175"},
+        {"id": 4, "quality": null, "file_type": "video/mp4", "width": 480, "height": 270, "fps": 29.97, "link": "https://player.pexels.example/external/1.small.mp4?s=ddd"},
         {"id": 3, "quality": "hls", "file_type": "application/vnd.apple.mpegurl", "width": null, "height": null, "fps": null, "link": "https://player.pexels.example/external/1.m3u8?s=ccc"}
       ],
       "video_pictures": [

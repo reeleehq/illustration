@@ -106,8 +106,9 @@ def search(
         content_type: ``photo`` | ``illustration`` | ``vector`` (Openverse,
             Pixabay; providers map/skip values they don't support).
         media: ``"image"`` (default: ``search("x")`` is unchanged) or ``"video"``.
-            ``"video"`` with ``source=None`` queries every registered video source
-            (``info.media_type == "video"``, e.g. ``pexels_video``) and returns
+            ``"video"`` with ``source=None`` queries the default video sources
+            (``DFLT_VIDEO_SOURCES``: the keyless ones; name a keyed one, e.g.
+            ``source="pexels_video"``) and returns
             :class:`~illustration.schema.VideoResult`\\ s. With none registered the
             result is ``[]`` and a :class:`~illustration.errors.NoSourcesWarning`
             says why. The built-in ``rerank=True`` and ``dedupe`` are image-only and refused for video.
