@@ -85,7 +85,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['europeana_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 

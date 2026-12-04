@@ -912,6 +912,10 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 'CC0'
 >>> display_license("GFDL 1.3"), display_license("PD-US-expired")
 ('GFDL 1.3', 'PD-US-expired')
+>>> display_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'CC BY-SA 4.0'
+>>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
+'In Copyright'
 >>> display_license(None) is None
 True
 ```
@@ -1178,6 +1182,10 @@ leading `cc-`, then applies `LICENSE_ALIASES`. Returns `None` for
 'cc0'
 >>> normalize_license("")  is None
 True
+>>> normalize_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'by-sa'
+>>> normalize_license("http://rightsstatements.org/vocab/InC/1.0/")  # never an open code
+'rs-inc'
 ```
 
 * **Return type:**

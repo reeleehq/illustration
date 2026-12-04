@@ -39,7 +39,7 @@ True
 | [`using_credentials`](#illustration.credentials.using_credentials)(\*\*provider_keys)        | Bind per-request provider API keys for the duration of the `with` block.                                            |
 | [`current_credentials`](#illustration.credentials.current_credentials)()                       | The provider keys currently bound by [`using_credentials()`](#illustration.credentials.using_credentials) (a copy). |
 
-### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
+### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'europeana_video': 'https://pro.europeana.eu/page/get-api', 'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
 
@@ -53,7 +53,7 @@ read it through [`credential_name()`](#illustration.credentials.credential_name)
 * **Type:**
   A source that shares another source’s credential (one account, one key)
 
-### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
+### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'europeana_video': 'EUROPEANA_API_KEY', 'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
 
 Provider name -> the environment variable that holds its API key.
 Appendable: add a row when a new keyed provider is registered.

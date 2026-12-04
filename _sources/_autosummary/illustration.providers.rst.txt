@@ -8,6 +8,7 @@ illustration.providers
 
    .. autosummary::
    
+      EuropeanaVideoSource
       OpenverseSource
       PexelsSource
       PexelsVideoSource
@@ -21,6 +22,7 @@ illustration.providers
    :toctree:
    :recursive:
 
+   europeana
    openverse
    pexels
    pixabay

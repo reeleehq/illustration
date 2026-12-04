@@ -43,12 +43,13 @@ the recorded spelling rather than the normalised code.
 
 ### Functions
 
-| [`attribution_names_license`](#illustration.licensing.attribution_names_license)(attribution, ...)   | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
-|------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`normalize_license`](#illustration.licensing.normalize_license)(value)                      | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
-| [`display_license`](#illustration.licensing.display_license)(value)                        | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
-| [`mentions_license`](#illustration.licensing.mentions_license)(attribution)                 | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
-| [`licenses_named`](#illustration.licensing.licenses_named)(text)                          | The canonical codes (as [`normalize_license()`](#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
+| [`license_from_url`](#illustration.licensing.license_from_url)(value)                     | The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.                                                                                              |
+|----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`attribution_names_license`](#illustration.licensing.attribution_names_license)(attribution, ...) | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
+| [`normalize_license`](#illustration.licensing.normalize_license)(value)                    | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
+| [`display_license`](#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
+| [`mentions_license`](#illustration.licensing.mentions_license)(attribution)               | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
+| [`licenses_named`](#illustration.licensing.licenses_named)(text)                        | The canonical codes (as [`normalize_license()`](#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
 
 ### illustration.licensing.LICENSE_ALIASES *= {'cc-0': 'cc0', 'cc-pdm': 'pdm', 'cc-publicdomain': 'pdm', 'cc-zero': 'cc0', 'creative-commons-attribution-license-(reuse-allowed)': 'by', 'pd': 'pdm', 'pdm-owner': 'pdm', 'public-domain': 'pdm', 'public-domain-mark': 'pdm', 'publicdomain': 'pdm', 'zero': 'cc0'}*
 
@@ -128,7 +129,38 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 'CC0'
 >>> display_license("GFDL 1.3"), display_license("PD-US-expired")
 ('GFDL 1.3', 'PD-US-expired')
+>>> display_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'CC BY-SA 4.0'
+>>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
+'In Copyright'
 >>> display_license(None) is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_from_url(value)
+
+The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.
+
+Creative Commons licence URLs (`creativecommons.org/licenses/by-sa/4.0/`, with
+or without a jurisdiction, `deed` page or `www`), the public-domain tools
+(`/publicdomain/mark/1.0/` -> `pdm-1.0`, `/publicdomain/zero/1.0/` ->
+`cc0-1.0`) and rightsstatements.org URIs (`/vocab/InC/1.0/` ->
+`rs-inc-1.0`). A licence element outside `by`/`nc`/`nd`/`sa`, or a URI
+that is none of these, gives `None`: it is never guessed at.
+
+```pycon
+>>> license_from_url("http://creativecommons.org/licenses/by-nc-nd/4.0/")
+'cc-by-nc-nd-4.0'
+>>> license_from_url("https://creativecommons.org/publicdomain/zero/1.0/deed.en")
+'cc0-1.0'
+>>> license_from_url("http://rightsstatements.org/vocab/NoC-NC/1.0/")
+'rs-noc-nc-1.0'
+>>> license_from_url("http://creativecommons.org/licenses/by-xx/4.0/") is None
+True
+>>> license_from_url("Pixabay License") is None
 True
 ```
 
@@ -209,6 +241,10 @@ leading `cc-`, then applies [`LICENSE_ALIASES`](#illustration.licensing.LICENSE_
 'cc0'
 >>> normalize_license("")  is None
 True
+>>> normalize_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'by-sa'
+>>> normalize_license("http://rightsstatements.org/vocab/InC/1.0/")  # never an open code
+'rs-inc'
 ```
 
 * **Return type:**

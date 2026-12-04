@@ -22,6 +22,7 @@
 - [illustration.licensing](illustration.licensing.html.md): Licence-code normalisation — one vocabulary for four provider vocabularies.
 - [illustration.persistence](illustration.persistence.html.md): Persist curation/selection decisions as &#96;lacing&#96; standoff annotations (R2 §6).
 - [illustration.providers](illustration.providers.html.md): Built-in provider sources, registered on import.
+- [illustration.providers.europeana](illustration.providers.europeana.html.md): Europeana video source — archival and cultural footage, &#42;&#42;API key required&#42;&#42;.
 - [illustration.providers.openverse](illustration.providers.openverse.html.md): Openverse source — 800M+ openly-licensed / public-domain images, &#42;&#42;no key&#42;&#42;.
 - [illustration.providers.pexels](illustration.providers.pexels.html.md): Pexels source — high-quality stock photos, &#42;&#42;API key required&#42;&#42;.
 - [illustration.providers.pixabay](illustration.providers.pixabay.html.md): Pixabay source — free commercial-use images, &#42;&#42;API key required (query param)&#42;&#42;.

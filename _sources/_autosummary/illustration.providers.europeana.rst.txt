@@ -1,0 +1,12 @@
+illustration.providers.europeana
+================================
+
+.. automodule:: illustration.providers.europeana
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      EuropeanaVideoSource
+   

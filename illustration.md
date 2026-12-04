@@ -1,4 +1,4 @@
-> built 2026-12-04 21:15 UTC from f211928 (main) · illustration 0.0.31. Details: build_info.json
+> built 2026-12-04 21:23 UTC from 2f15110 (main) · illustration 0.0.32. Details: build_info.json
 
 # index.html.md
 
@@ -886,7 +886,7 @@ True
 | [`using_credentials`](_autosummary/illustration.credentials.html.md#illustration.credentials.using_credentials)(\*\*provider_keys)        | Bind per-request provider API keys for the duration of the `with` block.                                            |
 | [`current_credentials`](_autosummary/illustration.credentials.html.md#illustration.credentials.current_credentials)()                       | The provider keys currently bound by [`using_credentials()`](_autosummary/illustration.credentials.html.md#illustration.credentials.using_credentials) (a copy). |
 
-### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
+### illustration.credentials.PROVIDER_CONSOLE_URLS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'europeana_video': 'https://pro.europeana.eu/page/get-api', 'pexels': 'https://www.pexels.com/api/new/', 'pixabay': 'https://pixabay.com/api/docs/'}*
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
 
@@ -900,7 +900,7 @@ read it through [`credential_name()`](_autosummary/illustration.credentials.html
 * **Type:**
   A source that shares another source’s credential (one account, one key)
 
-### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
+### illustration.credentials.PROVIDER_ENV_VARS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'europeana_video': 'EUROPEANA_API_KEY', 'pexels': 'PEXELS_API_KEY', 'pixabay': 'PIXABAY_API_KEY'}*
 
 Provider name -> the environment variable that holds its API key.
 Appendable: add a row when a new keyed provider is registered.
@@ -3085,6 +3085,10 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 'CC0'
 >>> display_license("GFDL 1.3"), display_license("PD-US-expired")
 ('GFDL 1.3', 'PD-US-expired')
+>>> display_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'CC BY-SA 4.0'
+>>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
+'In Copyright'
 >>> display_license(None) is None
 True
 ```
@@ -3351,6 +3355,10 @@ leading `cc-`, then applies `LICENSE_ALIASES`. Returns `None` for
 'cc0'
 >>> normalize_license("")  is None
 True
+>>> normalize_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'by-sa'
+>>> normalize_license("http://rightsstatements.org/vocab/InC/1.0/")  # never an open code
+'rs-inc'
 ```
 
 * **Return type:**
@@ -4142,12 +4150,13 @@ the recorded spelling rather than the normalised code.
 
 ### Functions
 
-| [`attribution_names_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.attribution_names_license)(attribution, ...)   | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
-|------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`normalize_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license)(value)                      | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
-| [`display_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.display_license)(value)                        | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
-| [`mentions_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.mentions_license)(attribution)                 | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
-| [`licenses_named`](_autosummary/illustration.licensing.html.md#illustration.licensing.licenses_named)(text)                          | The canonical codes (as [`normalize_license()`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
+| [`license_from_url`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_from_url)(value)                     | The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.                                                                                              |
+|----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`attribution_names_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.attribution_names_license)(attribution, ...) | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
+| [`normalize_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license)(value)                    | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
+| [`display_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
+| [`mentions_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.mentions_license)(attribution)               | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
+| [`licenses_named`](_autosummary/illustration.licensing.html.md#illustration.licensing.licenses_named)(text)                        | The canonical codes (as [`normalize_license()`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
 
 ### illustration.licensing.LICENSE_ALIASES *= {'cc-0': 'cc0', 'cc-pdm': 'pdm', 'cc-publicdomain': 'pdm', 'cc-zero': 'cc0', 'creative-commons-attribution-license-(reuse-allowed)': 'by', 'pd': 'pdm', 'pdm-owner': 'pdm', 'public-domain': 'pdm', 'public-domain-mark': 'pdm', 'publicdomain': 'pdm', 'zero': 'cc0'}*
 
@@ -4227,7 +4236,38 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 'CC0'
 >>> display_license("GFDL 1.3"), display_license("PD-US-expired")
 ('GFDL 1.3', 'PD-US-expired')
+>>> display_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'CC BY-SA 4.0'
+>>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
+'In Copyright'
 >>> display_license(None) is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_from_url(value)
+
+The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.
+
+Creative Commons licence URLs (`creativecommons.org/licenses/by-sa/4.0/`, with
+or without a jurisdiction, `deed` page or `www`), the public-domain tools
+(`/publicdomain/mark/1.0/` -> `pdm-1.0`, `/publicdomain/zero/1.0/` ->
+`cc0-1.0`) and rightsstatements.org URIs (`/vocab/InC/1.0/` ->
+`rs-inc-1.0`). A licence element outside `by`/`nc`/`nd`/`sa`, or a URI
+that is none of these, gives `None`: it is never guessed at.
+
+```pycon
+>>> license_from_url("http://creativecommons.org/licenses/by-nc-nd/4.0/")
+'cc-by-nc-nd-4.0'
+>>> license_from_url("https://creativecommons.org/publicdomain/zero/1.0/deed.en")
+'cc0-1.0'
+>>> license_from_url("http://rightsstatements.org/vocab/NoC-NC/1.0/")
+'rs-noc-nc-1.0'
+>>> license_from_url("http://creativecommons.org/licenses/by-xx/4.0/") is None
+True
+>>> license_from_url("Pixabay License") is None
 True
 ```
 
@@ -4308,6 +4348,10 @@ leading `cc-`, then applies [`LICENSE_ALIASES`](_autosummary/illustration.licens
 'cc0'
 >>> normalize_license("")  is None
 True
+>>> normalize_license("http://creativecommons.org/licenses/by-sa/4.0/")
+'by-sa'
+>>> normalize_license("http://rightsstatements.org/vocab/InC/1.0/")  # never an open code
+'rs-inc'
 ```
 
 * **Return type:**
@@ -4453,6 +4497,72 @@ The active selection body per beat index (resolved over all overrides).
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`int`](https://docs.python.org/3/builtins/functions.html#int), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
 
+# _autosummary/illustration.providers.europeana.html.md
+
+# illustration.providers.europeana
+
+Europeana video source — archival and cultural footage, **API key required**.
+
+Europeana (`https://api.europeana.eu/record/v2/search.json`) aggregates European
+heritage collections (newsreels, broadcast archives; Open Beelden and EUscreen among
+them) and is the free source with the cleanest machine-readable rights: every record
+carries a `rights` **URI**, a Creative Commons licence or a rightsstatements.org
+statement. [`illustration.licensing.license_from_url()`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_from_url) folds the first onto the
+package’s one licence vocabulary; a rights statement (`InC`, `NoC-NC`, …) folds
+to its own code, which never passes the allowlist.
+
+The search asks for `TYPE:VIDEO` records that are playable (`media=true`) and open
+(`reusability=open`). The key is a query parameter, `wskey`. A search hit carries no
+duration: it comes from the record endpoint’s `webResources`, so `resolve()`
+fetches it for the items a caller shortlists (and the façade’s `min_duration` /
+`max_duration` apply to a hit that has one).
+
+### Classes
+
+| [`EuropeanaVideoSource`](_autosummary/illustration.providers.europeana.html.md#illustration.providers.europeana.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).   |
+|----------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
+
+### *class* illustration.providers.europeana.EuropeanaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Pure-search adapter for Europeana’s video records (`europeana_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.europeana.eu/record/v2/search.json'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media': 'true', 'profile': 'standard', 'qf': ['TYPE:VIDEO'], 'reusability': 'open'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='europeana_video', description='European archival and cultural video; per-record CC or rights-statement URIs.', requires_key=True, homepage='https://www.europeana.eu', default_cacheable=False, license_note='Per-record rights URI (CC / rightsstatements.org): gate with license_allow.', rate_limit='no throttling, but pauses between calls are requested', tags=('archival', 'heritage', 'editorial', 'keyed', 'rights-uris'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'europeana_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the duration and the renditions the record’s `webResources` list.
+
+One call to the record endpoint (`wskey` as for search). A result that is
+not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
+
 # _autosummary/illustration.providers.html.md
 
 # illustration.providers
@@ -4469,13 +4579,54 @@ shadow the public `illustration.sources` registry view.)
 
 ### Classes
 
-| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])      | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
-|--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])         | Pure-search adapter for the Pexels photo API.                                                                                                  |
-| [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])    | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
-| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])        | Pure-search adapter for the Pixabay image API.                                                                                                 |
-| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
-| [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+| [`EuropeanaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
+| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
+| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+| [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+
+### *class* illustration.providers.EuropeanaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Pure-search adapter for Europeana’s video records (`europeana_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.europeana.eu/record/v2/search.json'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media': 'true', 'profile': 'standard', 'qf': ['TYPE:VIDEO'], 'reusability': 'open'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='europeana_video', description='European archival and cultural video; per-record CC or rights-statement URIs.', requires_key=True, homepage='https://www.europeana.eu', default_cacheable=False, license_note='Per-record rights URI (CC / rightsstatements.org): gate with license_allow.', rate_limit='no throttling, but pauses between calls are requested', tags=('archival', 'heritage', 'editorial', 'keyed', 'rights-uris'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'europeana_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the duration and the renditions the record’s `webResources` list.
+
+One call to the record endpoint (`wskey` as for search). A result that is
+not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
 
 ### *class* illustration.providers.OpenverseSource(, session=None)
 
@@ -4695,8 +4846,9 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
+| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.    |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
 | [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                 |
 | [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**. |
 | [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.     |
@@ -5148,7 +5300,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['europeana_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -6071,18 +6223,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:15 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/f21192804c26524d8497dfc423209c18c0e9e25b"><code>f211928</code></a> on branch <code>main</code>, for **illustration 0.0.31** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-04 21:23 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110</code></a> on branch <code>main</code>, for **illustration 0.0.32** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.31) is behind the latest release on PyPI (0.0.32): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.32) is behind the latest release on PyPI (0.0.33): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/f21192804c26524d8497dfc423209c18c0e9e25b"><code>f21192804c26524d8497dfc423209c18c0e9e25b</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110bc8282d56a2c383b02fe0603885ad7407</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -6093,9 +6245,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47426597677">47426597677</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47427864214">47427864214</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>f21192804c26524d8497dfc423209c18c0e9e25b</code> (in the history of the built commit)  |
+| Event commit | <code>2f15110bc8282d56a2c383b02fe0603885ad7407</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6120,13 +6272,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.32/">0.0.32</a>, newer than the documented version (0.0.31).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.33/">0.0.33</a>, newer than the documented version (0.0.32).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout f21192804c26524d8497dfc423209c18c0e9e25b
+git checkout 2f15110bc8282d56a2c383b02fe0603885ad7407
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

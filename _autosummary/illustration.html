@@ -82,6 +82,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
@@ -1651,8 +1652,12 @@ case and version kept), never reinterpreted — it must still fail <a class="ref
 </span><span data-line="16"><span class="go">'CC0'</span>
 </span><span data-line="17"><span class="gp">&gt;&gt;&gt; </span><span class="n">display_license</span><span class="p">(</span><span class="s2">"GFDL 1.3"</span><span class="p">),</span> <span class="n">display_license</span><span class="p">(</span><span class="s2">"PD-US-expired"</span><span class="p">)</span>
 </span><span data-line="18"><span class="go">('GFDL 1.3', 'PD-US-expired')</span>
-</span><span data-line="19"><span class="gp">&gt;&gt;&gt; </span><span class="n">display_license</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
-</span><span data-line="20"><span class="go">True</span>
+</span><span data-line="19"><span class="gp">&gt;&gt;&gt; </span><span class="n">display_license</span><span class="p">(</span><span class="s2">"http://creativecommons.org/licenses/by-sa/4.0/"</span><span class="p">)</span>
+</span><span data-line="20"><span class="go">'CC BY-SA 4.0'</span>
+</span><span data-line="21"><span class="gp">&gt;&gt;&gt; </span><span class="n">display_license</span><span class="p">(</span><span class="s2">"http://rightsstatements.org/vocab/InC/1.0/"</span><span class="p">)</span>
+</span><span data-line="22"><span class="go">'In Copyright'</span>
+</span><span data-line="23"><span class="gp">&gt;&gt;&gt; </span><span class="n">display_license</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span data-line="24"><span class="go">True</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -1958,6 +1963,10 @@ leading <code class="docutils literal notranslate"><span class="pre">cc-</span><
 </span><span data-line="8"><span class="go">'cc0'</span>
 </span><span data-line="9"><span class="gp">&gt;&gt;&gt; </span><span class="n">normalize_license</span><span class="p">(</span><span class="s2">""</span><span class="p">)</span>  <span class="ow">is</span> <span class="kc">None</span>
 </span><span data-line="10"><span class="go">True</span>
+</span><span data-line="11"><span class="gp">&gt;&gt;&gt; </span><span class="n">normalize_license</span><span class="p">(</span><span class="s2">"http://creativecommons.org/licenses/by-sa/4.0/"</span><span class="p">)</span>
+</span><span data-line="12"><span class="go">'by-sa'</span>
+</span><span data-line="13"><span class="gp">&gt;&gt;&gt; </span><span class="n">normalize_license</span><span class="p">(</span><span class="s2">"http://rightsstatements.org/vocab/InC/1.0/"</span><span class="p">)</span>  <span class="c1"># never an open code</span>
+</span><span data-line="14"><span class="go">'rs-inc'</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -2609,7 +2618,7 @@ through). Bindings nest: an inner block overlays the outer.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=c5dbc6bb"></script>
+      <script src="../_static/documentation_options.js?v=f2234cd1"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

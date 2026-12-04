@@ -12,13 +12,54 @@ shadow the public `illustration.sources` registry view.)
 
 ### Classes
 
-| [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])      | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
-|--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])         | Pure-search adapter for the Pexels photo API.                                                                                                  |
-| [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])    | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
-| [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])        | Pure-search adapter for the Pixabay image API.                                                                                                 |
-| [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])      | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
-| [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+| [`EuropeanaVideoSource`](#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
+|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
+| [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
+| [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+| [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+
+### *class* illustration.providers.EuropeanaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
+
+Pure-search adapter for Europeana’s video records (`europeana_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://api.europeana.eu/record/v2/search.json'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media': 'true', 'profile': 'standard', 'qf': ['TYPE:VIDEO'], 'reusability': 'open'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='europeana_video', description='European archival and cultural video; per-record CC or rights-statement URIs.', requires_key=True, homepage='https://www.europeana.eu', default_cacheable=False, license_note='Per-record rights URI (CC / rightsstatements.org): gate with license_allow.', rate_limit='no throttling, but pauses between calls are requested', tags=('archival', 'heritage', 'editorial', 'keyed', 'rights-uris'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'europeana_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'query'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the duration and the renditions the record’s `webResources` list.
+
+One call to the record endpoint (`wskey` as for search). A result that is
+not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
 ### *class* illustration.providers.OpenverseSource(, session=None)
 
@@ -238,8 +279,9 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
+| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.    |
 |------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
+| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
 | [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                 |
 | [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**. |
 | [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.     |
