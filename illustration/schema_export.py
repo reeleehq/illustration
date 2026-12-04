@@ -172,7 +172,9 @@ def export_schema(
     ]
     for name in names:
         if get_source(name).info.media_type != "image":
-            continue  # the TS twin has no video sources yet: nothing for it to replay
+            # TODO: the TS twin has no video sources yet (its `media: "video"` throws),
+            # so there is nothing for it to replay; add a fixture with the TS video port.
+            continue
         payload_path = fixtures_dir / f"{name}.payload.json"
         if not payload_path.exists():
             continue

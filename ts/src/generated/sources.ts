@@ -278,7 +278,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "formatversion": "2",
       "generator": "search",
       "gsrnamespace": "6",
-      "iiprop": "url|extmetadata|size|mime|user|mediatype|duration",
+      "iiprop": "url|extmetadata|size|mime|user|mediatype",
       "iiurlwidth": "320",
       "origin": "*",
       "prop": "imageinfo|videoinfo",
@@ -291,7 +291,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "license_note": "Per-file license varies (CC/PD; some share-alike) — gate for commercial use.",
       "media_type": "video",
       "name": "wikimedia_video",
-      "rate_limit": "200 requests/min with a descriptive User-Agent",
+      "rate_limit": "etiquette-bound (descriptive User-Agent required)",
       "requires_key": false,
       "tags": [
         "open",

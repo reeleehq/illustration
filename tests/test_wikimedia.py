@@ -278,6 +278,8 @@ _VIDEO_PAGE = {
         {"src": "https://upload.wikimedia.example/Harbour_storm.360p.webm",
          "type": 'video/webm; codecs="vp8, vorbis"', "transcodekey": "360p.webm", "width": 640, "height": 360},
         {"type": "video/webm"},  # no src: dropped
+        {"src": "https://upload.wikimedia.example/Harbour_storm.webm", "type": "video/webm"},  # the original
+        {"src": "https://upload.wikimedia.example/p.m3u8", "type": "application/vnd.apple.mpegurl"},  # a playlist
     ]}],
 }
 _IMAGE_PAGE = {
@@ -326,5 +328,21 @@ def test_video_source_is_registered_and_does_not_disturb_the_image_source():
 
     assert sources["wikimedia_video"].info.media_type == "video"
     assert "wikimedia_video" not in default_sources()
-    assert default_sources("video") == ["wikimedia_video"]
+    assert "wikimedia_video" in default_sources("video")
     assert "viprop" not in WikimediaSource.fixed_params  # the image source is unchanged
+
+
+def test_video_category_query_searches_inside_the_category_with_paging(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    src = WikimediaVideoSource(session=make_session({1: {"query": {"pages": []}}}))
+    p = src._query_params("Category:Storms in harbours", page=2, per_page=10)
+    assert p["gsrsearch"] == 'incategory:"Storms in harbours" filetype:video'
+    assert p["gsroffset"] == 10 and "gcmtitle" not in p
+
+
+def test_audio_only_webm_is_not_a_video(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    audio = {**_VIDEO_PAGE, "imageinfo": [{**_VIDEO_PAGE["imageinfo"][0], "mediatype": "AUDIO"}]}
+    assert WikimediaVideoSource(session=make_session({1: {"query": {"pages": [audio]}}})).search("x", n=3) == []

@@ -326,7 +326,7 @@ class WikimediaVideoSource(WikimediaSource):
     fixed_params = {
         **WikimediaSource.fixed_params,
         "prop": "imageinfo|videoinfo",
-        "iiprop": "url|extmetadata|size|mime|user|mediatype|duration",
+        "iiprop": "url|extmetadata|size|mime|user|mediatype",  # `size` carries duration
         "viprop": "derivatives",
     }
     info = SourceInfo(
@@ -336,22 +336,35 @@ class WikimediaVideoSource(WikimediaSource):
         homepage="https://commons.wikimedia.org",
         default_cacheable=True,
         license_note="Per-file license varies (CC/PD; some share-alike) — gate for commercial use.",
-        rate_limit="200 requests/min with a descriptive User-Agent",
+        rate_limit="etiquette-bound (descriptive User-Agent required)",
         tags=("open", "historical", "editorial", "archival", "no-key"),
         media_type="video",
     )
 
     def _query_params(self, query: str, *, page: int, per_page: int) -> dict:
+        if _is_category(query):
+            # The category-members generator cannot filter by file type, and a page
+            # of mostly images would be dropped whole with no way to page on. Search
+            # inside the category instead: same members, filtered, with offset paging.
+            title = _category_title(query)
+            search = f'incategory:"{title.removeprefix("Category:")}" {_VIDEO_FILTER}'
+            return {
+                self.query_param: search,
+                **self._page_params(page=page, per_page=per_page),
+            }
         params = super()._query_params(query, page=page, per_page=per_page)
-        if "gsrsearch" in params:  # a text search (not a File: or Category: lookup)
+        if "gsrsearch" in params:  # a text search (not a File: lookup)
             params["gsrsearch"] = f"{params['gsrsearch']} {_VIDEO_FILTER}"
         return params
 
     def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
         info = (item.get("imageinfo") or [{}])[0]
-        if str(info.get("mediatype", "")).upper() != "VIDEO" and not str(
-            info.get("mime", "")
-        ).startswith("video/"):
+        mediatype = str(info.get("mediatype") or "").upper()
+        if mediatype:  # Commons' own classification wins (an audio-only .webm is AUDIO)
+            is_video = mediatype == "VIDEO"
+        else:
+            is_video = str(info.get("mime", "")).startswith("video/")
+        if not is_video:
             raise ValueError("not a video file")  # dropped by _safe_normalize
         derivatives = ((item.get("videoinfo") or [{}])[0]).get("derivatives") or []
         duration = info.get("duration")
@@ -359,7 +372,14 @@ class WikimediaVideoSource(WikimediaSource):
             **self._media_fields(item, query=query),
             duration_s=float(duration) if duration is not None else None,
             poster_url=info.get("thumburl"),
-            renditions=[_rendition(d) for d in derivatives if d.get("src")],
+            renditions=[
+                _rendition(d)
+                for d in derivatives
+                # playable video only (not a playlist), and not the original again
+                if d.get("src")
+                and d["src"] != info.get("url")
+                and str(d.get("type") or "").startswith("video/")
+            ],
         )
 
 
@@ -379,7 +399,6 @@ def _rendition(derivative: Mapping[str, Any]) -> Rendition:
         video_codec=video_codec or None,
         width=derivative.get("width"),
         height=derivative.get("height"),
-        fps=derivative.get("framerate"),
         quality_label=derivative.get("shorttitle") or derivative.get("transcodekey"),
     )
 
