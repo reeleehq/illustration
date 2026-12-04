@@ -132,6 +132,14 @@ the base `fixed_params` + `_page_params` offset-pagination hooks) and **Pixabay*
 (keyed via a query param — the base `_auth_params` hook). The license-allowlist
 gate is reachable inline as `search(..., license_allow=...)`.
 
+### 2.1 Media type, duration, and `resolve` (video, #33)
+
+- **One source per (provider, media type).** `SourceInfo.media_type` is `"image"` (default) or `"video"`; a provider with both endpoints registers two sources (`pexels`, `pexels_video`), so each subclass stays single-endpoint and image sources are untouched.
+- **`search(q, media="image")`.** Keyword-only; the default is today's behaviour. `media="video"` with `source=None` queries every registered video source (there is no configured video default). A named source that serves the other media type is an error naming the right `media=`.
+- **No video source registered:** `[]` plus a `NoSourcesWarning` giving the reason (decision recorded on #33: an empty result with an explicit reason, not an error).
+- **Duration (owner decision, 2026-09-25):** `min_duration` / `max_duration` (seconds, `media="video"` only) are a **façade-level post-filter** applied to the assembled results, after the cache and next to the licence gate, so the bound holds across providers whatever they filter natively. This is a deliberate departure from pure `param_map` translation; a provider with a native duration parameter may still receive it through translation. A hit with no recorded duration is dropped (it cannot be shown to meet the bound). Both bounds are inclusive and are not part of the cache identity.
+- **`resolve(result)`.** A lazy hook on `RetrievalSource`, a no-op by default, for what needs a second call (renditions, duration, an expired signed URL). It is called by the caller for shortlisted or chosen items (`illustration.resolve(result)`), never per search hit. `rerank` and `dedupe` are image-only and refused for video.
+
 ---
 
 ## 3. The result schema (Pydantic v2 — the SSOT)

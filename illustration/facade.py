@@ -42,14 +42,16 @@ The escape hatch is the four-rung ladder from the design doc:
 
 from __future__ import annotations
 
+import warnings
 from typing import Any, Callable, Iterable, Mapping
 
 from illustration.caching import SearchCache
 from illustration.config import DFLT_DEDUPE, DFLT_DEDUPE_STRATEGY, DFLT_N
+from illustration.errors import NoSourcesWarning
 from illustration.registry import default_sources, get_source
-from illustration.schema import ImageResult, license_allowlist
+from illustration.schema import MEDIA_TYPES, ImageResult, MediaResult, license_allowlist
 
-__all__ = ["search"]
+__all__ = ["search", "resolve"]
 
 #: The formal canonical filter parameters (everything else is escape-hatch).
 #: A param joins this set once ≥2 providers support it (promotion rule);
@@ -75,6 +77,9 @@ def search(
     license_type: "str | None" = None,
     color: "str | None" = None,
     content_type: "str | None" = None,
+    media: str = "image",
+    min_duration: "float | None" = None,
+    max_duration: "float | None" = None,
     license_allow: "bool | Iterable[str]" = False,
     rerank: "bool | Callable" = False,
     dedupe: "bool | str | Callable" = DFLT_DEDUPE,
@@ -83,13 +88,14 @@ def search(
     cache: "bool | SearchCache" = True,
     refresh: bool = False,
     **provider_kwargs: Any,
-) -> list[ImageResult]:
-    """Search for up to ``n`` images matching ``query`` from one or more sources.
+) -> "list[ImageResult] | list[MediaResult]":
+    """Search for up to ``n`` images (or videos) matching ``query`` from one or more sources.
 
     Args:
         query: The free-text query (first positional; required).
         n: Number of results wanted **per source** (default ``DFLT_N``).
-        source: A source name, list of names, or ``None`` for the default set.
+        source: A source name, list of names, or ``None`` for the default set
+            of ``media``. A named source must serve ``media``.
         orientation: ``landscape`` | ``portrait`` | ``square``.
         size: ``large`` | ``medium`` | ``small`` (minimum-size filter).
         safe: Exclude mature content where the provider supports it (default True).
@@ -98,6 +104,16 @@ def search(
         color: A named color or ``#hex`` (Pexels, Pixabay).
         content_type: ``photo`` | ``illustration`` | ``vector`` (Openverse,
             Pixabay; providers map/skip values they don't support).
+        media: ``"image"`` (default: ``search("x")`` is unchanged) or ``"video"``.
+            ``"video"`` with ``source=None`` queries every registered video source
+            (``info.media_type == "video"``, e.g. ``pexels_video``) and returns
+            :class:`~illustration.schema.VideoResult`\\ s. With none registered the
+            result is ``[]`` and a :class:`~illustration.errors.NoSourcesWarning`
+            says why. ``rerank`` and ``dedupe`` are image-only and refused for video.
+        min_duration, max_duration: Seconds, ``media="video"`` only. Applied by the
+            façade to the assembled results, so the bound holds whatever the
+            provider filters natively; a hit with no recorded duration is dropped
+            (it cannot be shown to meet the bound). Not part of the cache identity.
         license_allow: License gate (R3). ``False`` (default) = no gate; ``True``
             = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
             an iterable of license codes = keep only those. Aggregators disclaim
@@ -142,7 +158,28 @@ def search(
     if n <= 0:
         raise ValueError(f"n must be a positive integer, got {n}")
 
-    names = _resolve_source_names(source)
+    if media not in MEDIA_TYPES:
+        raise ValueError(f"media must be one of {MEDIA_TYPES}, got {media!r}")
+    bounds = (min_duration, max_duration)
+    if media != "video" and any(b is not None for b in bounds):
+        raise ValueError("min_duration/max_duration need media='video'")
+    if None not in bounds and min_duration > max_duration:
+        raise ValueError(
+            f"min_duration ({min_duration}) is above max_duration ({max_duration})"
+        )
+    if media == "video" and rerank:
+        raise ValueError("rerank is for images; use media='image'")
+    if media == "video" and dedupe not in ("auto", False):
+        raise ValueError("dedupe is for images; use media='image'")
+    names = _resolve_source_names(source, media)
+    if not names:
+        warnings.warn(
+            f"no {media} source is registered, so there is nothing to search; "
+            f"register one (a RetrievalSource whose info.media_type == {media!r}).",
+            NoSourcesWarning,
+            stacklevel=2,
+        )
+        return []
     cache_obj = _resolve_cache(cache)
     provider_params = dict(provider_params or {})
 
@@ -203,6 +240,10 @@ def search(
         allow = None if license_allow is True else license_allow
         all_results = license_allowlist(all_results, allow=allow)
 
+    # duration bounds: a view over the assembled results, like the license gate
+    if min_duration is not None or max_duration is not None:
+        all_results = _within_duration(all_results, min_duration, max_duration)
+
     # precision rerank (R1) — re-score + sort the assembled (gated) candidates
     if rerank:
         from illustration.reranking import rerank as _rerank
@@ -216,6 +257,8 @@ def search(
     # Only the built-in SigLIP rerank (rerank=True) actually fetches and embeds
     # images; a caller-supplied scorer may do neither, so it does not license a
     # fetch the caller did not ask for.
+    if media == "video":
+        dedupe = False
     if dedupe == "auto":
         dedupe = rerank is True
     if dedupe:
@@ -231,14 +274,43 @@ def search(
 # --- internals --------------------------------------------------------------
 
 
-def _resolve_source_names(source: "str | list[str] | None") -> list[str]:
+def resolve(result: MediaResult, *, source: "str | None" = None) -> MediaResult:
+    """Complete a shortlisted ``result`` through its source's ``resolve`` hook.
+
+    For what a second call provides (renditions, duration, a fresh signed URL):
+    ask it for the items a caller shortlisted or chose, not for every hit. The
+    source is ``source``, else the one named ``result.provider``. A source with
+    nothing to add returns the result as it is.
+    """
+    return get_source(source or result.provider).resolve(result)
+
+
+def _within_duration(results, lo, hi) -> list:
+    """The results whose ``duration_s`` lies in ``[lo, hi]`` (either bound may be
+    ``None``); one with no duration is out."""
+    kept = []
+    for r in results:
+        d = getattr(r, "duration_s", None)
+        if d is None or (lo is not None and d < lo) or (hi is not None and d > hi):
+            continue
+        kept.append(r)
+    return kept
+
+
+def _resolve_source_names(
+    source: "str | list[str] | None", media: str = "image"
+) -> list[str]:
     if source is None:
-        return default_sources()
-    if isinstance(source, str):
-        return [source]
-    names = list(source)
+        return default_sources(media)
+    names = [source] if isinstance(source, str) else list(source)
     if not names:
         raise ValueError("source list is empty; pass at least one source name")
+    for name in names:
+        served = get_source(name).info.media_type
+        if served != media:
+            raise ValueError(
+                f"source {name!r} serves {served}, not {media}: pass media={served!r}"
+            )
     return names
 
 

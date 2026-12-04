@@ -17,6 +17,7 @@ __all__ = [
     "UnknownSourceError",
     "MissingCredentialError",
     "ProviderError",
+    "NoSourcesWarning",
     "RateLimitError",
     "RerankDependencyError",
     "CurateDependencyError",
@@ -37,6 +38,11 @@ class UnknownSourceError(IllustrationError, KeyError):
         if self.known:
             msg += f" Registered sources: {', '.join(sorted(self.known))}."
         super().__init__(msg)
+
+
+class NoSourcesWarning(UserWarning):
+    """A search had no source to ask (e.g. ``media="video"`` with no video source
+    registered): the result is empty, and this says why."""
 
 
 class MissingCredentialError(IllustrationError):

@@ -47,12 +47,13 @@ from illustration.errors import (
     CurateDependencyError,
     IllustrationError,
     MissingCredentialError,
+    NoSourcesWarning,
     ProviderError,
     RateLimitError,
     RerankDependencyError,
     UnknownSourceError,
 )
-from illustration.facade import search
+from illustration.facade import resolve, search
 from illustration.reranking import (
     DFLT_RERANK_MODEL,
     check_rerank_requirements,
