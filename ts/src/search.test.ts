@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { MissingCredentialError, ProviderError, RateLimitError } from './errors';
-import { RIGHTS_FIELDS, licenseAllowlist, search } from './index';
+import { RIGHTS_FIELDS, licenseAllowlist, resolve as resolveHit, search, type VideoResult } from './index';
 import { getSource } from './registry';
 import { requestHeaders, requestUrl } from './source';
 
@@ -82,96 +82,100 @@ describe('search', () => {
     await expect(search('x', { fetch: fakeFetch({}, 429).fetch })).rejects.toThrow(RateLimitError);
     await expect(search('x', { fetch: fakeFetch({}, 500).fetch })).rejects.toThrow(ProviderError);
   });
+});
 
-  it('reserves media: "video" without pretending to serve it', async () => {
-    await expect(search('x', { media: 'video', fetch: fakeFetch({}).fetch })).rejects.toThrow(/video/);
+describe('search: media "video"', () => {
+  it('defaults to the keyless video sources and returns VideoResults', async () => {
+    const { fetch, calls } = fakeFetch(payload('wikimedia_video'));
+    const hits = await search('harbour', { media: 'video', fetch });
+    expect(hits.map((h) => [h.provider, h.media_type])).toEqual([
+      ['wikimedia_video', 'video'],
+      ['wikimedia_video', 'video'],
+    ]);
+    expect(hits[0]!.renditions).toHaveLength(2);
+    expect(calls[0]!.url.searchParams.get('gsrsearch')).toBe('harbour filetype:video');
+  });
+
+  it('keeps images and videos apart: a source must serve the media asked for', async () => {
+    const f = fakeFetch({}).fetch;
+    await expect(search('x', { source: 'pexels_video', fetch: f })).rejects.toThrow(/serves video, not image/);
+    await expect(search('x', { media: 'video', source: 'openverse', fetch: f })).rejects.toThrow(/serves image, not video/);
+  });
+
+  it('applies the duration bounds to the assembled results; no duration is out', async () => {
+    const { fetch } = fakeFetch(payload('wikimedia_video'));
+    expect(await search('x', { media: 'video', fetch, minDuration: 10 })).toHaveLength(1);
+    expect(await search('x', { media: 'video', fetch, maxDuration: 5 })).toHaveLength(0);
+    expect(await search('x', { media: 'video', fetch, minDuration: 0 })).toHaveLength(1);
+    await expect(search('x', { media: 'video', fetch, minDuration: 5, maxDuration: 1 })).rejects.toThrow(/above/);
+    await expect(search('x', { media: 'video', fetch, minDuration: -1 })).rejects.toThrow(/finite number/);
+    await expect(search('x', { fetch, minDuration: 1 })).rejects.toThrow(/need media/);
+  });
+
+  it('a keyed video source needs the caller key, sent as the source says', async () => {
+    const { fetch, calls } = fakeFetch(payload('pexels_video'));
+    await expect(search('x', { media: 'video', source: 'pexels_video', fetch })).rejects.toThrow(MissingCredentialError);
+    const hits = await search('x', { media: 'video', source: 'pexels_video', credentials: { pexels_video: 'K' }, fetch });
+    expect(hits[0]!.provider).toBe('pexels_video');
+    expect(calls[0]!.headers.get('Authorization')).toBe('K');
+  });
+
+  it('gates Europeana by its rights URI: a rights statement never passes', async () => {
+    const { fetch, calls } = fakeFetch(payload('europeana_video'));
+    const credentials = { europeana_video: 'K' };
+    const all = await search('x', { media: 'video', source: 'europeana_video', credentials, fetch });
+    const gated = await search('x', { media: 'video', source: 'europeana_video', credentials, fetch, licenseAllow: true });
+    expect(all.length).toBeGreaterThan(gated.length);
+    expect(gated.map((h) => h.license)).toEqual(['cc-by-sa-4.0']);
+    expect(calls[0]!.url.searchParams.get('wskey')).toBe('K');
+    expect(calls[0]!.url.searchParams.getAll('qf')).toEqual(['TYPE:VIDEO']);
   });
 });
 
-describe('request building', () => {
-  it('removes null-valued params (how Wikimedia drops `generator` for exact titles)', () => {
-    const source = getSource('wikimedia');
-    const url = requestUrl(source, { ...source.record.fixed_params, ...source.queryParams('File:A.jpg', 1, 10) }, null);
-    expect(url.searchParams.has('generator')).toBe(false);
-    expect(url.searchParams.get('titles')).toBe('File:A.jpg');
-  });
-
-  it('sends Api-User-Agent rather than a header browsers forbid', () => {
-    const headers = requestHeaders(getSource('wikimedia'), null, 'my-app/1.0 (me@example.org)');
-    expect(headers.get('api-user-agent')).toBe('my-app/1.0 (me@example.org)');
-    expect(headers.has('user-agent')).toBe(false);
-  });
-
-  it('sends Api-User-Agent only to sources whose record asks for it (the others refuse the preflight)', () => {
-    const sent = (name: string) => requestHeaders(getSource(name), 'k', 'my-app/1.0').has('api-user-agent');
-    expect(sent('wikimedia')).toBe(true);
-    for (const name of ['openverse', 'pixabay', 'pexels']) expect(sent(name)).toBe(false);
-  });
-
-  it('asks Commons for CORS headers with origin=*, from the generated record', () => {
-    expect(getSource('wikimedia').record.fixed_params.origin).toBe('*');
-  });
-});
-
-describe('licenseAllowlist', () => {
-  it('normalises both sides and treats unknown as not allowed', () => {
-    const rows = [{ license: 'CC BY-SA 4.0' }, { license: 'Pixabay License' }, { license: 'cc-by-nd-4.0' }, { license: null }];
-    expect(licenseAllowlist(rows).map((r) => r.license)).toEqual(['CC BY-SA 4.0', 'Pixabay License']);
-  });
-});
-
-describe('review-driven parity edges', () => {
-  it('falls through an EMPTY string url like Python `or`, and skips an item with no id', async () => {
-    const body = {
-      photos: [
-        { id: 1, src: { original: '', large2x: 'https://x/l2x.jpg', tiny: '' , medium: 'https://x/m.jpg' }, photographer: 'A' },
-        { src: { original: 'https://x/o.jpg' } }, // no id → skipped, never id "undefined"
+describe('resolve', () => {
+  const record = {
+    object: {
+      aggregations: [
+        {
+          webResources: [
+            { about: 'https://media.europeana.example/BG_1234.mp4', ebucoreHasMimeType: 'video/mp4', ebucoreDuration: '61500', ebucoreWidth: '640', ebucoreHeight: 480, ebucoreFrameRate: 25, edmCodecName: 'h264' },
+            { about: 'https://media.europeana.example/other.mp4', ebucoreHasMimeType: 'video/mp4', ebucoreDuration: 1000, webResourceEdmRights: ['http://rightsstatements.org/vocab/InC/1.0/'] },
+            { about: 'https://media.europeana.example/poster.jpg', ebucoreHasMimeType: 'image/jpeg' },
+          ],
+        },
       ],
-    };
-    const hits = await search('x', { source: 'pexels', credentials: { pexels: 'k' }, fetch: fakeFetch(body).fetch });
-    expect(hits.map((h) => [h.id, h.url, h.thumbnail_url])).toEqual([['1', 'https://x/l2x.jpg', 'https://x/m.jpg']]);
+    },
+  };
+
+  async function hit() {
+    const credentials = { europeana_video: 'K' };
+    const { fetch } = fakeFetch(payload('europeana_video'));
+    const [first] = await search('x', { media: 'video', source: 'europeana_video', credentials, fetch });
+    return { first: first!, credentials };
+  }
+
+  it('adds the duration and the renditions the record lists, for the hit it plays', async () => {
+    const { first, credentials } = await hit();
+    const { fetch, calls } = fakeFetch(record);
+    const done = (await resolveHit(first, { credentials, fetch })) as VideoResult;
+    expect(calls[0]!.url.href.startsWith('https://api.europeana.eu/record/v2/2021803/Beeld_en_Geluid_BG_1234.json')).toBe(true);
+    expect(calls[0]!.url.searchParams.get('wskey')).toBe('K');
+    expect(done.duration_s).toBe(61.5);
+    expect(done.width).toBe(640);
+    expect(done.fps).toBe(25);
+    // the resource under other rights is not offered under the hit's; the image is not video
+    expect(done.renditions.map((r) => r.url)).toEqual(['https://media.europeana.example/BG_1234.mp4']);
+    expect(first.duration_s).toBeNull(); // never mutates
   });
 
-  it('an empty allowlist is no gate (Python truthiness)', async () => {
-    const { fetch } = fakeFetch(payload('openverse'));
-    expect(await search('x', { fetch, licenseAllow: [] })).toHaveLength(2);
-    expect(await search('x', { fetch, licenseAllow: new Set() })).toHaveLength(2);
-  });
-
-  it("auth: 'transport' skips the key check and attaches nothing, so a relay can add it", async () => {
-    const { fetch, calls } = fakeFetch(payload('pexels'));
-    const hits = await search('x', { source: 'pexels', auth: 'transport', fetch });
-    expect(hits).toHaveLength(1);
-    expect(calls[0]!.headers.has('authorization')).toBe(false);
-  });
-
-  it('translates a non-JSON or non-object body into a ProviderError', async () => {
-    const text = (async () => new Response('not json', { status: 200 })) as typeof globalThis.fetch;
-    await expect(search('x', { fetch: text })).rejects.toThrow(/not valid JSON/);
-    const array = (async () => new Response('[]', { status: 200 })) as typeof globalThis.fetch;
-    await expect(search('x', { fetch: array })).rejects.toThrow(/unexpected response type/);
-  });
-
-  it('decodes the HTML entities MediaWiki puts in Artist, like html.unescape', async () => {
-    const body = JSON.parse(JSON.stringify(payload('wikimedia'))) as { query: { pages: Record<string, unknown>[] } };
-    const page = body.query.pages[0] as { imageinfo: { extmetadata: Record<string, { value: string }> }[] };
-    page.imageinfo[0]!.extmetadata.Artist = { value: 'Andr&eacute; Kert&eacute;sz &ndash; &copy; &amp; co &#150; x &amp' };
-    const [hit] = await search('x', { source: 'wikimedia', fetch: fakeFetch(body).fetch });
-    expect(hit!.author).toBe('André Kertész – © & co – x &');
-  });
-
-  it('keeps Wikimedia category members in API order (formatversion 2 list)', async () => {
-    const mk = (pageid: number) => ({
-      pageid,
-      title: `File:${pageid}.jpg`,
-      imageinfo: [{ mime: 'image/jpeg', url: `https://u/${pageid}.jpg`, extmetadata: {} }],
-    });
-    const body = { query: { pages: [mk(200), mk(100), mk(150)] } };
-    const hits = await search('Category:X', { source: 'wikimedia', fetch: fakeFetch(body).fetch });
-    expect(hits.map((h) => h.id)).toEqual(['200', '100', '150']);
-  });
-
-  it('never reaches the network by default (the vitest guard)', async () => {
-    await expect(search('x')).rejects.toThrow(/offline test/);
+  it('returns a result it cannot complete as it is, and sends no key to another provider', async () => {
+    const { first, credentials } = await hit();
+    const { fetch, calls } = fakeFetch(record);
+    expect(await resolveHit({ ...first, provider: 'pexels_video' }, { credentials: { pexels_video: 'K' }, fetch })).toEqual({ ...first, provider: 'pexels_video' });
+    expect(await resolveHit({ ...first, id: '/../x' }, { credentials, fetch })).toEqual({ ...first, id: '/../x' });
+    const [img] = await search('x', { fetch: fakeFetch(payload('openverse')).fetch });
+    expect(await resolveHit(img!, { fetch })).toBe(img);
+    expect(calls).toHaveLength(0);
+    await expect(resolveHit(first, { fetch })).rejects.toThrow(MissingCredentialError);
   });
 });

@@ -15,11 +15,22 @@
 import { MissingCredentialError, ProviderError, RateLimitError } from './errors';
 import { CONSTANTS } from './generated/constants';
 import { type ImageResult, imageResultSchema } from './generated/image-result';
+import { type VideoResult, videoResultSchema } from './generated/video-result';
 import { SOURCE_RECORDS } from './generated/sources';
 import type { SourceRecord } from './source-record';
 import { type ParamMap, type ParamTranslator, makeParamTranslator } from './translation';
 
 export type Json = Record<string, unknown>;
+
+/** What a source returns: an image or a video hit (`media_type` tells which). */
+export type MediaResult = ImageResult | VideoResult;
+
+/** The transport a `resolve` hook may use: one GET, on the source's own host, with the key attached. */
+export interface ResolveIo {
+  get(url: string, params?: Readonly<Record<string, unknown>>): Promise<Json>;
+  /** The caller's key for this source, or `null`. */
+  readonly apiKey: string | null;
+}
 
 /** The coded half of a source. */
 export interface SourceHooks {
@@ -27,8 +38,11 @@ export interface SourceHooks {
   readonly paramMap: ParamMap;
   /** Extract the raw result items from a decoded response. */
   items(response: Json): Iterable<Json>;
-  /** Map one raw item to an `ImageResult`. Throw to have the item skipped. */
-  normalize(item: Json, query: string): ImageResult;
+  /** Map one raw item to an `ImageResult` (or a `VideoResult` for a video source). Throw to have the item skipped. */
+  normalize(item: Json, query: string): MediaResult;
+  /** Complete a shortlisted result with what takes a second call (a duration, renditions):
+   *  `illustration.resolve`'s per-source hook. Absent = the hit already carries everything. */
+  resolve?(result: MediaResult, io: ResolveIo): Promise<MediaResult>;
   /** Every param that depends on the query (the query itself and paging).
    *  Override when the request *shape* changes with the query (Wikimedia). */
   queryParams?(query: string, page: number, perPage: number): Record<string, unknown>;
@@ -97,6 +111,15 @@ export function makeResult(fields: Partial<ImageResult> & Pick<ImageResult, 'pro
   return imageResultSchema.parse(defined);
 }
 
+/** Fill schema defaults and validate a video hit: the `VideoResult(...)` constructor. */
+export function makeVideoResult(
+  fields: Partial<VideoResult> & Pick<VideoResult, 'provider' | 'id' | 'url'>,
+): VideoResult {
+  const defined: Record<string, unknown> = { media_type: 'video' };
+  for (const [k, v] of Object.entries(fields)) if (v !== undefined) defined[k] = v;
+  return videoResultSchema.parse(defined);
+}
+
 export interface SearchSourceOptions {
   /** Results wanted (default `CONSTANTS.defaults.n`). */
   readonly n?: number;
@@ -131,7 +154,7 @@ export async function searchSource(
   source: RetrievalSource,
   query: string,
   opts: SearchSourceOptions = {},
-): Promise<ImageResult[]> {
+): Promise<MediaResult[]> {
   if (!query) throw new Error('query must be a non-empty string');
   const n = opts.n ?? CONSTANTS.defaults.n;
   const { record } = source;
@@ -145,7 +168,7 @@ export async function searchSource(
   const { native } = source.translate(opts.canonical ?? {});
   Object.assign(native, opts.nativeParams ?? {});
 
-  const results: ImageResult[] = [];
+  const results: MediaResult[] = [];
   const perPage = perPageFor(record, n);
   let page = 1;
   while (results.length < n && page <= CONSTANTS.defaults.max_pages) {
@@ -170,7 +193,35 @@ export async function searchSource(
   return results.slice(0, n);
 }
 
-function safeNormalize(source: RetrievalSource, item: Json, query: string): ImageResult | null {
+/** Complete a shortlisted `result` through its source's `resolve` hook (`illustration.resolve`).
+ *  A source with no hook, or a result from another provider, comes back as it is. A lookup
+ *  URL on another host than the source's own is refused: the key rides on the request. */
+export async function resolveResult(
+  source: RetrievalSource,
+  result: MediaResult,
+  opts: Pick<SearchSourceOptions, 'apiKey' | 'auth' | 'fetch' | 'signal' | 'userAgent'> = {},
+): Promise<MediaResult> {
+  if (!source.resolve) return result;
+  const apiKey = opts.auth === 'transport' ? null : (opts.apiKey ?? null);
+  if (source.record.info.requires_key && !apiKey && opts.auth !== 'transport') {
+    throw new MissingCredentialError(source.name, {
+      envVar: source.record.env_var,
+      consoleUrl: source.record.console_url,
+    });
+  }
+  const io: ResolveIo = {
+    apiKey,
+    get(url, params = {}) {
+      if (new URL(url).host !== new URL(source.record.endpoint).host) {
+        throw new ProviderError(source.name, `refusing a request to another host: ${url}`);
+      }
+      return get(source, params, { ...opts, apiKey }, url);
+    },
+  };
+  return source.resolve(result, io);
+}
+
+function safeNormalize(source: RetrievalSource, item: Json, query: string): MediaResult | null {
   try {
     return source.normalize(item, query);
   } catch {
@@ -185,8 +236,9 @@ export function requestUrl(
   source: RetrievalSource,
   params: Readonly<Record<string, unknown>>,
   apiKey: string | null,
+  endpoint: string = source.record.endpoint,
 ): URL {
-  const url = new URL(source.record.endpoint);
+  const url = new URL(endpoint);
   const merged: Record<string, unknown> = { ...params };
   const { auth } = source.record;
   if (auth.kind === 'query' && apiKey && auth.name) {
@@ -194,7 +246,9 @@ export function requestUrl(
   }
   for (const [key, value] of Object.entries(merged)) {
     if (value === null || value === undefined) continue;
-    url.searchParams.set(key, String(value));
+    // a list is a repeated key, as `requests` sends it (Europeana's `qf`)
+    if (Array.isArray(value)) for (const v of value) url.searchParams.append(key, String(v));
+    else url.searchParams.set(key, String(value));
   }
   return url;
 }
@@ -213,11 +267,12 @@ async function get(
   source: RetrievalSource,
   params: Readonly<Record<string, unknown>>,
   opts: SearchSourceOptions & { apiKey: string | null },
+  endpoint?: string,
 ): Promise<Json> {
   const doFetch = opts.fetch ?? globalThis.fetch;
   let response: Response;
   try {
-    response = await doFetch(requestUrl(source, params, opts.apiKey), {
+    response = await doFetch(requestUrl(source, params, opts.apiKey, endpoint), {
       method: 'GET',
       headers: requestHeaders(source, opts.apiKey, opts.userAgent),
       signal: opts.signal,

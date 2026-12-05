@@ -23,10 +23,45 @@ const VERSION_SUFFIX = /[-_ ]v?\d+(?:\.\d+)*$/;
 const CC_PREFIX = /^cc[-_ ]/;
 const SEPARATORS = /[\s_]+/g;
 
-/** Fold a provider's licence spelling onto one canonical, comparable code.
+// Licence and rights-statement URIs (illustration#36). ASCII only, as on the Python side
+// (`re.A`): a look-alike letter (a long s, a Kelvin sign, full-width digits) is not a match,
+// which is why these have no `u` flag.
+const CC_NOT_ELEMENT = '(?!(?:nc|nd|sa|by)\\b)';
+const CC_PORT = `${CC_NOT_ELEMENT}[a-z]{2}(?:-[a-z]{2})?`;
+const CC_DEED = `deed(?:\\.${CC_NOT_ELEMENT}[a-z]{2,3}(?:[-_][a-z]{2,4})?)?`;
+const CC_URL = new RegExp(
+  '^https?://(?:www\\.)?creativecommons\\.org/(?<kind>licenses|publicdomain)/' +
+    '(?<what>[a-z0-9-]+)/(?<version>[0-9]+(?:\\.[0-9]+)*)' +
+    `(?:/${CC_PORT})?(?:/legalcode)?/?(?:${CC_DEED})?/?$`,
+  'i',
+);
+const RS_URL = /^https?:\/\/(?:www\.)?rightsstatements\.org\/(?:vocab|page)\/(?<id>[a-z-]+)\/(?<version>[0-9]+(?:\.[0-9]+)*)\/?$/i;
+const CC_ELEMENTS = /^by(?:-(?:nc|nd|sa))*$/;
+const PUBLICDOMAIN_KINDS: Readonly<Record<string, string>> = { mark: 'pdm', zero: 'cc0' };
+
+/** The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `null`.
+ *  A licence element outside `by`/`nc`/`nd`/`sa`, or a URI that is none of these, gives
+ *  `null`: it is never guessed at. */
+export function licenseFromUrl(value: string | null | undefined): string | null {
+  const text = (value ?? '').trim();
+  const cc = CC_URL.exec(text);
+  if (cc?.groups) {
+    const what = cc.groups.what!.toLowerCase();
+    const version = cc.groups.version!;
+    if (cc.groups.kind!.toLowerCase() === 'licenses') return CC_ELEMENTS.test(what) ? `cc-${what}-${version}` : null;
+    const code = Object.hasOwn(PUBLICDOMAIN_KINDS, what) ? PUBLICDOMAIN_KINDS[what] : undefined;
+    return code ? `${code}-${version}` : null;
+  }
+  const rs = RS_URL.exec(text);
+  if (rs?.groups) return `rs-${rs.groups.id!.toLowerCase()}-${rs.groups.version}`;
+  return null;
+}
+
+/** Fold a provider's licence spelling (or licence URI) onto one canonical, comparable code.
  *  `null` for null/blank: an absent licence is never a code. */
 export function normalizeLicense(value: string | null | undefined): string | null {
   if (!value || !value.trim()) return null;
+  value = licenseFromUrl(value) ?? value; // a licence URI names its code
   let code = value.trim().toLowerCase().replace(SEPARATORS, '-');
   if (Object.hasOwn(ALIASES, code)) return ALIASES[code]!;
   code = code.replace(VERSION_SUFFIX, '');
@@ -52,4 +87,119 @@ export function licenseAllowlist<T extends Pick<ImageResult, 'license'>>(
     if (code !== null && allowed.has(code)) kept.push(result);
   }
   return kept;
+}
+
+/** Display labels of the rights statements (rightsstatements.org), by lower-cased id. */
+const RIGHTS_STATEMENT_LABELS: Readonly<Record<string, string>> = {
+  inc: 'In Copyright',
+  'inc-edu': 'In Copyright - Educational Use Permitted',
+  'inc-nc': 'In Copyright - Non-Commercial Use Permitted',
+  'inc-ruu': 'In Copyright - Rights-holder(s) Unlocatable or Unidentifiable',
+  'inc-ow-eu': 'In Copyright - EU Orphan Work',
+  'noc-cr': 'No Copyright - Contractual Restrictions',
+  'noc-nc': 'No Copyright - Non-Commercial Use Only',
+  'noc-oklr': 'No Copyright - Other Known Legal Restrictions',
+  'noc-us': 'No Copyright - United States',
+  cne: 'Copyright Not Evaluated',
+  und: 'Copyright Undetermined',
+  nkc: 'No Known Copyright',
+};
+
+/** Conventional human spelling of every canonical permission code `normalizeLicense` can produce. */
+const DISPLAY_NAMES: Readonly<Record<string, string>> = {
+  by: 'CC BY',
+  'by-sa': 'CC BY-SA',
+  'by-nc': 'CC BY-NC',
+  'by-nd': 'CC BY-ND',
+  'by-nc-sa': 'CC BY-NC-SA',
+  'by-nc-nd': 'CC BY-NC-ND',
+  cc0: 'CC0',
+  pdm: 'Public Domain Mark',
+};
+
+const own = (table: Readonly<Record<string, string>>, key: string | null): string | undefined =>
+  key !== null && Object.hasOwn(table, key) ? table[key] : undefined;
+
+/** The conventional human spelling of a licence, for on-screen credit (`display_license`).
+ *  Presentation only: what does not resolve to a known permission code is returned as
+ *  recorded (whitespace collapsed), never reinterpreted. */
+export function displayLicense(value: string | null | undefined): string | null {
+  if (!value || !value.trim()) return null;
+  value = licenseFromUrl(value) ?? value;
+  const raw = value.trim().toLowerCase().replace(SEPARATORS, '-');
+  if (raw.startsWith('rs-')) {
+    const label = own(RIGHTS_STATEMENT_LABELS, raw.replace(VERSION_SUFFIX, '').slice(3));
+    if (label !== undefined) return label;
+  }
+  if (Object.hasOwn(ALIASES, raw)) {
+    const aliased = own(DISPLAY_NAMES, ALIASES[raw]!);
+    if (aliased !== undefined) return aliased;
+  }
+  const versionMatch = VERSION_SUFFIX.exec(raw);
+  const version = versionMatch ? versionMatch[0].replace(/^[-_ ]+/, '').replace(/^v/, '') : null;
+  const name = own(DISPLAY_NAMES, normalizeLicense(raw.replace(VERSION_SUFFIX, '')));
+  if (name !== undefined) return version ? `${name} ${version}` : name;
+  return value.trim().split(/\s+/).join(' ');
+}
+
+// Loose signal words that a piece of free text is *naming* a licence or rights status.
+const LICENSE_MENTION = /©|\b(cc0|cc|creative\s+commons|public\s+domain|copyright|licen[cs]e|all\s+rights\s+reserved)\b/i;
+
+/** Whether `attribution` appears to name a licence or rights status (`mentions_license`). */
+export function mentionsLicense(attribution: string | null | undefined): boolean {
+  return Boolean(attribution) && LICENSE_MENTION.test(attribution!);
+}
+
+// Long-form Creative Commons element names -> the short tokens of a code.
+const CC_LONG_FORMS: readonly (readonly [RegExp, string])[] = [
+  [/creative[\s-]+commons/gi, 'cc'],
+  [/attribution/gi, 'by'],
+  [/share[\s-]?alike/gi, 'sa'],
+  [/non[\s-]?commercial/gi, 'nc'],
+  [/no[\s-]?deriv(?:ative)?s?/gi, 'nd'],
+];
+// A CC code as written in running text: "CC BY-SA 4.0", "cc-by-nc-nd", "CC0", "CC Zero", "CC PDM".
+const CC_CODE_IN_TEXT = /\bcc[-\s]*(by(?:[-\s]+(?:nc|nd|sa)\b)*|0|zero|pdm)\b/gi;
+const PUBLIC_DOMAIN = /\bpublic[\s-]+domain\b/i;
+
+/** The canonical codes of every Creative Commons / public-domain licence `text` names
+ *  (`licenses_named`); versions are ignored, as in `normalizeLicense`. */
+export function licensesNamed(text: string | null | undefined): Set<string> {
+  const codes = new Set<string>();
+  if (!text) return codes;
+  let folded = text;
+  for (const [pattern, short] of CC_LONG_FORMS) folded = folded.replace(pattern, short);
+  for (const m of folded.matchAll(CC_CODE_IN_TEXT)) {
+    const code = normalizeLicense('cc-' + m[1]!.replace(/[-\s]+/g, '-'));
+    if (code) codes.add(code);
+  }
+  if (PUBLIC_DOMAIN.test(folded)) codes.add('pdm');
+  return codes;
+}
+
+/** `"by-sa-3.0-de"` -> `"by-sa"`: the permission elements a credit line has to identify;
+ *  `""` outside the CC BY family. */
+function byFamily(code: string | null): string {
+  const elements: string[] = [];
+  for (const token of (code ?? '').split('-')) {
+    if (!['by', 'nc', 'nd', 'sa'].includes(token)) break;
+    elements.push(token);
+  }
+  return elements[0] === 'by' ? elements.join('-') : '';
+}
+
+/** Whether `attribution` identifies `license` well enough to render (`attribution_names_license`):
+ *  for the CC BY family it must name *that* licence or contain `licenseUrl`; for any other
+ *  licence the looser `mentionsLicense` signal is used. */
+export function attributionNamesLicense(
+  attribution: string | null | undefined,
+  license: string | null | undefined,
+  opts: { licenseUrl?: string | null } = {},
+): boolean {
+  const family = byFamily(normalizeLicense(license));
+  if (family) {
+    if (opts.licenseUrl && attribution && attribution.includes(opts.licenseUrl)) return true;
+    return [...licensesNamed(attribution)].some((c) => byFamily(c) === family);
+  }
+  return mentionsLicense(attribution);
 }

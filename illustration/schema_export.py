@@ -49,6 +49,7 @@ from illustration.config import (
     DFLT_LICENSE_ALLOWLIST,
     DFLT_N,
     DFLT_SOURCES,
+    DFLT_VIDEO_SOURCES,
     HTTP_TIMEOUT,
     MAX_PAGES,
 )
@@ -61,6 +62,8 @@ from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
     LICENSE_ALIASES,
     RESTRICTION_TOKENS,
+    display_license,
+    license_from_url,
     normalize_license,
 )
 from illustration.registry import get_source, list_sources
@@ -75,6 +78,7 @@ __all__ = [
     "CANONICAL_REQUEST_CASES",
     "QUERY_CASES",
     "LICENSE_CASES",
+    "LICENSE_URL_CASES",
     "FIXTURE_QUERY",
 ]
 
@@ -141,6 +145,66 @@ LICENSE_CASES: tuple[str | None, ...] = (
     "CC-BY-SA-v2.5",
 )
 
+_CC = "http://creativecommons.org"
+_RS = "http://rightsstatements.org/vocab"
+
+#: Licence and rights-statement URIs the TS ``licenseFromUrl``, ``normalizeLicense``
+#: and ``displayLicense`` must read identically: every spelling a deed or a record
+#: uses, each rights statement, and the look-alikes and hidden restrictions that
+#: must never fold onto an open code.
+LICENSE_URL_CASES: tuple[str | None, ...] = (
+    None,
+    "",
+    f"{_CC}/licenses/by/4.0/",
+    f"{_CC}/licenses/by/3.0/de/",
+    "https://www.creativecommons.org/licenses/by-sa/4.0/deed.en",
+    f"{_CC}/licenses/by-nc/4.0",
+    f"{_CC}/licenses/by-nd/2.5/",
+    f"{_CC}/licenses/by-nc-sa/4.0/",
+    f"{_CC}/licenses/by-nc-nd/4.0/",
+    f"{_CC}/licenses/BY-SA/4.0/",
+    f"{_CC}/publicdomain/zero/1.0/",
+    f"{_CC}/publicdomain/zero/1.0/deed.nl",
+    f"{_CC}/publicdomain/mark/1.0/",
+    f"{_CC}/licenses/by/4.0/legalcode",
+    f"{_CC}/licenses/by-sa/3.0/de/legalcode",
+    f"{_CC}/licenses/by/2.0/en-gb/",
+    f"{_CC}/licenses/by-sa/4.0/deed.zh-hans",
+    "  http://creativecommons.org/licenses/by/4.0/  ",
+    *(
+        f"{scheme}://rightsstatements.org/vocab/{name}/1.0/"
+        for scheme in ("http", "https")
+        for name in (
+            "InC", "InC-EDU", "InC-NC", "InC-RUU", "InC-OW-EU", "NoC-CR",
+            "NoC-NC", "NoC-OKLR", "NoC-US", "CNE", "UND", "NKC",
+        )
+    ),  # fmt: skip
+    f"{_CC}/licenses/by-xx/4.0/",
+    f"{_CC}/licenses/sa/4.0/",
+    f"{_CC}/licenses/by-nc-by/4.0/x/y",
+    f"{_CC}/publicdomain/other/1.0/",
+    "https://example.org/licenses/by/4.0/",
+    f"{_CC}/licenses/by/",
+    "http://rightsstatements.org/",
+    f"{_CC}/licenses/by/4.0/nc/",
+    f"{_CC}/licenses/by/4.0/nc-nd/",
+    f"{_CC}/licenses/by/4.0/deed.nc-nd",
+    f"{_CC}/licenses/by-sa/4.0/nd/deed.en",
+    f"{_CC}/publicdomain/zero/1.0/nc/",
+    f"{_CC}/licenses/by/4.0/-nc",
+    f"{_CC}/licenses/by/4.0/by-nc/",
+    f"{_CC}/licenses/by/4.0/\nnc",
+    f"{_CC}/licenses/by/4.0/ nc",
+    "http://creativecommons.org.evil.example/licenses/by/4.0/",
+    "http://user@creativecommons.org/licenses/by/4.0/",
+    f"{_CC}/licenses/by/4.0/?x=1",
+    f"{_CC}/licenses/by/4.0/#nc",
+    f"{_CC}/licenses/by/%6Ec/4.0/",
+    "http://creativecommon\u017f.org/licenses/by/4.0/",  # long s
+    f"{_CC}/publicdomain/mar\u212a/1.0/",  # Kelvin sign
+    f"{_CC}/licenses/by/\uff14.0/",  # full-width digit
+)
+
 
 def export_schema(
     out_dir: "str | Path | None" = None,
@@ -159,9 +223,8 @@ def export_schema(
     ``fixtures/<name>.payload.json`` gets no expected-fixture file (its
     registry record is still written), so a provider can be registered before
     its canned payload exists, but the TS parity suite will then have nothing
-    to replay for it. A **video** source gets none either: the TS twin has no
-    video sources yet (its ``media: "video"`` throws), so its record is exported
-    and its tests live on the Python side.
+    to replay for it. A video source is exported like an image one: its
+    fixture holds ``VideoResult``\\ s.
     """
     out = _resolve_out_dir(out_dir)
     fixtures_dir = out / "fixtures"
@@ -175,10 +238,6 @@ def export_schema(
         _write(out / "constants.json", _constants()),
     ]
     for name in names:
-        if get_source(name).info.media_type != "image":
-            # TODO: the TS twin has no video sources yet (its `media: "video"` throws),
-            # so there is nothing for it to replay; add a fixture with the TS video port.
-            continue
         payload_path = fixtures_dir / f"{name}.payload.json"
         if not payload_path.exists():
             continue
@@ -311,6 +370,7 @@ def _constants() -> dict:
         "defaults": {
             "n": DFLT_N,
             "sources": list(DFLT_SOURCES),
+            "video_sources": list(DFLT_VIDEO_SOURCES),
             "max_pages": MAX_PAGES,
             "http_timeout_s": HTTP_TIMEOUT,
         },
@@ -319,6 +379,15 @@ def _constants() -> dict:
         "license_normalization_cases": [
             {"input": value, "output": normalize_license(value)}
             for value in LICENSE_CASES
+        ],
+        "license_url_cases": [
+            {
+                "input": value,
+                "license_from_url": license_from_url(value),
+                "normalized": normalize_license(value),
+                "display": display_license(value),
+            }
+            for value in LICENSE_URL_CASES
         ],
     }
 
