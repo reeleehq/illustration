@@ -6,6 +6,7 @@
 // root; this script turns it into TypeScript:
 //
 //   schema/image-result.schema.json  →  src/generated/image-result.ts   (Zod + types)
+//   schema/media-result.schema.json  →  src/generated/video-result.ts   (the video branch)
 //   schema/sources.json              →  src/generated/sources.ts        (the registry as data)
 //   schema/constants.json            →  src/generated/constants.ts      (rights fields, licences, defaults)
 //
@@ -60,6 +61,25 @@ async function imageResultModule() {
   );
 }
 
+async function videoResultModule() {
+  // The VideoResult branch of the media union, with its $defs (Rendition, TimeSpan) inlined.
+  const media = readJson('media-result.schema.json');
+  const schema = await $RefParser.dereference({ ...media.$defs.VideoResult, $defs: media.$defs });
+  delete schema.$defs;
+  const code = jsonSchemaToZod(schema, {
+    name: 'videoResultSchema',
+    module: 'esm',
+    type: 'VideoResult',
+  });
+  return (
+    HEADER('media-result.schema.json') +
+    code +
+    '\n' +
+    '// The pre-parse twin: fields the schema defaults are OPTIONAL here (walkthru#24).\n' +
+    'export type VideoResultInput = z.input<typeof videoResultSchema>\n'
+  );
+}
+
 function sourcesModule() {
   const records = readJson('sources.json');
   return (
@@ -84,6 +104,7 @@ function constantsModule() {
 export async function buildModules() {
   return {
     'image-result.ts': await imageResultModule(),
+    'video-result.ts': await videoResultModule(),
     'sources.ts': sourcesModule(),
     'constants.ts': constantsModule(),
   };

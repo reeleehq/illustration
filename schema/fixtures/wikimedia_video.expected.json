@@ -1,0 +1,357 @@
+{
+  "expected": [
+    {
+      "attribution": "Use freely, credit ACME / CC BY-SA 4.0, via Wikimedia Commons",
+      "audio_policy": null,
+      "author": "Bob",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Bob",
+      "avg_color": null,
+      "cacheable": true,
+      "description": "A stormy harbour, timelapse.",
+      "duration_s": 12.48,
+      "editorial_only": null,
+      "fps": null,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": 1080,
+      "id": "2001",
+      "license": "cc-by-sa-4.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "media_type": "video",
+      "moment": null,
+      "poster_url": "https://upload.wikimedia.example/thumb/Harbour_storm_timelapse.webm/1920px--Harbour_storm_timelapse.webm.jpg",
+      "preview_frames": [],
+      "provider": "wikimedia_video",
+      "query": "stormy harbour",
+      "raw": {
+        "imageinfo": [
+          {
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Harbour_storm_timelapse.webm",
+            "duration": 12.48,
+            "extmetadata": {
+              "Artist": {
+                "value": "<a href=\"//commons.wikimedia.org/wiki/User:Bob\">Bob</a>"
+              },
+              "Attribution": {
+                "value": "Use freely, credit ACME"
+              },
+              "ImageDescription": {
+                "value": "A <b>stormy</b> harbour, timelapse."
+              },
+              "License": {
+                "value": "cc-by-sa-4.0"
+              },
+              "LicenseShortName": {
+                "value": "CC BY-SA 4.0"
+              },
+              "LicenseUrl": {
+                "value": "https://creativecommons.org/licenses/by-sa/4.0"
+              }
+            },
+            "height": 1080,
+            "mediatype": "VIDEO",
+            "mime": "video/webm",
+            "size": 9000000,
+            "thumburl": "https://upload.wikimedia.example/thumb/Harbour_storm_timelapse.webm/1920px--Harbour_storm_timelapse.webm.jpg",
+            "url": "https://upload.wikimedia.example/Harbour_storm_timelapse.webm",
+            "user": "Bob",
+            "width": 1920
+          }
+        ],
+        "index": 1,
+        "ns": 6,
+        "pageid": 2001,
+        "title": "File:Harbour storm timelapse.webm",
+        "videoinfo": [
+          {
+            "derivatives": [
+              {
+                "height": 1080,
+                "shorttitle": "Original",
+                "src": "https://upload.wikimedia.example/Harbour_storm_timelapse.webm",
+                "title": "Original file",
+                "transcodekey": "",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "width": 1920
+              },
+              {
+                "height": 720,
+                "shorttitle": "VP9 720P",
+                "src": "https://upload.wikimedia.example/transcode/Harbour_storm_timelapse.webm.720p.vp9.webm",
+                "title": "WebM VP9 720P",
+                "transcodekey": "720p.vp9.webm",
+                "type": "video/webm; codecs=\"vp9, opus\"",
+                "width": 1280
+              },
+              {
+                "height": 360,
+                "shorttitle": "Ogg 360P",
+                "src": "https://upload.wikimedia.example/transcode/Harbour_storm_timelapse.webm.360p.ogv",
+                "title": "Ogg Theora 360P",
+                "transcodekey": "360p.ogv",
+                "type": "video/ogg; codecs=\"theora, vorbis\"",
+                "width": 640
+              },
+              {
+                "height": 720,
+                "shorttitle": "HLS",
+                "src": "https://upload.wikimedia.example/transcode/Harbour_storm_timelapse.webm.m3u8",
+                "title": "Playlist",
+                "type": "application/vnd.apple.mpegurl",
+                "width": 1280
+              }
+            ]
+          }
+        ]
+      },
+      "renditions": [
+        {
+          "expires_at": null,
+          "fps": null,
+          "height": 720,
+          "mime_type": "video/webm",
+          "quality_label": "VP9 720P",
+          "size_bytes": null,
+          "url": "https://upload.wikimedia.example/transcode/Harbour_storm_timelapse.webm.720p.vp9.webm",
+          "video_codec": "vp9",
+          "width": 1280
+        },
+        {
+          "expires_at": null,
+          "fps": null,
+          "height": 360,
+          "mime_type": "video/ogg",
+          "quality_label": "Ogg 360P",
+          "size_bytes": null,
+          "url": "https://upload.wikimedia.example/transcode/Harbour_storm_timelapse.webm.360p.ogv",
+          "video_codec": "theora",
+          "width": 640
+        }
+      ],
+      "score": null,
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Harbour_storm_timelapse.webm",
+      "tags": [],
+      "thumbnail_url": "https://upload.wikimedia.example/thumb/Harbour_storm_timelapse.webm/1920px--Harbour_storm_timelapse.webm.jpg",
+      "title": "Harbour storm timelapse.webm",
+      "url": "https://upload.wikimedia.example/Harbour_storm_timelapse.webm",
+      "width": 1920
+    },
+    {
+      "attribution": "Carol / Public domain, via Wikimedia Commons",
+      "audio_policy": null,
+      "author": "Carol",
+      "author_url": "https://commons.wikimedia.org/wiki/User:Carol",
+      "avg_color": null,
+      "cacheable": true,
+      "description": null,
+      "duration_s": null,
+      "editorial_only": null,
+      "fps": null,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": 480,
+      "id": "2004",
+      "license": "pd",
+      "license_url": null,
+      "media_type": "video",
+      "moment": null,
+      "poster_url": null,
+      "preview_frames": [],
+      "provider": "wikimedia_video",
+      "query": "stormy harbour",
+      "raw": {
+        "imageinfo": [
+          {
+            "descriptionurl": "https://commons.wikimedia.org/wiki/File:Dusk_pier.ogv",
+            "extmetadata": {
+              "Artist": {
+                "value": "<a href=\"//commons.wikimedia.org/wiki/User:Carol\">Carol</a>"
+              },
+              "Attribution": {
+                "value": "Carol, via Wikimedia Commons"
+              },
+              "License": {
+                "value": "pd"
+              },
+              "LicenseShortName": {
+                "value": "Public domain"
+              }
+            },
+            "height": 480,
+            "mime": "video/ogg",
+            "url": "https://upload.wikimedia.example/Dusk_pier.ogv",
+            "width": 640
+          }
+        ],
+        "index": 4,
+        "ns": 6,
+        "pageid": 2004,
+        "title": "File:Dusk pier.ogv",
+        "videoinfo": [
+          {
+            "derivatives": []
+          }
+        ]
+      },
+      "renditions": [],
+      "score": null,
+      "source_page_url": "https://commons.wikimedia.org/wiki/File:Dusk_pier.ogv",
+      "tags": [],
+      "thumbnail_url": null,
+      "title": "Dusk pier.ogv",
+      "url": "https://upload.wikimedia.example/Dusk_pier.ogv",
+      "width": 640
+    }
+  ],
+  "per_page": [
+    {
+      "n": 1,
+      "per_page": 1
+    },
+    {
+      "n": 3,
+      "per_page": 3
+    },
+    {
+      "n": 10,
+      "per_page": 10
+    },
+    {
+      "n": 50,
+      "per_page": 50
+    },
+    {
+      "n": 500,
+      "per_page": 50
+    }
+  ],
+  "query": "stormy harbour",
+  "query_params": [
+    {
+      "page": 1,
+      "params": {
+        "gsrlimit": 10,
+        "gsroffset": 0,
+        "gsrsearch": "stormy harbour filetype:video"
+      },
+      "per_page": 10,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 3,
+      "params": {
+        "gsrlimit": 5,
+        "gsroffset": 10,
+        "gsrsearch": "stormy harbour filetype:video"
+      },
+      "per_page": 5,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 1,
+      "params": {
+        "gsrlimit": 20,
+        "gsroffset": 0,
+        "gsrsearch": "incategory:\"Ships at dusk\" filetype:video"
+      },
+      "per_page": 20,
+      "query": "Category:Ships at dusk"
+    },
+    {
+      "page": 1,
+      "params": {
+        "generator": null,
+        "titles": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
+      },
+      "per_page": 10,
+      "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
+    }
+  ],
+  "requests": [
+    {
+      "canonical": {},
+      "dropped": [],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "blue",
+        "content_type": "photo",
+        "license_type": "commercial",
+        "orientation": "landscape",
+        "safe": true,
+        "size": "large"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "safe",
+        "license_type",
+        "color",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "illustration",
+        "orientation": "portrait",
+        "size": "medium"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "vector",
+        "orientation": "square",
+        "size": "small"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "safe": false
+      },
+      "dropped": [
+        "safe"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "hologram",
+        "orientation": "diagonal",
+        "size": "huge"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "#ff0000",
+        "license_type": "all-cc"
+      },
+      "dropped": [
+        "license_type",
+        "color"
+      ],
+      "native": {}
+    }
+  ]
+}

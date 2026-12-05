@@ -30,7 +30,7 @@ __all__ = ["EuropeanaVideoSource"]
 #: A record's JSON, by its Europeana id (``/<dataset>/<local id>``).
 _RECORD_ENDPOINT = "https://api.europeana.eu/record/v2{id}.json"
 #: ``/<dataset>/<local id>``: what may be put in the record URL (never a path of its own).
-_RECORD_ID_RE = re.compile(r"^/[\w-]+/[\w.-]+$")
+_RECORD_ID_RE = re.compile(r"/[\w-]+/[\w.-]+", re.A)
 #: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
 _CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 
@@ -117,7 +117,7 @@ class EuropeanaVideoSource(RetrievalSource):
         """
         if not isinstance(result, VideoResult):
             return result
-        if result.provider != self.name or not _RECORD_ID_RE.match(result.id):
+        if result.provider != self.name or not _RECORD_ID_RE.fullmatch(result.id):
             return result  # not one of ours: its id is not sent, nor is our key
         key = check_requirements(self.name)
         record = self._get({}, api_key=key, url=_RECORD_ENDPOINT.format(id=result.id))

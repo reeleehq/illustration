@@ -18,11 +18,28 @@
  * used, and whom to credit, is answered from those; the facade never stores bytes.
  */
 
-export { search, type SearchOptions, type MediaType } from './search';
-export { searchSource, defineSource, makeResult, sourceRecord, perPageFor } from './source';
-export type { RetrievalSource, SourceHooks, SearchSourceOptions, Json } from './source';
+export { search, resolve, type SearchOptions, type ResolveOptions, type MediaType } from './search';
+export {
+  searchSource,
+  defineSource,
+  makeResult,
+  makeVideoResult,
+  resolveResult,
+  sourceRecord,
+  perPageFor,
+} from './source';
+export type { RetrievalSource, SourceHooks, SearchSourceOptions, Json, MediaResult, ResolveIo } from './source';
 export { registerSource, getSource, listSources, defaultSources } from './registry';
-export { normalizeLicense, licenseAllowlist, DEFAULT_LICENSE_ALLOWLIST } from './licensing';
+export {
+  normalizeLicense,
+  licenseFromUrl,
+  displayLicense,
+  mentionsLicense,
+  licensesNamed,
+  attributionNamesLicense,
+  licenseAllowlist,
+  DEFAULT_LICENSE_ALLOWLIST,
+} from './licensing';
 export { makeParamTranslator } from './translation';
 export type { ParamMap, ParamSpec, ParamTranslator, Translation } from './translation';
 export {
@@ -33,6 +50,7 @@ export {
   RateLimitError,
 } from './errors';
 export { imageResultSchema, type ImageResult, type ImageResultInput } from './generated/image-result';
+export { videoResultSchema, type VideoResult, type VideoResultInput } from './generated/video-result';
 export { SOURCE_RECORDS } from './generated/sources';
 export { CONSTANTS } from './generated/constants';
 export type { SourceRecord, SourceInfo, AuthRecord, ParamRecord } from './source-record';
@@ -40,6 +58,7 @@ export { openverse } from './providers/openverse';
 export { wikimedia } from './providers/wikimedia';
 export { pexels } from './providers/pexels';
 export { pixabay } from './providers/pixabay';
+export { pexelsVideo, europeanaVideo, wikimediaVideo } from './providers/video';
 
 import { CONSTANTS } from './generated/constants';
 

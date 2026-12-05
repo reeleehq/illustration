@@ -10,7 +10,15 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { CONSTANTS } from './generated/constants';
-import { normalizeLicense } from './licensing';
+import {
+  attributionNamesLicense,
+  displayLicense,
+  licenseFromUrl,
+  licensesNamed,
+  mentionsLicense,
+  normalizeLicense,
+} from './licensing';
+import { wikimediaAttribution } from './providers/wikimedia';
 import { getSource, listSources } from './registry';
 import { perPageFor } from './source';
 
@@ -69,6 +77,25 @@ describe.each(exported)('%s', (name) => {
 
   it.each(fixture.per_page)('clamps n=$n to per_page=$per_page', (c) => {
     expect(perPageFor(source.record, c.n)).toBe(c.per_page);
+  });
+});
+
+describe('licence URIs', () => {
+  it.each(CONSTANTS.license_url_cases)('reads %o', (c) => {
+    expect(licenseFromUrl(c.input)).toBe(c.license_from_url);
+    expect(normalizeLicense(c.input)).toBe(c.normalized);
+    expect(displayLicense(c.input)).toBe(c.display);
+  });
+});
+
+describe('credit lines', () => {
+  it.each(CONSTANTS.attribution_cases)('reads %o', (c) => {
+    expect(mentionsLicense(c.raw)).toBe(c.mentions);
+    expect([...licensesNamed(c.raw)].sort()).toEqual(c.named);
+    expect(attributionNamesLicense(c.raw, c.license || c.license_short, { licenseUrl: c.license_url })).toBe(c.names_license);
+    expect(
+      wikimediaAttribution(c.raw, c.author, c.license_short, { license: c.license, licenseUrl: c.license_url }),
+    ).toBe(c.composed);
   });
 });
 

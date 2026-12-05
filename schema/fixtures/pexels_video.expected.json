@@ -1,0 +1,338 @@
+{
+  "expected": [
+    {
+      "attribution": "Video by Joey Farina on Pexels",
+      "audio_policy": null,
+      "author": "Joey Farina",
+      "author_url": "https://www.pexels.com/@joey",
+      "avg_color": null,
+      "cacheable": true,
+      "description": null,
+      "duration_s": 22.0,
+      "editorial_only": null,
+      "fps": 25.0,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": 1080,
+      "id": "2499611",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "media_type": "video",
+      "moment": null,
+      "poster_url": "https://images.pexels.example/videos/2499611/free-video-2499611.jpg?fit=crop&h=630&w=1200",
+      "preview_frames": [
+        "https://images.pexels.example/videos/2499611/pictures/preview-0.jpg",
+        "https://images.pexels.example/videos/2499611/pictures/preview-1.jpg"
+      ],
+      "provider": "pexels_video",
+      "query": "stormy harbour",
+      "raw": {
+        "duration": 22,
+        "height": 1080,
+        "id": 2499611,
+        "image": "https://images.pexels.example/videos/2499611/free-video-2499611.jpg?fit=crop&h=630&w=1200",
+        "url": "https://www.pexels.com/video/stormy-harbour-2499611/",
+        "user": {
+          "id": 680589,
+          "name": "Joey Farina",
+          "url": "https://www.pexels.com/@joey"
+        },
+        "video_files": [
+          {
+            "file_type": "video/mp4",
+            "fps": 25.0,
+            "height": 540,
+            "id": 1,
+            "link": "https://player.pexels.example/external/1.sd.mp4?s=aaa&profile_id=164",
+            "quality": "sd",
+            "width": 960
+          },
+          {
+            "file_type": "video/mp4",
+            "fps": 25.0,
+            "height": 1080,
+            "id": 2,
+            "link": "https://player.pexels.example/external/1.hd.mp4?s=bbb&profile_id=175",
+            "quality": "hd",
+            "width": 1920
+          },
+          {
+            "file_type": "video/mp4",
+            "fps": 29.97,
+            "height": 270,
+            "id": 4,
+            "link": "https://player.pexels.example/external/1.small.mp4?s=ddd",
+            "quality": null,
+            "width": 480
+          },
+          {
+            "file_type": "application/vnd.apple.mpegurl",
+            "fps": null,
+            "height": null,
+            "id": 3,
+            "link": "https://player.pexels.example/external/1.m3u8?s=ccc",
+            "quality": "hls",
+            "width": null
+          }
+        ],
+        "video_pictures": [
+          {
+            "id": 10,
+            "nr": 0,
+            "picture": "https://images.pexels.example/videos/2499611/pictures/preview-0.jpg"
+          },
+          {
+            "id": 11,
+            "nr": 1,
+            "picture": "https://images.pexels.example/videos/2499611/pictures/preview-1.jpg"
+          }
+        ],
+        "width": 1920
+      },
+      "renditions": [
+        {
+          "expires_at": null,
+          "fps": 25.0,
+          "height": 540,
+          "mime_type": "video/mp4",
+          "quality_label": "sd",
+          "size_bytes": null,
+          "url": "https://player.pexels.example/external/1.sd.mp4?s=aaa&profile_id=164",
+          "video_codec": null,
+          "width": 960
+        },
+        {
+          "expires_at": null,
+          "fps": 25.0,
+          "height": 1080,
+          "mime_type": "video/mp4",
+          "quality_label": "hd",
+          "size_bytes": null,
+          "url": "https://player.pexels.example/external/1.hd.mp4?s=bbb&profile_id=175",
+          "video_codec": null,
+          "width": 1920
+        },
+        {
+          "expires_at": null,
+          "fps": 29.97,
+          "height": 270,
+          "mime_type": "video/mp4",
+          "quality_label": null,
+          "size_bytes": null,
+          "url": "https://player.pexels.example/external/1.small.mp4?s=ddd",
+          "video_codec": null,
+          "width": 480
+        }
+      ],
+      "score": null,
+      "source_page_url": "https://www.pexels.com/video/stormy-harbour-2499611/",
+      "tags": [],
+      "thumbnail_url": "https://images.pexels.example/videos/2499611/free-video-2499611.jpg?fit=crop&h=630&w=1200",
+      "title": null,
+      "url": "https://player.pexels.example/external/1.hd.mp4?s=bbb&profile_id=175",
+      "width": 1920
+    },
+    {
+      "attribution": "Video from Pexels",
+      "audio_policy": null,
+      "author": null,
+      "author_url": null,
+      "avg_color": null,
+      "cacheable": true,
+      "description": null,
+      "duration_s": 5.0,
+      "editorial_only": null,
+      "fps": null,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": 360,
+      "id": "3",
+      "license": "Pexels License",
+      "license_url": "https://www.pexels.com/license/",
+      "media_type": "video",
+      "moment": null,
+      "poster_url": "https://images.pexels.example/videos/3/free-video-3.jpg",
+      "preview_frames": [],
+      "provider": "pexels_video",
+      "query": "stormy harbour",
+      "raw": {
+        "duration": 5,
+        "height": 360,
+        "id": 3,
+        "image": "https://images.pexels.example/videos/3/free-video-3.jpg",
+        "url": "https://www.pexels.com/video/quiet-3/",
+        "user": {
+          "id": 1,
+          "name": "",
+          "url": ""
+        },
+        "video_files": [],
+        "video_pictures": [],
+        "width": 640
+      },
+      "renditions": [],
+      "score": null,
+      "source_page_url": "https://www.pexels.com/video/quiet-3/",
+      "tags": [],
+      "thumbnail_url": "https://images.pexels.example/videos/3/free-video-3.jpg",
+      "title": null,
+      "url": "https://www.pexels.com/video/quiet-3/",
+      "width": 640
+    }
+  ],
+  "per_page": [
+    {
+      "n": 1,
+      "per_page": 1
+    },
+    {
+      "n": 3,
+      "per_page": 3
+    },
+    {
+      "n": 10,
+      "per_page": 10
+    },
+    {
+      "n": 50,
+      "per_page": 50
+    },
+    {
+      "n": 500,
+      "per_page": 80
+    }
+  ],
+  "query": "stormy harbour",
+  "query_params": [
+    {
+      "page": 1,
+      "params": {
+        "page": 1,
+        "per_page": 10,
+        "query": "stormy harbour"
+      },
+      "per_page": 10,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 3,
+      "params": {
+        "page": 3,
+        "per_page": 5,
+        "query": "stormy harbour"
+      },
+      "per_page": 5,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 1,
+      "params": {
+        "page": 1,
+        "per_page": 20,
+        "query": "Category:Ships at dusk"
+      },
+      "per_page": 20,
+      "query": "Category:Ships at dusk"
+    },
+    {
+      "page": 1,
+      "params": {
+        "page": 1,
+        "per_page": 10,
+        "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
+      },
+      "per_page": 10,
+      "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
+    }
+  ],
+  "requests": [
+    {
+      "canonical": {},
+      "dropped": [],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "blue",
+        "content_type": "photo",
+        "license_type": "commercial",
+        "orientation": "landscape",
+        "safe": true,
+        "size": "large"
+      },
+      "dropped": [
+        "safe",
+        "license_type",
+        "color",
+        "content_type"
+      ],
+      "native": {
+        "orientation": "landscape",
+        "size": "large"
+      }
+    },
+    {
+      "canonical": {
+        "content_type": "illustration",
+        "orientation": "portrait",
+        "size": "medium"
+      },
+      "dropped": [
+        "content_type"
+      ],
+      "native": {
+        "orientation": "portrait",
+        "size": "medium"
+      }
+    },
+    {
+      "canonical": {
+        "content_type": "vector",
+        "orientation": "square",
+        "size": "small"
+      },
+      "dropped": [
+        "content_type"
+      ],
+      "native": {
+        "orientation": "square",
+        "size": "small"
+      }
+    },
+    {
+      "canonical": {
+        "safe": false
+      },
+      "dropped": [
+        "safe"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "hologram",
+        "orientation": "diagonal",
+        "size": "huge"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "#ff0000",
+        "license_type": "all-cc"
+      },
+      "dropped": [
+        "license_type",
+        "color"
+      ],
+      "native": {}
+    }
+  ]
+}

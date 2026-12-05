@@ -12,6 +12,7 @@
 import { decodeHTML } from 'entities';
 
 import { type Json, defineSource, makeResult, required } from '../source';
+import { attributionNamesLicense } from '../licensing';
 
 const TAG_RE = /<[^>]+>/g;
 const HREF_RE = /href=["']([^"']+)["']/i;
@@ -55,73 +56,121 @@ function buildAttribution(author: string | null, licenseShort: string | null): s
   return null;
 }
 
+const VIA_COMMONS_RE = /[\s,;/\u2014\u2013-]*(?<![\p{L}\p{N}_])via\s+wikimedia(?:\s+commons)?[\s.,;]*$/iu;
+const TRAILING_PUNCT_RE = /[ ,;/\u2014\u2013-]+$/;
+
+/** Equal once case and surrounding whitespace/punctuation are ignored (`_same_text`). */
+function sameText(a: string, b: string): boolean {
+  const norm = (x: string) =>
+    // `toUpperCase().toLowerCase()` approximates Python's `casefold()` ("Weiß" == "WEISS")
+    x.normalize('NFC').split(/\s+/).filter(Boolean).join(' ').replace(/^[ .,;]+|[ .,;]+$/g, '').toUpperCase().toLowerCase();
+  return norm(a) === norm(b);
+}
+
+/**
+ * The credit sentence, always naming the licence when one is known (`_attribution`): the
+ * uploader's own wording kept verbatim as a prefix, the licence appended when that wording
+ * does not identify it (CC BY / BY-SA require it), a bare author or "via Wikimedia Commons"
+ * replaced by the composed author + licence credit.
+ */
+export function wikimediaAttribution(
+  raw: string | null,
+  author: string | null,
+  licenseShort: string | null,
+  opts: { license: string | null; licenseUrl: string | null },
+): string | null {
+  const stem = (raw ?? '').replace(VIA_COMMONS_RE, '').replace(TRAILING_PUNCT_RE, '');
+  if (!stem || (author && raw !== null && sameText(raw, author))) return buildAttribution(author, licenseShort);
+  if (!licenseShort || attributionNamesLicense(raw, opts.license || licenseShort, { licenseUrl: opts.licenseUrl })) return raw;
+  return `${stem} / ${licenseShort}, via Wikimedia Commons`;
+}
+
+/** The fields every Commons file carries, image or video (`_media_fields`): one extmetadata reading. */
+export function mediaFields(item: Json, query: string) {
+  const info = ((item.imageinfo as Json[] | undefined) ?? [{}])[0] ?? {};
+  const em = (info.extmetadata as Record<string, Json> | undefined) ?? {};
+  const emValue = (key: string): string | null => {
+    const v = em[key];
+    return typeof v === 'object' && v !== null && typeof v.value === 'string' ? v.value : null;
+  };
+  const artistHtml = emValue('Artist');
+  let title = (item.title as string | undefined) ?? '';
+  if (title.startsWith('File:')) title = title.slice('File:'.length);
+  const licenseShort = emValue('LicenseShortName');
+  return {
+    provider: undefined as unknown as string, // set by the caller
+    id: String(required(item, 'pageid')),
+    url: String(required(info, 'url')),
+    thumbnail_url: (info.thumburl as string | null | undefined) ?? null,
+    width: (info.width as number | null | undefined) ?? null,
+    height: (info.height as number | null | undefined) ?? null,
+    title: title || null,
+    description: stripHtml(emValue('ImageDescription')),
+    tags: [] as string[], // Commons categories are noisy/HTML; omitted at this layer
+    license: emValue('License') || licenseShort,
+    license_url: emValue('LicenseUrl'),
+    attribution: wikimediaAttribution(
+      stripHtml(emValue('Attribution')),
+      stripHtml(artistHtml),
+      licenseShort || emValue('License') || emValue('LicenseUrl'),
+      { license: emValue('License') || licenseShort, licenseUrl: emValue('LicenseUrl') },
+    ),
+    source_page_url: (info.descriptionurl as string | null | undefined) ?? null,
+    author: stripHtml(artistHtml),
+    author_url: firstHref(artistHtml),
+    cacheable: true, // free content; preserve attribution (gate per-file licence)
+    avg_color: null,
+    query,
+    raw: { ...item },
+  };
+}
+
+/** Shared by the image and the video source: the items of a (list or pageid-keyed) response. */
+function pageItems(response: Json): Json[] {
+  const pages = ((response.query as Json | undefined)?.pages as Json[] | Record<string, Json> | undefined) ?? [];
+  // A list under formatversion 2 (API order, which a pageid-keyed dict would lose at
+  // JSON.parse); sort by search `index` for relevance, stable for category members.
+  const items = Array.isArray(pages) ? pages : Object.values(pages);
+  return items.sort((a, b) => ((a.index as number | undefined) ?? 0) - ((b.index as number | undefined) ?? 0));
+}
+
+/** The query shape: a `File:` lookup, a `Category:` generator, or a text search. */
+export function queryShape(query: string, page: number, perPage: number, mode: 'image' | 'video') {
+  if (isFileTitle(query)) {
+    return {
+      generator: null, // removed by the request builder; this is a direct lookup
+      titles: query
+        .split('|')
+        .filter((part) => part.trim())
+        .map(fileTitle)
+        .join('|'),
+    };
+  }
+  const paging = { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
+  if (!isCategory(query)) {
+    const text = mode === 'video' ? `${query} ${VIDEO_FILTER}` : query;
+    return { gsrsearch: text, ...paging };
+  }
+  if (mode === 'video') {
+    // The category-members generator cannot filter by file type: search inside the category.
+    const title = categoryTitle(query).slice('Category:'.length);
+    return { gsrsearch: `incategory:"${title}" ${VIDEO_FILTER}`, ...paging };
+  }
+  return { generator: 'categorymembers', gcmtitle: categoryTitle(query), gcmtype: 'file', gcmlimit: perPage };
+}
+
+const VIDEO_FILTER = 'filetype:video';
+
 export const wikimedia = defineSource('wikimedia', {
   paramMap: {}, // Commons exposes no canonical search-time filters here
   pageParams(page, perPage) {
     return { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
   },
-  queryParams(query, page, perPage) {
-    if (isFileTitle(query)) {
-      return {
-        generator: null, // removed by the request builder; this is a direct lookup
-        titles: query
-          .split('|')
-          .filter((part) => part.trim())
-          .map(fileTitle)
-          .join('|'),
-      };
-    }
-    if (!isCategory(query)) {
-      return { gsrsearch: query, ...this.pageParams!(page, perPage) };
-    }
-    return {
-      generator: 'categorymembers',
-      gcmtitle: categoryTitle(query),
-      gcmtype: 'file',
-      gcmlimit: perPage,
-    };
-  },
-  items(response) {
-    const pages = ((response.query as Json | undefined)?.pages as Json[] | Record<string, Json> | undefined) ?? [];
-    // A list under formatversion 2 (API order, which a pageid-keyed dict would lose at
-    // JSON.parse); sort by search `index` for relevance, stable for category members.
-    const items = Array.isArray(pages) ? pages : Object.values(pages);
-    return items.sort(
-      (a, b) => ((a.index as number | undefined) ?? 0) - ((b.index as number | undefined) ?? 0),
-    );
-  },
+  queryParams: (query, page, perPage) => queryShape(query, page, perPage, 'image'),
+  items: pageItems,
   normalize(item, query) {
     const info = ((item.imageinfo as Json[] | undefined) ?? [{}])[0] ?? {};
     if (!String(info.mime ?? '').startsWith('image/')) throw new Error('not an image file');
-    const em = (info.extmetadata as Record<string, Json> | undefined) ?? {};
-    const emValue = (key: string): string | null => {
-      const v = em[key];
-      return typeof v === 'object' && v !== null && typeof v.value === 'string' ? v.value : null;
-    };
-    const artistHtml = emValue('Artist');
-    let title = (item.title as string | undefined) ?? '';
-    if (title.startsWith('File:')) title = title.slice('File:'.length);
-    const licenseShort = emValue('LicenseShortName');
-    return makeResult({
-      provider: 'wikimedia',
-      id: String(required(item, 'pageid')),
-      url: String(required(info, 'url')),
-      thumbnail_url: (info.thumburl as string | null | undefined) ?? null,
-      width: (info.width as number | null | undefined) ?? null,
-      height: (info.height as number | null | undefined) ?? null,
-      title: title || null,
-      description: stripHtml(emValue('ImageDescription')),
-      tags: [], // Commons categories are noisy/HTML; omitted at this layer
-      license: emValue('License') || licenseShort,
-      license_url: emValue('LicenseUrl'),
-      attribution: stripHtml(emValue('Attribution')) || buildAttribution(stripHtml(artistHtml), licenseShort),
-      source_page_url: (info.descriptionurl as string | null | undefined) ?? null,
-      author: stripHtml(artistHtml),
-      author_url: firstHref(artistHtml),
-      cacheable: true, // free content; preserve attribution (gate per-file licence)
-      avg_color: null,
-      query,
-      raw: { ...item },
-    });
+    return makeResult({ ...mediaFields(item, query), provider: 'wikimedia' });
   },
 });

@@ -31,11 +31,18 @@ An `ImageResult`, generated from the Python schema: `provider`, `id`, `url`, `th
 
 Aggregators disclaim licence accuracy, so the gate is yours: `licenseAllow: true` (the default commercial-safe set) or a list of codes. Both sides are normalised through the same alias table as Python (`normalizeLicense`), and unknown is never allowed.
 
+## Video
+
+`search(q, { media: 'video' })` queries the default video sources (`wikimedia_video`, keyless) and returns `VideoResult`s: `duration_s`, `renditions` (each with its mime type, codec, size), `poster_url`, `preview_frames`. Name a keyed one with `source: 'pexels_video'` or `'europeana_video'` and pass its key in `credentials`. `minDuration` / `maxDuration` (seconds) are applied to the assembled results; a hit with no recorded duration is dropped, so with bounds a search can return fewer than `n`. A source asked for the wrong media is an error; with no source registered for a media the result is `[]` and a warning says why.
+
+Some facts need a second call: `resolve(hit, { credentials })` completes a shortlisted result through its source (Europeana's record gives the duration and the renditions). Ask it for the items you shortlist, not for every hit.
+
+Licence URIs are read like their Python twins: `licenseFromUrl('http://creativecommons.org/licenses/by-sa/4.0/')` is `cc-by-sa-4.0`, a rights statement (`rightsstatements.org`) folds to its own `rs-…` code and never passes the allowlist, and `displayLicense` gives the human spelling for a credit line.
+
 ## What this package deliberately does not do
 
 - **Store bytes.** URLs from providers are ephemeral or hotlink-restricted (Pixabay). Ingest a chosen picture into your own store, with its rights record; `cacheable` says whether you may.
 - **Rerank, dedupe, curate.** That is `illustration`'s Layer 2 (SigLIP, DINOv2, a VLM judge) and stays on the Python side.
-- **Video, yet.** `search(q, { media: 'video' })` is accepted and raises until video sources land ([illustration#33](https://github.com/thorwhalen/illustration/issues/33)).
 
 ## How it stays in step with Python
 

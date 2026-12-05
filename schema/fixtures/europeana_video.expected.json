@@ -1,0 +1,271 @@
+{
+  "expected": [
+    {
+      "attribution": "Polygoon-Profilti / CC BY-SA 4.0, Netherlands Institute for Sound and Vision via Europeana",
+      "audio_policy": null,
+      "author": "Polygoon-Profilti",
+      "author_url": null,
+      "avg_color": null,
+      "cacheable": true,
+      "description": "Newsreel item about a storm.",
+      "duration_s": null,
+      "editorial_only": null,
+      "fps": null,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": null,
+      "id": "/2021803/Beeld_en_Geluid_BG_1234",
+      "license": "cc-by-sa-4.0",
+      "license_url": "http://creativecommons.org/licenses/by-sa/4.0/",
+      "media_type": "video",
+      "moment": null,
+      "poster_url": "https://api.europeana.example/thumbnail/v3/400/abc",
+      "preview_frames": [],
+      "provider": "europeana_video",
+      "query": "stormy harbour",
+      "raw": {
+        "dataProvider": [
+          "Netherlands Institute for Sound and Vision"
+        ],
+        "dcCreator": [
+          "Polygoon-Profilti"
+        ],
+        "dcDescription": [
+          "Newsreel item about a storm."
+        ],
+        "edmIsShownAt": [
+          "https://www.openbeelden.example/media/1234"
+        ],
+        "edmIsShownBy": [
+          "https://media.europeana.example/BG_1234.mp4"
+        ],
+        "edmPreview": [
+          "https://api.europeana.example/thumbnail/v3/400/abc"
+        ],
+        "guid": "https://www.europeana.eu/item/2021803/Beeld_en_Geluid_BG_1234",
+        "id": "/2021803/Beeld_en_Geluid_BG_1234",
+        "link": "https://api.europeana.eu/record/v2/2021803/Beeld_en_Geluid_BG_1234.json",
+        "rights": [
+          "http://creativecommons.org/licenses/by-sa/4.0/"
+        ],
+        "title": [
+          "Storm over the harbour"
+        ],
+        "type": "VIDEO"
+      },
+      "renditions": [],
+      "score": null,
+      "source_page_url": "https://www.openbeelden.example/media/1234",
+      "tags": [],
+      "thumbnail_url": "https://api.europeana.example/thumbnail/v3/400/abc",
+      "title": "Storm over the harbour",
+      "url": "https://media.europeana.example/BG_1234.mp4",
+      "width": null
+    },
+    {
+      "attribution": "In Copyright - Educational Use Permitted, A Regional Archive via Europeana",
+      "audio_policy": null,
+      "author": null,
+      "author_url": null,
+      "avg_color": null,
+      "cacheable": false,
+      "description": null,
+      "duration_s": null,
+      "editorial_only": null,
+      "fps": null,
+      "has_audio": null,
+      "has_model_release": null,
+      "has_property_release": null,
+      "height": null,
+      "id": "/9200/InCopyright_77",
+      "license": "rs-inc-edu-1.0",
+      "license_url": "http://rightsstatements.org/vocab/InC-EDU/1.0/",
+      "media_type": "video",
+      "moment": null,
+      "poster_url": "https://api.europeana.example/thumbnail/v3/400/def",
+      "preview_frames": [],
+      "provider": "europeana_video",
+      "query": "stormy harbour",
+      "raw": {
+        "dataProvider": [
+          "A Regional Archive"
+        ],
+        "dcCreator": [],
+        "edmIsShownBy": [
+          "https://media.europeana.example/77.mp4"
+        ],
+        "edmPreview": [
+          "https://api.europeana.example/thumbnail/v3/400/def"
+        ],
+        "guid": "https://www.europeana.eu/item/9200/InCopyright_77",
+        "id": "/9200/InCopyright_77",
+        "rights": [
+          "http://rightsstatements.org/vocab/InC-EDU/1.0/"
+        ],
+        "title": [
+          "A film still in copyright"
+        ],
+        "type": "VIDEO"
+      },
+      "renditions": [],
+      "score": null,
+      "source_page_url": "https://www.europeana.eu/item/9200/InCopyright_77",
+      "tags": [],
+      "thumbnail_url": "https://api.europeana.example/thumbnail/v3/400/def",
+      "title": "A film still in copyright",
+      "url": "https://media.europeana.example/77.mp4",
+      "width": null
+    }
+  ],
+  "per_page": [
+    {
+      "n": 1,
+      "per_page": 1
+    },
+    {
+      "n": 3,
+      "per_page": 3
+    },
+    {
+      "n": 10,
+      "per_page": 10
+    },
+    {
+      "n": 50,
+      "per_page": 50
+    },
+    {
+      "n": 500,
+      "per_page": 100
+    }
+  ],
+  "query": "stormy harbour",
+  "query_params": [
+    {
+      "page": 1,
+      "params": {
+        "query": "stormy harbour",
+        "rows": 10,
+        "start": 1
+      },
+      "per_page": 10,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 3,
+      "params": {
+        "query": "stormy harbour",
+        "rows": 5,
+        "start": 11
+      },
+      "per_page": 5,
+      "query": "stormy harbour"
+    },
+    {
+      "page": 1,
+      "params": {
+        "query": "Category:Ships at dusk",
+        "rows": 20,
+        "start": 1
+      },
+      "per_page": 20,
+      "query": "Category:Ships at dusk"
+    },
+    {
+      "page": 1,
+      "params": {
+        "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg",
+        "rows": 10,
+        "start": 1
+      },
+      "per_page": 10,
+      "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
+    }
+  ],
+  "requests": [
+    {
+      "canonical": {},
+      "dropped": [],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "blue",
+        "content_type": "photo",
+        "license_type": "commercial",
+        "orientation": "landscape",
+        "safe": true,
+        "size": "large"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "safe",
+        "license_type",
+        "color",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "illustration",
+        "orientation": "portrait",
+        "size": "medium"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "vector",
+        "orientation": "square",
+        "size": "small"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "safe": false
+      },
+      "dropped": [
+        "safe"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "content_type": "hologram",
+        "orientation": "diagonal",
+        "size": "huge"
+      },
+      "dropped": [
+        "orientation",
+        "size",
+        "content_type"
+      ],
+      "native": {}
+    },
+    {
+      "canonical": {
+        "color": "#ff0000",
+        "license_type": "all-cc"
+      },
+      "dropped": [
+        "license_type",
+        "color"
+      ],
+      "native": {}
+    }
+  ]
+}
