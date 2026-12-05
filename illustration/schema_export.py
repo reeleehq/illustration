@@ -179,8 +179,18 @@ LICENSE_URL_CASES: tuple[str | None, ...] = (
         f"{scheme}://rightsstatements.org/vocab/{name}/1.0/"
         for scheme in ("http", "https")
         for name in (
-            "InC", "InC-EDU", "InC-NC", "InC-RUU", "InC-OW-EU", "NoC-CR",
-            "NoC-NC", "NoC-OKLR", "NoC-US", "CNE", "UND", "NKC",
+            "InC",
+            "InC-EDU",
+            "InC-NC",
+            "InC-RUU",
+            "InC-OW-EU",
+            "NoC-CR",
+            "NoC-NC",
+            "NoC-OKLR",
+            "NoC-US",
+            "CNE",
+            "UND",
+            "NKC",
         )
     ),  # fmt: skip
     f"{_CC}/licenses/by-xx/4.0/",
@@ -213,10 +223,18 @@ LICENSE_URL_CASES: tuple[str | None, ...] = (
 #: credit composer and the licence-naming rules the TS twin must read identically:
 #: the uploader's wording kept or extended, a bare author, "via Wikimedia Commons",
 #: non-ASCII neighbours of a CC code, case-folding, the long s.
-ATTRIBUTION_CASES: tuple[tuple[str | None, str | None, str | None, str | None, str | None], ...] = (
+ATTRIBUTION_CASES: tuple[
+    tuple[str | None, str | None, str | None, str | None, str | None], ...
+] = (
     (None, None, None, None, None),
     ("", "Alice", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
-    ("Alice / CC BY-SA 4.0, via Wikimedia Commons", "Alice", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    (
+        "Alice / CC BY-SA 4.0, via Wikimedia Commons",
+        "Alice",
+        "CC BY-SA 4.0",
+        "cc-by-sa-4.0",
+        None,
+    ),
     ("Use freely, credit ACME", "Bob", "CC BY 4.0", "cc-by-4.0", None),
     ("Use freely, credit ACME", None, None, None, None),
     ("Carol, via Wikimedia Commons", "Carol", "Public domain", "pd", None),
@@ -224,14 +242,32 @@ ATTRIBUTION_CASES: tuple[tuple[str | None, str | None, str | None, str | None, s
     ("Weiß", "WEISS", "CC BY 4.0", "cc-by-4.0", None),
     ("© Jane Doe", "Jane Doe", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
     ("Jane / CC BY-NC 4.0", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
-    ("Jane, see https://creativecommons.org/licenses/by/4.0", "Jane", "CC BY 4.0", "cc-by-4.0", "https://creativecommons.org/licenses/by/4.0"),
-    ("Jane / Creative Commons Attribution-ShareAlike 4.0", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    (
+        "Jane, see https://creativecommons.org/licenses/by/4.0",
+        "Jane",
+        "CC BY 4.0",
+        "cc-by-4.0",
+        "https://creativecommons.org/licenses/by/4.0",
+    ),
+    (
+        "Jane / Creative Commons Attribution-ShareAlike 4.0",
+        "Jane",
+        "CC BY-SA 4.0",
+        "cc-by-sa-4.0",
+        None,
+    ),
     ("éCC BY-SA", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
     ("CC BY-SAé", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
     ("Rembrandt / Public domain; CC0 1.0", "Rembrandt", "CC0 1.0", "cc0", None),
     ("Jane / copyright holder", "Jane", "GFDL 1.3", "gfdl", None),
     ("Jane", "Jane", "GFDL 1.3", "gfdl", None),
-    ("Jane Doe  /  cc by-nc-nd 3.0 ", "Jane Doe", "CC BY-NC-ND 3.0", "cc-by-nc-nd-3.0", None),
+    (
+        "Jane Doe  /  cc by-nc-nd 3.0 ",
+        "Jane Doe",
+        "CC BY-NC-ND 3.0",
+        "cc-by-nc-nd-3.0",
+        None,
+    ),
     ("Jane, via Wikimedia", "Jane", "CC BY 4.0", "cc-by-4.0", None),
     ("Jane —via wikimedia commons.", "Jane", "CC BY 4.0", "cc-by-4.0", None),
     ("ſhare-alike CC BY-SA", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
