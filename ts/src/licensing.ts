@@ -143,7 +143,14 @@ export function displayLicense(value: string | null | undefined): string | null 
 }
 
 // Loose signal words that a piece of free text is *naming* a licence or rights status.
-const LICENSE_MENTION = /©|\b(cc0|cc|creative\s+commons|public\s+domain|copyright|licen[cs]e|all\s+rights\s+reserved)\b/i;
+// `\b` in Python is Unicode-aware, in JS ASCII-only: these lookarounds are Python's boundary
+// before / after a word character (letters, digits, `_`), so "éCC BY-SA" names no licence on either side.
+const WB = '(?<![\\p{L}\\p{N}_])';
+const WE = '(?![\\p{L}\\p{N}_])';
+const LICENSE_MENTION = new RegExp(
+  `©|${WB}(cc0|cc|creative\\s+commons|public\\s+domain|copyright|licen[cs]e|all\\s+rights\\s+reserved)${WE}`,
+  'iu',
+);
 
 /** Whether `attribution` appears to name a licence or rights status (`mentions_license`). */
 export function mentionsLicense(attribution: string | null | undefined): boolean {
@@ -152,15 +159,15 @@ export function mentionsLicense(attribution: string | null | undefined): boolean
 
 // Long-form Creative Commons element names -> the short tokens of a code.
 const CC_LONG_FORMS: readonly (readonly [RegExp, string])[] = [
-  [/creative[\s-]+commons/gi, 'cc'],
-  [/attribution/gi, 'by'],
-  [/share[\s-]?alike/gi, 'sa'],
-  [/non[\s-]?commercial/gi, 'nc'],
-  [/no[\s-]?deriv(?:ative)?s?/gi, 'nd'],
+  [/creative[\s-]+commons/giu, 'cc'],
+  [/attribution/giu, 'by'],
+  [/share[\s-]?alike/giu, 'sa'],
+  [/non[\s-]?commercial/giu, 'nc'],
+  [/no[\s-]?deriv(?:ative)?s?/giu, 'nd'],
 ];
 // A CC code as written in running text: "CC BY-SA 4.0", "cc-by-nc-nd", "CC0", "CC Zero", "CC PDM".
-const CC_CODE_IN_TEXT = /\bcc[-\s]*(by(?:[-\s]+(?:nc|nd|sa)\b)*|0|zero|pdm)\b/gi;
-const PUBLIC_DOMAIN = /\bpublic[\s-]+domain\b/i;
+const CC_CODE_IN_TEXT = new RegExp(`${WB}cc[-\\s]*(by(?:[-\\s]+(?:nc|nd|sa)${WE})*|0|zero|pdm)${WE}`, 'giu');
+const PUBLIC_DOMAIN = new RegExp(`${WB}public[\\s-]+domain${WE}`, 'iu');
 
 /** The canonical codes of every Creative Commons / public-domain licence `text` names
  *  (`licenses_named`); versions are ignored, as in `normalizeLicense`. */

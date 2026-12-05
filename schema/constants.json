@@ -1,4 +1,252 @@
 {
+  "attribution_cases": [
+    {
+      "author": null,
+      "composed": null,
+      "license": null,
+      "license_short": null,
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": null
+    },
+    {
+      "author": "Alice",
+      "composed": "Alice / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": ""
+    },
+    {
+      "author": "Alice",
+      "composed": "Alice / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by-sa"
+      ],
+      "names_license": true,
+      "raw": "Alice / CC BY-SA 4.0, via Wikimedia Commons"
+    },
+    {
+      "author": "Bob",
+      "composed": "Use freely, credit ACME / CC BY 4.0, via Wikimedia Commons",
+      "license": "cc-by-4.0",
+      "license_short": "CC BY 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Use freely, credit ACME"
+    },
+    {
+      "author": null,
+      "composed": "Use freely, credit ACME",
+      "license": null,
+      "license_short": null,
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Use freely, credit ACME"
+    },
+    {
+      "author": "Carol",
+      "composed": "Carol / Public domain, via Wikimedia Commons",
+      "license": "pd",
+      "license_short": "Public domain",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Carol, via Wikimedia Commons"
+    },
+    {
+      "author": null,
+      "composed": "CC0, via Wikimedia Commons",
+      "license": "cc0",
+      "license_short": "CC0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Via Wikimedia Commons"
+    },
+    {
+      "author": "WEISS",
+      "composed": "WEISS / CC BY 4.0, via Wikimedia Commons",
+      "license": "cc-by-4.0",
+      "license_short": "CC BY 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Weiß"
+    },
+    {
+      "author": "Jane Doe",
+      "composed": "© Jane Doe / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [],
+      "names_license": false,
+      "raw": "© Jane Doe"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / CC BY-NC 4.0 / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by-nc"
+      ],
+      "names_license": false,
+      "raw": "Jane / CC BY-NC 4.0"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane, see https://creativecommons.org/licenses/by/4.0",
+      "license": "cc-by-4.0",
+      "license_short": "CC BY 4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "mentions": false,
+      "named": [],
+      "names_license": true,
+      "raw": "Jane, see https://creativecommons.org/licenses/by/4.0"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / Creative Commons Attribution-ShareAlike 4.0",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by-sa"
+      ],
+      "names_license": true,
+      "raw": "Jane / Creative Commons Attribution-ShareAlike 4.0"
+    },
+    {
+      "author": "Jane",
+      "composed": "éCC BY-SA / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "éCC BY-SA"
+    },
+    {
+      "author": "Jane",
+      "composed": "CC BY-SAé / CC BY-SA 4.0, via Wikimedia Commons",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by"
+      ],
+      "names_license": false,
+      "raw": "CC BY-SAé"
+    },
+    {
+      "author": "Rembrandt",
+      "composed": "Rembrandt / Public domain; CC0 1.0",
+      "license": "cc0",
+      "license_short": "CC0 1.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "cc0",
+        "pdm"
+      ],
+      "names_license": true,
+      "raw": "Rembrandt / Public domain; CC0 1.0"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / copyright holder",
+      "license": "gfdl",
+      "license_short": "GFDL 1.3",
+      "license_url": null,
+      "mentions": true,
+      "named": [],
+      "names_license": true,
+      "raw": "Jane / copyright holder"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / GFDL 1.3, via Wikimedia Commons",
+      "license": "gfdl",
+      "license_short": "GFDL 1.3",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Jane"
+    },
+    {
+      "author": "Jane Doe",
+      "composed": "Jane Doe  /  cc by-nc-nd 3.0 ",
+      "license": "cc-by-nc-nd-3.0",
+      "license_short": "CC BY-NC-ND 3.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by-nc-nd"
+      ],
+      "names_license": true,
+      "raw": "Jane Doe  /  cc by-nc-nd 3.0 "
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / CC BY 4.0, via Wikimedia Commons",
+      "license": "cc-by-4.0",
+      "license_short": "CC BY 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Jane, via Wikimedia"
+    },
+    {
+      "author": "Jane",
+      "composed": "Jane / CC BY 4.0, via Wikimedia Commons",
+      "license": "cc-by-4.0",
+      "license_short": "CC BY 4.0",
+      "license_url": null,
+      "mentions": false,
+      "named": [],
+      "names_license": false,
+      "raw": "Jane —via wikimedia commons."
+    },
+    {
+      "author": "Jane",
+      "composed": "ſhare-alike CC BY-SA",
+      "license": "cc-by-sa-4.0",
+      "license_short": "CC BY-SA 4.0",
+      "license_url": null,
+      "mentions": true,
+      "named": [
+        "by-sa"
+      ],
+      "names_license": true,
+      "raw": "ſhare-alike CC BY-SA"
+    }
+  ],
   "canonical_params": [
     "orientation",
     "size",

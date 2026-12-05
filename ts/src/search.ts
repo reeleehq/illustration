@@ -72,7 +72,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<M
   if (!(n > 0)) throw new Error(`n must be a positive integer, got ${n}`);
   const media = opts.media ?? 'image';
   if (media !== 'image' && media !== 'video') throw new Error(`media must be one of image, video, got ${JSON.stringify(media)}`);
-  const bounds = { minDuration: opts.minDuration, maxDuration: opts.maxDuration } as const;
+  const bounds = { minDuration: opts.minDuration ?? undefined, maxDuration: opts.maxDuration ?? undefined } as const;
   for (const [label, b] of Object.entries(bounds)) {
     if (b !== undefined && !(typeof b === 'number' && Number.isFinite(b) && b >= 0)) {
       throw new Error(`${label} must be a finite number of seconds >= 0, got ${String(b)}`);
@@ -135,15 +135,15 @@ export type ResolveOptions = Pick<SearchOptions, 'credentials' | 'auth' | 'fetch
 /** Complete a shortlisted `result` through its source's `resolve` hook: for what a second call
  *  provides (renditions, a duration). Ask it for the items a caller shortlisted, not for every
  *  hit. A source with nothing to add returns the result as it is. */
-export async function resolve<T extends MediaResult>(result: T, opts: ResolveOptions = {}): Promise<MediaResult> {
+export async function resolve<T extends MediaResult>(result: T, opts: ResolveOptions = {}): Promise<T> {
   const name = opts.source ?? result.provider;
-  return resolveResult(getSource(name), result, {
+  return (await resolveResult(getSource(name), result, {
     apiKey: opts.credentials?.[name] ?? null,
     auth: opts.auth,
     fetch: opts.fetch,
     signal: opts.signal,
     userAgent: opts.userAgent,
-  });
+  })) as T;
 }
 
 /** Whether `duration_s` lies in `[lo, hi]` (either bound may be absent); no duration is out. */

@@ -136,7 +136,9 @@ def test_resolve_does_not_send_the_key_for_a_foreign_or_odd_id(make_session, eur
     monkeypatch.setenv("EUROPEANA_API_KEY", "K")
     src = EuropeanaVideoSource(session=sess)
     for bad in (cc.model_copy(update={"provider": "pexels_video"}),
-                cc.model_copy(update={"id": "/../../evil?x=1"})):  # fmt: skip
+                cc.model_copy(update={"id": "/../../evil?x=1"}),
+                cc.model_copy(update={"id": "/ab/cd\n"}),  # `$` would have let a newline in
+                cc.model_copy(update={"id": "/\u00e4b/cd"})):  # fmt: skip
         assert src.resolve(bad) is bad
     assert sess.calls == []
     with pytest.raises(Exception, match="another host"):

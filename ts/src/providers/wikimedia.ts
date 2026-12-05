@@ -56,13 +56,14 @@ function buildAttribution(author: string | null, licenseShort: string | null): s
   return null;
 }
 
-const VIA_COMMONS_RE = /[\s,;/\u2014\u2013-]*\bvia\s+wikimedia(?:\s+commons)?[\s.,;]*$/i;
+const VIA_COMMONS_RE = /[\s,;/\u2014\u2013-]*(?<![\p{L}\p{N}_])via\s+wikimedia(?:\s+commons)?[\s.,;]*$/iu;
 const TRAILING_PUNCT_RE = /[ ,;/\u2014\u2013-]+$/;
 
 /** Equal once case and surrounding whitespace/punctuation are ignored (`_same_text`). */
 function sameText(a: string, b: string): boolean {
   const norm = (x: string) =>
-    x.normalize('NFC').split(/\s+/).filter(Boolean).join(' ').replace(/^[ .,;]+|[ .,;]+$/g, '').toLowerCase();
+    // `toUpperCase().toLowerCase()` approximates Python's `casefold()` ("Weiß" == "WEISS")
+    x.normalize('NFC').split(/\s+/).filter(Boolean).join(' ').replace(/^[ .,;]+|[ .,;]+$/g, '').toUpperCase().toLowerCase();
   return norm(a) === norm(b);
 }
 

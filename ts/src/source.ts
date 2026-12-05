@@ -203,16 +203,18 @@ export async function resolveResult(
 ): Promise<MediaResult> {
   if (!source.resolve) return result;
   const apiKey = opts.auth === 'transport' ? null : (opts.apiKey ?? null);
-  if (source.record.info.requires_key && !apiKey && opts.auth !== 'transport') {
-    throw new MissingCredentialError(source.name, {
-      envVar: source.record.env_var,
-      consoleUrl: source.record.console_url,
-    });
-  }
   const io: ResolveIo = {
     apiKey,
     get(url, params = {}) {
-      if (new URL(url).host !== new URL(source.record.endpoint).host) {
+      // a result the hook returns unchanged (not ours, a bad id) never needs the key
+      if (source.record.info.requires_key && !apiKey && opts.auth !== 'transport') {
+        throw new MissingCredentialError(source.name, {
+          envVar: source.record.env_var,
+          consoleUrl: source.record.console_url,
+        });
+      }
+      const target = new URL(url);
+      if (target.protocol !== 'https:' || target.host !== new URL(source.record.endpoint).host) {
         throw new ProviderError(source.name, `refusing a request to another host: ${url}`);
       }
       return get(source, params, { ...opts, apiKey }, url);

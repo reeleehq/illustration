@@ -11,12 +11,23 @@ import { mediaFields, queryShape } from './wikimedia';
 
 type Rendition = VideoResult['renditions'][number];
 
-/** Python's `float(x)`/`int(float(x))` guards: a number or numeric string, else `null`. */
+const DECIMAL = /^\s*[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?\s*$/;
+
+/** Python's `float(x)` for what JSON carries: a number, or a decimal string (`""` and `"0x10"`
+ *  raise there, as here). */
+function pyFloat(value: unknown): number {
+  if (typeof value === 'number' && Number.isFinite(value)) return value;
+  if (typeof value === 'string' && DECIMAL.test(value)) return Number(value);
+  throw new Error(`could not convert ${JSON.stringify(value)} to float`);
+}
+
+/** `float(x)` where a failure means "no value" (`_float`). */
 function toFloat(value: unknown): number | null {
-  if (value === null || value === undefined || typeof value === 'boolean') return null;
-  if (typeof value === 'string' && value.trim() === '') return null;
-  const n = Number(value);
-  return Number.isFinite(n) ? n : null;
+  try {
+    return value === null || value === undefined ? null : pyFloat(value);
+  } catch {
+    return null;
+  }
 }
 const toInt = (value: unknown): number | null => {
   const n = toFloat(value);
@@ -71,7 +82,7 @@ export const pexelsVideo = defineSource('pexels_video', {
       thumbnail_url: image,
       width: (item.width as number | null | undefined) ?? null,
       height: (item.height as number | null | undefined) ?? null,
-      duration_s: item.duration !== undefined && item.duration !== null ? Number(item.duration) : null,
+      duration_s: item.duration !== undefined && item.duration !== null ? pyFloat(item.duration) : null,
       fps: best ? best.fps : null,
       renditions,
       poster_url: image,
@@ -240,7 +251,7 @@ export const wikimediaVideo = defineSource('wikimedia_video', {
     return makeVideoResult({
       ...mediaFields(item, query),
       provider: 'wikimedia_video',
-      duration_s: duration !== undefined && duration !== null ? Number(duration) : null,
+      duration_s: duration !== undefined && duration !== null ? pyFloat(duration) : null,
       poster_url: (info.thumburl as string | null | undefined) ?? null,
       renditions: derivatives
         // playable video only (not a playlist), and not the original again

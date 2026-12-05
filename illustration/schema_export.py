@@ -62,8 +62,11 @@ from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
     LICENSE_ALIASES,
     RESTRICTION_TOKENS,
+    attribution_names_license,
     display_license,
     license_from_url,
+    licenses_named,
+    mentions_license,
     normalize_license,
 )
 from illustration.registry import get_source, list_sources
@@ -79,6 +82,7 @@ __all__ = [
     "QUERY_CASES",
     "LICENSE_CASES",
     "LICENSE_URL_CASES",
+    "ATTRIBUTION_CASES",
     "FIXTURE_QUERY",
 ]
 
@@ -204,6 +208,51 @@ LICENSE_URL_CASES: tuple[str | None, ...] = (
     f"{_CC}/publicdomain/mar\u212a/1.0/",  # Kelvin sign
     f"{_CC}/licenses/by/\uff14.0/",  # full-width digit
 )
+
+#: ``(raw credit, author, licence short name, licence, licence url)`` for the Commons
+#: credit composer and the licence-naming rules the TS twin must read identically:
+#: the uploader's wording kept or extended, a bare author, "via Wikimedia Commons",
+#: non-ASCII neighbours of a CC code, case-folding, the long s.
+ATTRIBUTION_CASES: tuple[tuple[str | None, str | None, str | None, str | None, str | None], ...] = (
+    (None, None, None, None, None),
+    ("", "Alice", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("Alice / CC BY-SA 4.0, via Wikimedia Commons", "Alice", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("Use freely, credit ACME", "Bob", "CC BY 4.0", "cc-by-4.0", None),
+    ("Use freely, credit ACME", None, None, None, None),
+    ("Carol, via Wikimedia Commons", "Carol", "Public domain", "pd", None),
+    ("Via Wikimedia Commons", None, "CC0", "cc0", None),
+    ("Weiß", "WEISS", "CC BY 4.0", "cc-by-4.0", None),
+    ("© Jane Doe", "Jane Doe", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("Jane / CC BY-NC 4.0", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("Jane, see https://creativecommons.org/licenses/by/4.0", "Jane", "CC BY 4.0", "cc-by-4.0", "https://creativecommons.org/licenses/by/4.0"),
+    ("Jane / Creative Commons Attribution-ShareAlike 4.0", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("éCC BY-SA", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("CC BY-SAé", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+    ("Rembrandt / Public domain; CC0 1.0", "Rembrandt", "CC0 1.0", "cc0", None),
+    ("Jane / copyright holder", "Jane", "GFDL 1.3", "gfdl", None),
+    ("Jane", "Jane", "GFDL 1.3", "gfdl", None),
+    ("Jane Doe  /  cc by-nc-nd 3.0 ", "Jane Doe", "CC BY-NC-ND 3.0", "cc-by-nc-nd-3.0", None),
+    ("Jane, via Wikimedia", "Jane", "CC BY 4.0", "cc-by-4.0", None),
+    ("Jane —via wikimedia commons.", "Jane", "CC BY 4.0", "cc-by-4.0", None),
+    ("ſhare-alike CC BY-SA", "Jane", "CC BY-SA 4.0", "cc-by-sa-4.0", None),
+)
+
+
+def _attribution_record(case: tuple) -> dict:
+    from illustration.providers.wikimedia import _attribution
+
+    raw, author, short, lic, url = case
+    return {
+        "raw": raw,
+        "author": author,
+        "license_short": short,
+        "license": lic,
+        "license_url": url,
+        "composed": _attribution(raw, author, short, license=lic, license_url=url),
+        "mentions": mentions_license(raw),
+        "named": sorted(licenses_named(raw)),
+        "names_license": attribution_names_license(raw, lic or short, license_url=url),
+    }
 
 
 def export_schema(
@@ -380,6 +429,7 @@ def _constants() -> dict:
             {"input": value, "output": normalize_license(value)}
             for value in LICENSE_CASES
         ],
+        "attribution_cases": [_attribution_record(c) for c in ATTRIBUTION_CASES],
         "license_url_cases": [
             {
                 "input": value,
