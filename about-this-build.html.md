@@ -2,18 +2,18 @@
 
 # About this build
 
-This documentation was built on **2026-12-04 21:23 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110</code></a> on branch <code>main</code>, for **illustration 0.0.32** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 22:36 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/c7c98989a09e1770b599eeabe687f27f98e5f661"><code>c7c9898</code></a> on branch <code>main</code>, for **illustration 0.0.33** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.32) is behind the latest release on PyPI (0.0.33): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.33) is behind the latest release on PyPI (0.0.34): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110bc8282d56a2c383b02fe0603885ad7407</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/c7c98989a09e1770b599eeabe687f27f98e5f661"><code>c7c98989a09e1770b599eeabe687f27f98e5f661</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -24,9 +24,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47427864214">47427864214</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47577717423">47577717423</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>2f15110bc8282d56a2c383b02fe0603885ad7407</code> (in the history of the built commit)  |
+| Event commit | <code>c7c98989a09e1770b599eeabe687f27f98e5f661</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -51,13 +51,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.33/">0.0.33</a>, newer than the documented version (0.0.32).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.34/">0.0.34</a>, newer than the documented version (0.0.33).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 2f15110bc8282d56a2c383b02fe0603885ad7407
+git checkout c7c98989a09e1770b599eeabe687f27f98e5f661
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

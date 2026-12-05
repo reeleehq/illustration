@@ -194,324 +194,443 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="49">    <span class="n">DFLT_LICENSE_ALLOWLIST</span><span class="p">,</span>
 </span><span data-line="50">    <span class="n">DFLT_N</span><span class="p">,</span>
 </span><span data-line="51">    <span class="n">DFLT_SOURCES</span><span class="p">,</span>
-</span><span data-line="52">    <span class="n">HTTP_TIMEOUT</span><span class="p">,</span>
-</span><span data-line="53">    <span class="n">MAX_PAGES</span><span class="p">,</span>
-</span><span data-line="54"><span class="p">)</span>
-</span><span data-line="55"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.credentials</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="56">    <span class="n">PROVIDER_CONSOLE_URLS</span><span class="p">,</span>
-</span><span data-line="57">    <span class="n">PROVIDER_ENV_VARS</span><span class="p">,</span>
-</span><span data-line="58">    <span class="n">credential_name</span><span class="p">,</span>
-</span><span data-line="59"><span class="p">)</span>
-</span><span data-line="60"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">_CANONICAL_PARAMS</span>
-</span><span data-line="61"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.licensing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="62">    <span class="n">LICENSE_ALIASES</span><span class="p">,</span>
-</span><span data-line="63">    <span class="n">RESTRICTION_TOKENS</span><span class="p">,</span>
-</span><span data-line="64">    <span class="n">normalize_license</span><span class="p">,</span>
-</span><span data-line="65"><span class="p">)</span>
-</span><span data-line="66"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_source</span><span class="p">,</span> <span class="n">list_sources</span>
-</span><span data-line="67"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-</span><span data-line="68">    <span class="n">_MEDIA_ADAPTER</span><span class="p">,</span>
-</span><span data-line="69">    <span class="n">RIGHTS_FIELDS</span><span class="p">,</span>
-</span><span data-line="70">    <span class="n">ImageResult</span><span class="p">,</span>
+</span><span data-line="52">    <span class="n">DFLT_VIDEO_SOURCES</span><span class="p">,</span>
+</span><span data-line="53">    <span class="n">HTTP_TIMEOUT</span><span class="p">,</span>
+</span><span data-line="54">    <span class="n">MAX_PAGES</span><span class="p">,</span>
+</span><span data-line="55"><span class="p">)</span>
+</span><span data-line="56"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.credentials</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="57">    <span class="n">PROVIDER_CONSOLE_URLS</span><span class="p">,</span>
+</span><span data-line="58">    <span class="n">PROVIDER_ENV_VARS</span><span class="p">,</span>
+</span><span data-line="59">    <span class="n">credential_name</span><span class="p">,</span>
+</span><span data-line="60"><span class="p">)</span>
+</span><span data-line="61"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.facade</span><span class="w"> </span><span class="kn">import</span> <span class="n">_CANONICAL_PARAMS</span>
+</span><span data-line="62"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.licensing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="63">    <span class="n">LICENSE_ALIASES</span><span class="p">,</span>
+</span><span data-line="64">    <span class="n">RESTRICTION_TOKENS</span><span class="p">,</span>
+</span><span data-line="65">    <span class="n">attribution_names_license</span><span class="p">,</span>
+</span><span data-line="66">    <span class="n">display_license</span><span class="p">,</span>
+</span><span data-line="67">    <span class="n">license_from_url</span><span class="p">,</span>
+</span><span data-line="68">    <span class="n">licenses_named</span><span class="p">,</span>
+</span><span data-line="69">    <span class="n">mentions_license</span><span class="p">,</span>
+</span><span data-line="70">    <span class="n">normalize_license</span><span class="p">,</span>
 </span><span data-line="71"><span class="p">)</span>
-</span><span data-line="72">
-</span><span data-line="73"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="74">    <span class="s2">"export_schema"</span><span class="p">,</span>
-</span><span data-line="75">    <span class="s2">"CANONICAL_REQUEST_CASES"</span><span class="p">,</span>
-</span><span data-line="76">    <span class="s2">"QUERY_CASES"</span><span class="p">,</span>
-</span><span data-line="77">    <span class="s2">"LICENSE_CASES"</span><span class="p">,</span>
-</span><span data-line="78">    <span class="s2">"FIXTURE_QUERY"</span><span class="p">,</span>
-</span><span data-line="79"><span class="p">]</span>
-</span><span data-line="80">
-</span><span data-line="81"><span class="c1">#: The query every fixture is normalised under (it lands in ``ImageResult.query``).</span>
-</span><span data-line="82"><span class="n">FIXTURE_QUERY</span> <span class="o">=</span> <span class="s2">"stormy harbour"</span>
-</span><span data-line="83">
-</span><span data-line="84"><span class="c1">#: Filter combinations every source translates in its fixture. Chosen to hit</span>
-</span><span data-line="85"><span class="c1">#: every canonical parameter, every ``choices`` guard (a valid and an invalid</span>
-</span><span data-line="86"><span class="c1">#: value), a boolean coercion in both states, and the empty case.</span>
-</span><span data-line="87"><span class="n">CANONICAL_REQUEST_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="88">    <span class="p">{},</span>
-</span><span data-line="89">    <span class="p">{</span>
-</span><span data-line="90">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"landscape"</span><span class="p">,</span>
-</span><span data-line="91">        <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"large"</span><span class="p">,</span>
-</span><span data-line="92">        <span class="s2">"safe"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-</span><span data-line="93">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="s2">"commercial"</span><span class="p">,</span>
-</span><span data-line="94">        <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span>
-</span><span data-line="95">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"photo"</span><span class="p">,</span>
-</span><span data-line="96">    <span class="p">},</span>
-</span><span data-line="97">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"portrait"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"illustration"</span><span class="p">},</span>
-</span><span data-line="98">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"square"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"small"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"vector"</span><span class="p">},</span>
-</span><span data-line="99">    <span class="p">{</span><span class="s2">"safe"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
-</span><span data-line="100">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"diagonal"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"huge"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"hologram"</span><span class="p">},</span>
-</span><span data-line="101">    <span class="p">{</span><span class="s2">"license_type"</span><span class="p">:</span> <span class="s2">"all-cc"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#ff0000"</span><span class="p">},</span>
-</span><span data-line="102"><span class="p">)</span>
-</span><span data-line="103">
-</span><span data-line="104"><span class="c1">#: ``(query, page, per_page)`` triples every source builds query params for.</span>
-</span><span data-line="105"><span class="c1">#: The ``Category:`` and ``File:`` forms exercise Wikimedia's routing; the</span>
-</span><span data-line="106"><span class="c1">#: others are plain paging.</span>
-</span><span data-line="107"><span class="n">QUERY_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="108">    <span class="p">(</span><span class="s2">"stormy harbour"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span data-line="109">    <span class="p">(</span><span class="s2">"stormy harbour"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
-</span><span data-line="110">    <span class="p">(</span><span class="s2">"Category:Ships at dusk"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
-</span><span data-line="111">    <span class="p">(</span><span class="s2">"File:Stormy Harbour.jpg|File:Dusk Pier.jpg"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-</span><span data-line="112"><span class="p">)</span>
-</span><span data-line="113">
-</span><span data-line="114"><span class="c1">#: ``n`` values whose per-page clamp every source records.</span>
-</span><span data-line="115"><span class="n">PER_PAGE_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
-</span><span data-line="116">
-</span><span data-line="117"><span class="c1">#: Licence spellings the TS ``normalizeLicense`` must fold identically.</span>
-</span><span data-line="118"><span class="n">LICENSE_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="119">    <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="120">    <span class="s2">""</span><span class="p">,</span>
-</span><span data-line="121">    <span class="s2">"   "</span><span class="p">,</span>
-</span><span data-line="122">    <span class="s2">"by-sa"</span><span class="p">,</span>
-</span><span data-line="123">    <span class="s2">"BY"</span><span class="p">,</span>
-</span><span data-line="124">    <span class="s2">"  BY  "</span><span class="p">,</span>
-</span><span data-line="125">    <span class="s2">"cc0"</span><span class="p">,</span>
-</span><span data-line="126">    <span class="s2">"CC0 1.0"</span><span class="p">,</span>
-</span><span data-line="127">    <span class="s2">"cc-0"</span><span class="p">,</span>
-</span><span data-line="128">    <span class="s2">"cc-zero"</span><span class="p">,</span>
-</span><span data-line="129">    <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span>
-</span><span data-line="130">    <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span>
-</span><span data-line="131">    <span class="s2">"cc-by-nc-nd-2.0"</span><span class="p">,</span>
-</span><span data-line="132">    <span class="s2">"cc_by_3.0"</span><span class="p">,</span>
-</span><span data-line="133">    <span class="s2">"Pexels License"</span><span class="p">,</span>
-</span><span data-line="134">    <span class="s2">"Pixabay License"</span><span class="p">,</span>
-</span><span data-line="135">    <span class="s2">"public domain"</span><span class="p">,</span>
-</span><span data-line="136">    <span class="s2">"Public Domain Mark"</span><span class="p">,</span>
-</span><span data-line="137">    <span class="s2">"pdm"</span><span class="p">,</span>
-</span><span data-line="138">    <span class="s2">"cc-pdm"</span><span class="p">,</span>
-</span><span data-line="139">    <span class="s2">"sampling+"</span><span class="p">,</span>
-</span><span data-line="140">    <span class="s2">"by-nc"</span><span class="p">,</span>
-</span><span data-line="141">    <span class="s2">"CC-BY-SA-v2.5"</span><span class="p">,</span>
-</span><span data-line="142"><span class="p">)</span>
-</span><span data-line="143">
-</span><span data-line="144">
+</span><span data-line="72"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_source</span><span class="p">,</span> <span class="n">list_sources</span>
+</span><span data-line="73"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span data-line="74">    <span class="n">_MEDIA_ADAPTER</span><span class="p">,</span>
+</span><span data-line="75">    <span class="n">RIGHTS_FIELDS</span><span class="p">,</span>
+</span><span data-line="76">    <span class="n">ImageResult</span><span class="p">,</span>
+</span><span data-line="77"><span class="p">)</span>
+</span><span data-line="78">
+</span><span data-line="79"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="80">    <span class="s2">"export_schema"</span><span class="p">,</span>
+</span><span data-line="81">    <span class="s2">"CANONICAL_REQUEST_CASES"</span><span class="p">,</span>
+</span><span data-line="82">    <span class="s2">"QUERY_CASES"</span><span class="p">,</span>
+</span><span data-line="83">    <span class="s2">"LICENSE_CASES"</span><span class="p">,</span>
+</span><span data-line="84">    <span class="s2">"LICENSE_URL_CASES"</span><span class="p">,</span>
+</span><span data-line="85">    <span class="s2">"ATTRIBUTION_CASES"</span><span class="p">,</span>
+</span><span data-line="86">    <span class="s2">"FIXTURE_QUERY"</span><span class="p">,</span>
+</span><span data-line="87"><span class="p">]</span>
+</span><span data-line="88">
+</span><span data-line="89"><span class="c1">#: The query every fixture is normalised under (it lands in ``ImageResult.query``).</span>
+</span><span data-line="90"><span class="n">FIXTURE_QUERY</span> <span class="o">=</span> <span class="s2">"stormy harbour"</span>
+</span><span data-line="91">
+</span><span data-line="92"><span class="c1">#: Filter combinations every source translates in its fixture. Chosen to hit</span>
+</span><span data-line="93"><span class="c1">#: every canonical parameter, every ``choices`` guard (a valid and an invalid</span>
+</span><span data-line="94"><span class="c1">#: value), a boolean coercion in both states, and the empty case.</span>
+</span><span data-line="95"><span class="n">CANONICAL_REQUEST_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="96">    <span class="p">{},</span>
+</span><span data-line="97">    <span class="p">{</span>
+</span><span data-line="98">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"landscape"</span><span class="p">,</span>
+</span><span data-line="99">        <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"large"</span><span class="p">,</span>
+</span><span data-line="100">        <span class="s2">"safe"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+</span><span data-line="101">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="s2">"commercial"</span><span class="p">,</span>
+</span><span data-line="102">        <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"blue"</span><span class="p">,</span>
+</span><span data-line="103">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"photo"</span><span class="p">,</span>
+</span><span data-line="104">    <span class="p">},</span>
+</span><span data-line="105">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"portrait"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"illustration"</span><span class="p">},</span>
+</span><span data-line="106">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"square"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"small"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"vector"</span><span class="p">},</span>
+</span><span data-line="107">    <span class="p">{</span><span class="s2">"safe"</span><span class="p">:</span> <span class="kc">False</span><span class="p">},</span>
+</span><span data-line="108">    <span class="p">{</span><span class="s2">"orientation"</span><span class="p">:</span> <span class="s2">"diagonal"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">:</span> <span class="s2">"huge"</span><span class="p">,</span> <span class="s2">"content_type"</span><span class="p">:</span> <span class="s2">"hologram"</span><span class="p">},</span>
+</span><span data-line="109">    <span class="p">{</span><span class="s2">"license_type"</span><span class="p">:</span> <span class="s2">"all-cc"</span><span class="p">,</span> <span class="s2">"color"</span><span class="p">:</span> <span class="s2">"#ff0000"</span><span class="p">},</span>
+</span><span data-line="110"><span class="p">)</span>
+</span><span data-line="111">
+</span><span data-line="112"><span class="c1">#: ``(query, page, per_page)`` triples every source builds query params for.</span>
+</span><span data-line="113"><span class="c1">#: The ``Category:`` and ``File:`` forms exercise Wikimedia's routing; the</span>
+</span><span data-line="114"><span class="c1">#: others are plain paging.</span>
+</span><span data-line="115"><span class="n">QUERY_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="116">    <span class="p">(</span><span class="s2">"stormy harbour"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span data-line="117">    <span class="p">(</span><span class="s2">"stormy harbour"</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span>
+</span><span data-line="118">    <span class="p">(</span><span class="s2">"Category:Ships at dusk"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">),</span>
+</span><span data-line="119">    <span class="p">(</span><span class="s2">"File:Stormy Harbour.jpg|File:Dusk Pier.jpg"</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+</span><span data-line="120"><span class="p">)</span>
+</span><span data-line="121">
+</span><span data-line="122"><span class="c1">#: ``n`` values whose per-page clamp every source records.</span>
+</span><span data-line="123"><span class="n">PER_PAGE_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+</span><span data-line="124">
+</span><span data-line="125"><span class="c1">#: Licence spellings the TS ``normalizeLicense`` must fold identically.</span>
+</span><span data-line="126"><span class="n">LICENSE_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="127">    <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="128">    <span class="s2">""</span><span class="p">,</span>
+</span><span data-line="129">    <span class="s2">"   "</span><span class="p">,</span>
+</span><span data-line="130">    <span class="s2">"by-sa"</span><span class="p">,</span>
+</span><span data-line="131">    <span class="s2">"BY"</span><span class="p">,</span>
+</span><span data-line="132">    <span class="s2">"  BY  "</span><span class="p">,</span>
+</span><span data-line="133">    <span class="s2">"cc0"</span><span class="p">,</span>
+</span><span data-line="134">    <span class="s2">"CC0 1.0"</span><span class="p">,</span>
+</span><span data-line="135">    <span class="s2">"cc-0"</span><span class="p">,</span>
+</span><span data-line="136">    <span class="s2">"cc-zero"</span><span class="p">,</span>
+</span><span data-line="137">    <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span>
+</span><span data-line="138">    <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span>
+</span><span data-line="139">    <span class="s2">"cc-by-nc-nd-2.0"</span><span class="p">,</span>
+</span><span data-line="140">    <span class="s2">"cc_by_3.0"</span><span class="p">,</span>
+</span><span data-line="141">    <span class="s2">"Pexels License"</span><span class="p">,</span>
+</span><span data-line="142">    <span class="s2">"Pixabay License"</span><span class="p">,</span>
+</span><span data-line="143">    <span class="s2">"public domain"</span><span class="p">,</span>
+</span><span data-line="144">    <span class="s2">"Public Domain Mark"</span><span class="p">,</span>
+</span><span data-line="145">    <span class="s2">"pdm"</span><span class="p">,</span>
+</span><span data-line="146">    <span class="s2">"cc-pdm"</span><span class="p">,</span>
+</span><span data-line="147">    <span class="s2">"sampling+"</span><span class="p">,</span>
+</span><span data-line="148">    <span class="s2">"by-nc"</span><span class="p">,</span>
+</span><span data-line="149">    <span class="s2">"CC-BY-SA-v2.5"</span><span class="p">,</span>
+</span><span data-line="150"><span class="p">)</span>
+</span><span data-line="151">
+</span><span data-line="152"><span class="n">_CC</span> <span class="o">=</span> <span class="s2">"http://creativecommons.org"</span>
+</span><span data-line="153"><span class="n">_RS</span> <span class="o">=</span> <span class="s2">"http://rightsstatements.org/vocab"</span>
+</span><span data-line="154">
+</span><span data-line="155"><span class="c1">#: Licence and rights-statement URIs the TS ``licenseFromUrl``, ``normalizeLicense``</span>
+</span><span data-line="156"><span class="c1">#: and ``displayLicense`` must read identically: every spelling a deed or a record</span>
+</span><span data-line="157"><span class="c1">#: uses, each rights statement, and the look-alikes and hidden restrictions that</span>
+</span><span data-line="158"><span class="c1">#: must never fold onto an open code.</span>
+</span><span data-line="159"><span class="n">LICENSE_URL_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="160">    <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="161">    <span class="s2">""</span><span class="p">,</span>
+</span><span data-line="162">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/"</span><span class="p">,</span>
+</span><span data-line="163">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/3.0/de/"</span><span class="p">,</span>
+</span><span data-line="164">    <span class="s2">"https://www.creativecommons.org/licenses/by-sa/4.0/deed.en"</span><span class="p">,</span>
+</span><span data-line="165">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-nc/4.0"</span><span class="p">,</span>
+</span><span data-line="166">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-nd/2.5/"</span><span class="p">,</span>
+</span><span data-line="167">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-nc-sa/4.0/"</span><span class="p">,</span>
+</span><span data-line="168">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-nc-nd/4.0/"</span><span class="p">,</span>
+</span><span data-line="169">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/BY-SA/4.0/"</span><span class="p">,</span>
+</span><span data-line="170">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/zero/1.0/"</span><span class="p">,</span>
+</span><span data-line="171">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/zero/1.0/deed.nl"</span><span class="p">,</span>
+</span><span data-line="172">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/mark/1.0/"</span><span class="p">,</span>
+</span><span data-line="173">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/legalcode"</span><span class="p">,</span>
+</span><span data-line="174">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-sa/3.0/de/legalcode"</span><span class="p">,</span>
+</span><span data-line="175">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/2.0/en-gb/"</span><span class="p">,</span>
+</span><span data-line="176">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-sa/4.0/deed.zh-hans"</span><span class="p">,</span>
+</span><span data-line="177">    <span class="s2">"  http://creativecommons.org/licenses/by/4.0/  "</span><span class="p">,</span>
+</span><span data-line="178">    <span class="o">*</span><span class="p">(</span>
+</span><span data-line="179">        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">scheme</span><span class="si">}</span><span class="s2">://rightsstatements.org/vocab/</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">/1.0/"</span>
+</span><span data-line="180">        <span class="k">for</span> <span class="n">scheme</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"http"</span><span class="p">,</span> <span class="s2">"https"</span><span class="p">)</span>
+</span><span data-line="181">        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+</span><span data-line="182">            <span class="s2">"InC"</span><span class="p">,</span> <span class="s2">"InC-EDU"</span><span class="p">,</span> <span class="s2">"InC-NC"</span><span class="p">,</span> <span class="s2">"InC-RUU"</span><span class="p">,</span> <span class="s2">"InC-OW-EU"</span><span class="p">,</span> <span class="s2">"NoC-CR"</span><span class="p">,</span>
+</span><span data-line="183">            <span class="s2">"NoC-NC"</span><span class="p">,</span> <span class="s2">"NoC-OKLR"</span><span class="p">,</span> <span class="s2">"NoC-US"</span><span class="p">,</span> <span class="s2">"CNE"</span><span class="p">,</span> <span class="s2">"UND"</span><span class="p">,</span> <span class="s2">"NKC"</span><span class="p">,</span>
+</span><span data-line="184">        <span class="p">)</span>
+</span><span data-line="185">    <span class="p">),</span>  <span class="c1"># fmt: skip</span>
+</span><span data-line="186">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-xx/4.0/"</span><span class="p">,</span>
+</span><span data-line="187">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/sa/4.0/"</span><span class="p">,</span>
+</span><span data-line="188">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-nc-by/4.0/x/y"</span><span class="p">,</span>
+</span><span data-line="189">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/other/1.0/"</span><span class="p">,</span>
+</span><span data-line="190">    <span class="s2">"https://example.org/licenses/by/4.0/"</span><span class="p">,</span>
+</span><span data-line="191">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/"</span><span class="p">,</span>
+</span><span data-line="192">    <span class="s2">"http://rightsstatements.org/"</span><span class="p">,</span>
+</span><span data-line="193">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/nc/"</span><span class="p">,</span>
+</span><span data-line="194">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/nc-nd/"</span><span class="p">,</span>
+</span><span data-line="195">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/deed.nc-nd"</span><span class="p">,</span>
+</span><span data-line="196">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by-sa/4.0/nd/deed.en"</span><span class="p">,</span>
+</span><span data-line="197">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/zero/1.0/nc/"</span><span class="p">,</span>
+</span><span data-line="198">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/-nc"</span><span class="p">,</span>
+</span><span data-line="199">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/by-nc/"</span><span class="p">,</span>
+</span><span data-line="200">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/</span><span class="se">\n</span><span class="s2">nc"</span><span class="p">,</span>
+</span><span data-line="201">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/ nc"</span><span class="p">,</span>
+</span><span data-line="202">    <span class="s2">"http://creativecommons.org.evil.example/licenses/by/4.0/"</span><span class="p">,</span>
+</span><span data-line="203">    <span class="s2">"http://user@creativecommons.org/licenses/by/4.0/"</span><span class="p">,</span>
+</span><span data-line="204">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/?x=1"</span><span class="p">,</span>
+</span><span data-line="205">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/4.0/#nc"</span><span class="p">,</span>
+</span><span data-line="206">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/%6Ec/4.0/"</span><span class="p">,</span>
+</span><span data-line="207">    <span class="s2">"http://creativecommon</span><span class="se">\u017f</span><span class="s2">.org/licenses/by/4.0/"</span><span class="p">,</span>  <span class="c1"># long s</span>
+</span><span data-line="208">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/publicdomain/mar</span><span class="se">\u212a</span><span class="s2">/1.0/"</span><span class="p">,</span>  <span class="c1"># Kelvin sign</span>
+</span><span data-line="209">    <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_CC</span><span class="si">}</span><span class="s2">/licenses/by/</span><span class="se">\uff14</span><span class="s2">.0/"</span><span class="p">,</span>  <span class="c1"># full-width digit</span>
+</span><span data-line="210"><span class="p">)</span>
+</span><span data-line="211">
+</span><span data-line="212"><span class="c1">#: ``(raw credit, author, licence short name, licence, licence url)`` for the Commons</span>
+</span><span data-line="213"><span class="c1">#: credit composer and the licence-naming rules the TS twin must read identically:</span>
+</span><span data-line="214"><span class="c1">#: the uploader's wording kept or extended, a bare author, "via Wikimedia Commons",</span>
+</span><span data-line="215"><span class="c1">#: non-ASCII neighbours of a CC code, case-folding, the long s.</span>
+</span><span data-line="216"><span class="n">ATTRIBUTION_CASES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="217">    <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="218">    <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="219">    <span class="p">(</span><span class="s2">"Alice / CC BY-SA 4.0, via Wikimedia Commons"</span><span class="p">,</span> <span class="s2">"Alice"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="220">    <span class="p">(</span><span class="s2">"Use freely, credit ACME"</span><span class="p">,</span> <span class="s2">"Bob"</span><span class="p">,</span> <span class="s2">"CC BY 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="221">    <span class="p">(</span><span class="s2">"Use freely, credit ACME"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="222">    <span class="p">(</span><span class="s2">"Carol, via Wikimedia Commons"</span><span class="p">,</span> <span class="s2">"Carol"</span><span class="p">,</span> <span class="s2">"Public domain"</span><span class="p">,</span> <span class="s2">"pd"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="223">    <span class="p">(</span><span class="s2">"Via Wikimedia Commons"</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"CC0"</span><span class="p">,</span> <span class="s2">"cc0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="224">    <span class="p">(</span><span class="s2">"Weiß"</span><span class="p">,</span> <span class="s2">"WEISS"</span><span class="p">,</span> <span class="s2">"CC BY 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="225">    <span class="p">(</span><span class="s2">"© Jane Doe"</span><span class="p">,</span> <span class="s2">"Jane Doe"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="226">    <span class="p">(</span><span class="s2">"Jane / CC BY-NC 4.0"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="227">    <span class="p">(</span><span class="s2">"Jane, see https://creativecommons.org/licenses/by/4.0"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-4.0"</span><span class="p">,</span> <span class="s2">"https://creativecommons.org/licenses/by/4.0"</span><span class="p">),</span>
+</span><span data-line="228">    <span class="p">(</span><span class="s2">"Jane / Creative Commons Attribution-ShareAlike 4.0"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="229">    <span class="p">(</span><span class="s2">"éCC BY-SA"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="230">    <span class="p">(</span><span class="s2">"CC BY-SAé"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="231">    <span class="p">(</span><span class="s2">"Rembrandt / Public domain; CC0 1.0"</span><span class="p">,</span> <span class="s2">"Rembrandt"</span><span class="p">,</span> <span class="s2">"CC0 1.0"</span><span class="p">,</span> <span class="s2">"cc0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="232">    <span class="p">(</span><span class="s2">"Jane / copyright holder"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"GFDL 1.3"</span><span class="p">,</span> <span class="s2">"gfdl"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="233">    <span class="p">(</span><span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"GFDL 1.3"</span><span class="p">,</span> <span class="s2">"gfdl"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="234">    <span class="p">(</span><span class="s2">"Jane Doe  /  cc by-nc-nd 3.0 "</span><span class="p">,</span> <span class="s2">"Jane Doe"</span><span class="p">,</span> <span class="s2">"CC BY-NC-ND 3.0"</span><span class="p">,</span> <span class="s2">"cc-by-nc-nd-3.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="235">    <span class="p">(</span><span class="s2">"Jane, via Wikimedia"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="236">    <span class="p">(</span><span class="s2">"Jane —via wikimedia commons."</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="237">    <span class="p">(</span><span class="s2">"ſhare-alike CC BY-SA"</span><span class="p">,</span> <span class="s2">"Jane"</span><span class="p">,</span> <span class="s2">"CC BY-SA 4.0"</span><span class="p">,</span> <span class="s2">"cc-by-sa-4.0"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="238"><span class="p">)</span>
+</span><span data-line="239">
+</span><span data-line="240">
+</span><span data-line="241"><span class="k">def</span><span class="w"> </span><span class="nf">_attribution_record</span><span class="p">(</span><span class="n">case</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="242">    <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.providers.wikimedia</span><span class="w"> </span><span class="kn">import</span> <span class="n">_attribution</span>
+</span><span data-line="243">
+</span><span data-line="244">    <span class="n">raw</span><span class="p">,</span> <span class="n">author</span><span class="p">,</span> <span class="n">short</span><span class="p">,</span> <span class="n">lic</span><span class="p">,</span> <span class="n">url</span> <span class="o">=</span> <span class="n">case</span>
+</span><span data-line="245">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="246">        <span class="s2">"raw"</span><span class="p">:</span> <span class="n">raw</span><span class="p">,</span>
+</span><span data-line="247">        <span class="s2">"author"</span><span class="p">:</span> <span class="n">author</span><span class="p">,</span>
+</span><span data-line="248">        <span class="s2">"license_short"</span><span class="p">:</span> <span class="n">short</span><span class="p">,</span>
+</span><span data-line="249">        <span class="s2">"license"</span><span class="p">:</span> <span class="n">lic</span><span class="p">,</span>
+</span><span data-line="250">        <span class="s2">"license_url"</span><span class="p">:</span> <span class="n">url</span><span class="p">,</span>
+</span><span data-line="251">        <span class="s2">"composed"</span><span class="p">:</span> <span class="n">_attribution</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">author</span><span class="p">,</span> <span class="n">short</span><span class="p">,</span> <span class="n">license</span><span class="o">=</span><span class="n">lic</span><span class="p">,</span> <span class="n">license_url</span><span class="o">=</span><span class="n">url</span><span class="p">),</span>
+</span><span data-line="252">        <span class="s2">"mentions"</span><span class="p">:</span> <span class="n">mentions_license</span><span class="p">(</span><span class="n">raw</span><span class="p">),</span>
+</span><span data-line="253">        <span class="s2">"named"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">licenses_named</span><span class="p">(</span><span class="n">raw</span><span class="p">)),</span>
+</span><span data-line="254">        <span class="s2">"names_license"</span><span class="p">:</span> <span class="n">attribution_names_license</span><span class="p">(</span><span class="n">raw</span><span class="p">,</span> <span class="n">lic</span> <span class="ow">or</span> <span class="n">short</span><span class="p">,</span> <span class="n">license_url</span><span class="o">=</span><span class="n">url</span><span class="p">),</span>
+</span><span data-line="255">    <span class="p">}</span>
+</span><span data-line="256">
+</span><span data-line="257">
 <div class="viewcode-block" id="export_schema">
 <a class="viewcode-back" href="../../_autosummary/illustration.schema_export.html#illustration.schema_export.export_schema">[docs]</a>
-</span><span data-line="145"><span class="k">def</span><span class="w"> </span><span class="nf">export_schema</span><span class="p">(</span>
-</span><span data-line="146">    <span class="n">out_dir</span><span class="p">:</span> <span class="s2">"str | Path | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="147">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="148">    <span class="n">sources</span><span class="p">:</span> <span class="s2">"Iterable[str] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="149"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
-</span><span data-line="150"><span class="w">    </span><span class="sd">"""Write the JSON contract under ``out_dir``; return the paths written.</span>
-</span><span data-line="151">
-</span><span data-line="152"><span class="sd">    ``out_dir`` defaults to the ``schema/`` directory of *this checkout* (the</span>
-</span><span data-line="153"><span class="sd">    one holding the hand-authored ``fixtures/*.payload.json``). This is</span>
-</span><span data-line="154"><span class="sd">    repository tooling: with no checkout — an installed wheel, or a directory</span>
-</span><span data-line="155"><span class="sd">    with no payload fixtures — it refuses rather than scattering a partial</span>
-</span><span data-line="156"><span class="sd">    ``schema/`` tree wherever the shell happens to be.</span>
-</span><span data-line="157">
-</span><span data-line="158"><span class="sd">    ``sources`` defaults to every registered source. A source with no</span>
-</span><span data-line="159"><span class="sd">    ``fixtures/&lt;name&gt;.payload.json`` gets no expected-fixture file (its</span>
-</span><span data-line="160"><span class="sd">    registry record is still written), so a provider can be registered before</span>
-</span><span data-line="161"><span class="sd">    its canned payload exists, but the TS parity suite will then have nothing</span>
-</span><span data-line="162"><span class="sd">    to replay for it. A **video** source gets none either: the TS twin has no</span>
-</span><span data-line="163"><span class="sd">    video sources yet (its ``media: "video"`` throws), so its record is exported</span>
-</span><span data-line="164"><span class="sd">    and its tests live on the Python side.</span>
-</span><span data-line="165"><span class="sd">    """</span>
-</span><span data-line="166">    <span class="n">out</span> <span class="o">=</span> <span class="n">_resolve_out_dir</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
-</span><span data-line="167">    <span class="n">fixtures_dir</span> <span class="o">=</span> <span class="n">out</span> <span class="o">/</span> <span class="s2">"fixtures"</span>
-</span><span data-line="168">    <span class="n">fixtures_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="169">    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span> <span class="k">if</span> <span class="n">sources</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">list_sources</span><span class="p">()</span>
-</span><span data-line="170">
-</span><span data-line="171">    <span class="n">written</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="172">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"image-result.schema.json"</span><span class="p">,</span> <span class="n">ImageResult</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">()),</span>
-</span><span data-line="173">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"media-result.schema.json"</span><span class="p">,</span> <span class="n">_media_result_schema</span><span class="p">()),</span>
-</span><span data-line="174">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"sources.json"</span><span class="p">,</span> <span class="p">[</span><span class="n">_source_record</span><span class="p">(</span><span class="n">get_source</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]),</span>
-</span><span data-line="175">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"constants.json"</span><span class="p">,</span> <span class="n">_constants</span><span class="p">()),</span>
-</span><span data-line="176">    <span class="p">]</span>
-</span><span data-line="177">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
-</span><span data-line="178">        <span class="k">if</span> <span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">media_type</span> <span class="o">!=</span> <span class="s2">"image"</span><span class="p">:</span>
-</span><span data-line="179">            <span class="c1"># TODO: the TS twin has no video sources yet (its `media: "video"` throws),</span>
-</span><span data-line="180">            <span class="c1"># so there is nothing for it to replay; add a fixture with the TS video port.</span>
-</span><span data-line="181">            <span class="k">continue</span>
-</span><span data-line="182">        <span class="n">payload_path</span> <span class="o">=</span> <span class="n">fixtures_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.payload.json"</span>
-</span><span data-line="183">        <span class="k">if</span> <span class="ow">not</span> <span class="n">payload_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-</span><span data-line="184">            <span class="k">continue</span>
-</span><span data-line="185">        <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">payload_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
-</span><span data-line="186">        <span class="n">written</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-</span><span data-line="187">            <span class="n">_write</span><span class="p">(</span>
-</span><span data-line="188">                <span class="n">fixtures_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.expected.json"</span><span class="p">,</span>
-</span><span data-line="189">                <span class="n">_fixture_record</span><span class="p">(</span><span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">payload</span><span class="p">),</span>
-</span><span data-line="190">            <span class="p">)</span>
-</span><span data-line="191">        <span class="p">)</span>
-</span><span data-line="192">    <span class="k">return</span> <span class="n">written</span></div>
+</span><span data-line="258"><span class="k">def</span><span class="w"> </span><span class="nf">export_schema</span><span class="p">(</span>
+</span><span data-line="259">    <span class="n">out_dir</span><span class="p">:</span> <span class="s2">"str | Path | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="260">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="261">    <span class="n">sources</span><span class="p">:</span> <span class="s2">"Iterable[str] | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="262"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+</span><span data-line="263"><span class="w">    </span><span class="sd">"""Write the JSON contract under ``out_dir``; return the paths written.</span>
+</span><span data-line="264">
+</span><span data-line="265"><span class="sd">    ``out_dir`` defaults to the ``schema/`` directory of *this checkout* (the</span>
+</span><span data-line="266"><span class="sd">    one holding the hand-authored ``fixtures/*.payload.json``). This is</span>
+</span><span data-line="267"><span class="sd">    repository tooling: with no checkout — an installed wheel, or a directory</span>
+</span><span data-line="268"><span class="sd">    with no payload fixtures — it refuses rather than scattering a partial</span>
+</span><span data-line="269"><span class="sd">    ``schema/`` tree wherever the shell happens to be.</span>
+</span><span data-line="270">
+</span><span data-line="271"><span class="sd">    ``sources`` defaults to every registered source. A source with no</span>
+</span><span data-line="272"><span class="sd">    ``fixtures/&lt;name&gt;.payload.json`` gets no expected-fixture file (its</span>
+</span><span data-line="273"><span class="sd">    registry record is still written), so a provider can be registered before</span>
+</span><span data-line="274"><span class="sd">    its canned payload exists, but the TS parity suite will then have nothing</span>
+</span><span data-line="275"><span class="sd">    to replay for it. A video source is exported like an image one: its</span>
+</span><span data-line="276"><span class="sd">    fixture holds ``VideoResult``\\ s.</span>
+</span><span data-line="277"><span class="sd">    """</span>
+</span><span data-line="278">    <span class="n">out</span> <span class="o">=</span> <span class="n">_resolve_out_dir</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+</span><span data-line="279">    <span class="n">fixtures_dir</span> <span class="o">=</span> <span class="n">out</span> <span class="o">/</span> <span class="s2">"fixtures"</span>
+</span><span data-line="280">    <span class="n">fixtures_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="281">    <span class="n">names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">sources</span><span class="p">)</span> <span class="k">if</span> <span class="n">sources</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">list_sources</span><span class="p">()</span>
+</span><span data-line="282">
+</span><span data-line="283">    <span class="n">written</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="284">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"image-result.schema.json"</span><span class="p">,</span> <span class="n">ImageResult</span><span class="o">.</span><span class="n">model_json_schema</span><span class="p">()),</span>
+</span><span data-line="285">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"media-result.schema.json"</span><span class="p">,</span> <span class="n">_media_result_schema</span><span class="p">()),</span>
+</span><span data-line="286">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"sources.json"</span><span class="p">,</span> <span class="p">[</span><span class="n">_source_record</span><span class="p">(</span><span class="n">get_source</span><span class="p">(</span><span class="n">n</span><span class="p">))</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">names</span><span class="p">]),</span>
+</span><span data-line="287">        <span class="n">_write</span><span class="p">(</span><span class="n">out</span> <span class="o">/</span> <span class="s2">"constants.json"</span><span class="p">,</span> <span class="n">_constants</span><span class="p">()),</span>
+</span><span data-line="288">    <span class="p">]</span>
+</span><span data-line="289">    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
+</span><span data-line="290">        <span class="n">payload_path</span> <span class="o">=</span> <span class="n">fixtures_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.payload.json"</span>
+</span><span data-line="291">        <span class="k">if</span> <span class="ow">not</span> <span class="n">payload_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+</span><span data-line="292">            <span class="k">continue</span>
+</span><span data-line="293">        <span class="n">payload</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">payload_path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
+</span><span data-line="294">        <span class="n">written</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
+</span><span data-line="295">            <span class="n">_write</span><span class="p">(</span>
+</span><span data-line="296">                <span class="n">fixtures_dir</span> <span class="o">/</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">.expected.json"</span><span class="p">,</span>
+</span><span data-line="297">                <span class="n">_fixture_record</span><span class="p">(</span><span class="n">get_source</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="n">payload</span><span class="p">),</span>
+</span><span data-line="298">            <span class="p">)</span>
+</span><span data-line="299">        <span class="p">)</span>
+</span><span data-line="300">    <span class="k">return</span> <span class="n">written</span></div>
 
-</span><span data-line="193">
-</span><span data-line="194">
-</span><span data-line="195"><span class="k">def</span><span class="w"> </span><span class="nf">_media_result_schema</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="196"><span class="w">    </span><span class="sd">"""The ``ImageResult | VideoResult`` union as JSON Schema, with its discriminator.</span>
-</span><span data-line="197">
-</span><span data-line="198"><span class="sd">    Pydantic's callable discriminator emits a bare ``oneOf``; the mapping is</span>
-</span><span data-line="199"><span class="sd">    added here so a generator (Zod, OpenAPI tooling) can pick the branch from</span>
-</span><span data-line="200"><span class="sd">    ``media_type``. A payload without the tag is an image, so the image branch</span>
-</span><span data-line="201"><span class="sd">    declares ``media_type`` as an optional property defaulting to ``"image"``.</span>
-</span><span data-line="202"><span class="sd">    """</span>
-</span><span data-line="203">    <span class="n">schema</span> <span class="o">=</span> <span class="n">_MEDIA_ADAPTER</span><span class="o">.</span><span class="n">json_schema</span><span class="p">()</span>
-</span><span data-line="204">    <span class="n">defs</span> <span class="o">=</span> <span class="n">schema</span><span class="p">[</span><span class="s2">"$defs"</span><span class="p">]</span>
-</span><span data-line="205">    <span class="n">defs</span><span class="p">[</span><span class="s2">"ImageResult"</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"media_type"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="206">        <span class="s2">"const"</span><span class="p">:</span> <span class="s2">"image"</span><span class="p">,</span>
-</span><span data-line="207">        <span class="s2">"default"</span><span class="p">:</span> <span class="s2">"image"</span><span class="p">,</span>
-</span><span data-line="208">        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
-</span><span data-line="209">    <span class="p">}</span>
-</span><span data-line="210">    <span class="c1"># The tag must be present on the video branch, or an untagged payload</span>
-</span><span data-line="211">    <span class="c1"># matches both branches (and a Zod discriminated union needs the key).</span>
-</span><span data-line="212">    <span class="n">defs</span><span class="p">[</span><span class="s2">"VideoResult"</span><span class="p">][</span><span class="s2">"required"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">defs</span><span class="p">[</span><span class="s2">"VideoResult"</span><span class="p">][</span><span class="s2">"required"</span><span class="p">],</span> <span class="s2">"media_type"</span><span class="p">]</span>
-</span><span data-line="213">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="214">        <span class="s2">"title"</span><span class="p">:</span> <span class="s2">"MediaResult"</span><span class="p">,</span>
-</span><span data-line="215">        <span class="o">**</span><span class="n">schema</span><span class="p">,</span>
-</span><span data-line="216">        <span class="s2">"discriminator"</span><span class="p">:</span> <span class="p">{</span>
-</span><span data-line="217">            <span class="s2">"propertyName"</span><span class="p">:</span> <span class="s2">"media_type"</span><span class="p">,</span>
-</span><span data-line="218">            <span class="s2">"mapping"</span><span class="p">:</span> <span class="p">{</span>
-</span><span data-line="219">                <span class="s2">"image"</span><span class="p">:</span> <span class="s2">"#/$defs/ImageResult"</span><span class="p">,</span>
-</span><span data-line="220">                <span class="s2">"video"</span><span class="p">:</span> <span class="s2">"#/$defs/VideoResult"</span><span class="p">,</span>
-</span><span data-line="221">            <span class="p">},</span>
-</span><span data-line="222">        <span class="p">},</span>
-</span><span data-line="223">    <span class="p">}</span>
-</span><span data-line="224">
-</span><span data-line="225">
-</span><span data-line="226"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_out_dir</span><span class="p">(</span><span class="n">out_dir</span><span class="p">:</span> <span class="s2">"str | Path | None"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="227">    <span class="k">if</span> <span class="n">out_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="228">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
-</span><span data-line="229">    <span class="n">checkout</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"schema"</span>
-</span><span data-line="230">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">checkout</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"fixtures/*.payload.json"</span><span class="p">)):</span>
-</span><span data-line="231">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
-</span><span data-line="232">            <span class="s2">"export-schema is repository tooling: no schema/fixtures/*.payload.json "</span>
-</span><span data-line="233">            <span class="sa">f</span><span class="s2">"next to this package (</span><span class="si">{</span><span class="n">checkout</span><span class="si">}</span><span class="s2">). Run it from a checkout of "</span>
-</span><span data-line="234">            <span class="s2">"thorwhalen/illustration, or pass out_dir explicitly."</span>
-</span><span data-line="235">        <span class="p">)</span>
-</span><span data-line="236">    <span class="k">return</span> <span class="n">checkout</span>
-</span><span data-line="237">
-</span><span data-line="238">
-</span><span data-line="239"><span class="c1"># --- records ------------------------------------------------------------------</span>
-</span><span data-line="240">
-</span><span data-line="241">
-</span><span data-line="242"><span class="k">def</span><span class="w"> </span><span class="nf">_source_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="243"><span class="w">    </span><span class="sd">"""Everything about a source that is declared rather than coded."""</span>
-</span><span data-line="244">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="245">        <span class="s2">"name"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span data-line="246">        <span class="s2">"endpoint"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">endpoint</span><span class="p">,</span>
-</span><span data-line="247">        <span class="s2">"query_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">query_param</span><span class="p">,</span>
-</span><span data-line="248">        <span class="s2">"page_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">page_param</span><span class="p">,</span>
-</span><span data-line="249">        <span class="s2">"per_page_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">per_page_param</span><span class="p">,</span>
-</span><span data-line="250">        <span class="s2">"max_per_page"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">max_per_page</span><span class="p">,</span>
-</span><span data-line="251">        <span class="s2">"min_per_page"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">min_per_page</span><span class="p">,</span>
-</span><span data-line="252">        <span class="s2">"fixed_params"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">fixed_params</span><span class="p">),</span>
-</span><span data-line="253">        <span class="s2">"api_user_agent"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">api_user_agent</span><span class="p">,</span>
-</span><span data-line="254">        <span class="s2">"auth"</span><span class="p">:</span> <span class="n">_auth_record</span><span class="p">(</span><span class="n">src</span><span class="p">),</span>
-</span><span data-line="255">        <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span>
-</span><span data-line="256">            <span class="n">name</span><span class="p">:</span> <span class="n">_param_record</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">param_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_CANONICAL_PARAMS</span>
-</span><span data-line="257">        <span class="p">},</span>
-</span><span data-line="258">        <span class="s2">"info"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span>
-</span><span data-line="259">        <span class="s2">"env_var"</span><span class="p">:</span> <span class="n">PROVIDER_ENV_VARS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">credential_name</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">)),</span>
-</span><span data-line="260">        <span class="s2">"console_url"</span><span class="p">:</span> <span class="n">PROVIDER_CONSOLE_URLS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">credential_name</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">)),</span>
-</span><span data-line="261">    <span class="p">}</span>
-</span><span data-line="262">
-</span><span data-line="263">
-</span><span data-line="264"><span class="k">def</span><span class="w"> </span><span class="nf">_auth_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="265"><span class="w">    </span><span class="sd">"""How the key travels, derived from the hooks rather than declared twice."""</span>
-</span><span data-line="266">    <span class="n">probe</span> <span class="o">=</span> <span class="s2">"PROBE-KEY"</span>
-</span><span data-line="267">    <span class="n">headers</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_auth_headers</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
-</span><span data-line="268">    <span class="n">params</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_auth_params</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
-</span><span data-line="269">    <span class="k">if</span> <span class="n">headers</span><span class="p">:</span>
-</span><span data-line="270">        <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">headers</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span data-line="271">        <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"header"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="s2">"</span><span class="si">{key}</span><span class="s2">"</span><span class="p">)}</span>
-</span><span data-line="272">    <span class="k">if</span> <span class="n">params</span><span class="p">:</span>
-</span><span data-line="273">        <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
-</span><span data-line="274">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="275">            <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"query"</span><span class="p">,</span>
-</span><span data-line="276">            <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-</span><span data-line="277">            <span class="s2">"format"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="s2">"</span><span class="si">{key}</span><span class="s2">"</span><span class="p">),</span>
-</span><span data-line="278">        <span class="p">}</span>
-</span><span data-line="279">    <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
-</span><span data-line="280">
-</span><span data-line="281">
-</span><span data-line="282"><span class="k">def</span><span class="w"> </span><span class="nf">_param_record</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"dict | None"</span><span class="p">:</span>
-</span><span data-line="283"><span class="w">    </span><span class="sd">"""A canonical parameter's native name and guard; ``None`` when unsupported.</span>
-</span><span data-line="284">
-</span><span data-line="285"><span class="sd">    ``coerce`` is a function and cannot be exported; the fixture's request</span>
-</span><span data-line="286"><span class="sd">    cases are what pin its behaviour on the other side.</span>
-</span><span data-line="287"><span class="sd">    """</span>
-</span><span data-line="288">    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="289">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="290">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span data-line="291">        <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">spec</span><span class="p">,</span> <span class="s2">"choices"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"coerce"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
-</span><span data-line="292">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
-</span><span data-line="293">        <span class="n">choices</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"choices"</span><span class="p">)</span>
-</span><span data-line="294">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="295">            <span class="s2">"name"</span><span class="p">:</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">),</span>
-</span><span data-line="296">            <span class="s2">"choices"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">choices</span><span class="p">)</span> <span class="k">if</span> <span class="n">choices</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="297">            <span class="s2">"coerce"</span><span class="p">:</span> <span class="nb">callable</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coerce"</span><span class="p">)),</span>
-</span><span data-line="298">        <span class="p">}</span>
-</span><span data-line="299">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">spec</span><span class="p">):</span>
-</span><span data-line="300">        <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"choices"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"coerce"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
-</span><span data-line="301">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unexportable param_map spec: </span><span class="si">{</span><span class="n">spec</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="301">
 </span><span data-line="302">
-</span><span data-line="303">
-</span><span data-line="304"><span class="k">def</span><span class="w"> </span><span class="nf">_constants</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="305">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="306">        <span class="s2">"rights_fields"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">RIGHTS_FIELDS</span><span class="p">),</span>
-</span><span data-line="307">        <span class="s2">"canonical_params"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">_CANONICAL_PARAMS</span><span class="p">),</span>
-</span><span data-line="308">        <span class="s2">"license_aliases"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">LICENSE_ALIASES</span><span class="p">),</span>
-</span><span data-line="309">        <span class="s2">"restriction_tokens"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">RESTRICTION_TOKENS</span><span class="p">),</span>
-</span><span data-line="310">        <span class="s2">"default_license_allowlist"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">DFLT_LICENSE_ALLOWLIST</span><span class="p">),</span>
-</span><span data-line="311">        <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{</span>
-</span><span data-line="312">            <span class="s2">"n"</span><span class="p">:</span> <span class="n">DFLT_N</span><span class="p">,</span>
-</span><span data-line="313">            <span class="s2">"sources"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">DFLT_SOURCES</span><span class="p">),</span>
-</span><span data-line="314">            <span class="s2">"max_pages"</span><span class="p">:</span> <span class="n">MAX_PAGES</span><span class="p">,</span>
-</span><span data-line="315">            <span class="s2">"http_timeout_s"</span><span class="p">:</span> <span class="n">HTTP_TIMEOUT</span><span class="p">,</span>
-</span><span data-line="316">        <span class="p">},</span>
-</span><span data-line="317">        <span class="s2">"provider_env_vars"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">PROVIDER_ENV_VARS</span><span class="p">),</span>
-</span><span data-line="318">        <span class="s2">"provider_console_urls"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">PROVIDER_CONSOLE_URLS</span><span class="p">),</span>
-</span><span data-line="319">        <span class="s2">"license_normalization_cases"</span><span class="p">:</span> <span class="p">[</span>
-</span><span data-line="320">            <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">:</span> <span class="n">normalize_license</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
-</span><span data-line="321">            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">LICENSE_CASES</span>
-</span><span data-line="322">        <span class="p">],</span>
-</span><span data-line="323">    <span class="p">}</span>
-</span><span data-line="324">
-</span><span data-line="325">
-</span><span data-line="326"><span class="k">def</span><span class="w"> </span><span class="nf">_fixture_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="327"><span class="w">    </span><span class="sd">"""What this package makes of a canned payload and of each request case."""</span>
-</span><span data-line="328">    <span class="n">expected</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="329">    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">src</span><span class="o">.</span><span class="n">_items</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
-</span><span data-line="330">        <span class="n">result</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_safe_normalize</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">query</span><span class="o">=</span><span class="n">FIXTURE_QUERY</span><span class="p">)</span>
-</span><span data-line="331">        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="332">            <span class="n">expected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">))</span>
-</span><span data-line="333">    <span class="n">requests</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="334">    <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">CANONICAL_REQUEST_CASES</span><span class="p">:</span>
-</span><span data-line="335">        <span class="n">native</span><span class="p">,</span> <span class="n">dropped</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="n">case</span><span class="p">)</span>
-</span><span data-line="336">        <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"canonical"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">case</span><span class="p">),</span> <span class="s2">"native"</span><span class="p">:</span> <span class="n">native</span><span class="p">,</span> <span class="s2">"dropped"</span><span class="p">:</span> <span class="n">dropped</span><span class="p">})</span>
-</span><span data-line="337">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="338">        <span class="s2">"query"</span><span class="p">:</span> <span class="n">FIXTURE_QUERY</span><span class="p">,</span>
-</span><span data-line="339">        <span class="s2">"expected"</span><span class="p">:</span> <span class="n">expected</span><span class="p">,</span>
-</span><span data-line="340">        <span class="s2">"requests"</span><span class="p">:</span> <span class="n">requests</span><span class="p">,</span>
-</span><span data-line="341">        <span class="s2">"query_params"</span><span class="p">:</span> <span class="p">[</span>
-</span><span data-line="342">            <span class="p">{</span>
-</span><span data-line="343">                <span class="s2">"query"</span><span class="p">:</span> <span class="n">query</span><span class="p">,</span>
-</span><span data-line="344">                <span class="s2">"page"</span><span class="p">:</span> <span class="n">page</span><span class="p">,</span>
-</span><span data-line="345">                <span class="s2">"per_page"</span><span class="p">:</span> <span class="n">per_page</span><span class="p">,</span>
-</span><span data-line="346">                <span class="s2">"params"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">_query_params</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">per_page</span><span class="o">=</span><span class="n">per_page</span><span class="p">),</span>
-</span><span data-line="347">            <span class="p">}</span>
-</span><span data-line="348">            <span class="k">for</span> <span class="n">query</span><span class="p">,</span> <span class="n">page</span><span class="p">,</span> <span class="n">per_page</span> <span class="ow">in</span> <span class="n">QUERY_CASES</span>
-</span><span data-line="349">        <span class="p">],</span>
-</span><span data-line="350">        <span class="s2">"per_page"</span><span class="p">:</span> <span class="p">[</span>
-</span><span data-line="351">            <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"per_page"</span><span class="p">:</span> <span class="n">per_page_for</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">n</span><span class="p">)}</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">PER_PAGE_CASES</span>
-</span><span data-line="352">        <span class="p">],</span>
-</span><span data-line="353">    <span class="p">}</span>
-</span><span data-line="354">
-</span><span data-line="355">
-</span><span data-line="356"><span class="c1"># --- io -------------------------------------------------------------------------</span>
-</span><span data-line="357">
-</span><span data-line="358">
-</span><span data-line="359"><span class="k">def</span><span class="w"> </span><span class="nf">_write</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="360"><span class="w">    </span><span class="sd">"""Write ``obj`` as deterministic JSON (sorted keys, stable formatting)."""</span>
-</span><span data-line="361">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="362">    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
-</span><span data-line="363">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="364">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
-</span><span data-line="365">    <span class="p">)</span>
-</span><span data-line="366">    <span class="k">return</span> <span class="n">path</span>
+</span><span data-line="303"><span class="k">def</span><span class="w"> </span><span class="nf">_media_result_schema</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="304"><span class="w">    </span><span class="sd">"""The ``ImageResult | VideoResult`` union as JSON Schema, with its discriminator.</span>
+</span><span data-line="305">
+</span><span data-line="306"><span class="sd">    Pydantic's callable discriminator emits a bare ``oneOf``; the mapping is</span>
+</span><span data-line="307"><span class="sd">    added here so a generator (Zod, OpenAPI tooling) can pick the branch from</span>
+</span><span data-line="308"><span class="sd">    ``media_type``. A payload without the tag is an image, so the image branch</span>
+</span><span data-line="309"><span class="sd">    declares ``media_type`` as an optional property defaulting to ``"image"``.</span>
+</span><span data-line="310"><span class="sd">    """</span>
+</span><span data-line="311">    <span class="n">schema</span> <span class="o">=</span> <span class="n">_MEDIA_ADAPTER</span><span class="o">.</span><span class="n">json_schema</span><span class="p">()</span>
+</span><span data-line="312">    <span class="n">defs</span> <span class="o">=</span> <span class="n">schema</span><span class="p">[</span><span class="s2">"$defs"</span><span class="p">]</span>
+</span><span data-line="313">    <span class="n">defs</span><span class="p">[</span><span class="s2">"ImageResult"</span><span class="p">][</span><span class="s2">"properties"</span><span class="p">][</span><span class="s2">"media_type"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="314">        <span class="s2">"const"</span><span class="p">:</span> <span class="s2">"image"</span><span class="p">,</span>
+</span><span data-line="315">        <span class="s2">"default"</span><span class="p">:</span> <span class="s2">"image"</span><span class="p">,</span>
+</span><span data-line="316">        <span class="s2">"type"</span><span class="p">:</span> <span class="s2">"string"</span><span class="p">,</span>
+</span><span data-line="317">    <span class="p">}</span>
+</span><span data-line="318">    <span class="c1"># The tag must be present on the video branch, or an untagged payload</span>
+</span><span data-line="319">    <span class="c1"># matches both branches (and a Zod discriminated union needs the key).</span>
+</span><span data-line="320">    <span class="n">defs</span><span class="p">[</span><span class="s2">"VideoResult"</span><span class="p">][</span><span class="s2">"required"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">*</span><span class="n">defs</span><span class="p">[</span><span class="s2">"VideoResult"</span><span class="p">][</span><span class="s2">"required"</span><span class="p">],</span> <span class="s2">"media_type"</span><span class="p">]</span>
+</span><span data-line="321">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="322">        <span class="s2">"title"</span><span class="p">:</span> <span class="s2">"MediaResult"</span><span class="p">,</span>
+</span><span data-line="323">        <span class="o">**</span><span class="n">schema</span><span class="p">,</span>
+</span><span data-line="324">        <span class="s2">"discriminator"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="325">            <span class="s2">"propertyName"</span><span class="p">:</span> <span class="s2">"media_type"</span><span class="p">,</span>
+</span><span data-line="326">            <span class="s2">"mapping"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="327">                <span class="s2">"image"</span><span class="p">:</span> <span class="s2">"#/$defs/ImageResult"</span><span class="p">,</span>
+</span><span data-line="328">                <span class="s2">"video"</span><span class="p">:</span> <span class="s2">"#/$defs/VideoResult"</span><span class="p">,</span>
+</span><span data-line="329">            <span class="p">},</span>
+</span><span data-line="330">        <span class="p">},</span>
+</span><span data-line="331">    <span class="p">}</span>
+</span><span data-line="332">
+</span><span data-line="333">
+</span><span data-line="334"><span class="k">def</span><span class="w"> </span><span class="nf">_resolve_out_dir</span><span class="p">(</span><span class="n">out_dir</span><span class="p">:</span> <span class="s2">"str | Path | None"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="335">    <span class="k">if</span> <span class="n">out_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="336">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_dir</span><span class="p">)</span>
+</span><span data-line="337">    <span class="n">checkout</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="vm">__file__</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"schema"</span>
+</span><span data-line="338">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">checkout</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"fixtures/*.payload.json"</span><span class="p">)):</span>
+</span><span data-line="339">        <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span>
+</span><span data-line="340">            <span class="s2">"export-schema is repository tooling: no schema/fixtures/*.payload.json "</span>
+</span><span data-line="341">            <span class="sa">f</span><span class="s2">"next to this package (</span><span class="si">{</span><span class="n">checkout</span><span class="si">}</span><span class="s2">). Run it from a checkout of "</span>
+</span><span data-line="342">            <span class="s2">"thorwhalen/illustration, or pass out_dir explicitly."</span>
+</span><span data-line="343">        <span class="p">)</span>
+</span><span data-line="344">    <span class="k">return</span> <span class="n">checkout</span>
+</span><span data-line="345">
+</span><span data-line="346">
+</span><span data-line="347"><span class="c1"># --- records ------------------------------------------------------------------</span>
+</span><span data-line="348">
+</span><span data-line="349">
+</span><span data-line="350"><span class="k">def</span><span class="w"> </span><span class="nf">_source_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="351"><span class="w">    </span><span class="sd">"""Everything about a source that is declared rather than coded."""</span>
+</span><span data-line="352">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="353">        <span class="s2">"name"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="354">        <span class="s2">"endpoint"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">endpoint</span><span class="p">,</span>
+</span><span data-line="355">        <span class="s2">"query_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">query_param</span><span class="p">,</span>
+</span><span data-line="356">        <span class="s2">"page_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">page_param</span><span class="p">,</span>
+</span><span data-line="357">        <span class="s2">"per_page_param"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">per_page_param</span><span class="p">,</span>
+</span><span data-line="358">        <span class="s2">"max_per_page"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">max_per_page</span><span class="p">,</span>
+</span><span data-line="359">        <span class="s2">"min_per_page"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">min_per_page</span><span class="p">,</span>
+</span><span data-line="360">        <span class="s2">"fixed_params"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">fixed_params</span><span class="p">),</span>
+</span><span data-line="361">        <span class="s2">"api_user_agent"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">api_user_agent</span><span class="p">,</span>
+</span><span data-line="362">        <span class="s2">"auth"</span><span class="p">:</span> <span class="n">_auth_record</span><span class="p">(</span><span class="n">src</span><span class="p">),</span>
+</span><span data-line="363">        <span class="s2">"params"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="364">            <span class="n">name</span><span class="p">:</span> <span class="n">_param_record</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">param_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">))</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">_CANONICAL_PARAMS</span>
+</span><span data-line="365">        <span class="p">},</span>
+</span><span data-line="366">        <span class="s2">"info"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">info</span><span class="o">.</span><span class="n">to_dict</span><span class="p">(),</span>
+</span><span data-line="367">        <span class="s2">"env_var"</span><span class="p">:</span> <span class="n">PROVIDER_ENV_VARS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">credential_name</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">)),</span>
+</span><span data-line="368">        <span class="s2">"console_url"</span><span class="p">:</span> <span class="n">PROVIDER_CONSOLE_URLS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">credential_name</span><span class="p">(</span><span class="n">src</span><span class="o">.</span><span class="n">name</span><span class="p">)),</span>
+</span><span data-line="369">    <span class="p">}</span>
+</span><span data-line="370">
+</span><span data-line="371">
+</span><span data-line="372"><span class="k">def</span><span class="w"> </span><span class="nf">_auth_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="373"><span class="w">    </span><span class="sd">"""How the key travels, derived from the hooks rather than declared twice."""</span>
+</span><span data-line="374">    <span class="n">probe</span> <span class="o">=</span> <span class="s2">"PROBE-KEY"</span>
+</span><span data-line="375">    <span class="n">headers</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_auth_headers</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+</span><span data-line="376">    <span class="n">params</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_auth_params</span><span class="p">(</span><span class="n">probe</span><span class="p">)</span>
+</span><span data-line="377">    <span class="k">if</span> <span class="n">headers</span><span class="p">:</span>
+</span><span data-line="378">        <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">headers</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span data-line="379">        <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"header"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="s2">"</span><span class="si">{key}</span><span class="s2">"</span><span class="p">)}</span>
+</span><span data-line="380">    <span class="k">if</span> <span class="n">params</span><span class="p">:</span>
+</span><span data-line="381">        <span class="p">(</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="p">),</span> <span class="o">*</span><span class="n">_</span> <span class="o">=</span> <span class="n">params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+</span><span data-line="382">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="383">            <span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"query"</span><span class="p">,</span>
+</span><span data-line="384">            <span class="s2">"name"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
+</span><span data-line="385">            <span class="s2">"format"</span><span class="p">:</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">probe</span><span class="p">,</span> <span class="s2">"</span><span class="si">{key}</span><span class="s2">"</span><span class="p">),</span>
+</span><span data-line="386">        <span class="p">}</span>
+</span><span data-line="387">    <span class="k">return</span> <span class="p">{</span><span class="s2">"kind"</span><span class="p">:</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"format"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
+</span><span data-line="388">
+</span><span data-line="389">
+</span><span data-line="390"><span class="k">def</span><span class="w"> </span><span class="nf">_param_record</span><span class="p">(</span><span class="n">spec</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"dict | None"</span><span class="p">:</span>
+</span><span data-line="391"><span class="w">    </span><span class="sd">"""A canonical parameter's native name and guard; ``None`` when unsupported.</span>
+</span><span data-line="392">
+</span><span data-line="393"><span class="sd">    ``coerce`` is a function and cannot be exported; the fixture's request</span>
+</span><span data-line="394"><span class="sd">    cases are what pin its behaviour on the other side.</span>
+</span><span data-line="395"><span class="sd">    """</span>
+</span><span data-line="396">    <span class="k">if</span> <span class="n">spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="397">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="398">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span data-line="399">        <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="n">spec</span><span class="p">,</span> <span class="s2">"choices"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"coerce"</span><span class="p">:</span> <span class="kc">False</span><span class="p">}</span>
+</span><span data-line="400">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">spec</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">):</span>
+</span><span data-line="401">        <span class="n">choices</span> <span class="o">=</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"choices"</span><span class="p">)</span>
+</span><span data-line="402">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="403">            <span class="s2">"name"</span><span class="p">:</span> <span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">),</span>
+</span><span data-line="404">            <span class="s2">"choices"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">choices</span><span class="p">)</span> <span class="k">if</span> <span class="n">choices</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="405">            <span class="s2">"coerce"</span><span class="p">:</span> <span class="nb">callable</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"coerce"</span><span class="p">)),</span>
+</span><span data-line="406">        <span class="p">}</span>
+</span><span data-line="407">    <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">spec</span><span class="p">):</span>
+</span><span data-line="408">        <span class="k">return</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"choices"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"coerce"</span><span class="p">:</span> <span class="kc">True</span><span class="p">}</span>
+</span><span data-line="409">    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unexportable param_map spec: </span><span class="si">{</span><span class="n">spec</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="410">
+</span><span data-line="411">
+</span><span data-line="412"><span class="k">def</span><span class="w"> </span><span class="nf">_constants</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="413">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="414">        <span class="s2">"rights_fields"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">RIGHTS_FIELDS</span><span class="p">),</span>
+</span><span data-line="415">        <span class="s2">"canonical_params"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">_CANONICAL_PARAMS</span><span class="p">),</span>
+</span><span data-line="416">        <span class="s2">"license_aliases"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">LICENSE_ALIASES</span><span class="p">),</span>
+</span><span data-line="417">        <span class="s2">"restriction_tokens"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">RESTRICTION_TOKENS</span><span class="p">),</span>
+</span><span data-line="418">        <span class="s2">"default_license_allowlist"</span><span class="p">:</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">DFLT_LICENSE_ALLOWLIST</span><span class="p">),</span>
+</span><span data-line="419">        <span class="s2">"defaults"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="420">            <span class="s2">"n"</span><span class="p">:</span> <span class="n">DFLT_N</span><span class="p">,</span>
+</span><span data-line="421">            <span class="s2">"sources"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">DFLT_SOURCES</span><span class="p">),</span>
+</span><span data-line="422">            <span class="s2">"video_sources"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">DFLT_VIDEO_SOURCES</span><span class="p">),</span>
+</span><span data-line="423">            <span class="s2">"max_pages"</span><span class="p">:</span> <span class="n">MAX_PAGES</span><span class="p">,</span>
+</span><span data-line="424">            <span class="s2">"http_timeout_s"</span><span class="p">:</span> <span class="n">HTTP_TIMEOUT</span><span class="p">,</span>
+</span><span data-line="425">        <span class="p">},</span>
+</span><span data-line="426">        <span class="s2">"provider_env_vars"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">PROVIDER_ENV_VARS</span><span class="p">),</span>
+</span><span data-line="427">        <span class="s2">"provider_console_urls"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">PROVIDER_CONSOLE_URLS</span><span class="p">),</span>
+</span><span data-line="428">        <span class="s2">"license_normalization_cases"</span><span class="p">:</span> <span class="p">[</span>
+</span><span data-line="429">            <span class="p">{</span><span class="s2">"input"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span> <span class="s2">"output"</span><span class="p">:</span> <span class="n">normalize_license</span><span class="p">(</span><span class="n">value</span><span class="p">)}</span>
+</span><span data-line="430">            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">LICENSE_CASES</span>
+</span><span data-line="431">        <span class="p">],</span>
+</span><span data-line="432">        <span class="s2">"attribution_cases"</span><span class="p">:</span> <span class="p">[</span><span class="n">_attribution_record</span><span class="p">(</span><span class="n">c</span><span class="p">)</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">ATTRIBUTION_CASES</span><span class="p">],</span>
+</span><span data-line="433">        <span class="s2">"license_url_cases"</span><span class="p">:</span> <span class="p">[</span>
+</span><span data-line="434">            <span class="p">{</span>
+</span><span data-line="435">                <span class="s2">"input"</span><span class="p">:</span> <span class="n">value</span><span class="p">,</span>
+</span><span data-line="436">                <span class="s2">"license_from_url"</span><span class="p">:</span> <span class="n">license_from_url</span><span class="p">(</span><span class="n">value</span><span class="p">),</span>
+</span><span data-line="437">                <span class="s2">"normalized"</span><span class="p">:</span> <span class="n">normalize_license</span><span class="p">(</span><span class="n">value</span><span class="p">),</span>
+</span><span data-line="438">                <span class="s2">"display"</span><span class="p">:</span> <span class="n">display_license</span><span class="p">(</span><span class="n">value</span><span class="p">),</span>
+</span><span data-line="439">            <span class="p">}</span>
+</span><span data-line="440">            <span class="k">for</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">LICENSE_URL_CASES</span>
+</span><span data-line="441">        <span class="p">],</span>
+</span><span data-line="442">    <span class="p">}</span>
+</span><span data-line="443">
+</span><span data-line="444">
+</span><span data-line="445"><span class="k">def</span><span class="w"> </span><span class="nf">_fixture_record</span><span class="p">(</span><span class="n">src</span><span class="p">:</span> <span class="n">RetrievalSource</span><span class="p">,</span> <span class="n">payload</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="446"><span class="w">    </span><span class="sd">"""What this package makes of a canned payload and of each request case."""</span>
+</span><span data-line="447">    <span class="n">expected</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="448">    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">src</span><span class="o">.</span><span class="n">_items</span><span class="p">(</span><span class="n">payload</span><span class="p">):</span>
+</span><span data-line="449">        <span class="n">result</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_safe_normalize</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">query</span><span class="o">=</span><span class="n">FIXTURE_QUERY</span><span class="p">)</span>
+</span><span data-line="450">        <span class="k">if</span> <span class="n">result</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="451">            <span class="n">expected</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">))</span>
+</span><span data-line="452">    <span class="n">requests</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="453">    <span class="k">for</span> <span class="n">case</span> <span class="ow">in</span> <span class="n">CANONICAL_REQUEST_CASES</span><span class="p">:</span>
+</span><span data-line="454">        <span class="n">native</span><span class="p">,</span> <span class="n">dropped</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">_translate</span><span class="p">(</span><span class="n">case</span><span class="p">)</span>
+</span><span data-line="455">        <span class="n">requests</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"canonical"</span><span class="p">:</span> <span class="nb">dict</span><span class="p">(</span><span class="n">case</span><span class="p">),</span> <span class="s2">"native"</span><span class="p">:</span> <span class="n">native</span><span class="p">,</span> <span class="s2">"dropped"</span><span class="p">:</span> <span class="n">dropped</span><span class="p">})</span>
+</span><span data-line="456">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="457">        <span class="s2">"query"</span><span class="p">:</span> <span class="n">FIXTURE_QUERY</span><span class="p">,</span>
+</span><span data-line="458">        <span class="s2">"expected"</span><span class="p">:</span> <span class="n">expected</span><span class="p">,</span>
+</span><span data-line="459">        <span class="s2">"requests"</span><span class="p">:</span> <span class="n">requests</span><span class="p">,</span>
+</span><span data-line="460">        <span class="s2">"query_params"</span><span class="p">:</span> <span class="p">[</span>
+</span><span data-line="461">            <span class="p">{</span>
+</span><span data-line="462">                <span class="s2">"query"</span><span class="p">:</span> <span class="n">query</span><span class="p">,</span>
+</span><span data-line="463">                <span class="s2">"page"</span><span class="p">:</span> <span class="n">page</span><span class="p">,</span>
+</span><span data-line="464">                <span class="s2">"per_page"</span><span class="p">:</span> <span class="n">per_page</span><span class="p">,</span>
+</span><span data-line="465">                <span class="s2">"params"</span><span class="p">:</span> <span class="n">src</span><span class="o">.</span><span class="n">_query_params</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">page</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">per_page</span><span class="o">=</span><span class="n">per_page</span><span class="p">),</span>
+</span><span data-line="466">            <span class="p">}</span>
+</span><span data-line="467">            <span class="k">for</span> <span class="n">query</span><span class="p">,</span> <span class="n">page</span><span class="p">,</span> <span class="n">per_page</span> <span class="ow">in</span> <span class="n">QUERY_CASES</span>
+</span><span data-line="468">        <span class="p">],</span>
+</span><span data-line="469">        <span class="s2">"per_page"</span><span class="p">:</span> <span class="p">[</span>
+</span><span data-line="470">            <span class="p">{</span><span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"per_page"</span><span class="p">:</span> <span class="n">per_page_for</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">n</span><span class="p">)}</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">PER_PAGE_CASES</span>
+</span><span data-line="471">        <span class="p">],</span>
+</span><span data-line="472">    <span class="p">}</span>
+</span><span data-line="473">
+</span><span data-line="474">
+</span><span data-line="475"><span class="c1"># --- io -------------------------------------------------------------------------</span>
+</span><span data-line="476">
+</span><span data-line="477">
+</span><span data-line="478"><span class="k">def</span><span class="w"> </span><span class="nf">_write</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">obj</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="479"><span class="w">    </span><span class="sd">"""Write ``obj`` as deterministic JSON (sorted keys, stable formatting)."""</span>
+</span><span data-line="480">    <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="481">    <span class="n">path</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span>
+</span><span data-line="482">        <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">sort_keys</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">ensure_ascii</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="483">        <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">,</span>
+</span><span data-line="484">    <span class="p">)</span>
+</span><span data-line="485">    <span class="k">return</span> <span class="n">path</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -539,7 +658,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=f2234cd1"></script>
+      <script src="../../_static/documentation_options.js?v=565bc8c8"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

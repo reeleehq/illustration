@@ -1,4 +1,4 @@
-> built 2026-12-04 21:23 UTC from 2f15110 (main) · illustration 0.0.32. Details: build_info.json
+> built 2026-12-05 22:36 UTC from c7c9898 (main) · illustration 0.0.33. Details: build_info.json
 
 # index.html.md
 
@@ -5824,16 +5824,25 @@ True
 
 ### Module Attributes
 
-| [`FIXTURE_QUERY`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.FIXTURE_QUERY)           | The query every fixture is normalised under (it lands in `ImageResult.query`).   |
-|--------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [`CANONICAL_REQUEST_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.CANONICAL_REQUEST_CASES) | Filter combinations every source translates in its fixture.                      |
-| [`QUERY_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.QUERY_CASES)             | `(query, page, per_page)` triples every source builds query params for.          |
-| [`LICENSE_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.LICENSE_CASES)           | Licence spellings the TS `normalizeLicense` must fold identically.               |
+| [`FIXTURE_QUERY`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.FIXTURE_QUERY)           | The query every fixture is normalised under (it lands in `ImageResult.query`).                                                                                                                                                                                                                                 |
+|--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`CANONICAL_REQUEST_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.CANONICAL_REQUEST_CASES) | Filter combinations every source translates in its fixture.                                                                                                                                                                                                                                                    |
+| [`QUERY_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.QUERY_CASES)             | `(query, page, per_page)` triples every source builds query params for.                                                                                                                                                                                                                                        |
+| [`LICENSE_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.LICENSE_CASES)           | Licence spellings the TS `normalizeLicense` must fold identically.                                                                                                                                                                                                                                             |
+| [`LICENSE_URL_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.LICENSE_URL_CASES)       | Licence and rights-statement URIs the TS `licenseFromUrl`, `normalizeLicense` and `displayLicense` must read identically: every spelling a deed or a record uses, each rights statement, and the look-alikes and hidden restrictions that must never fold onto an open code.                                   |
+| [`ATTRIBUTION_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.ATTRIBUTION_CASES)       | `(raw credit, author, licence short name, licence, licence url)` for the Commons credit composer and the licence-naming rules the TS twin must read identically: the uploader's wording kept or extended, a bare author, "via Wikimedia Commons", non-ASCII neighbours of a CC code, case-folding, the long s. |
 
 ### Functions
 
 | [`export_schema`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.export_schema)([out_dir, sources])   | Write the JSON contract under `out_dir`; return the paths written.   |
 |--------------------------------------------------------------------------------------|----------------------------------------------------------------------|
+
+### illustration.schema_export.ATTRIBUTION_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), [str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None)], ...]* *= ((None, None, None, None, None), ('', 'Alice', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('Alice / CC BY-SA 4.0, via Wikimedia Commons', 'Alice', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('Use freely, credit ACME', 'Bob', 'CC BY 4.0', 'cc-by-4.0', None), ('Use freely, credit ACME', None, None, None, None), ('Carol, via Wikimedia Commons', 'Carol', 'Public domain', 'pd', None), ('Via Wikimedia Commons', None, 'CC0', 'cc0', None), ('Weiß', 'WEISS', 'CC BY 4.0', 'cc-by-4.0', None), ('© Jane Doe', 'Jane Doe', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('Jane / CC BY-NC 4.0', 'Jane', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('Jane, see https://creativecommons.org/licenses/by/4.0', 'Jane', 'CC BY 4.0', 'cc-by-4.0', 'https://creativecommons.org/licenses/by/4.0'), ('Jane / Creative Commons Attribution-ShareAlike 4.0', 'Jane', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('éCC BY-SA', 'Jane', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('CC BY-SAé', 'Jane', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None), ('Rembrandt / Public domain; CC0 1.0', 'Rembrandt', 'CC0 1.0', 'cc0', None), ('Jane / copyright holder', 'Jane', 'GFDL 1.3', 'gfdl', None), ('Jane', 'Jane', 'GFDL 1.3', 'gfdl', None), ('Jane Doe  /  cc by-nc-nd 3.0 ', 'Jane Doe', 'CC BY-NC-ND 3.0', 'cc-by-nc-nd-3.0', None), ('Jane, via Wikimedia', 'Jane', 'CC BY 4.0', 'cc-by-4.0', None), ('Jane —via wikimedia commons.', 'Jane', 'CC BY 4.0', 'cc-by-4.0', None), ('ſhare-alike CC BY-SA', 'Jane', 'CC BY-SA 4.0', 'cc-by-sa-4.0', None))*
+
+`(raw credit, author, licence short name, licence, licence url)` for the Commons
+credit composer and the licence-naming rules the TS twin must read identically:
+the uploader’s wording kept or extended, a bare author, “via Wikimedia Commons”,
+non-ASCII neighbours of a CC code, case-folding, the long s.
 
 ### illustration.schema_export.CANONICAL_REQUEST_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)], ...]* *= ({}, {'color': 'blue', 'content_type': 'photo', 'license_type': 'commercial', 'orientation': 'landscape', 'safe': True, 'size': 'large'}, {'content_type': 'illustration', 'orientation': 'portrait', 'size': 'medium'}, {'content_type': 'vector', 'orientation': 'square', 'size': 'small'}, {'safe': False}, {'content_type': 'hologram', 'orientation': 'diagonal', 'size': 'huge'}, {'color': '#ff0000', 'license_type': 'all-cc'})*
 
@@ -5848,6 +5857,13 @@ The query every fixture is normalised under (it lands in `ImageResult.query`).
 ### illustration.schema_export.LICENSE_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', '   ', 'by-sa', 'BY', '  BY  ', 'cc0', 'CC0 1.0', 'cc-0', 'cc-zero', 'cc-by-sa-4.0', 'CC BY-SA 4.0', 'cc-by-nc-nd-2.0', 'cc_by_3.0', 'Pexels License', 'Pixabay License', 'public domain', 'Public Domain Mark', 'pdm', 'cc-pdm', 'sampling+', 'by-nc', 'CC-BY-SA-v2.5')*
 
 Licence spellings the TS `normalizeLicense` must fold identically.
+
+### illustration.schema_export.LICENSE_URL_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', 'http://creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/3.0/de/', 'https://www.creativecommons.org/licenses/by-sa/4.0/deed.en', 'http://creativecommons.org/licenses/by-nc/4.0', 'http://creativecommons.org/licenses/by-nd/2.5/', 'http://creativecommons.org/licenses/by-nc-sa/4.0/', 'http://creativecommons.org/licenses/by-nc-nd/4.0/', 'http://creativecommons.org/licenses/BY-SA/4.0/', 'http://creativecommons.org/publicdomain/zero/1.0/', 'http://creativecommons.org/publicdomain/zero/1.0/deed.nl', 'http://creativecommons.org/publicdomain/mark/1.0/', 'http://creativecommons.org/licenses/by/4.0/legalcode', 'http://creativecommons.org/licenses/by-sa/3.0/de/legalcode', 'http://creativecommons.org/licenses/by/2.0/en-gb/', 'http://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans', '  http://creativecommons.org/licenses/by/4.0/  ', 'http://rightsstatements.org/vocab/InC/1.0/', 'http://rightsstatements.org/vocab/InC-EDU/1.0/', 'http://rightsstatements.org/vocab/InC-NC/1.0/', 'http://rightsstatements.org/vocab/InC-RUU/1.0/', 'http://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'http://rightsstatements.org/vocab/NoC-CR/1.0/', 'http://rightsstatements.org/vocab/NoC-NC/1.0/', 'http://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'http://rightsstatements.org/vocab/NoC-US/1.0/', 'http://rightsstatements.org/vocab/CNE/1.0/', 'http://rightsstatements.org/vocab/UND/1.0/', 'http://rightsstatements.org/vocab/NKC/1.0/', 'https://rightsstatements.org/vocab/InC/1.0/', 'https://rightsstatements.org/vocab/InC-EDU/1.0/', 'https://rightsstatements.org/vocab/InC-NC/1.0/', 'https://rightsstatements.org/vocab/InC-RUU/1.0/', 'https://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'https://rightsstatements.org/vocab/NoC-CR/1.0/', 'https://rightsstatements.org/vocab/NoC-NC/1.0/', 'https://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'https://rightsstatements.org/vocab/NoC-US/1.0/', 'https://rightsstatements.org/vocab/CNE/1.0/', 'https://rightsstatements.org/vocab/UND/1.0/', 'https://rightsstatements.org/vocab/NKC/1.0/', 'http://creativecommons.org/licenses/by-xx/4.0/', 'http://creativecommons.org/licenses/sa/4.0/', 'http://creativecommons.org/licenses/by-nc-by/4.0/x/y', 'http://creativecommons.org/publicdomain/other/1.0/', 'https://example.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/', 'http://rightsstatements.org/', 'http://creativecommons.org/licenses/by/4.0/nc/', 'http://creativecommons.org/licenses/by/4.0/nc-nd/', 'http://creativecommons.org/licenses/by/4.0/deed.nc-nd', 'http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en', 'http://creativecommons.org/publicdomain/zero/1.0/nc/', 'http://creativecommons.org/licenses/by/4.0/-nc', 'http://creativecommons.org/licenses/by/4.0/by-nc/', 'http://creativecommons.org/licenses/by/4.0/\\nnc', 'http://creativecommons.org/licenses/by/4.0/ nc', 'http://creativecommons.org.evil.example/licenses/by/4.0/', 'http://user@creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/4.0/?x=1', 'http://creativecommons.org/licenses/by/4.0/#nc', 'http://creativecommons.org/licenses/by/%6Ec/4.0/', 'http://creativecommonſ.org/licenses/by/4.0/', 'http://creativecommons.org/publicdomain/marK/1.0/', 'http://creativecommons.org/licenses/by/４.0/')*
+
+Licence and rights-statement URIs the TS `licenseFromUrl`, `normalizeLicense`
+and `displayLicense` must read identically: every spelling a deed or a record
+uses, each rights statement, and the look-alikes and hidden restrictions that
+must never fold onto an open code.
 
 ### illustration.schema_export.QUERY_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int)], ...]* *= (('stormy harbour', 1, 10), ('stormy harbour', 3, 5), ('Category:Ships at dusk', 1, 20), ('File:Stormy Harbour.jpg|File:Dusk Pier.jpg', 1, 10))*
 
@@ -5869,9 +5885,8 @@ with no payload fixtures — it refuses rather than scattering a partial
 `fixtures/<name>.payload.json` gets no expected-fixture file (its
 registry record is still written), so a provider can be registered before
 its canned payload exists, but the TS parity suite will then have nothing
-to replay for it. A **video** source gets none either: the TS twin has no
-video sources yet (its `media: "video"` throws), so its record is exported
-and its tests live on the Python side.
+to replay for it. A video source is exported like an image one: its
+fixture holds `VideoResult`s.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]
@@ -6223,18 +6238,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-04 21:23 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110</code></a> on branch <code>main</code>, for **illustration 0.0.32** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-05 22:36 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/c7c98989a09e1770b599eeabe687f27f98e5f661"><code>c7c9898</code></a> on branch <code>main</code>, for **illustration 0.0.33** (from <code>pyproject.toml</code>).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.32) is behind the latest release on PyPI (0.0.33): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.33) is behind the latest release on PyPI (0.0.34): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/2f15110bc8282d56a2c383b02fe0603885ad7407"><code>2f15110bc8282d56a2c383b02fe0603885ad7407</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/c7c98989a09e1770b599eeabe687f27f98e5f661"><code>c7c98989a09e1770b599eeabe687f27f98e5f661</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -6245,9 +6260,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47427864214">47427864214</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47577717423">47577717423</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>2f15110bc8282d56a2c383b02fe0603885ad7407</code> (in the history of the built commit)  |
+| Event commit | <code>c7c98989a09e1770b599eeabe687f27f98e5f661</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6272,13 +6287,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.33/">0.0.33</a>, newer than the documented version (0.0.32).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.34/">0.0.34</a>, newer than the documented version (0.0.33).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 2f15110bc8282d56a2c383b02fe0603885ad7407
+git checkout c7c98989a09e1770b599eeabe687f27f98e5f661
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

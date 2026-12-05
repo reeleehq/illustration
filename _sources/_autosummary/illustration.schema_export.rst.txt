@@ -12,6 +12,8 @@ illustration.schema\_export
       CANONICAL_REQUEST_CASES
       QUERY_CASES
       LICENSE_CASES
+      LICENSE_URL_CASES
+      ATTRIBUTION_CASES
    
    .. rubric:: Functions
 
