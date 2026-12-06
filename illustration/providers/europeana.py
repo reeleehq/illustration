@@ -110,7 +110,9 @@ class EuropeanaVideoSource(RetrievalSource):
             description=_first(item.get("dcDescription")),
             license=license_ or rights,
             license_url=rights,
-            attribution=_attribution(creator, _first(item.get("title")), provider, rights),
+            attribution=_attribution(
+                creator, _first(item.get("title")), provider, rights
+            ),
             source_page_url=_first(item.get("edmIsShownAt")) or item.get("guid"),
             author=creator,
             # Only an open Creative Commons / public-domain licence may be downloaded;
@@ -212,7 +214,15 @@ def _attribution(
     rights: "str | None",
 ) -> "str | None":
     """Credit the creator, the title (CC BY asks for it), the rights, the holding institution, and Europeana."""
-    parts = [p for p in (creator, f"\u201c{title}\u201d" if title else None, _licence_credit(rights)) if p]
+    parts = [
+        p
+        for p in (
+            creator,
+            f"\u201c{title}\u201d" if title else None,
+            _licence_credit(rights),
+        )
+        if p
+    ]
     credit = " / ".join(parts)
     where = f"{provider} via Europeana" if provider else "via Europeana"
     return f"{credit}, {where}" if credit else where
