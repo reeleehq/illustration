@@ -38,6 +38,7 @@ import re
 
 __all__ = [
     "license_from_url",
+    "license_jurisdiction",
     "attribution_names_license",
     "normalize_license",
     "display_license",
@@ -105,7 +106,7 @@ _CC_DEED = rf"deed(?:\.{_CC_NOT_ELEMENT}[a-z]{{2,3}}(?:[-_][a-z]{{2,4}})?)?"
 _CC_URL_RE = re.compile(
     r"^https?://(?:www\.)?creativecommons\.org/(?P<kind>licenses|publicdomain)/"
     r"(?P<what>[a-z0-9-]+)/(?P<version>[0-9]+(?:\.[0-9]+)*)"
-    rf"(?:/{_CC_PORT})?(?:/legalcode)?/?(?:{_CC_DEED})?/?$",
+    rf"(?:/(?P<port>{_CC_PORT}))?(?:/legalcode)?/?(?:{_CC_DEED})?/?$",
     re.I | re.A,
 )
 _RS_URL_RE = re.compile(
@@ -164,6 +165,25 @@ def license_from_url(value: "str | None") -> "str | None":
     if rs := _RS_URL_RE.match(text):
         return f"rs-{rs['id'].lower()}-{rs['version']}"
     return None
+
+
+def license_jurisdiction(value: "str | None") -> "str | None":
+    """The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or ``None``.
+
+    :func:`license_from_url` drops it on purpose (a port is the same licence for a
+    permission check), but a credit names it: ``CC BY 3.0 DE``.
+
+    >>> license_jurisdiction("http://creativecommons.org/licenses/by/3.0/de/")
+    'DE'
+    >>> license_jurisdiction("https://creativecommons.org/licenses/by/3.0/")  # unported
+    >>> license_jurisdiction("http://creativecommons.org/licenses/by/2.0/en-gb/legalcode")
+    'EN-GB'
+    >>> license_jurisdiction("http://rightsstatements.org/vocab/InC/1.0/") is None
+    True
+    """
+    match = _CC_URL_RE.match((value or "").strip())
+    port = match["port"] if match else None
+    return port.upper() if port else None
 
 
 #: Conventional human spelling for every canonical permission code

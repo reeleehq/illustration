@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { CONSTANTS } from './generated/constants';
 import {
   attributionNamesLicense,
+  licenseJurisdiction,
   displayLicense,
   licenseFromUrl,
   licensesNamed,
@@ -85,6 +86,7 @@ describe('licence URIs', () => {
     expect(licenseFromUrl(c.input)).toBe(c.license_from_url);
     expect(normalizeLicense(c.input)).toBe(c.normalized);
     expect(displayLicense(c.input)).toBe(c.display);
+    expect(licenseJurisdiction(c.input)).toBe(c.jurisdiction);
   });
 });
 

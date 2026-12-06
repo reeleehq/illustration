@@ -169,11 +169,13 @@ class RetrievalSource(ABC):
         results: list[ImageResult] = []
         per_page = per_page_for(self, n)
         page = 1
+        carry: dict = {}
         while len(results) < n and page <= MAX_PAGES:
             params = {
                 **self.fixed_params,
                 **native,
                 **self._query_params(query, page=page, per_page=per_page),
+                **carry,
             }
             response = self._get(params, api_key=key)
             items = self._items(response)
@@ -187,6 +189,10 @@ class RetrievalSource(ABC):
                         break
             if len(items) < per_page:
                 break  # last page
+            next_params = self._next_page_params(response)
+            if next_params is None:
+                break  # the response names no next page
+            carry = next_params
             page += 1
         return results[:n]
 
@@ -228,6 +234,15 @@ class RetrievalSource(ABC):
         """Native pagination params for a 1-based ``page``. Override for offset
         models (e.g. Wikimedia's ``gsroffset``). Default is page-number based."""
         return {self.page_param: page, self.per_page_param: per_page}
+
+    def _next_page_params(self, response: Mapping[str, Any]) -> "dict | None":
+        """Native params the *next* page needs from this ``response``, or ``None`` when it has none.
+
+        The hook for cursor paging (Europeana's ``cursor`` / ``nextCursor``), where the
+        next request is named by the last response rather than computed from the page
+        number. The default is ``{}``: offset and page-number providers carry nothing.
+        """
+        return {}
 
     def _query_params(self, query: str, *, page: int, per_page: int) -> dict:
         """Every param that depends on the *query* — the query itself and paging.

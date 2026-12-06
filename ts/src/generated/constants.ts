@@ -389,396 +389,483 @@ export const CONSTANTS = {
     {
       "display": null,
       "input": null,
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": null
     },
     {
       "display": null,
       "input": "",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": null
     },
     {
       "display": "CC BY 4.0",
       "input": "http://creativecommons.org/licenses/by/4.0/",
+      "jurisdiction": null,
       "license_from_url": "cc-by-4.0",
       "normalized": "by"
     },
     {
       "display": "CC BY 3.0",
       "input": "http://creativecommons.org/licenses/by/3.0/de/",
+      "jurisdiction": "DE",
       "license_from_url": "cc-by-3.0",
       "normalized": "by"
     },
     {
+      "display": "CC BY 3.0",
+      "input": "http://creativecommons.org/licenses/by/3.0/de/deed.en",
+      "jurisdiction": "DE",
+      "license_from_url": "cc-by-3.0",
+      "normalized": "by"
+    },
+    {
+      "display": "CC BY 2.0",
+      "input": "http://creativecommons.org/licenses/by/2.0/en-gb/legalcode",
+      "jurisdiction": "EN-GB",
+      "license_from_url": "cc-by-2.0",
+      "normalized": "by"
+    },
+    {
+      "display": "CC BY-NC 2.0",
+      "input": "http://creativecommons.org/licenses/by-nc/2.0/nl",
+      "jurisdiction": "NL",
+      "license_from_url": "cc-by-nc-2.0",
+      "normalized": "by-nc"
+    },
+    {
       "display": "CC BY-SA 4.0",
       "input": "https://www.creativecommons.org/licenses/by-sa/4.0/deed.en",
+      "jurisdiction": null,
       "license_from_url": "cc-by-sa-4.0",
       "normalized": "by-sa"
     },
     {
       "display": "CC BY-NC 4.0",
       "input": "http://creativecommons.org/licenses/by-nc/4.0",
+      "jurisdiction": null,
       "license_from_url": "cc-by-nc-4.0",
       "normalized": "by-nc"
     },
     {
       "display": "CC BY-ND 2.5",
       "input": "http://creativecommons.org/licenses/by-nd/2.5/",
+      "jurisdiction": null,
       "license_from_url": "cc-by-nd-2.5",
       "normalized": "by-nd"
     },
     {
       "display": "CC BY-NC-SA 4.0",
       "input": "http://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "jurisdiction": null,
       "license_from_url": "cc-by-nc-sa-4.0",
       "normalized": "by-nc-sa"
     },
     {
       "display": "CC BY-NC-ND 4.0",
       "input": "http://creativecommons.org/licenses/by-nc-nd/4.0/",
+      "jurisdiction": null,
       "license_from_url": "cc-by-nc-nd-4.0",
       "normalized": "by-nc-nd"
     },
     {
       "display": "CC BY-SA 4.0",
       "input": "http://creativecommons.org/licenses/BY-SA/4.0/",
+      "jurisdiction": null,
       "license_from_url": "cc-by-sa-4.0",
       "normalized": "by-sa"
     },
     {
       "display": "CC0 1.0",
       "input": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "jurisdiction": null,
       "license_from_url": "cc0-1.0",
       "normalized": "cc0"
     },
     {
       "display": "CC0 1.0",
       "input": "http://creativecommons.org/publicdomain/zero/1.0/deed.nl",
+      "jurisdiction": null,
       "license_from_url": "cc0-1.0",
       "normalized": "cc0"
     },
     {
       "display": "Public Domain Mark 1.0",
       "input": "http://creativecommons.org/publicdomain/mark/1.0/",
+      "jurisdiction": null,
       "license_from_url": "pdm-1.0",
       "normalized": "pdm"
     },
     {
       "display": "CC BY 4.0",
       "input": "http://creativecommons.org/licenses/by/4.0/legalcode",
+      "jurisdiction": null,
       "license_from_url": "cc-by-4.0",
       "normalized": "by"
     },
     {
       "display": "CC BY-SA 3.0",
       "input": "http://creativecommons.org/licenses/by-sa/3.0/de/legalcode",
+      "jurisdiction": "DE",
       "license_from_url": "cc-by-sa-3.0",
       "normalized": "by-sa"
     },
     {
       "display": "CC BY 2.0",
       "input": "http://creativecommons.org/licenses/by/2.0/en-gb/",
+      "jurisdiction": "EN-GB",
       "license_from_url": "cc-by-2.0",
       "normalized": "by"
     },
     {
       "display": "CC BY-SA 4.0",
       "input": "http://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans",
+      "jurisdiction": null,
       "license_from_url": "cc-by-sa-4.0",
       "normalized": "by-sa"
     },
     {
       "display": "CC BY 4.0",
       "input": "  http://creativecommons.org/licenses/by/4.0/  ",
+      "jurisdiction": null,
       "license_from_url": "cc-by-4.0",
       "normalized": "by"
     },
     {
       "display": "In Copyright",
       "input": "http://rightsstatements.org/vocab/InC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-1.0",
       "normalized": "rs-inc"
     },
     {
       "display": "In Copyright - Educational Use Permitted",
       "input": "http://rightsstatements.org/vocab/InC-EDU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-edu-1.0",
       "normalized": "rs-inc-edu"
     },
     {
       "display": "In Copyright - Non-Commercial Use Permitted",
       "input": "http://rightsstatements.org/vocab/InC-NC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-nc-1.0",
       "normalized": "rs-inc-nc"
     },
     {
       "display": "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable",
       "input": "http://rightsstatements.org/vocab/InC-RUU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-ruu-1.0",
       "normalized": "rs-inc-ruu"
     },
     {
       "display": "In Copyright - EU Orphan Work",
       "input": "http://rightsstatements.org/vocab/InC-OW-EU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-ow-eu-1.0",
       "normalized": "rs-inc-ow-eu"
     },
     {
       "display": "No Copyright - Contractual Restrictions",
       "input": "http://rightsstatements.org/vocab/NoC-CR/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-cr-1.0",
       "normalized": "rs-noc-cr"
     },
     {
       "display": "No Copyright - Non-Commercial Use Only",
       "input": "http://rightsstatements.org/vocab/NoC-NC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-nc-1.0",
       "normalized": "rs-noc-nc"
     },
     {
       "display": "No Copyright - Other Known Legal Restrictions",
       "input": "http://rightsstatements.org/vocab/NoC-OKLR/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-oklr-1.0",
       "normalized": "rs-noc-oklr"
     },
     {
       "display": "No Copyright - United States",
       "input": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-us-1.0",
       "normalized": "rs-noc-us"
     },
     {
       "display": "Copyright Not Evaluated",
       "input": "http://rightsstatements.org/vocab/CNE/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-cne-1.0",
       "normalized": "rs-cne"
     },
     {
       "display": "Copyright Undetermined",
       "input": "http://rightsstatements.org/vocab/UND/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-und-1.0",
       "normalized": "rs-und"
     },
     {
       "display": "No Known Copyright",
       "input": "http://rightsstatements.org/vocab/NKC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-nkc-1.0",
       "normalized": "rs-nkc"
     },
     {
       "display": "In Copyright",
       "input": "https://rightsstatements.org/vocab/InC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-1.0",
       "normalized": "rs-inc"
     },
     {
       "display": "In Copyright - Educational Use Permitted",
       "input": "https://rightsstatements.org/vocab/InC-EDU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-edu-1.0",
       "normalized": "rs-inc-edu"
     },
     {
       "display": "In Copyright - Non-Commercial Use Permitted",
       "input": "https://rightsstatements.org/vocab/InC-NC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-nc-1.0",
       "normalized": "rs-inc-nc"
     },
     {
       "display": "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable",
       "input": "https://rightsstatements.org/vocab/InC-RUU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-ruu-1.0",
       "normalized": "rs-inc-ruu"
     },
     {
       "display": "In Copyright - EU Orphan Work",
       "input": "https://rightsstatements.org/vocab/InC-OW-EU/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-inc-ow-eu-1.0",
       "normalized": "rs-inc-ow-eu"
     },
     {
       "display": "No Copyright - Contractual Restrictions",
       "input": "https://rightsstatements.org/vocab/NoC-CR/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-cr-1.0",
       "normalized": "rs-noc-cr"
     },
     {
       "display": "No Copyright - Non-Commercial Use Only",
       "input": "https://rightsstatements.org/vocab/NoC-NC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-nc-1.0",
       "normalized": "rs-noc-nc"
     },
     {
       "display": "No Copyright - Other Known Legal Restrictions",
       "input": "https://rightsstatements.org/vocab/NoC-OKLR/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-oklr-1.0",
       "normalized": "rs-noc-oklr"
     },
     {
       "display": "No Copyright - United States",
       "input": "https://rightsstatements.org/vocab/NoC-US/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-noc-us-1.0",
       "normalized": "rs-noc-us"
     },
     {
       "display": "Copyright Not Evaluated",
       "input": "https://rightsstatements.org/vocab/CNE/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-cne-1.0",
       "normalized": "rs-cne"
     },
     {
       "display": "Copyright Undetermined",
       "input": "https://rightsstatements.org/vocab/UND/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-und-1.0",
       "normalized": "rs-und"
     },
     {
       "display": "No Known Copyright",
       "input": "https://rightsstatements.org/vocab/NKC/1.0/",
+      "jurisdiction": null,
       "license_from_url": "rs-nkc-1.0",
       "normalized": "rs-nkc"
     },
     {
       "display": "http://creativecommons.org/licenses/by-xx/4.0/",
       "input": "http://creativecommons.org/licenses/by-xx/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by-xx/4.0/"
     },
     {
       "display": "http://creativecommons.org/licenses/sa/4.0/",
       "input": "http://creativecommons.org/licenses/sa/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/sa/4.0/"
     },
     {
       "display": "http://creativecommons.org/licenses/by-nc-by/4.0/x/y",
       "input": "http://creativecommons.org/licenses/by-nc-by/4.0/x/y",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by-nc-by/4.0/x/y"
     },
     {
       "display": "http://creativecommons.org/publicdomain/other/1.0/",
       "input": "http://creativecommons.org/publicdomain/other/1.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/publicdomain/other/1.0/"
     },
     {
       "display": "https://example.org/licenses/by/4.0/",
       "input": "https://example.org/licenses/by/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "https://example.org/licenses/by/4.0/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/",
       "input": "http://creativecommons.org/licenses/by/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/"
     },
     {
       "display": "http://rightsstatements.org/",
       "input": "http://rightsstatements.org/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://rightsstatements.org/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/nc/",
       "input": "http://creativecommons.org/licenses/by/4.0/nc/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/nc/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/nc-nd/",
       "input": "http://creativecommons.org/licenses/by/4.0/nc-nd/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/nc-nd/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/deed.nc-nd",
       "input": "http://creativecommons.org/licenses/by/4.0/deed.nc-nd",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/deed.nc-nd"
     },
     {
       "display": "http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en",
       "input": "http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en"
     },
     {
       "display": "http://creativecommons.org/publicdomain/zero/1.0/nc/",
       "input": "http://creativecommons.org/publicdomain/zero/1.0/nc/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/publicdomain/zero/1.0/nc/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/-nc",
       "input": "http://creativecommons.org/licenses/by/4.0/-nc",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/-nc"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/by-nc/",
       "input": "http://creativecommons.org/licenses/by/4.0/by-nc/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/by-nc/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/ nc",
       "input": "http://creativecommons.org/licenses/by/4.0/\nnc",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/-nc"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/ nc",
       "input": "http://creativecommons.org/licenses/by/4.0/ nc",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/-nc"
     },
     {
       "display": "http://creativecommons.org.evil.example/licenses/by/4.0/",
       "input": "http://creativecommons.org.evil.example/licenses/by/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org.evil.example/licenses/by/4.0/"
     },
     {
       "display": "http://user@creativecommons.org/licenses/by/4.0/",
       "input": "http://user@creativecommons.org/licenses/by/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://user@creativecommons.org/licenses/by/4.0/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/?x=1",
       "input": "http://creativecommons.org/licenses/by/4.0/?x=1",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/?x=1"
     },
     {
       "display": "http://creativecommons.org/licenses/by/4.0/#nc",
       "input": "http://creativecommons.org/licenses/by/4.0/#nc",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/4.0/#nc"
     },
     {
       "display": "http://creativecommons.org/licenses/by/%6Ec/4.0/",
       "input": "http://creativecommons.org/licenses/by/%6Ec/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/%6ec/4.0/"
     },
     {
       "display": "http://creativecommonſ.org/licenses/by/4.0/",
       "input": "http://creativecommonſ.org/licenses/by/4.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommonſ.org/licenses/by/4.0/"
     },
     {
       "display": "Public Domain Mark",
       "input": "http://creativecommons.org/publicdomain/marK/1.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/publicdomain/mark/1.0/"
     },
     {
       "display": "http://creativecommons.org/licenses/by/４.0/",
       "input": "http://creativecommons.org/licenses/by/４.0/",
+      "jurisdiction": null,
       "license_from_url": null,
       "normalized": "http://creativecommons.org/licenses/by/４.0/"
     }

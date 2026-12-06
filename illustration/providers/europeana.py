@@ -22,7 +22,12 @@ from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
 from illustration.credentials import check_requirements
-from illustration.licensing import display_license, license_from_url, normalize_license
+from illustration.licensing import (
+    display_license,
+    license_from_url,
+    license_jurisdiction,
+    normalize_license,
+)
 from illustration.schema import MediaResult, Rendition, VideoResult
 
 __all__ = ["EuropeanaVideoSource"]
@@ -71,8 +76,14 @@ class EuropeanaVideoSource(RetrievalSource):
         return {"wskey": api_key} if api_key else {}
 
     def _page_params(self, *, page: int, per_page: int) -> dict:
-        # `start` is a 1-based offset, `rows` the page size
-        return {"rows": per_page, "start": (page - 1) * per_page + 1}
+        # Cursor paging (`start` + `rows` cannot pass 1000 records): the first page
+        # opens the cursor with `*`, every later one sends the previous `nextCursor`
+        # (see `_next_page_params`).
+        return {"rows": per_page, **({"cursor": "*"} if page == 1 else {})}
+
+    def _next_page_params(self, response: Mapping[str, Any]) -> "dict | None":
+        cursor = response.get("nextCursor")
+        return {"cursor": cursor} if cursor else None  # absent: the last page
 
     def _items(self, response: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
         return response.get("items") or []
@@ -99,7 +110,7 @@ class EuropeanaVideoSource(RetrievalSource):
             description=_first(item.get("dcDescription")),
             license=license_ or rights,
             license_url=rights,
-            attribution=_attribution(creator, provider, rights),
+            attribution=_attribution(creator, _first(item.get("title")), provider, rights),
             source_page_url=_first(item.get("edmIsShownAt")) or item.get("guid"),
             author=creator,
             # Only an open Creative Commons / public-domain licence may be downloaded;
@@ -136,6 +147,12 @@ class EuropeanaVideoSource(RetrievalSource):
         update: dict[str, Any] = {
             "renditions": [_rendition(w) for w in video if w.get("about")]
         }
+        if shown is None and _is_player_page(resources, result.url):
+            # `edmIsShownBy` is sometimes a player page, not a media file: play the
+            # best file the record lists (it is then the resource the hit plays)
+            shown = _best_file(video)
+            if shown:
+                update["url"] = shown["about"]
         if shown:  # only the resource the hit plays: another file's length is not its
             update["duration_s"] = _duration_s(shown.get("ebucoreDuration"))
             update["width"] = _int(shown.get("ebucoreWidth")) or result.width
@@ -156,11 +173,46 @@ def _same_rights(web_resource: Mapping[str, Any], result: MediaResult) -> bool:
     )
 
 
+def _is_player_page(resources: "list[Mapping[str, Any]]", url: str) -> bool:
+    """Whether ``url`` is not a media file: unlisted, or listed with a non-video type.
+
+    A listed resource with no type at all is unknown, not a page: the hit's own url stays.
+    """
+    own = next((w for w in resources if w.get("about") == url), None)
+    if own is None:
+        return True
+    mime = str(own.get("ebucoreHasMimeType") or "")
+    return bool(mime) and not mime.startswith("video/")
+
+
+def _best_file(video: "list[Mapping[str, Any]]") -> "Mapping[str, Any] | None":
+    """The listed video file with the most pixels, then bytes (first wins a tie)."""
+    files = [w for w in video if w.get("about")]
+    return max(
+        files,
+        key=lambda w: (
+            (_int(w.get("ebucoreWidth")) or 0) * (_int(w.get("ebucoreHeight")) or 0),
+            _int(w.get("ebucoreFileByteSize")) or 0,
+        ),
+        default=None,
+    )
+
+
+def _licence_credit(rights: "str | None") -> "str | None":
+    """``CC BY 3.0`` and, for a ported licence, its country: ``CC BY 3.0 DE``."""
+    name = display_license(rights)
+    port = license_jurisdiction(rights)
+    return f"{name} {port}" if name and port else name
+
+
 def _attribution(
-    creator: "str | None", provider: "str | None", rights: "str | None"
+    creator: "str | None",
+    title: "str | None",
+    provider: "str | None",
+    rights: "str | None",
 ) -> "str | None":
-    """Credit the creator, name the rights, name the holding institution, and Europeana."""
-    parts = [p for p in (creator, display_license(rights)) if p]
+    """Credit the creator, the title (CC BY asks for it), the rights, the holding institution, and Europeana."""
+    parts = [p for p in (creator, f"\u201c{title}\u201d" if title else None, _licence_credit(rights)) if p]
     credit = " / ".join(parts)
     where = f"{provider} via Europeana" if provider else "via Europeana"
     return f"{credit}, {where}" if credit else where
@@ -169,14 +221,14 @@ def _attribution(
 def _int(value: Any) -> "int | None":
     try:
         return int(float(value))
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
 def _float(value: Any) -> "float | None":
     try:
         return float(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return None
 
 
