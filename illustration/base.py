@@ -311,6 +311,15 @@ class RetrievalSource(ABC):
         # particular query shape — Wikimedia drops `generator` when asked for
         # exact titles — without every caller having to rebuild the base set.
         merged = {**dict(params), **self._auth_params(api_key)}
+        if (
+            url
+            and urlsplit(url).netloc != urlsplit(self.endpoint).netloc
+            and (self._auth_params(api_key) or self._auth_headers(api_key))
+        ):
+            # extra_hosts are for a source that sends no credential: never a key off-host
+            raise ProviderError(
+                self.name, f"refusing to send a key to another host: {url}"
+            )
         request_params = {k: v for k, v in merged.items() if v is not None}
         if (
             url

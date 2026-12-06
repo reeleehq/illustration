@@ -26,8 +26,10 @@ from __future__ import annotations
 
 import re
 from typing import Any, Iterable, Mapping
+from urllib.parse import urlsplit
 
 from illustration.base import RetrievalSource, SourceInfo
+from illustration.errors import ProviderError
 from illustration.schema import MediaResult, Rendition, VideoResult
 
 __all__ = ["NasaVideoSource", "NASA_LICENSE"]
@@ -39,14 +41,24 @@ _ASSET_ENDPOINT = "https://images-api.nasa.gov/asset/{id}"
 _NASA_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~ -]{0,199}")
 # NASA's rendition files, best first; the ``~preview`` clip is a watermarked proxy.
 _TIERS = ("orig", "large", "medium", "small", "mobile")
-_COPYRIGHT_RE = re.compile(r"©|\(c\)|\bcopyright(?:ed)?\b", re.I)
+# What NASA's own records use to mark material that is not NASA's to license: a copyright
+# line, or a courtesy / credit line naming someone else. Errs toward "third party" (no
+# licence): a false positive costs a hit at the gate, a false negative a copyright breach.
+_THIRD_PARTY_RE = re.compile(
+    r"©|\(c\)\s*\d|\bcopyright(?:ed)?\b(?!-free)|\bcourtesy\b|"
+    r"\b(?:image|video|photo|footage)\s+credit\s*:",
+    re.I,
+)
+_NASA_CREDIT_RE = re.compile(
+    r"\bnasa\b|\bjpl\b|\bgsfc\b|\bjsc\b|\bksc\b|\bmsfc\b|\bhq\b", re.I
+)
 _CLOCK_RE = re.compile(r"^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$")
 _SECONDS_RE = re.compile(r"^(\d+(?:\.\d+)?) ?s$")
 
 
 def _https(url: str) -> str:
     """NASA's asset links come back as ``http://``; the hosts serve ``https://``."""
-    return "https://" + url[len("http://") :] if url.startswith("http://") else url
+    return "https://" + url[len("http://") :] if url[:7].lower() == "http://" else url
 
 
 def _tier(href: str) -> "str | None":
@@ -71,6 +83,13 @@ def _duration_s(meta: Mapping[str, Any]) -> "float | None":
             h, mi, sec = m.groups()
             return int(h or 0) * 3600 + int(mi) * 60 + float(sec)
     return None
+
+
+def _float(value: Any) -> "float | None":
+    try:
+        return float(value) if value else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _size_px(meta: Mapping[str, Any]) -> "tuple[int | None, int | None]":
@@ -136,10 +155,16 @@ class NasaVideoSource(RetrievalSource):
         )
         poster_url = _https(poster["href"]) if poster else None
         description = data.get("description")
-        third_party = bool(data.get("copyright")) or bool(
-            _COPYRIGHT_RE.search(description or "")
-        )
         author = data.get("photographer") or data.get("secondary_creator") or None
+        third_party = (
+            bool(data.get("copyright"))
+            or bool(_THIRD_PARTY_RE.search(description or ""))
+            # a credited creator that is not NASA's own (a NASA centre or "NASA ...")
+            or any(
+                v and not _NASA_CREDIT_RE.search(str(v))
+                for v in (data.get("photographer"), data.get("secondary_creator"))
+            )
+        )
         page = f"https://images.nasa.gov/details/{nasa_id}"
         return VideoResult(
             provider=self.name,
@@ -179,7 +204,7 @@ class NasaVideoSource(RetrievalSource):
             for i in (listing.get("collection") or {}).get("items") or []
             if i.get("href")
         ]
-        by_tier = {t: h for h in hrefs if (t := _tier(h))}
+        by_tier = {t: h for h in hrefs if (t := _tier(h)) and self._owns(h)}
         renditions = [
             Rendition(url=by_tier[t], mime_type="video/mp4", quality_label=t)
             for t in _TIERS
@@ -189,17 +214,32 @@ class NasaVideoSource(RetrievalSource):
             return result
         update: dict[str, Any] = {"renditions": renditions, "url": renditions[0].url}
         meta_url = next((h for h in hrefs if h.endswith("/metadata.json")), None)
-        if meta_url:
-            meta = self._get({}, url=meta_url)
+        meta = self._metadata(meta_url) if meta_url else {}
+        if meta:
             width, height = _size_px(meta)
+            fps = _float(meta.get("QuickTime:VideoFrameRate"))
             update.update(
                 duration_s=_duration_s(meta),
                 width=width or result.width,
                 height=height or result.height,
-                fps=meta.get("QuickTime:VideoFrameRate") or None,
+                fps=fps,
                 has_audio=True if meta.get("QuickTime:AudioFormat") else None,
             )
             update["renditions"][0] = renditions[0].model_copy(
-                update={"width": width, "height": height, "fps": update["fps"]}
+                update={"width": width, "height": height, "fps": fps}
             )
         return result.model_copy(update=update)
+
+    def _owns(self, url: str) -> bool:
+        """Whether ``url`` is on this API's own hosts (a listing may not point elsewhere)."""
+        host = urlsplit(url).netloc
+        return host == urlsplit(self.endpoint).netloc or host in self.extra_hosts
+
+    def _metadata(self, url: str) -> Mapping[str, Any]:
+        """The ``metadata.json`` of an item, or ``{}``: the renditions stand without it."""
+        if not self._owns(url):
+            return {}
+        try:
+            return self._get({}, url=url)
+        except ProviderError:
+            return {}

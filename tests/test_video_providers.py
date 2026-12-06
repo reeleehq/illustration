@@ -165,7 +165,9 @@ def test_nasa_normalizes_a_hit_with_the_public_domain_code_and_its_conditions():
     assert first.title.startswith("Return to the Pad") and "Apollo 11" in first.tags
     assert first.source_page_url == f"https://images.nasa.gov/details/{first.id}"
     assert first.url == first.source_page_url  # no playable link before resolve()
-    assert first.poster_url.endswith("~large.jpg") or first.poster_url.endswith(".jpg")
+    assert first.poster_url.startswith(
+        "https://images-assets.nasa.gov/"
+    ) and first.poster_url.endswith(".jpg")
     assert (
         first.attribution == "Credit: NASA HQ / NASA (KSC)"
         and first.author == "NASA HQ"
@@ -248,3 +250,77 @@ def test_nasa_never_sends_a_request_to_a_host_it_does_not_own():
     src = NasaVideoSource(session=_UrlSession({}))
     with pytest.raises(ProviderError):
         src._get({}, url="https://evil.example/asset/x")
+
+
+@pytest.mark.parametrize(
+    "patch",
+    [
+        {"description": "Launch footage, courtesy of a partner company."},
+        {"description": "Image credit: ESA/Hubble"},
+        {"secondary_creator": "Example Studios"},
+        {"copyright": "Example Studios"},
+    ],
+)
+def test_nasa_third_party_markers_leave_no_licence(patch):
+    payload = _load("nasa_search.json")
+    payload["collection"]["items"][0]["data"][0].update(patch)
+    first = NasaVideoSource(session=_UrlSession({"/search": payload})).search("x", n=1)[
+        0
+    ]
+    assert first.license is None and first.cacheable is False
+
+
+def test_nasa_own_credit_and_copyright_free_wording_keep_the_licence():
+    payload = _load("nasa_search.json")
+    data = payload["collection"]["items"][0]["data"][0]
+    data.update(
+        description="A copyright-free clip.", secondary_creator="NASA/JPL-Caltech"
+    )
+    first = NasaVideoSource(session=_UrlSession({"/search": payload})).search("x", n=1)[
+        0
+    ]
+    assert first.license == NASA_LICENSE
+
+
+def test_nasa_resolve_keeps_the_renditions_when_the_metadata_call_fails():
+    hit = _nasa()[0][0]
+    listing = _load("nasa_asset.json")
+    for i in listing["collection"]["items"]:
+        if i["href"].endswith("metadata.json"):
+            i["href"] = "http://images-assets.nasa.gov@evil.example/metadata.json"
+    out = NasaVideoSource(session=_UrlSession({hit.id: listing})).resolve(hit)
+    assert (
+        out.renditions and out.duration_s is None
+    )  # the host guard refused it; nothing raised
+
+
+def test_nasa_resolve_drops_a_rendition_on_a_host_that_is_not_nasas():
+    hit = _nasa()[0][0]
+    listing = _load("nasa_asset.json")
+    listing["collection"]["items"].append({"href": "https://evil.example/x~orig.mp4"})
+    out = NasaVideoSource(
+        session=_UrlSession(
+            {"/metadata.json": _load("nasa_metadata.json"), hit.id: listing}
+        )
+    ).resolve(hit)
+    assert all("evil.example" not in r.url for r in out.renditions)
+
+
+def test_nasa_duration_forms():
+    from illustration.providers.nasa import _duration_s
+
+    assert _duration_s({"QuickTime:Duration": "0:01:53"}) == 113.0
+    assert _duration_s({"QuickTime:Duration": "1:53"}) == 113.0
+    assert _duration_s({"QuickTime:Duration": "12.5 s"}) == 12.5
+    assert _duration_s({}) is None
+
+
+def test_extra_hosts_never_carry_a_key():
+    class Keyed(NasaVideoSource):
+        def _auth_params(self, api_key):
+            return {"key": api_key} if api_key else {}
+
+    with pytest.raises(ProviderError):
+        Keyed(session=_UrlSession({}))._get(
+            {}, api_key="SECRET", url="https://images-assets.nasa.gov/x.json"
+        )
