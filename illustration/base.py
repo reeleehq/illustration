@@ -121,6 +121,11 @@ class RetrievalSource(ABC):
     #: Canonical→native parameter spec (see :mod:`illustration.translation`).
     #: Immutable empty default so subclasses never share one mutable dict.
     param_map: Mapping[str, Any] = MappingProxyType({})
+    #: Other hosts of the SAME API this source may call through ``_get(url=...)`` (a
+    #: lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+    #: request goes only to :attr:`endpoint`'s host, because the key rides on it. Set
+    #: it only for a source that sends no key (or whose key is valid on those hosts).
+    extra_hosts: frozenset = frozenset()
     #: Static metadata (a per-instance one is synthesized in __init__ if unset).
     info: SourceInfo = SourceInfo(name="")
 
@@ -307,7 +312,11 @@ class RetrievalSource(ABC):
         # exact titles — without every caller having to rebuild the base set.
         merged = {**dict(params), **self._auth_params(api_key)}
         request_params = {k: v for k, v in merged.items() if v is not None}
-        if url and urlsplit(url).netloc != urlsplit(self.endpoint).netloc:
+        if (
+            url
+            and urlsplit(url).netloc != urlsplit(self.endpoint).netloc
+            and urlsplit(url).netloc not in self.extra_hosts
+        ):
             # the key rides on the request: it goes only to this API's own host
             raise ProviderError(self.name, f"refusing a request to another host: {url}")
         try:

@@ -57,6 +57,51 @@
       "name": null
     },
     "console_url": null,
+    "endpoint": "https://images-api.nasa.gov/search",
+    "env_var": null,
+    "fixed_params": {
+      "media_type": "video"
+    },
+    "info": {
+      "default_cacheable": true,
+      "description": "NASA's video library: space and aeronautics, public domain with conditions.",
+      "homepage": "https://images.nasa.gov",
+      "license_note": "US Government work (generally not copyrighted): acknowledge NASA, imply no endorsement, no NASA insignia, permission for identifiable people (commercial).",
+      "media_type": "video",
+      "name": "nasa_video",
+      "rate_limit": "undocumented (anonymous); deep paging stops at 10,000 results",
+      "requires_key": false,
+      "tags": [
+        "archival",
+        "space",
+        "public-domain",
+        "keyless",
+        "lazy-resolve"
+      ]
+    },
+    "max_per_page": 100,
+    "min_per_page": 1,
+    "name": "nasa_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
+      "safe": null,
+      "size": null
+    },
+    "per_page_param": "page_size",
+    "query_param": "q"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
+      "format": null,
+      "kind": "none",
+      "name": null
+    },
+    "console_url": null,
     "endpoint": "https://api.openverse.org/v1/images/",
     "env_var": null,
     "fixed_params": {},
@@ -292,6 +337,61 @@
         "coerce": true,
         "name": "orientation"
       },
+      "safe": {
+        "choices": null,
+        "coerce": true,
+        "name": "safesearch"
+      },
+      "size": {
+        "choices": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "coerce": true,
+        "name": "min_width"
+      }
+    },
+    "per_page_param": "per_page",
+    "query_param": "q"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
+      "format": "{key}",
+      "kind": "query",
+      "name": "key"
+    },
+    "console_url": "https://pixabay.com/api/docs/",
+    "endpoint": "https://pixabay.com/api/videos/",
+    "env_var": "PIXABAY_API_KEY",
+    "fixed_params": {},
+    "info": {
+      "default_cacheable": true,
+      "description": "Free commercial-use stock video under the Pixabay Content License.",
+      "homepage": "https://pixabay.com/videos/",
+      "license_note": "Single Pixabay Content License (commercial OK, no attribution required); show the source.",
+      "media_type": "video",
+      "name": "pixabay_video",
+      "rate_limit": "100/60s (raisable); responses must be cached 24h",
+      "requires_key": true,
+      "tags": [
+        "stock",
+        "video",
+        "free-commercial",
+        "keyed",
+        "cacheable"
+      ]
+    },
+    "max_per_page": 200,
+    "min_per_page": 3,
+    "name": "pixabay_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
       "safe": {
         "choices": null,
         "coerce": true,

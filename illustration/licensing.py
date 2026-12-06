@@ -201,6 +201,7 @@ _DISPLAY_NAMES = {
     "by-nc-nd": "CC BY-NC-ND",
     "cc0": "CC0",
     "pdm": "Public Domain Mark",
+    "pd-usgov": "US Government work (public domain)",
 }
 
 
