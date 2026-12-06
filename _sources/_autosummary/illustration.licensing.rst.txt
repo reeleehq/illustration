@@ -16,6 +16,7 @@ illustration.licensing
    .. autosummary::
    
       license_from_url
+      license_jurisdiction
       attribution_names_license
       normalize_license
       display_license

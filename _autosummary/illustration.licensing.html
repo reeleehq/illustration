@@ -118,6 +118,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.licensing.attribution_names_license"><code class="docutils literal notranslate"><span class="pre">attribution_names_license()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.display_license"><code class="docutils literal notranslate"><span class="pre">display_license()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.license_from_url"><code class="docutils literal notranslate"><span class="pre">license_from_url()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.licensing.license_jurisdiction"><code class="docutils literal notranslate"><span class="pre">license_jurisdiction()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.licenses_named"><code class="docutils literal notranslate"><span class="pre">licenses_named()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.mentions_license"><code class="docutils literal notranslate"><span class="pre">mentions_license()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.normalize_license"><code class="docutils literal notranslate"><span class="pre">normalize_license()</span></code></a></li>
@@ -211,19 +212,22 @@ the recorded spelling rather than the normalised code.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.license_from_url" title="illustration.licensing.license_from_url"><code class="xref py py-obj docutils literal notranslate"><span class="pre">license_from_url</span></code></a>(value)</p></td>
 <td><p>The spelling (<code class="docutils literal notranslate"><span class="pre">cc-by-sa-4.0</span></code>) a licence or rights-statement URI names, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.attribution_names_license" title="illustration.licensing.attribution_names_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">attribution_names_license</span></code></a>(attribution, ...)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.license_jurisdiction" title="illustration.licensing.license_jurisdiction"><code class="xref py py-obj docutils literal notranslate"><span class="pre">license_jurisdiction</span></code></a>(value)</p></td>
+<td><p>The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.attribution_names_license" title="illustration.licensing.attribution_names_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">attribution_names_license</span></code></a>(attribution, ...)</p></td>
 <td><p>Whether <code class="docutils literal notranslate"><span class="pre">attribution</span></code> identifies <code class="docutils literal notranslate"><span class="pre">license</span></code> well enough to render.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.normalize_license" title="illustration.licensing.normalize_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_license</span></code></a>(value)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.normalize_license" title="illustration.licensing.normalize_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">normalize_license</span></code></a>(value)</p></td>
 <td><p>Fold a provider's licence spelling onto one canonical, comparable code.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.display_license" title="illustration.licensing.display_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">display_license</span></code></a>(value)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.display_license" title="illustration.licensing.display_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">display_license</span></code></a>(value)</p></td>
 <td><p>The conventional human spelling of a licence, for on-screen credit.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.mentions_license" title="illustration.licensing.mentions_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mentions_license</span></code></a>(attribution)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.mentions_license" title="illustration.licensing.mentions_license"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mentions_license</span></code></a>(attribution)</p></td>
 <td><p>Whether <code class="docutils literal notranslate"><span class="pre">attribution</span></code> appears to name a licence or rights status.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.licenses_named" title="illustration.licensing.licenses_named"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licenses_named</span></code></a>(text)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.licenses_named" title="illustration.licensing.licenses_named"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licenses_named</span></code></a>(text)</p></td>
 <td><p>The canonical codes (as <a class="reference internal" href="#illustration.licensing.normalize_license" title="illustration.licensing.normalize_license"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_license()</span></code></a> spells them) of every Creative Commons / public-domain licence that <code class="docutils literal notranslate"><span class="pre">text</span></code> names.</p></td>
 </tr>
 </tbody>
@@ -345,6 +349,28 @@ that is none of these, gives <code class="docutils literal notranslate"><span cl
 </span><span data-line="8"><span class="go">True</span>
 </span><span data-line="9"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_from_url</span><span class="p">(</span><span class="s2">"Pixabay License"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
 </span><span data-line="10"><span class="go">True</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.licensing.license_jurisdiction">
+<span class="sig-prename descclassname"><span class="pre">illustration.licensing.</span></span><span class="sig-name descname"><span class="pre">license_jurisdiction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/licensing.html#license_jurisdiction"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.licensing.license_jurisdiction" title="Link to this definition">#</a></dt>
+<dd><p>The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<p><a class="reference internal" href="#illustration.licensing.license_from_url" title="illustration.licensing.license_from_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">license_from_url()</span></code></a> drops it on purpose (a port is the same licence for a
+permission check), but a credit names it: <code class="docutils literal notranslate"><span class="pre">CC</span> <span class="pre">BY</span> <span class="pre">3.0</span> <span class="pre">DE</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_jurisdiction</span><span class="p">(</span><span class="s2">"http://creativecommons.org/licenses/by/3.0/de/"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">'DE'</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_jurisdiction</span><span class="p">(</span><span class="s2">"https://creativecommons.org/licenses/by/3.0/"</span><span class="p">)</span>  <span class="c1"># unported</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_jurisdiction</span><span class="p">(</span><span class="s2">"http://creativecommons.org/licenses/by/2.0/en-gb/legalcode"</span><span class="p">)</span>
+</span><span data-line="5"><span class="go">'EN-GB'</span>
+</span><span data-line="6"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_jurisdiction</span><span class="p">(</span><span class="s2">"http://rightsstatements.org/vocab/InC/1.0/"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>
+</span><span data-line="7"><span class="go">True</span>
 </span></pre></div>
 </div>
 <dl class="field-list simple">
@@ -485,7 +511,7 @@ leading <code class="docutils literal notranslate"><span class="pre">cc-</span><
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=9dd25805"></script>
+      <script src="../_static/documentation_options.js?v=39aadc1c"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

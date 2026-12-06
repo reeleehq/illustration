@@ -45,6 +45,7 @@ the recorded spelling rather than the normalised code.
 
 | [`license_from_url`](#illustration.licensing.license_from_url)(value)                     | The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.                                                                                              |
 |----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`license_jurisdiction`](#illustration.licensing.license_jurisdiction)(value)                 | The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or `None`.                                                                                        |
 | [`attribution_names_license`](#illustration.licensing.attribution_names_license)(attribution, ...) | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
 | [`normalize_license`](#illustration.licensing.normalize_license)(value)                    | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
 | [`display_license`](#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
@@ -161,6 +162,26 @@ that is none of these, gives `None`: it is never guessed at.
 >>> license_from_url("http://creativecommons.org/licenses/by-xx/4.0/") is None
 True
 >>> license_from_url("Pixabay License") is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_jurisdiction(value)
+
+The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or `None`.
+
+[`license_from_url()`](#illustration.licensing.license_from_url) drops it on purpose (a port is the same licence for a
+permission check), but a credit names it: `CC BY 3.0 DE`.
+
+```pycon
+>>> license_jurisdiction("http://creativecommons.org/licenses/by/3.0/de/")
+'DE'
+>>> license_jurisdiction("https://creativecommons.org/licenses/by/3.0/")  # unported
+>>> license_jurisdiction("http://creativecommons.org/licenses/by/2.0/en-gb/legalcode")
+'EN-GB'
+>>> license_jurisdiction("http://rightsstatements.org/vocab/InC/1.0/") is None
 True
 ```
 
