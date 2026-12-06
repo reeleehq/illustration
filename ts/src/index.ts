@@ -34,6 +34,7 @@ export {
   normalizeLicense,
   licenseFromUrl,
   displayLicense,
+  licenseJurisdiction,
   mentionsLicense,
   licensesNamed,
   attributionNamesLicense,

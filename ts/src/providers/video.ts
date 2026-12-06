@@ -4,7 +4,7 @@
  * `schema/fixtures/{pexels_video,europeana_video,wikimedia_video}.expected.json`.
  */
 
-import { displayLicense, licenseFromUrl, normalizeLicense } from '../licensing';
+import { displayLicense, licenseFromUrl, licenseJurisdiction, normalizeLicense } from '../licensing';
 import { type Json, type MediaResult, defineSource, makeVideoResult, required } from '../source';
 import type { VideoResult } from '../generated/video-result';
 import { mediaFields, queryShape } from './wikimedia';
@@ -116,8 +116,44 @@ function first(value: unknown): string | null {
   return v ? String(v) : null;
 }
 
-function europeanaAttribution(creator: string | null, provider: string | null, rights: string | null): string {
-  const credit = [creator, displayLicense(rights)].filter(Boolean).join(' / ');
+/** `CC BY 3.0` and, for a ported licence, its country: `CC BY 3.0 DE`. */
+function licenceCredit(rights: string | null): string | null {
+  const name = displayLicense(rights);
+  const port = licenseJurisdiction(rights);
+  return name && port ? `${name} ${port}` : name;
+}
+
+/** Whether `url` is not a media file: unlisted, or listed with a non-video type. A listed
+ *  resource with no type at all is unknown, not a page: the hit's own url stays. */
+function isPlayerPage(resources: Json[], url: string): boolean {
+  const own = resources.find((w) => w.about === url);
+  if (!own) return true;
+  const mime = String(own.ebucoreHasMimeType ?? '');
+  return mime !== '' && !mime.startsWith('video/');
+}
+
+/** The listed video file with the most pixels, then bytes (first wins a tie). */
+function bestFile(video: Json[]): Json | null {
+  let best: Json | null = null;
+  let bestKey: [number, number] = [-1, -1];
+  for (const w of video) {
+    if (!w.about) continue;
+    const key: [number, number] = [(toInt(w.ebucoreWidth) ?? 0) * (toInt(w.ebucoreHeight) ?? 0), toInt(w.ebucoreFileByteSize) ?? 0];
+    if (key[0] > bestKey[0] || (key[0] === bestKey[0] && key[1] > bestKey[1])) {
+      best = w;
+      bestKey = key;
+    }
+  }
+  return best;
+}
+
+function europeanaAttribution(
+  creator: string | null,
+  title: string | null,
+  provider: string | null,
+  rights: string | null,
+): string {
+  const credit = [creator, title ? `\u201c${title}\u201d` : null, licenceCredit(rights)].filter(Boolean).join(' / ');
   const where = provider ? `${provider} via Europeana` : 'via Europeana';
   return credit ? `${credit}, ${where}` : where;
 }
@@ -147,8 +183,10 @@ function sameRights(webResource: Json, result: MediaResult): boolean {
 
 export const europeanaVideo = defineSource('europeana_video', {
   paramMap: {},
-  // `start` is a 1-based offset, `rows` the page size
-  pageParams: (page, perPage) => ({ rows: perPage, start: (page - 1) * perPage + 1 }),
+  // Cursor paging (`start` + `rows` cannot pass 1000 records): the first page opens the cursor
+  // with `*`, every later one sends the previous `nextCursor` (see `nextPageParams`).
+  pageParams: (page, perPage) => ({ rows: perPage, ...(page === 1 ? { cursor: '*' } : {}) }),
+  nextPageParams: (response) => (response.nextCursor ? { cursor: response.nextCursor } : null),
   items: (response) => asJsonList(response.items),
   normalize(item, query) {
     const rightsValues = [...new Set((Array.isArray(item.rights) ? (item.rights as string[]) : []).filter(Boolean))];
@@ -171,7 +209,7 @@ export const europeanaVideo = defineSource('europeana_video', {
       description: first(item.dcDescription),
       license: license || rights,
       license_url: rights,
-      attribution: europeanaAttribution(creator, provider, rights),
+      attribution: europeanaAttribution(creator, first(item.title), provider, rights),
       source_page_url: first(item.edmIsShownAt) || (item.guid as string | undefined) || null,
       author: creator,
       // Only an open Creative Commons / public-domain licence may be downloaded;
@@ -191,8 +229,14 @@ export const europeanaVideo = defineSource('europeana_video', {
     const video = resources.filter(
       (w) => String(w.ebucoreHasMimeType ?? '').startsWith('video/') && sameRights(w, result),
     );
-    const shown = video.find((w) => w.about === result.url);
+    let shown = video.find((w) => w.about === result.url) ?? null;
     const update: Partial<VideoResult> = { renditions: video.filter((w) => w.about).map(europeanaRendition) };
+    if (!shown && isPlayerPage(resources, result.url)) {
+      // `edmIsShownBy` is sometimes a player page, not a media file: play the best file the
+      // record lists (it is then the resource the hit plays)
+      shown = bestFile(video);
+      if (shown) update.url = shown.about as string;
+    }
     if (shown) {
       // only the resource the hit plays: another file's length is not its
       const ms = toFloat(shown.ebucoreDuration);

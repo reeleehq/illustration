@@ -48,6 +48,9 @@ export interface SourceHooks {
   queryParams?(query: string, page: number, perPage: number): Record<string, unknown>;
   /** Native pagination params for a 1-based page. Override for offset models. */
   pageParams?(page: number, perPage: number): Record<string, unknown>;
+  /** Native params the *next* page needs from this response, or `null` when it has none
+   *  (cursor paging: Europeana's `nextCursor`). Absent = `{}`: nothing is carried. */
+  nextPageParams?(response: Json): Record<string, unknown> | null;
 }
 
 export interface RetrievalSource extends SourceHooks {
@@ -56,6 +59,7 @@ export interface RetrievalSource extends SourceHooks {
   readonly translate: ParamTranslator;
   queryParams(query: string, page: number, perPage: number): Record<string, unknown>;
   pageParams(page: number, perPage: number): Record<string, unknown>;
+  nextPageParams?(response: Json): Record<string, unknown> | null;
 }
 
 /** The generated record for `name`, or throw: a provider module cannot exist
@@ -171,11 +175,13 @@ export async function searchSource(
   const results: MediaResult[] = [];
   const perPage = perPageFor(record, n);
   let page = 1;
+  let carry: Record<string, unknown> = {};
   while (results.length < n && page <= CONSTANTS.defaults.max_pages) {
     const params = {
       ...record.fixed_params,
       ...native,
       ...source.queryParams(query, page, perPage),
+      ...carry,
     };
     const response = await get(source, params, { ...opts, apiKey });
     const items = Array.from(source.items(response));
@@ -188,6 +194,9 @@ export async function searchSource(
       }
     }
     if (items.length < perPage) break; // last page
+    const next = source.nextPageParams ? source.nextPageParams(response) : {};
+    if (next === null) break; // the response names no next page
+    carry = next;
     page += 1;
   }
   return results.slice(0, n);

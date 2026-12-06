@@ -132,6 +132,46 @@ describe('search: media "video"', () => {
   });
 });
 
+describe('Europeana cursor paging and credit', () => {
+  const rec = (i: number) => ({
+    id: `/1/r${i}`,
+    title: [`t${i}`],
+    rights: ['http://creativecommons.org/publicdomain/mark/1.0/'],
+    edmIsShownBy: [`https://m.example/${i}.mp4`],
+  });
+  const unplayable = { id: '/1/none', rights: ['http://creativecommons.org/publicdomain/mark/1.0/'] }; // dropped
+
+  it('follows nextCursor instead of an offset', async () => {
+    const pages = [
+      { items: [rec(1), unplayable, rec(2)], nextCursor: 'AoE/a+b==' },
+      { items: [rec(3), unplayable, rec(4)], nextCursor: 'C2' },
+    ];
+    const calls: URL[] = [];
+    const fetch = (async (input: RequestInfo | URL) => {
+      calls.push(new URL(String(input)));
+      return new Response(JSON.stringify(pages[calls.length - 1]), { headers: { 'content-type': 'application/json' } });
+    }) as typeof globalThis.fetch;
+    const hits = await search('storm', { n: 3, media: 'video', source: 'europeana_video', credentials: { europeana_video: 'K' }, fetch });
+    expect(hits.map((h) => h.id)).toEqual(['/1/r1', '/1/r2', '/1/r3']);
+    expect(calls.map((u) => u.searchParams.get('cursor'))).toEqual(['*', 'AoE/a+b==']);
+    expect(calls.every((u) => !u.searchParams.has('start'))).toBe(true);
+  });
+
+  it('stops on a full page that names no nextCursor', async () => {
+    const { fetch, calls } = fakeFetch({ items: [rec(1), unplayable, rec(2)] });
+    const hits = await search('storm', { n: 3, media: 'video', source: 'europeana_video', credentials: { europeana_video: 'K' }, fetch });
+    expect(hits).toHaveLength(2);
+    expect(calls).toHaveLength(1);
+  });
+
+  it('credits a ported licence with its country, and the title', async () => {
+    const item = { ...rec(1), title: ['Sturm'], dcCreator: ['Ana'], dataProvider: ['A Museum'], rights: ['http://creativecommons.org/licenses/by/3.0/de/'] };
+    const { fetch } = fakeFetch({ items: [item] });
+    const [h] = await search('x', { n: 1, media: 'video', source: 'europeana_video', credentials: { europeana_video: 'K' }, fetch });
+    expect(h!.attribution).toBe('Ana / \u201cSturm\u201d / CC BY 3.0 DE, A Museum via Europeana');
+  });
+});
+
 describe('resolve', () => {
   const record = {
     object: {
@@ -166,6 +206,20 @@ describe('resolve', () => {
     // the resource under other rights is not offered under the hit's; the image is not video
     expect(done.renditions.map((r) => r.url)).toEqual(['https://media.europeana.example/BG_1234.mp4']);
     expect(first.duration_s).toBeNull(); // never mutates
+  });
+
+  it('plays the best listed file when the hit points at a player page', async () => {
+    const { first, credentials } = await hit();
+    const pageHit = { ...first, url: 'https://player.example/watch/1234' };
+    const rec2 = { object: { aggregations: [{ webResources: [
+      { about: 'https://media.europeana.example/small.mp4', ebucoreHasMimeType: 'video/mp4', ebucoreWidth: 320, ebucoreHeight: 240, ebucoreDuration: '1000' },
+      { about: 'https://media.europeana.example/big.mp4', ebucoreHasMimeType: 'video/mp4', ebucoreWidth: 1280, ebucoreHeight: 720, ebucoreDuration: '2000' },
+    ] }] } };
+    const { fetch } = fakeFetch(rec2);
+    const done = (await resolveHit(pageHit, { credentials, fetch })) as VideoResult;
+    expect(done.url).toBe('https://media.europeana.example/big.mp4');
+    expect(done.duration_s).toBe(2);
+    expect(pageHit.url).toBe('https://player.example/watch/1234'); // never mutates
   });
 
   it('returns a result it cannot complete as it is, and sends no key to another provider', async () => {

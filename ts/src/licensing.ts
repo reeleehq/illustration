@@ -32,7 +32,7 @@ const CC_DEED = `deed(?:\\.${CC_NOT_ELEMENT}[a-z]{2,3}(?:[-_][a-z]{2,4})?)?`;
 const CC_URL = new RegExp(
   '^https?://(?:www\\.)?creativecommons\\.org/(?<kind>licenses|publicdomain)/' +
     '(?<what>[a-z0-9-]+)/(?<version>[0-9]+(?:\\.[0-9]+)*)' +
-    `(?:/${CC_PORT})?(?:/legalcode)?/?(?:${CC_DEED})?/?$`,
+    `(?:/(?<port>${CC_PORT}))?(?:/legalcode)?/?(?:${CC_DEED})?/?$`,
   'i',
 );
 const RS_URL = /^https?:\/\/(?:www\.)?rightsstatements\.org\/(?:vocab|page)\/(?<id>[a-z-]+)\/(?<version>[0-9]+(?:\.[0-9]+)*)\/?$/i;
@@ -55,6 +55,13 @@ export function licenseFromUrl(value: string | null | undefined): string | null 
   const rs = RS_URL.exec(text);
   if (rs?.groups) return `rs-${rs.groups.id!.toLowerCase()}-${rs.groups.version}`;
   return null;
+}
+
+/** The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or `null`
+ *  (`.../licenses/by/3.0/de/` -> `DE`). `licenseFromUrl` drops it on purpose; a credit names it. */
+export function licenseJurisdiction(value: string | null | undefined): string | null {
+  const port = CC_URL.exec((value ?? '').trim())?.groups?.port;
+  return port ? port.toUpperCase() : null;
 }
 
 /** Fold a provider's licence spelling (or licence URI) onto one canonical, comparable code.

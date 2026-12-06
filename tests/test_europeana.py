@@ -36,13 +36,16 @@ def test_normalizer_and_rights_record(make_session, europeana_video_payload):
     assert cc.license == "cc-by-sa-4.0" and cc.license_url == "http://creativecommons.org/licenses/by-sa/4.0/"
     assert cc.author == "Polygoon-Profilti" and cc.cacheable is True
     assert cc.attribution == (
-        "Polygoon-Profilti / CC BY-SA 4.0, Netherlands Institute for Sound and Vision via Europeana"
+        "Polygoon-Profilti / \u201cStorm over the harbour\u201d / CC BY-SA 4.0, "
+        "Netherlands Institute for Sound and Vision via Europeana"
     )
     assert cc.source_page_url == "https://www.openbeelden.example/media/1234"
     # a rights statement: no author, in copyright, not cacheable, shown as what it is
     assert restricted.license_url == "http://rightsstatements.org/vocab/InC-EDU/1.0/"
     assert restricted.author is None and restricted.cacheable is False
-    assert restricted.attribution == "In Copyright - Educational Use Permitted, A Regional Archive via Europeana"
+    assert restricted.attribution == (
+        "\u201cA film still in copyright\u201d / In Copyright - Educational Use Permitted, A Regional Archive via Europeana"
+    )
     assert restricted.source_page_url.startswith("https://www.europeana.eu/item/")  # the guid fallback
 
 
@@ -59,13 +62,54 @@ def test_request_shape(make_session, europeana_video_payload):
     assert call["params"]["query"] == "storm"
     assert call["params"]["qf"] == ["TYPE:VIDEO"] and call["params"]["media"] == "true"
     assert call["params"]["reusability"] == "open"
-    assert call["params"]["rows"] == 10 and call["params"]["start"] == 1
+    assert call["params"]["rows"] == 10 and call["params"]["cursor"] == "*"
+    assert "start" not in call["params"]
 
 
-def test_paging_is_a_one_based_offset(make_session):
+def test_paging_is_by_cursor_so_it_can_pass_a_thousand_records():
     src = EuropeanaVideoSource()
-    assert src._page_params(page=1, per_page=50) == {"rows": 50, "start": 1}
-    assert src._page_params(page=3, per_page=50) == {"rows": 50, "start": 101}
+    assert src._page_params(page=1, per_page=50) == {"rows": 50, "cursor": "*"}
+    assert src._page_params(page=3, per_page=50) == {"rows": 50}  # the cursor rides from the last response
+    assert src._next_page_params({"nextCursor": "AoE/abc"}) == {"cursor": "AoE/abc"}
+    assert src._next_page_params({"items": []}) is None  # no nextCursor: the last page
+
+
+class _Pages:
+    """A session answering call number i with ``payloads[i]`` (a cursor search is sequential)."""
+
+    def __init__(self, payloads):
+        self.payloads, self.calls = list(payloads), []
+
+    def get(self, url, params=None, headers=None, timeout=None):
+        from conftest import FakeResponse
+
+        self.calls.append(dict(params or {}))
+        return FakeResponse(self.payloads[len(self.calls) - 1])
+
+
+def _record(i):
+    return {"id": f"/1/r{i}", "title": [f"t{i}"], "rights": ["http://creativecommons.org/publicdomain/mark/1.0/"],
+            "edmIsShownBy": [f"https://m.example/{i}.mp4"]}
+
+
+def test_a_deep_search_follows_nextCursor_instead_of_an_offset():
+    unplayable = {"id": "/1/none", "rights": ["http://creativecommons.org/publicdomain/mark/1.0/"]}  # dropped
+    sess = _Pages([
+        {"items": [_record(1), unplayable, _record(2)], "nextCursor": "AoE/a+b=="},
+        {"items": [_record(3), unplayable, _record(4)], "nextCursor": "C2"},
+    ])
+    hits = EuropeanaVideoSource(session=sess).search("storm", n=3, api_key="K")
+    assert [h.id for h in hits] == ["/1/r1", "/1/r2", "/1/r3"]
+    assert [c.get("cursor") for c in sess.calls] == ["*", "AoE/a+b=="]
+    assert all("start" not in c for c in sess.calls)
+
+
+def test_a_full_page_without_a_nextCursor_stops_rather_than_repeating():
+    unplayable = {"id": "/1/none", "rights": ["http://creativecommons.org/publicdomain/mark/1.0/"]}
+    page = {"items": [_record(1), unplayable, _record(2)]}
+    sess = _Pages([page, page])
+    hits = EuropeanaVideoSource(session=sess).search("storm", n=3, api_key="K")
+    assert len(hits) == 2 and len(sess.calls) == 1
 
 
 def test_a_key_is_required_and_named(make_session, europeana_video_payload, monkeypatch):
@@ -155,3 +199,53 @@ def test_a_transport_error_does_not_leak_the_key(monkeypatch):
     with pytest.raises(ProviderError) as exc:
         EuropeanaVideoSource(session=Boom()).search("x", n=1, api_key="SECRETKEY")
     assert "SECRETKEY" not in str(exc.value) and "***" in str(exc.value)
+
+
+def test_resolve_plays_a_media_file_when_the_hit_points_at_a_player_page(make_session, monkeypatch):
+    from illustration.schema import VideoResult
+
+    def hit(url):
+        return VideoResult(
+            provider="europeana_video", id="/2021803/Beeld_en_Geluid_BG_1234", url=url,
+            license="cc-by-sa-4.0", license_url="http://creativecommons.org/licenses/by-sa/4.0/",
+        )
+
+    def record(*resources):
+        return {"object": {"aggregations": [{"webResources": list(resources)}]}}
+
+    small = {"about": "https://m.example/small.mp4", "ebucoreHasMimeType": "video/mp4",
+             "ebucoreWidth": 320, "ebucoreHeight": 240, "ebucoreDuration": "1000"}
+    big = {"about": "https://m.example/big.mp4", "ebucoreHasMimeType": "video/mp4",
+           "ebucoreWidth": 1280, "ebucoreHeight": 720, "ebucoreDuration": "2000"}
+    huge_other_rights = {"about": "https://m.example/huge.mp4", "ebucoreHasMimeType": "video/mp4",
+                         "ebucoreWidth": 3840, "ebucoreHeight": 2160,
+                         "webResourceEdmRights": ["http://creativecommons.org/licenses/by-nc/4.0/"]}
+    monkeypatch.setenv("EUROPEANA_API_KEY", "K")
+
+    def resolve(h, *resources):
+        return EuropeanaVideoSource(session=make_session(response=record(*resources))).resolve(h)
+
+    page = hit("https://player.example/watch/1234")
+    out = resolve(page, small, big, huge_other_rights)  # the biggest file under the hit's own rights
+    assert out.url == "https://m.example/big.mp4" and out.duration_s == 2.0
+    assert page.url == "https://player.example/watch/1234"  # the hit is not mutated
+    # the hit's url listed as a web page: still a player page
+    html = {"about": page.url, "ebucoreHasMimeType": "text/html"}
+    assert resolve(page, html, small).url == "https://m.example/small.mp4"
+    # the hit's own file listed with no type: unknown, not a page, so its url stays
+    own = {"about": "https://m.example/own.mp4"}
+    kept = resolve(hit(own["about"]), own, big)
+    assert kept.url == own["about"] and kept.duration_s is None
+    # a record with no video file keeps the hit's url
+    assert resolve(page).url == page.url
+
+
+def test_a_ported_licence_is_credited_with_its_country_and_the_title():
+    from illustration.providers.europeana import _attribution
+
+    ported = "http://creativecommons.org/licenses/by/3.0/de/"
+    assert _attribution("Ana", "Sturm", "A Museum", ported) == (
+        "Ana / \u201cSturm\u201d / CC BY 3.0 DE, A Museum via Europeana"
+    )
+    unported = "http://creativecommons.org/licenses/by/3.0/"
+    assert _attribution(None, None, None, unported) == "CC BY 3.0, via Europeana"

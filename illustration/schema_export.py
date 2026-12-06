@@ -65,6 +65,7 @@ from illustration.licensing import (
     attribution_names_license,
     display_license,
     license_from_url,
+    license_jurisdiction,
     licenses_named,
     mentions_license,
     normalize_license,
@@ -161,6 +162,9 @@ LICENSE_URL_CASES: tuple[str | None, ...] = (
     "",
     f"{_CC}/licenses/by/4.0/",
     f"{_CC}/licenses/by/3.0/de/",
+    f"{_CC}/licenses/by/3.0/de/deed.en",
+    f"{_CC}/licenses/by/2.0/en-gb/legalcode",
+    f"{_CC}/licenses/by-nc/2.0/nl",
     "https://www.creativecommons.org/licenses/by-sa/4.0/deed.en",
     f"{_CC}/licenses/by-nc/4.0",
     f"{_CC}/licenses/by-nd/2.5/",
@@ -472,6 +476,7 @@ def _constants() -> dict:
                 "license_from_url": license_from_url(value),
                 "normalized": normalize_license(value),
                 "display": display_license(value),
+                "jurisdiction": license_jurisdiction(value),
             }
             for value in LICENSE_URL_CASES
         ],
