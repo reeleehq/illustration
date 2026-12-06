@@ -83,6 +83,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
@@ -116,6 +117,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.base.RetrievalSource"><code class="docutils literal notranslate"><span class="pre">RetrievalSource</span></code></a><ul>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.api_user_agent"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.api_user_agent</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.endpoint"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.endpoint</span></code></a></li>
+<li><a class="reference internal" href="#illustration.base.RetrievalSource.extra_hosts"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.extra_hosts</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.fixed_params"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.fixed_params</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.info"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.info</span></code></a></li>
 <li><a class="reference internal" href="#illustration.base.RetrievalSource.max_per_page"><code class="docutils literal notranslate"><span class="pre">RetrievalSource.max_per_page</span></code></a></li>
@@ -227,6 +229,15 @@ list the header refuses; so the TS twin sends it to flagged sources only.</p>
 <dt class="sig sig-object py" id="illustration.base.RetrievalSource.endpoint">
 <span class="sig-name descname"><span class="pre">endpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">''</span></span><a class="headerlink" href="#illustration.base.RetrievalSource.endpoint" title="Link to this definition">#</a></dt>
 <dd><p>Search endpoint URL. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.base.RetrievalSource.extra_hosts">
+<span class="sig-name descname"><span class="pre">extra_hosts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({})</span></span><a class="headerlink" href="#illustration.base.RetrievalSource.extra_hosts" title="Link to this definition">#</a></dt>
+<dd><p>Other hosts of the SAME API this source may call through <code class="docutils literal notranslate"><span class="pre">_get(url=...)</span></code> (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to <a class="reference internal" href="#illustration.base.RetrievalSource.endpoint" title="illustration.base.RetrievalSource.endpoint"><code class="xref py py-attr docutils literal notranslate"><span class="pre">endpoint</span></code></a>’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).</p>
 </dd></dl>
 
 <dl class="py attribute">
@@ -400,7 +411,7 @@ so each subclass stays single-endpoint.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39aadc1c"></script>
+      <script src="../_static/documentation_options.js?v=0e525676"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

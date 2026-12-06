@@ -433,6 +433,13 @@ list the header refuses; so the TS twin sends it to flagged sources only.
 
 Search endpoint URL. Required.
 
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](#illustration.RetrievalSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
+
 #### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= mappingproxy({})*
 
 Constant native params sent on every request (e.g. an API mode/format).

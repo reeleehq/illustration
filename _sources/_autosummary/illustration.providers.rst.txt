@@ -9,10 +9,12 @@ illustration.providers
    .. autosummary::
    
       EuropeanaVideoSource
+      NasaVideoSource
       OpenverseSource
       PexelsSource
       PexelsVideoSource
       PixabaySource
+      PixabayVideoSource
       WikimediaSource
       WikimediaVideoSource
    
@@ -23,6 +25,7 @@ illustration.providers
    :recursive:
 
    europeana
+   nasa
    openverse
    pexels
    pixabay

@@ -14,10 +14,12 @@ shadow the public `illustration.sources` registry view.)
 
 | [`EuropeanaVideoSource`](#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
 |----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`NasaVideoSource`](#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
 | [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 | [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
 | [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
 | [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`PixabayVideoSource`](#illustration.providers.PixabayVideoSource)(\*[, session])     | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
 | [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
 | [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
@@ -57,6 +59,68 @@ Add the duration and the renditions the record’s `webResources` list.
 
 One call to the record endpoint (`wskey` as for search). A result that is
 not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.NasaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://images-api.nasa.gov/search'*
+
+Search endpoint URL. Required.
+
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({'images-assets.nasa.gov'})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](#illustration.providers.NasaVideoSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media_type': 'video'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='nasa_video', description="NASA's video library: space and aeronautics, public domain with conditions.", requires_key=False, homepage='https://images.nasa.gov', default_cacheable=True, license_note='US Government work (generally not copyrighted): acknowledge NASA, imply no endorsement, no NASA insignia, permission for identifiable people (commercial).', rate_limit='undocumented (anonymous); deep paging stops at 10,000 results', tags=('archival', 'space', 'public-domain', 'keyless', 'lazy-resolve'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'nasa_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page_size'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the renditions (and the length, when the metadata gives it) of one item.
+
+Two keyless calls: the asset list (`/asset/{nasa_id}`), then the
+`metadata.json` it names for the duration and frame size. `url` becomes the
+best progressive file. A result that is not a video of this source, or whose id
+is not a NASA id, is returned as it is; an item with no `.mp4` is too.
 
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
@@ -215,6 +279,48 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
+### *class* illustration.providers.PixabayVideoSource(, session=None)
+
+Bases: [`PixabaySource`](illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)
+
+Pure-search adapter for the Pixabay video API (`pixabay_video`).
+
+The image source’s auth (the `key=` query param, the same `PIXABAY_API_KEY`),
+paging (3-200 per page) and licence; its own endpoint and result. The API has no
+orientation, colour or duration filter (`min_duration` / `max_duration` are the
+façade’s post-filter) and no fps or audio flag (both stay `None`). `size` maps to
+`min_width`, `safe` to `safesearch`. A hit lists its four fixed renditions
+(`large` / `medium` / `small` / `tiny`, kept as the quality label).
+
+Terms this follows (Pixabay API documentation and Content License, as recorded in
+`misc/docs/research/video_footage_sources.md`, read 2026-09-24; **not read live**
+when this adapter was written, so re-read before relying on a clause):
+
+- requests must be cached for 24 hours, and the source of the media shown to users;
+- unlike images, videos “may be embedded directly in your applications”;
+- no systematic mass downloads;
+- the licence allows commercial use without attribution, but not standalone
+  redistribution of unaltered content, trademarked content on merchandise, or the
+  misleading or immoral use of recognisable people; the terms warn that identifiable
+  people, logos and “audio or video samples” may need third-party consent.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://pixabay.com/api/videos/'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay_video', description='Free commercial-use stock video under the Pixabay Content License.', requires_key=True, homepage='https://pixabay.com/videos/', default_cacheable=True, license_note='Single Pixabay Content License (commercial OK, no attribution required); show the source.', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'video', 'free-commercial', 'keyed', 'cacheable'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pixabay_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': {'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'safesearch'}, 'size': {'choices': {'large', 'medium', 'small'}, 'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'min_width'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
 ### *class* illustration.providers.WikimediaSource(, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
@@ -279,9 +385,10 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.    |
-|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
-| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                 |
-| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**. |
-| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.     |
+| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.        |
+|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`nasa`](illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions. |
+| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.         |
+| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                     |
+| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.     |
+| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.         |

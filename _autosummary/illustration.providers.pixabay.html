@@ -83,6 +83,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
 <li class="toctree-l3 current"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul class="current">
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
 <li class="toctree-l4 current"><a class="current reference internal" href="#">illustration.providers.pixabay</a></li>
@@ -123,6 +124,13 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.providers.pixabay.PixabaySource.param_map"><code class="docutils literal notranslate"><span class="pre">PixabaySource.param_map</span></code></a></li>
 <li><a class="reference internal" href="#illustration.providers.pixabay.PixabaySource.per_page_param"><code class="docutils literal notranslate"><span class="pre">PixabaySource.per_page_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.providers.pixabay.PixabaySource.query_param"><code class="docutils literal notranslate"><span class="pre">PixabaySource.query_param</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource"><code class="docutils literal notranslate"><span class="pre">PixabayVideoSource</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource.endpoint"><code class="docutils literal notranslate"><span class="pre">PixabayVideoSource.endpoint</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource.info"><code class="docutils literal notranslate"><span class="pre">PixabayVideoSource.info</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource.name"><code class="docutils literal notranslate"><span class="pre">PixabayVideoSource.name</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource.param_map"><code class="docutils literal notranslate"><span class="pre">PixabayVideoSource.param_map</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -188,6 +196,9 @@ there is no per-result license (the single Pixabay Content License).</p>
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.pixabay.PixabaySource" title="illustration.providers.pixabay.PixabaySource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabaySource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pixabay image API.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.pixabay.PixabayVideoSource" title="illustration.providers.pixabay.PixabayVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabayVideoSource</span></code></a>(*[, session])</p></td>
+<td><p>Pure-search adapter for the Pixabay video API (<code class="docutils literal notranslate"><span class="pre">pixabay_video</span></code>).</p></td>
 </tr>
 </tbody>
 </table>
@@ -259,6 +270,58 @@ Immutable empty default so subclasses never share one mutable dict.</p>
 
 </dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.providers.pixabay.PixabayVideoSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.providers.pixabay.</span></span><span class="sig-name descname"><span class="pre">PixabayVideoSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/pixabay.html#PixabayVideoSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.pixabay.PixabayVideoSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#illustration.providers.pixabay.PixabaySource" title="illustration.providers.pixabay.PixabaySource"><code class="xref py py-class docutils literal notranslate"><span class="pre">PixabaySource</span></code></a></p>
+<p>Pure-search adapter for the Pixabay video API (<code class="docutils literal notranslate"><span class="pre">pixabay_video</span></code>).</p>
+<p>The image source’s auth (the <code class="docutils literal notranslate"><span class="pre">key=</span></code> query param, the same <code class="docutils literal notranslate"><span class="pre">PIXABAY_API_KEY</span></code>),
+paging (3-200 per page) and licence; its own endpoint and result. The API has no
+orientation, colour or duration filter (<code class="docutils literal notranslate"><span class="pre">min_duration</span></code> / <code class="docutils literal notranslate"><span class="pre">max_duration</span></code> are the
+façade’s post-filter) and no fps or audio flag (both stay <code class="docutils literal notranslate"><span class="pre">None</span></code>). <code class="docutils literal notranslate"><span class="pre">size</span></code> maps to
+<code class="docutils literal notranslate"><span class="pre">min_width</span></code>, <code class="docutils literal notranslate"><span class="pre">safe</span></code> to <code class="docutils literal notranslate"><span class="pre">safesearch</span></code>. A hit lists its four fixed renditions
+(<code class="docutils literal notranslate"><span class="pre">large</span></code> / <code class="docutils literal notranslate"><span class="pre">medium</span></code> / <code class="docutils literal notranslate"><span class="pre">small</span></code> / <code class="docutils literal notranslate"><span class="pre">tiny</span></code>, kept as the quality label).</p>
+<p>Terms this follows (Pixabay API documentation and Content License, as recorded in
+<code class="docutils literal notranslate"><span class="pre">misc/docs/research/video_footage_sources.md</span></code>, read 2026-09-24; <strong>not read live</strong>
+when this adapter was written, so re-read before relying on a clause):</p>
+<ul class="simple">
+<li><p>requests must be cached for 24 hours, and the source of the media shown to users;</p></li>
+<li><p>unlike images, videos “may be embedded directly in your applications”;</p></li>
+<li><p>no systematic mass downloads;</p></li>
+<li><p>the licence allows commercial use without attribution, but not standalone
+redistribution of unaltered content, trademarked content on merchandise, or the
+misleading or immoral use of recognisable people; the terms warn that identifiable
+people, logos and “audio or video samples” may need third-party consent.</p></li>
+</ul>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pixabay.PixabayVideoSource.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://pixabay.com/api/videos/'</span></span><a class="headerlink" href="#illustration.providers.pixabay.PixabayVideoSource.endpoint" title="Link to this definition">#</a></dt>
+<dd><p>Search endpoint URL. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pixabay.PixabayVideoSource.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='pixabay_video',</span> <span class="pre">description='Free</span> <span class="pre">commercial-use</span> <span class="pre">stock</span> <span class="pre">video</span> <span class="pre">under</span> <span class="pre">the</span> <span class="pre">Pixabay</span> <span class="pre">Content</span> <span class="pre">License.',</span> <span class="pre">requires_key=True,</span> <span class="pre">homepage='https://pixabay.com/videos/',</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='Single</span> <span class="pre">Pixabay</span> <span class="pre">Content</span> <span class="pre">License</span> <span class="pre">(commercial</span> <span class="pre">OK,</span> <span class="pre">no</span> <span class="pre">attribution</span> <span class="pre">required);</span> <span class="pre">show</span> <span class="pre">the</span> <span class="pre">source.',</span> <span class="pre">rate_limit='100/60s</span> <span class="pre">(raisable);</span> <span class="pre">responses</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">cached</span> <span class="pre">24h',</span> <span class="pre">tags=('stock',</span> <span class="pre">'video',</span> <span class="pre">'free-commercial',</span> <span class="pre">'keyed',</span> <span class="pre">'cacheable'),</span> <span class="pre">media_type='video')</span></span><a class="headerlink" href="#illustration.providers.pixabay.PixabayVideoSource.info" title="Link to this definition">#</a></dt>
+<dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pixabay.PixabayVideoSource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'pixabay_video'</span></span><a class="headerlink" href="#illustration.providers.pixabay.PixabayVideoSource.name" title="Link to this definition">#</a></dt>
+<dd><p>Registry key, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;openverse&quot;</span></code>. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.pixabay.PixabayVideoSource.param_map">
+<span class="sig-name descname"><span class="pre">param_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'color':</span> <span class="pre">None,</span> <span class="pre">'content_type':</span> <span class="pre">None,</span> <span class="pre">'license_type':</span> <span class="pre">None,</span> <span class="pre">'orientation':</span> <span class="pre">None,</span> <span class="pre">'safe':</span> <span class="pre">{'coerce':</span> <span class="pre">&lt;function</span> <span class="pre">PixabayVideoSource.&lt;lambda&gt;&gt;,</span> <span class="pre">'name':</span> <span class="pre">'safesearch'},</span> <span class="pre">'size':</span> <span class="pre">{'choices':</span> <span class="pre">{'large',</span> <span class="pre">'medium',</span> <span class="pre">'small'},</span> <span class="pre">'coerce':</span> <span class="pre">&lt;function</span> <span class="pre">PixabayVideoSource.&lt;lambda&gt;&gt;,</span> <span class="pre">'name':</span> <span class="pre">'min_width'}}</span></span><a class="headerlink" href="#illustration.providers.pixabay.PixabayVideoSource.param_map" title="Link to this definition">#</a></dt>
+<dd><p>Canonical→native parameter spec (see <a class="reference internal" href="illustration.translation.html#module-illustration.translation" title="illustration.translation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.translation</span></code></a>).
+Immutable empty default so subclasses never share one mutable dict.</p>
+</dd></dl>
+
+</dd></dl>
+
 </section>
 
         </article><button class="back-to-top" type="button">
@@ -301,7 +364,7 @@ Immutable empty default so subclasses never share one mutable dict.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=39aadc1c"></script>
+      <script src="../_static/documentation_options.js?v=0e525676"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

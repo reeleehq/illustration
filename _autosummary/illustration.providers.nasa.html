@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>illustration.providers.nasa - illustration</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="illustration.providers.openverse" href="illustration.providers.openverse.html" /><link rel="prev" title="illustration.providers.europeana" href="illustration.providers.europeana.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="illustration.providers.nasa"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="illustration.providers.nasa.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>illustration</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/thorwhalen/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.curation.html">illustration.curation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.duplicates.html">illustration.duplicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.errors.html">illustration.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.expansion.html">illustration.expansion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.facade.html">illustration.facade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames.html">illustration.frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames_sources.html">illustration.frames_sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">illustration.providers.nasa</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.wikimedia.html">illustration.providers.wikimedia</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.registry.html">illustration.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.reranking.html">illustration.reranking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema.html">illustration.schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#illustration.providers.nasa.NASA_LICENSE"><code class="docutils literal notranslate"><span class="pre">NASA_LICENSE</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.endpoint"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.endpoint</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.extra_hosts"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.extra_hosts</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.fixed_params"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.fixed_params</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.info"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.info</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.max_per_page"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.max_per_page</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.name"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.name</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.page_param"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.page_param</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.param_map"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.param_map</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.per_page_param"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.per_page_param</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.query_param"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.query_param</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.resolve"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource.resolve()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.providers.html"><span itemprop="name">illustration.providers</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="4" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">illustration.providers.nasa</strong>
+        <meta itemprop="position" content="5" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-illustration.providers.nasa">
+<span id="illustration-providers-nasa"></span><h1>illustration.providers.nasa<a class="headerlink" href="#module-illustration.providers.nasa" title="Link to this heading">#</a></h1>
+<p>NASA Image and Video Library source (<code class="docutils literal notranslate"><span class="pre">nasa_video</span></code>): keyless search, lazy renditions.</p>
+<p><code class="docutils literal notranslate"><span class="pre">GET</span> <span class="pre">https://images-api.nasa.gov/search?q=...&amp;media_type=video</span></code> needs no key. A search
+hit carries the title, description, centre, keywords, photographer and preview images but
+<strong>not</strong> the playable files or the duration: those take one more call per chosen item
+(<code class="docutils literal notranslate"><span class="pre">/asset/{nasa_id}</span></code> for the file list, the <code class="docutils literal notranslate"><span class="pre">metadata.json</span></code> it lists for the length), so
+they live in <a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.resolve" title="illustration.providers.nasa.NasaVideoSource.resolve"><code class="xref py py-meth docutils literal notranslate"><span class="pre">NasaVideoSource.resolve()</span></code></a>, called only for a shortlisted result. A
+search result’s <code class="docutils literal notranslate"><span class="pre">url</span></code> is therefore its page (never a media link) until it is resolved.</p>
+<p>Licence. NASA material is generally not copyrighted, but there is no per-item licence
+field. Every hit is recorded as <a class="reference internal" href="#illustration.providers.nasa.NASA_LICENSE" title="illustration.providers.nasa.NASA_LICENSE"><code class="xref py py-data docutils literal notranslate"><span class="pre">NASA_LICENSE</span></code></a> (<code class="docutils literal notranslate"><span class="pre">PD-USGov</span></code>, shown as a US
+Government work in the public domain) <strong>with conditions the code cannot enforce</strong>:
+acknowledge NASA as the source, imply no NASA endorsement, do not use the NASA insignia
+(logo, “meatball”, “worm”) without permission, and get permission to use an identifiable
+person’s likeness commercially. A record that marks a third party (a <code class="docutils literal notranslate"><span class="pre">copyright</span></code> field or
+a copyright line in the description) is recorded with <strong>no</strong> licence and not cacheable, so
+it fails the gate. <code class="docutils literal notranslate"><span class="pre">PD-USGov</span></code> is deliberately not in the default licence allowlist: a
+caller opts in with <code class="docutils literal notranslate"><span class="pre">license_allow</span></code>, and takes the conditions with it.</p>
+<p>Terms (NASA Images and Media Usage Guidelines, as recorded in
+<code class="docutils literal notranslate"><span class="pre">misc/docs/research/video_footage_sources.md</span></code>, read 2026-09-24; <strong>not read live</strong> when
+this adapter was written, so re-read before relying on a clause).</p>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.nasa.NASA_LICENSE" title="illustration.providers.nasa.NASA_LICENSE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NASA_LICENSE</span></code></a></p></td>
+<td><p>The licence code a NASA-made item is recorded under (see the module docstring).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource" title="illustration.providers.nasa.NasaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NasaVideoSource</span></code></a>(*[, session])</p></td>
+<td><p>Search adapter for the NASA Image and Video Library, videos only (<code class="docutils literal notranslate"><span class="pre">nasa_video</span></code>).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NASA_LICENSE">
+<span class="sig-prename descclassname"><span class="pre">illustration.providers.nasa.</span></span><span class="sig-name descname"><span class="pre">NASA_LICENSE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'PD-USGov'</span></span><a class="headerlink" href="#illustration.providers.nasa.NASA_LICENSE" title="Link to this definition">#</a></dt>
+<dd><p>The licence code a NASA-made item is recorded under (see the module docstring).</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.providers.nasa.</span></span><span class="sig-name descname"><span class="pre">NasaVideoSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/nasa.html#NasaVideoSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="illustration.base.html#illustration.base.RetrievalSource" title="illustration.base.RetrievalSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">RetrievalSource</span></code></a></p>
+<p>Search adapter for the NASA Image and Video Library, videos only (<code class="docutils literal notranslate"><span class="pre">nasa_video</span></code>).</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://images-api.nasa.gov/search'</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.endpoint" title="Link to this definition">#</a></dt>
+<dd><p>Search endpoint URL. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.extra_hosts">
+<span class="sig-name descname"><span class="pre">extra_hosts</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#frozenset" title="(in Python v3.15)"><span class="pre">frozenset</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">frozenset({'images-assets.nasa.gov'})</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.extra_hosts" title="Link to this definition">#</a></dt>
+<dd><p>Other hosts of the SAME API this source may call through <code class="docutils literal notranslate"><span class="pre">_get(url=...)</span></code> (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to <a class="reference internal" href="#illustration.providers.nasa.NasaVideoSource.endpoint" title="illustration.providers.nasa.NasaVideoSource.endpoint"><code class="xref py py-attr docutils literal notranslate"><span class="pre">endpoint</span></code></a>’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.fixed_params">
+<span class="sig-name descname"><span class="pre">fixed_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'media_type':</span> <span class="pre">'video'}</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.fixed_params" title="Link to this definition">#</a></dt>
+<dd><p>Constant native params sent on every request (e.g. an API mode/format).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='nasa_video',</span> <span class="pre">description=&quot;NASA's</span> <span class="pre">video</span> <span class="pre">library:</span> <span class="pre">space</span> <span class="pre">and</span> <span class="pre">aeronautics,</span> <span class="pre">public</span> <span class="pre">domain</span> <span class="pre">with</span> <span class="pre">conditions.&quot;,</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage='https://images.nasa.gov',</span> <span class="pre">default_cacheable=True,</span> <span class="pre">license_note='US</span> <span class="pre">Government</span> <span class="pre">work</span> <span class="pre">(generally</span> <span class="pre">not</span> <span class="pre">copyrighted):</span> <span class="pre">acknowledge</span> <span class="pre">NASA,</span> <span class="pre">imply</span> <span class="pre">no</span> <span class="pre">endorsement,</span> <span class="pre">no</span> <span class="pre">NASA</span> <span class="pre">insignia,</span> <span class="pre">permission</span> <span class="pre">for</span> <span class="pre">identifiable</span> <span class="pre">people</span> <span class="pre">(commercial).',</span> <span class="pre">rate_limit='undocumented</span> <span class="pre">(anonymous);</span> <span class="pre">deep</span> <span class="pre">paging</span> <span class="pre">stops</span> <span class="pre">at</span> <span class="pre">10,000</span> <span class="pre">results',</span> <span class="pre">tags=('archival',</span> <span class="pre">'space',</span> <span class="pre">'public-domain',</span> <span class="pre">'keyless',</span> <span class="pre">'lazy-resolve'),</span> <span class="pre">media_type='video')</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.info" title="Link to this definition">#</a></dt>
+<dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.max_per_page">
+<span class="sig-name descname"><span class="pre">max_per_page</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.max_per_page" title="Link to this definition">#</a></dt>
+<dd><p>Hard cap on results per page this provider allows.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'nasa_video'</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.name" title="Link to this definition">#</a></dt>
+<dd><p>Registry key, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;openverse&quot;</span></code>. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.page_param">
+<span class="sig-name descname"><span class="pre">page_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'page'</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.page_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the page-number parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.param_map">
+<span class="sig-name descname"><span class="pre">param_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'color':</span> <span class="pre">None,</span> <span class="pre">'content_type':</span> <span class="pre">None,</span> <span class="pre">'license_type':</span> <span class="pre">None,</span> <span class="pre">'orientation':</span> <span class="pre">None,</span> <span class="pre">'safe':</span> <span class="pre">None,</span> <span class="pre">'size':</span> <span class="pre">None}</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.param_map" title="Link to this definition">#</a></dt>
+<dd><p>Canonical→native parameter spec (see <a class="reference internal" href="illustration.translation.html#module-illustration.translation" title="illustration.translation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.translation</span></code></a>).
+Immutable empty default so subclasses never share one mutable dict.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.per_page_param">
+<span class="sig-name descname"><span class="pre">per_page_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'page_size'</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.per_page_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the results-per-page parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.query_param">
+<span class="sig-name descname"><span class="pre">query_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'q'</span></span><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.query_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the free-text query parameter.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="illustration.providers.nasa.NasaVideoSource.resolve">
+<span class="sig-name descname"><span class="pre">resolve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/nasa.html#NasaVideoSource.resolve"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.nasa.NasaVideoSource.resolve" title="Link to this definition">#</a></dt>
+<dd><p>Add the renditions (and the length, when the metadata gives it) of one item.</p>
+<p>Two keyless calls: the asset list (<code class="docutils literal notranslate"><span class="pre">/asset/{nasa_id}</span></code>), then the
+<code class="docutils literal notranslate"><span class="pre">metadata.json</span></code> it names for the duration and frame size. <code class="docutils literal notranslate"><span class="pre">url</span></code> becomes the
+best progressive file. A result that is not a video of this source, or whose id
+is not a NASA id, is returned as it is; an item with no <code class="docutils literal notranslate"><span class="pre">.mp4</span></code> is too.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="illustration.providers.europeana.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">illustration.providers.europeana</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="illustration.providers.openverse.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">illustration.providers.openverse</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/thorwhalen/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=0e525676"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

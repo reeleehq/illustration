@@ -1,0 +1,18 @@
+illustration.providers.nasa
+===========================
+
+.. automodule:: illustration.providers.nasa
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      NASA_LICENSE
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      NasaVideoSource
+   

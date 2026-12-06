@@ -1,4 +1,4 @@
-> built 2026-12-06 01:43 UTC from bb61482 (main) · illustration 0.0.35. Details: build_info.json
+> built 2026-12-06 20:07 UTC from b0c3391 (main) · illustration 0.0.36. Details: build_info.json
 
 # index.html.md
 
@@ -413,6 +413,13 @@ list the header refuses; so the TS twin sends it to flagged sources only.
 #### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Search endpoint URL. Required.
+
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
 
 #### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= mappingproxy({})*
 
@@ -890,7 +897,7 @@ True
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
 
-### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels'}*
+### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels', 'pixabay_video': 'pixabay'}*
 
 its
 name -> the name its key is bound, stored and looked up under. The one place
@@ -921,7 +928,7 @@ returns `None`. Otherwise a missing key raises
 The name `provider`’s API key lives under (itself, unless it shares one).
 
 ```pycon
->>> credential_name("pexels_video"), credential_name("pixabay")
+>>> credential_name("pexels_video"), credential_name("pixabay_video")
 ('pexels', 'pixabay')
 ```
 
@@ -2605,6 +2612,13 @@ list the header refuses; so the TS twin sends it to flagged sources only.
 #### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= ''*
 
 Search endpoint URL. Required.
+
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](_autosummary/illustration.html.md#illustration.RetrievalSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
 
 #### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= mappingproxy({})*
 
@@ -4602,10 +4616,12 @@ shadow the public `illustration.sources` registry view.)
 
 | [`EuropeanaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
 |----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`NasaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
 | [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 | [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
 | [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
 | [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`PixabayVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabayVideoSource)(\*[, session])     | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
 | [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
 | [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
@@ -4645,6 +4661,68 @@ Add the duration and the renditions the record’s `webResources` list.
 
 One call to the record endpoint (`wskey` as for search). A result that is
 not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.NasaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://images-api.nasa.gov/search'*
+
+Search endpoint URL. Required.
+
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({'images-assets.nasa.gov'})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](_autosummary/illustration.providers.html.md#illustration.providers.NasaVideoSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media_type': 'video'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='nasa_video', description="NASA's video library: space and aeronautics, public domain with conditions.", requires_key=False, homepage='https://images.nasa.gov', default_cacheable=True, license_note='US Government work (generally not copyrighted): acknowledge NASA, imply no endorsement, no NASA insignia, permission for identifiable people (commercial).', rate_limit='undocumented (anonymous); deep paging stops at 10,000 results', tags=('archival', 'space', 'public-domain', 'keyless', 'lazy-resolve'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'nasa_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page_size'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the renditions (and the length, when the metadata gives it) of one item.
+
+Two keyless calls: the asset list (`/asset/{nasa_id}`), then the
+`metadata.json` it names for the duration and frame size. `url` becomes the
+best progressive file. A result that is not a video of this source, or whose id
+is not a NASA id, is returned as it is; an item with no `.mp4` is too.
 
 * **Return type:**
   [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
@@ -4803,6 +4881,48 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
+### *class* illustration.providers.PixabayVideoSource(, session=None)
+
+Bases: [`PixabaySource`](_autosummary/illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)
+
+Pure-search adapter for the Pixabay video API (`pixabay_video`).
+
+The image source’s auth (the `key=` query param, the same `PIXABAY_API_KEY`),
+paging (3-200 per page) and licence; its own endpoint and result. The API has no
+orientation, colour or duration filter (`min_duration` / `max_duration` are the
+façade’s post-filter) and no fps or audio flag (both stay `None`). `size` maps to
+`min_width`, `safe` to `safesearch`. A hit lists its four fixed renditions
+(`large` / `medium` / `small` / `tiny`, kept as the quality label).
+
+Terms this follows (Pixabay API documentation and Content License, as recorded in
+`misc/docs/research/video_footage_sources.md`, read 2026-09-24; **not read live**
+when this adapter was written, so re-read before relying on a clause):
+
+- requests must be cached for 24 hours, and the source of the media shown to users;
+- unlike images, videos “may be embedded directly in your applications”;
+- no systematic mass downloads;
+- the licence allows commercial use without attribution, but not standalone
+  redistribution of unaltered content, trademarked content on merchandise, or the
+  misleading or immoral use of recognisable people; the terms warn that identifiable
+  people, logos and “audio or video samples” may need third-party consent.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://pixabay.com/api/videos/'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay_video', description='Free commercial-use stock video under the Pixabay Content License.', requires_key=True, homepage='https://pixabay.com/videos/', default_cacheable=True, license_note='Single Pixabay Content License (commercial OK, no attribution required); show the source.', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'video', 'free-commercial', 'keyed', 'cacheable'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pixabay_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': {'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'safesearch'}, 'size': {'choices': {'large', 'medium', 'small'}, 'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'min_width'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
 ### *class* illustration.providers.WikimediaSource(, session=None)
 
 Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
@@ -4867,12 +4987,117 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.    |
-|------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------|
-| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.     |
-| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                 |
-| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**. |
-| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.     |
+| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.        |
+|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
+| [`nasa`](_autosummary/illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions. |
+| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.         |
+| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                     |
+| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.     |
+| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.         |
+
+
+# _autosummary/illustration.providers.nasa.html.md
+
+# illustration.providers.nasa
+
+NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.
+
+`GET https://images-api.nasa.gov/search?q=...&media_type=video` needs no key. A search
+hit carries the title, description, centre, keywords, photographer and preview images but
+**not** the playable files or the duration: those take one more call per chosen item
+(`/asset/{nasa_id}` for the file list, the `metadata.json` it lists for the length), so
+they live in [`NasaVideoSource.resolve()`](_autosummary/illustration.providers.nasa.html.md#illustration.providers.nasa.NasaVideoSource.resolve), called only for a shortlisted result. A
+search result’s `url` is therefore its page (never a media link) until it is resolved.
+
+Licence. NASA material is generally not copyrighted, but there is no per-item licence
+field. Every hit is recorded as [`NASA_LICENSE`](_autosummary/illustration.providers.nasa.html.md#illustration.providers.nasa.NASA_LICENSE) (`PD-USGov`, shown as a US
+Government work in the public domain) **with conditions the code cannot enforce**:
+acknowledge NASA as the source, imply no NASA endorsement, do not use the NASA insignia
+(logo, “meatball”, “worm”) without permission, and get permission to use an identifiable
+person’s likeness commercially. A record that marks a third party (a `copyright` field or
+a copyright line in the description) is recorded with **no** licence and not cacheable, so
+it fails the gate. `PD-USGov` is deliberately not in the default licence allowlist: a
+caller opts in with `license_allow`, and takes the conditions with it.
+
+Terms (NASA Images and Media Usage Guidelines, as recorded in
+`misc/docs/research/video_footage_sources.md`, read 2026-09-24; **not read live** when
+this adapter was written, so re-read before relying on a clause).
+
+### Module Attributes
+
+| [`NASA_LICENSE`](_autosummary/illustration.providers.nasa.html.md#illustration.providers.nasa.NASA_LICENSE)   | The licence code a NASA-made item is recorded under (see the module docstring).   |
+|-----------------------------------------------------------------|-----------------------------------------------------------------------------------|
+
+### Classes
+
+| [`NasaVideoSource`](_autosummary/illustration.providers.nasa.html.md#illustration.providers.nasa.NasaVideoSource)(\*[, session])   | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).   |
+|-----------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
+
+### illustration.providers.nasa.NASA_LICENSE *= 'PD-USGov'*
+
+The licence code a NASA-made item is recorded under (see the module docstring).
+
+### *class* illustration.providers.nasa.NasaVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://images-api.nasa.gov/search'*
+
+Search endpoint URL. Required.
+
+#### extra_hosts *: [frozenset](https://docs.python.org/3/builtins/stdtypes.html#frozenset)* *= frozenset({'images-assets.nasa.gov'})*
+
+Other hosts of the SAME API this source may call through `_get(url=...)` (a
+lookup that lives on a sibling host, e.g. an asset store). Empty by default: a
+request goes only to [`endpoint`](_autosummary/illustration.providers.nasa.html.md#illustration.providers.nasa.NasaVideoSource.endpoint)’s host, because the key rides on it. Set
+it only for a source that sends no key (or whose key is valid on those hosts).
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'media_type': 'video'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='nasa_video', description="NASA's video library: space and aeronautics, public domain with conditions.", requires_key=False, homepage='https://images.nasa.gov', default_cacheable=True, license_note='US Government work (generally not copyrighted): acknowledge NASA, imply no endorsement, no NASA insignia, permission for identifiable people (commercial).', rate_limit='undocumented (anonymous); deep paging stops at 10,000 results', tags=('archival', 'space', 'public-domain', 'keyless', 'lazy-resolve'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'nasa_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page_size'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the renditions (and the length, when the metadata gives it) of one item.
+
+Two keyless calls: the asset list (`/asset/{nasa_id}`), then the
+`metadata.json` it names for the duration and frame size. `url` becomes the
+best progressive file. A result that is not a video of this source, or whose id
+is not a NASA id, is returned as it is; an item with no `.mp4` is too.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
 
 
 # _autosummary/illustration.providers.openverse.html.md
@@ -5051,8 +5276,9 @@ there is no per-result license (the single Pixabay Content License).
 
 ### Classes
 
-| [`PixabaySource`](_autosummary/illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)(\*[, session])   | Pure-search adapter for the Pixabay image API.   |
-|---------------------------------------------------------------------------------|--------------------------------------------------|
+| [`PixabaySource`](_autosummary/illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)(\*[, session])      | Pure-search adapter for the Pixabay image API.                   |
+|------------------------------------------------------------------------------------|------------------------------------------------------------------|
+| [`PixabayVideoSource`](_autosummary/illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabayVideoSource)(\*[, session]) | Pure-search adapter for the Pixabay video API (`pixabay_video`). |
 
 ### *class* illustration.providers.pixabay.PixabaySource(, session=None)
 
@@ -5099,6 +5325,48 @@ Native name of the results-per-page parameter.
 #### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
 
 Native name of the free-text query parameter.
+
+### *class* illustration.providers.pixabay.PixabayVideoSource(, session=None)
+
+Bases: [`PixabaySource`](_autosummary/illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)
+
+Pure-search adapter for the Pixabay video API (`pixabay_video`).
+
+The image source’s auth (the `key=` query param, the same `PIXABAY_API_KEY`),
+paging (3-200 per page) and licence; its own endpoint and result. The API has no
+orientation, colour or duration filter (`min_duration` / `max_duration` are the
+façade’s post-filter) and no fps or audio flag (both stay `None`). `size` maps to
+`min_width`, `safe` to `safesearch`. A hit lists its four fixed renditions
+(`large` / `medium` / `small` / `tiny`, kept as the quality label).
+
+Terms this follows (Pixabay API documentation and Content License, as recorded in
+`misc/docs/research/video_footage_sources.md`, read 2026-09-24; **not read live**
+when this adapter was written, so re-read before relying on a clause):
+
+- requests must be cached for 24 hours, and the source of the media shown to users;
+- unlike images, videos “may be embedded directly in your applications”;
+- no systematic mass downloads;
+- the licence allows commercial use without attribution, but not standalone
+  redistribution of unaltered content, trademarked content on merchandise, or the
+  misleading or immoral use of recognisable people; the terms warn that identifiable
+  people, logos and “audio or video samples” may need third-party consent.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://pixabay.com/api/videos/'*
+
+Search endpoint URL. Required.
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='pixabay_video', description='Free commercial-use stock video under the Pixabay Content License.', requires_key=True, homepage='https://pixabay.com/videos/', default_cacheable=True, license_note='Single Pixabay Content License (commercial OK, no attribution required); show the source.', rate_limit='100/60s (raisable); responses must be cached 24h', tags=('stock', 'video', 'free-commercial', 'keyed', 'cacheable'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'pixabay_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': {'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'safesearch'}, 'size': {'choices': {'large', 'medium', 'small'}, 'coerce': <function PixabayVideoSource.<lambda>>, 'name': 'min_width'}}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
 
 
 # _autosummary/illustration.providers.wikimedia.html.md
@@ -5321,7 +5589,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['europeana_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['europeana_video', 'nasa_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'pixabay_video', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -6259,18 +6527,16 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-06 01:43 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/bb614829c652cf5372decbbae0486bc58021ee31"><code>bb61482</code></a> on branch <code>main</code>, for **illustration 0.0.35** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-06 20:07 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/b0c3391e33cad364bda61e12730b102c8f1062bc"><code>b0c3391</code></a> on branch <code>main</code>, for **illustration 0.0.36** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.35) is behind the latest release on PyPI (0.0.36): `pip install illustration` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/bb614829c652cf5372decbbae0486bc58021ee31"><code>bb614829c652cf5372decbbae0486bc58021ee31</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/b0c3391e33cad364bda61e12730b102c8f1062bc"><code>b0c3391e33cad364bda61e12730b102c8f1062bc</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -6281,9 +6547,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47594385042">47594385042</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47695456513">47695456513</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>bb614829c652cf5372decbbae0486bc58021ee31</code> (in the history of the built commit)  |
+| Event commit | <code>b0c3391e33cad364bda61e12730b102c8f1062bc</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6308,13 +6574,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.36/">0.0.36</a>, newer than the documented version (0.0.35).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.36/">0.0.36</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout bb614829c652cf5372decbbae0486bc58021ee31
+git checkout b0c3391e33cad364bda61e12730b102c8f1062bc
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

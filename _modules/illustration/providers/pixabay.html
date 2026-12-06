@@ -80,6 +80,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/illustration.persistence.html">illustration.persistence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/illustration.providers.html">illustration.providers</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/illustration.providers.nasa.html">illustration.providers.nasa</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/illustration.providers.openverse.html">illustration.providers.openverse</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/illustration.providers.pexels.html">illustration.providers.pexels</a></li>
 <li class="toctree-l4"><a class="reference internal" href="../../../_autosummary/illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
@@ -166,9 +167,9 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="21"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span>
 </span><span data-line="22">
 </span><span data-line="23"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">RetrievalSource</span><span class="p">,</span> <span class="n">SourceInfo</span>
-</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageResult</span>
+</span><span data-line="24"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">ImageResult</span><span class="p">,</span> <span class="n">Rendition</span><span class="p">,</span> <span class="n">VideoResult</span>
 </span><span data-line="25">
-</span><span data-line="26"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PixabaySource"</span><span class="p">]</span>
+</span><span data-line="26"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"PixabaySource"</span><span class="p">,</span> <span class="s2">"PixabayVideoSource"</span><span class="p">]</span>
 </span><span data-line="27">
 </span><span data-line="28"><span class="n">_PIXABAY_LICENSE</span> <span class="o">=</span> <span class="s2">"Pixabay License"</span>
 </span><span data-line="29"><span class="n">_PIXABAY_LICENSE_URL</span> <span class="o">=</span> <span class="s2">"https://pixabay.com/service/license-summary/"</span>
@@ -263,6 +264,116 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="116">            <span class="n">raw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
 </span><span data-line="117">        <span class="p">)</span></div>
 
+</span><span data-line="118">
+</span><span data-line="119">
+</span><span data-line="120"><span class="c1">#: Pixabay's four fixed video tiers, best first. ``large`` (about 3840x2160) is</span>
+</span><span data-line="121"><span class="c1">#: sometimes empty: a tier with no URL is not a rendition.</span>
+</span><span data-line="122"><span class="n">_VIDEO_TIERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"large"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"small"</span><span class="p">,</span> <span class="s2">"tiny"</span><span class="p">)</span>
+</span><span data-line="123">
+</span><span data-line="124">
+<div class="viewcode-block" id="PixabayVideoSource">
+<a class="viewcode-back" href="../../../_autosummary/illustration.providers.pixabay.html#illustration.providers.PixabayVideoSource">[docs]</a>
+</span><span data-line="125"><span class="k">class</span><span class="w"> </span><span class="nc">PixabayVideoSource</span><span class="p">(</span><span class="n">PixabaySource</span><span class="p">):</span>
+</span><span data-line="126"><span class="w">    </span><span class="sd">"""Pure-search adapter for the Pixabay video API (``pixabay_video``).</span>
+</span><span data-line="127">
+</span><span data-line="128"><span class="sd">    The image source's auth (the ``key=`` query param, the same ``PIXABAY_API_KEY``),</span>
+</span><span data-line="129"><span class="sd">    paging (3-200 per page) and licence; its own endpoint and result. The API has no</span>
+</span><span data-line="130"><span class="sd">    orientation, colour or duration filter (``min_duration`` / ``max_duration`` are the</span>
+</span><span data-line="131"><span class="sd">    façade's post-filter) and no fps or audio flag (both stay ``None``). ``size`` maps to</span>
+</span><span data-line="132"><span class="sd">    ``min_width``, ``safe`` to ``safesearch``. A hit lists its four fixed renditions</span>
+</span><span data-line="133"><span class="sd">    (``large`` / ``medium`` / ``small`` / ``tiny``, kept as the quality label).</span>
+</span><span data-line="134">
+</span><span data-line="135"><span class="sd">    Terms this follows (Pixabay API documentation and Content License, as recorded in</span>
+</span><span data-line="136"><span class="sd">    ``misc/docs/research/video_footage_sources.md``, read 2026-09-24; **not read live**</span>
+</span><span data-line="137"><span class="sd">    when this adapter was written, so re-read before relying on a clause):</span>
+</span><span data-line="138">
+</span><span data-line="139"><span class="sd">    - requests must be cached for 24 hours, and the source of the media shown to users;</span>
+</span><span data-line="140"><span class="sd">    - unlike images, videos "may be embedded directly in your applications";</span>
+</span><span data-line="141"><span class="sd">    - no systematic mass downloads;</span>
+</span><span data-line="142"><span class="sd">    - the licence allows commercial use without attribution, but not standalone</span>
+</span><span data-line="143"><span class="sd">      redistribution of unaltered content, trademarked content on merchandise, or the</span>
+</span><span data-line="144"><span class="sd">      misleading or immoral use of recognisable people; the terms warn that identifiable</span>
+</span><span data-line="145"><span class="sd">      people, logos and "audio or video samples" may need third-party consent.</span>
+</span><span data-line="146"><span class="sd">    """</span>
+</span><span data-line="147">
+</span><span data-line="148">    <span class="n">name</span> <span class="o">=</span> <span class="s2">"pixabay_video"</span>
+</span><span data-line="149">    <span class="n">endpoint</span> <span class="o">=</span> <span class="s2">"https://pixabay.com/api/videos/"</span>
+</span><span data-line="150">    <span class="n">param_map</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="151">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># no such filter on the video endpoint</span>
+</span><span data-line="152">        <span class="s2">"size"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="153">            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"min_width"</span><span class="p">,</span>
+</span><span data-line="154">            <span class="s2">"choices"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"large"</span><span class="p">,</span> <span class="s2">"medium"</span><span class="p">,</span> <span class="s2">"small"</span><span class="p">},</span>
+</span><span data-line="155">            <span class="s2">"coerce"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">_SIZE_MIN_WIDTH</span><span class="p">[</span><span class="n">s</span><span class="p">],</span>
+</span><span data-line="156">        <span class="p">},</span>
+</span><span data-line="157">        <span class="s2">"safe"</span><span class="p">:</span> <span class="p">{</span>
+</span><span data-line="158">            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"safesearch"</span><span class="p">,</span>
+</span><span data-line="159">            <span class="s2">"coerce"</span><span class="p">:</span> <span class="k">lambda</span> <span class="n">safe</span><span class="p">:</span> <span class="s2">"true"</span> <span class="k">if</span> <span class="n">safe</span> <span class="k">else</span> <span class="s2">"false"</span><span class="p">,</span>
+</span><span data-line="160">        <span class="p">},</span>
+</span><span data-line="161">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="162">        <span class="s2">"color"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># not a video filter</span>
+</span><span data-line="163">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="164">    <span class="p">}</span>
+</span><span data-line="165">    <span class="n">info</span> <span class="o">=</span> <span class="n">SourceInfo</span><span class="p">(</span>
+</span><span data-line="166">        <span class="n">name</span><span class="o">=</span><span class="s2">"pixabay_video"</span><span class="p">,</span>
+</span><span data-line="167">        <span class="n">description</span><span class="o">=</span><span class="s2">"Free commercial-use stock video under the Pixabay Content License."</span><span class="p">,</span>
+</span><span data-line="168">        <span class="n">requires_key</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="169">        <span class="n">homepage</span><span class="o">=</span><span class="s2">"https://pixabay.com/videos/"</span><span class="p">,</span>
+</span><span data-line="170">        <span class="n">default_cacheable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="171">        <span class="n">license_note</span><span class="o">=</span><span class="s2">"Single Pixabay Content License (commercial OK, no attribution required); show the source."</span><span class="p">,</span>
+</span><span data-line="172">        <span class="n">rate_limit</span><span class="o">=</span><span class="s2">"100/60s (raisable); responses must be cached 24h"</span><span class="p">,</span>
+</span><span data-line="173">        <span class="n">tags</span><span class="o">=</span><span class="p">(</span><span class="s2">"stock"</span><span class="p">,</span> <span class="s2">"video"</span><span class="p">,</span> <span class="s2">"free-commercial"</span><span class="p">,</span> <span class="s2">"keyed"</span><span class="p">,</span> <span class="s2">"cacheable"</span><span class="p">),</span>
+</span><span data-line="174">        <span class="n">media_type</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span>
+</span><span data-line="175">    <span class="p">)</span>
+</span><span data-line="176">
+</span><span data-line="177">    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VideoResult</span><span class="p">:</span>
+</span><span data-line="178">        <span class="n">tiers</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"videos"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="179">        <span class="n">renditions</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="180">            <span class="n">Rendition</span><span class="p">(</span>
+</span><span data-line="181">                <span class="n">url</span><span class="o">=</span><span class="n">t</span><span class="p">[</span><span class="s2">"url"</span><span class="p">],</span>
+</span><span data-line="182">                <span class="n">mime_type</span><span class="o">=</span><span class="s2">"video/mp4"</span><span class="p">,</span>
+</span><span data-line="183">                <span class="n">width</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="184">                <span class="n">height</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"height"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="185">                <span class="n">size_bytes</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"size"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="186">                <span class="n">quality_label</span><span class="o">=</span><span class="n">label</span><span class="p">,</span>
+</span><span data-line="187">            <span class="p">)</span>
+</span><span data-line="188">            <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">_VIDEO_TIERS</span>
+</span><span data-line="189">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span> <span class="o">:=</span> <span class="n">tiers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">),</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"url"</span><span class="p">)</span>
+</span><span data-line="190">        <span class="p">]</span>
+</span><span data-line="191">        <span class="k">if</span> <span class="ow">not</span> <span class="n">renditions</span><span class="p">:</span>
+</span><span data-line="192">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no playable rendition"</span><span class="p">)</span>  <span class="c1"># dropped by _safe_normalize</span>
+</span><span data-line="193">        <span class="n">best</span> <span class="o">=</span> <span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="194">        <span class="n">poster</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span>
+</span><span data-line="195">            <span class="p">(</span>
+</span><span data-line="196">                <span class="n">t</span><span class="p">[</span><span class="s2">"thumbnail"</span><span class="p">]</span>
+</span><span data-line="197">                <span class="k">for</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">_VIDEO_TIERS</span>
+</span><span data-line="198">                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">t</span> <span class="o">:=</span> <span class="n">tiers</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">label</span><span class="p">),</span> <span class="n">Mapping</span><span class="p">)</span> <span class="ow">and</span> <span class="n">t</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"thumbnail"</span><span class="p">)</span>
+</span><span data-line="199">            <span class="p">),</span>
+</span><span data-line="200">            <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="201">        <span class="p">)</span>
+</span><span data-line="202">        <span class="n">user</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"user"</span><span class="p">)</span> <span class="ow">or</span> <span class="kc">None</span>
+</span><span data-line="203">        <span class="k">return</span> <span class="n">VideoResult</span><span class="p">(</span>
+</span><span data-line="204">            <span class="n">provider</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="205">            <span class="nb">id</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]),</span>
+</span><span data-line="206">            <span class="n">url</span><span class="o">=</span><span class="n">best</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+</span><span data-line="207">            <span class="n">thumbnail_url</span><span class="o">=</span><span class="n">poster</span><span class="p">,</span>
+</span><span data-line="208">            <span class="n">width</span><span class="o">=</span><span class="n">best</span><span class="o">.</span><span class="n">width</span><span class="p">,</span>
+</span><span data-line="209">            <span class="n">height</span><span class="o">=</span><span class="n">best</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
+</span><span data-line="210">            <span class="n">duration_s</span><span class="o">=</span><span class="p">(</span>
+</span><span data-line="211">                <span class="nb">float</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">"duration"</span><span class="p">])</span> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"duration"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="212">            <span class="p">),</span>
+</span><span data-line="213">            <span class="n">renditions</span><span class="o">=</span><span class="n">renditions</span><span class="p">,</span>
+</span><span data-line="214">            <span class="n">poster_url</span><span class="o">=</span><span class="n">poster</span><span class="p">,</span>
+</span><span data-line="215">            <span class="n">tags</span><span class="o">=</span><span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tags"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">strip</span><span class="p">()],</span>
+</span><span data-line="216">            <span class="n">license</span><span class="o">=</span><span class="n">_PIXABAY_LICENSE</span><span class="p">,</span>
+</span><span data-line="217">            <span class="n">license_url</span><span class="o">=</span><span class="n">_PIXABAY_LICENSE_URL</span><span class="p">,</span>
+</span><span data-line="218">            <span class="n">attribution</span><span class="o">=</span><span class="sa">f</span><span class="s2">"Video by </span><span class="si">{</span><span class="n">user</span><span class="si">}</span><span class="s2"> on Pixabay"</span> <span class="k">if</span> <span class="n">user</span> <span class="k">else</span> <span class="s2">"Video from Pixabay"</span><span class="p">,</span>
+</span><span data-line="219">            <span class="n">source_page_url</span><span class="o">=</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"pageURL"</span><span class="p">),</span>
+</span><span data-line="220">            <span class="n">author</span><span class="o">=</span><span class="n">user</span><span class="p">,</span>
+</span><span data-line="221">            <span class="n">cacheable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>  <span class="c1"># the terms ask for a 24 h cache of responses</span>
+</span><span data-line="222">            <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
+</span><span data-line="223">            <span class="n">raw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
+</span><span data-line="224">        <span class="p">)</span></div>
+
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -290,7 +401,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=39aadc1c"></script>
+      <script src="../../../_static/documentation_options.js?v=0e525676"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>

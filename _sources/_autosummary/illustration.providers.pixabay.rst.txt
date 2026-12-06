@@ -9,4 +9,5 @@ illustration.providers.pixabay
    .. autosummary::
    
       PixabaySource
+      PixabayVideoSource
    

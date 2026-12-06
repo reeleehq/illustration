@@ -43,7 +43,7 @@ True
 
 Provider name -> where a user obtains a key (shown in the missing-key error).
 
-### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels'}*
+### illustration.credentials.PROVIDER_CREDENTIAL_ALIAS *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [str](https://docs.python.org/3/builtins/stdtypes.html#str)]* *= {'pexels_video': 'pexels', 'pixabay_video': 'pixabay'}*
 
 its
 name -> the name its key is bound, stored and looked up under. The one place
@@ -74,7 +74,7 @@ returns `None`. Otherwise a missing key raises
 The name `provider`’s API key lives under (itself, unless it shares one).
 
 ```pycon
->>> credential_name("pexels_video"), credential_name("pixabay")
+>>> credential_name("pexels_video"), credential_name("pixabay_video")
 ('pexels', 'pixabay')
 ```
 
