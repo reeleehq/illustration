@@ -59,13 +59,16 @@ PROVIDER_CONSOLE_URLS: dict[str, str] = {
 #: name -> the name its key is bound, stored and looked up under. The one place
 #: that says so: key resolution, the missing-key error and the schema export all
 #: read it through :func:`credential_name`.
-PROVIDER_CREDENTIAL_ALIAS: dict[str, str] = {"pexels_video": "pexels"}
+PROVIDER_CREDENTIAL_ALIAS: dict[str, str] = {
+    "pexels_video": "pexels",
+    "pixabay_video": "pixabay",
+}
 
 
 def credential_name(provider: str) -> str:
     """The name ``provider``'s API key lives under (itself, unless it shares one).
 
-    >>> credential_name("pexels_video"), credential_name("pixabay")
+    >>> credential_name("pexels_video"), credential_name("pixabay_video")
     ('pexels', 'pixabay')
     """
     return PROVIDER_CREDENTIAL_ALIAS.get(provider, provider)

@@ -21,9 +21,9 @@ from __future__ import annotations
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
-from illustration.schema import ImageResult
+from illustration.schema import ImageResult, Rendition, VideoResult
 
-__all__ = ["PixabaySource"]
+__all__ = ["PixabaySource", "PixabayVideoSource"]
 
 _PIXABAY_LICENSE = "Pixabay License"
 _PIXABAY_LICENSE_URL = "https://pixabay.com/service/license-summary/"
@@ -112,6 +112,113 @@ class PixabaySource(RetrievalSource):
             author_url=None,
             cacheable=True,  # license permits caching / self-hosting
             avg_color=None,
+            query=query,
+            raw=dict(item),
+        )
+
+
+#: Pixabay's four fixed video tiers, best first. ``large`` (about 3840x2160) is
+#: sometimes empty: a tier with no URL is not a rendition.
+_VIDEO_TIERS = ("large", "medium", "small", "tiny")
+
+
+class PixabayVideoSource(PixabaySource):
+    """Pure-search adapter for the Pixabay video API (``pixabay_video``).
+
+    The image source's auth (the ``key=`` query param, the same ``PIXABAY_API_KEY``),
+    paging (3-200 per page) and licence; its own endpoint and result. The API has no
+    orientation, colour or duration filter (``min_duration`` / ``max_duration`` are the
+    façade's post-filter) and no fps or audio flag (both stay ``None``). ``size`` maps to
+    ``min_width``, ``safe`` to ``safesearch``. A hit lists its four fixed renditions
+    (``large`` / ``medium`` / ``small`` / ``tiny``, kept as the quality label).
+
+    Terms this follows (Pixabay API documentation and Content License, as recorded in
+    ``misc/docs/research/video_footage_sources.md``, read 2026-09-24; **not read live**
+    when this adapter was written, so re-read before relying on a clause):
+
+    - requests must be cached for 24 hours, and the source of the media shown to users;
+    - unlike images, videos "may be embedded directly in your applications";
+    - no systematic mass downloads;
+    - the licence allows commercial use without attribution, but not standalone
+      redistribution of unaltered content, trademarked content on merchandise, or the
+      misleading or immoral use of recognisable people; the terms warn that identifiable
+      people, logos and "audio or video samples" may need third-party consent.
+    """
+
+    name = "pixabay_video"
+    endpoint = "https://pixabay.com/api/videos/"
+    param_map = {
+        "orientation": None,  # no such filter on the video endpoint
+        "size": {
+            "name": "min_width",
+            "choices": {"large", "medium", "small"},
+            "coerce": lambda s: _SIZE_MIN_WIDTH[s],
+        },
+        "safe": {
+            "name": "safesearch",
+            "coerce": lambda safe: "true" if safe else "false",
+        },
+        "license_type": None,
+        "color": None,  # not a video filter
+        "content_type": None,
+    }
+    info = SourceInfo(
+        name="pixabay_video",
+        description="Free commercial-use stock video under the Pixabay Content License.",
+        requires_key=True,
+        homepage="https://pixabay.com/videos/",
+        default_cacheable=True,
+        license_note="Single Pixabay Content License (commercial OK, no attribution required); show the source.",
+        rate_limit="100/60s (raisable); responses must be cached 24h",
+        tags=("stock", "video", "free-commercial", "keyed", "cacheable"),
+        media_type="video",
+    )
+
+    def _normalize(self, item: Mapping[str, Any], *, query: str) -> VideoResult:
+        tiers = item.get("videos") or {}
+        renditions = [
+            Rendition(
+                url=t["url"],
+                mime_type="video/mp4",
+                width=t.get("width") or None,
+                height=t.get("height") or None,
+                size_bytes=t.get("size") or None,
+                quality_label=label,
+            )
+            for label in _VIDEO_TIERS
+            if isinstance(t := tiers.get(label), Mapping) and t.get("url")
+        ]
+        if not renditions:
+            raise ValueError("no playable rendition")  # dropped by _safe_normalize
+        best = renditions[0]
+        poster = next(
+            (
+                t["thumbnail"]
+                for label in _VIDEO_TIERS
+                if isinstance(t := tiers.get(label), Mapping) and t.get("thumbnail")
+            ),
+            None,
+        )
+        user = item.get("user") or None
+        return VideoResult(
+            provider=self.name,
+            id=str(item["id"]),
+            url=best.url,
+            thumbnail_url=poster,
+            width=best.width,
+            height=best.height,
+            duration_s=(
+                float(item["duration"]) if item.get("duration") is not None else None
+            ),
+            renditions=renditions,
+            poster_url=poster,
+            tags=[t.strip() for t in (item.get("tags") or "").split(",") if t.strip()],
+            license=_PIXABAY_LICENSE,
+            license_url=_PIXABAY_LICENSE_URL,
+            attribution=f"Video by {user} on Pixabay" if user else "Video from Pixabay",
+            source_page_url=item.get("pageURL"),
+            author=user,
+            cacheable=True,  # the terms ask for a 24 h cache of responses
             query=query,
             raw=dict(item),
         )
