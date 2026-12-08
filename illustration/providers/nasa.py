@@ -53,7 +53,7 @@ _THIRD_PARTY_RE = re.compile(
 # (:func:`_names_third_party`). The capture stops at a sentence end, so a later sentence
 # naming NASA cannot make someone else's credit look like NASA's.
 _CREDIT_LINE_RE = re.compile(
-    r"(?:\bcr[eé]dits?|\b(?:image|photo|video|footage|source)s?)\s*[:\-–—]\s*"
+    r"(?:\bcr[eé]dits?|(?:^|\n)\s*(?:image|photo|video|footage|source)s?)\s*[:\-–—]\s*"
     r"(?P<a>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)"
     r"|\b(?:image|photo|video|footage)s?\s+by\s+(?P<b>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)",
     re.I,
@@ -62,17 +62,27 @@ _CREDIT_LINE_RE = re.compile(
 # centres and JPL. Anything else in a credit is someone else's, except a person's name
 # after a NASA party ("NASA/Bill Ingalls": NASA's photographer). An allowlist, so an owner
 # no list foresaw (a firm, a university, a lab) is third party: it errs toward no licence.
+_NASA_CENTRE = (
+    r"(?:goddard|johnson|kennedy|marshall|langley|ames|glenn|armstrong|stennis|wallops)"
+    r"(?:\s(?:space flight|space|research|flight research|flight)\s+(?:center|facility))?"
+)
+# "NASA" alone, or followed only by words of NASA's own (a centre, HQ, TV, its studios):
+# "NASA ESA" or "NASA SpaceX" is a co-credit, not NASA's.
 _NASA_PARTY_RE = re.compile(
-    r"^(?:nasa(?:'s)?(?:\s.*)?|jpl|jpl-caltech|gsfc|jsc|ksc|msfc|arc|grc|larc|afrc|ssc|wff|"
-    r"(?:goddard|johnson|kennedy|marshall|langley|ames|glenn|armstrong|stennis)"
-    r"(?:\s(?:space flight|space|research|flight research)\s+center)?)$",
+    r"^(?:nasa(?:'s)?(?:\s+(?:hq|headquarters|tv|television|jpl|svs|cil|sdo|"
+    r"scientific visualization studio|conceptual image lab|" + _NASA_CENTRE + r"))*"
+    r"|jpl|jpl-caltech|gsfc|jsc|ksc|msfc|arc|grc|larc|afrc|ssc|wff|svs|cil|sdo|"
+    r"conceptual image lab|scientific visualization studio|" + _NASA_CENTRE + r")$",
     re.I,
 )
-_PERSON_RE = re.compile(r"^(?:[A-Z][a-z'\-]+|[A-Z]\.)(?:\s[A-Z]\.)?(?:\s[A-Z][a-z'\-]+)+$")
+_NAME = r"(?:[A-Z][a-z]*'?[A-Z]?[a-z'\-]+)"
+_PERSON_RE = re.compile(rf"^(?:{_NAME}|[A-Z]\.)(?:\s[A-Z]\.)?(?:\s{_NAME})+$")
 _ORG_WORD_RE = re.compile(
     r"\b(?:aerospace|labs?|images?|technolog(?:y|ies)|universit(?:y|é)|institute|agency|"
     r"space|inc|corp|corporation|ltd|llc|gmbh|films?|studios?|productions?|news|press|"
-    r"systems|observatory|foundation|media|group)\b",
+    r"systems|observatory|foundation|media|group|martin|grumman|origin|alliance|machines|"
+    r"now|dynamics|industries|robotics|launch|airbus|boeing|maxar|ventures|partners|"
+    r"company|co|team|project|mission|center|centre)\b",
     re.I,
 )
 _PARTY_SPLIT_RE = re.compile(r"\s*(?:[/,;&+]|\band\b)\s*", re.I)
@@ -90,7 +100,7 @@ def _names_third_party(credit: "str | None") -> bool:
     """
     if not credit:
         return False
-    parties = [x.strip(" .") for x in _PARTY_SPLIT_RE.split(str(credit).strip())]
+    parties = [x.strip(" .()[]") for x in _PARTY_SPLIT_RE.split(str(credit).strip())]
     parties = [x for x in parties if x]
     if not parties:
         return False

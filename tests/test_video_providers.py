@@ -347,6 +347,11 @@ def test_extra_hosts_never_carry_a_key():
         {"description": "Credit - Roscosmos"},
         {"description": "Credit: Maxar Technologies. NASA used this image."},
         {"keywords": "Copyright Example Films"},
+        {"photographer": "NASA ESA"},
+        {"photographer": "NASA SpaceX"},
+        {"photographer": "NASA/Lockheed Martin"},
+        {"photographer": "NASA/Northrop Grumman"},
+        {"photographer": "NASA/JHUAPL"},
     ],
 )
 def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
@@ -364,8 +369,9 @@ def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
 def test_nasa_own_credits_stay_public_domain():
     src = NasaVideoSource(session=_UrlSession({}))
     for who in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech", "NASA/KSC",
-                "NASA/Joel Kowsky", "NASA/J. Smith", "NASA Goddard"):
+                "NASA/Joel Kowsky", "NASA/J. Smith", "NASA Goddard", "NASA/Bill McDonald",
+                "NASA/Kevin O'Connell", "NASA TV", "NASA's Goddard Space Flight Center/Conceptual Image Lab"):
         data = {"nasa_id": "x-2", "title": "A clip", "photographer": who,
-                "description": "Liftoff. Credit: NASA"}  # fmt: skip
+                "description": "Liftoff. Photo Credit: (NASA/Kim Shiflett). Image: the pad at dawn"}  # fmt: skip
         hit = src._normalize({"data": [data], "links": []}, query="q")
         assert hit.license == NASA_LICENSE, who
