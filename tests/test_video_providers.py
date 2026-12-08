@@ -384,6 +384,10 @@ def test_nasa_a_long_credit_is_judged_quickly():
     from illustration.providers.nasa import _names_third_party
 
     start = time.perf_counter()
-    for credit in ("NASA/" + "Abcdefgh " * 200 + "x", "NASA/" + "Mc" * 500 + "x"):
+    from illustration.providers.nasa import _credit_lines
+
+    for credit in ("NASA/" + "Abcdefgh " * 200 + "x", "NASA/" + "Mc" * 500 + "x",
+                   "NASA/A" + " " * 20000 + "x"):  # fmt: skip
         _names_third_party(credit)
+    _credit_lines(["\n" * 20000])
     assert time.perf_counter() - start < 1.0

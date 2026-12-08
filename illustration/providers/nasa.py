@@ -53,7 +53,7 @@ _THIRD_PARTY_RE = re.compile(
 # (:func:`_names_third_party`). The capture stops at a sentence end, so a later sentence
 # naming NASA cannot make someone else's credit look like NASA's.
 _CREDIT_LINE_RE = re.compile(
-    r"(?:\bcr[eé]dits?|(?:^|\n)\s*(?:image|photo|source)s?)\s*[:\-–—]\s*"
+    r"(?:\bcr[eé]dits?|(?:^|\n)[^\S\n]*(?:image|photo|source)s?)\s*[:\-–—]\s*"
     r"(?P<a>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)"
     r"|\b(?:image|photo|video|footage)s?\s+by\s+(?P<b>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)",
     re.I,
@@ -87,7 +87,7 @@ _ORG_WORD_RE = re.compile(
     r"company|co|team|project|mission|center|centre)\b",
     re.I,
 )
-_PARTY_SPLIT_RE = re.compile(r"\s*(?:[/,;&+]|\band\b)\s*", re.I)
+_PARTY_SPLIT_RE = re.compile(r"[/,;&+]|\band\b", re.I)
 
 
 def _names_third_party(credit: "str | None") -> bool:
@@ -102,7 +102,7 @@ def _names_third_party(credit: "str | None") -> bool:
     """
     if not credit:
         return False
-    parties = [x.strip(" .()[]") for x in _PARTY_SPLIT_RE.split(str(credit).strip())]
+    parties = [x.strip().strip(" .()[]") for x in _PARTY_SPLIT_RE.split(str(credit))]
     parties = [x for x in parties if x]
     if not parties:
         return False
