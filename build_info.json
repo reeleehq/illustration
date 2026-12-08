@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T14:31:26Z",
+  "built_at": "2026-12-08T14:52:12Z",
   "package": {
     "name": "illustration",
-    "version": "0.0.38",
+    "version": "0.0.39",
     "display_name": "illustration",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "2b62309dc6e335973f0b8fc758afa8ae26403065",
-    "short_commit": "2b62309",
+    "commit": "14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
+    "short_commit": "14b3d60",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/illustration",
-    "commit_url": "https://github.com/reeleehq/illustration/commit/2b62309dc6e335973f0b8fc758afa8ae26403065",
+    "commit_url": "https://github.com/reeleehq/illustration/commit/14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/illustration",
-    "sha": "2b62309dc6e335973f0b8fc758afa8ae26403065",
+    "sha": "14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48082066024",
-    "run_url": "https://github.com/reeleehq/illustration/actions/runs/48082066024",
+    "run_id": "48086223775",
+    "run_url": "https://github.com/reeleehq/illustration/actions/runs/48086223775",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -61,15 +61,13 @@
   "pypi": {
     "checked": true,
     "latest": "0.0.39",
-    "relation": "behind",
+    "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 2b62309dc6e335973f0b8fc758afa8ae26403065\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 14b3d60e77044fcbf76c4ae7e3f3e206683f99ec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": false,
-    "notes": [
-      "The documented version (0.0.38) is behind the latest release on PyPI (0.0.39): `pip install illustration` gives newer code than these docs describe."
-    ]
+    "aligned": true,
+    "notes": []
   }
 }
