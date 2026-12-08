@@ -324,3 +324,70 @@ def test_extra_hosts_never_carry_a_key():
         Keyed(session=_UrlSession({}))._get(
             {}, api_key="SECRET", url="https://images-assets.nasa.gov/x.json"
         )
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"photographer": "ESA/NASA"},
+        {"secondary_creator": "NASA, ESA, CSA, STScI"},
+        {"description": "Launch of a Falcon 9. Credit: SpaceX"},
+        {"description": "An artist's view. Credits: ESA/ATG medialab"},
+        {"photographer": "SpaceX HQ"},
+        {"title": "© Example Films 2019"},
+        {"keywords": ["Copyright Example Films"]},
+        {"description_508": "Copyright 2020 Example Films"},
+        {"description": "Credit: NASA/Maxar"},
+        {"photographer": "NASA/Ball Aerospace"},
+        {"photographer": "NASA/European Space Agency"},
+        {"photographer": "JPL-Caltech/MSSS"},
+        {"description": "Image: ESO"},
+        {"description": "Photo by Getty Images"},
+        {"description": "Source: Roscosmos"},
+        {"description": "Credit - Roscosmos"},
+        {"description": "Credit: Maxar Technologies. NASA used this image."},
+        {"keywords": "Copyright Example Films"},
+        {"photographer": "NASA ESA"},
+        {"photographer": "NASA SpaceX"},
+        {"photographer": "NASA/Lockheed Martin"},
+        {"photographer": "NASA/Northrop Grumman"},
+        {"photographer": "NASA/JHUAPL"},
+    ],
+)
+def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
+    """NASA's library carries other agencies' and firms' work under co-credits: theirs, not
+    public domain. A copyright mark or a credit line counts wherever the record has it."""
+    src = NasaVideoSource(session=_UrlSession({}))
+    data = {"nasa_id": "x-1", "title": "A clip", "description": "A clip.", **fields}
+    hit = src._normalize({"data": [data], "links": []}, query="q")
+    assert hit.license is None and hit.cacheable is False
+    assert "/ NASA" not in hit.attribution  # someone else's work is not co-credited to NASA
+    if "NASA" not in str(fields):
+        assert "NASA" not in hit.attribution
+
+
+def test_nasa_own_credits_stay_public_domain():
+    src = NasaVideoSource(session=_UrlSession({}))
+    for who in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech", "NASA/KSC",
+                "NASA/Joel Kowsky", "NASA/J. Smith", "NASA Goddard", "NASA/Bill McDonald",
+                "NASA/Kevin O'Connell", "NASA TV", "NASA's Goddard Space Flight Center/Conceptual Image Lab"):
+        data = {"nasa_id": "x-2", "title": "A clip", "photographer": who,
+                "description": "Liftoff. Photo Credit: (NASA/Kim Shiflett). Image: the pad at dawn"}  # fmt: skip
+        hit = src._normalize({"data": [data], "links": []}, query="q")
+        assert hit.license == NASA_LICENSE, who
+
+
+def test_nasa_a_long_credit_is_judged_quickly():
+    """No exponential backtracking: a run of capitalised words then a lowercase one."""
+    import time
+
+    from illustration.providers.nasa import _names_third_party
+
+    start = time.perf_counter()
+    from illustration.providers.nasa import _credit_lines
+
+    for credit in ("NASA/" + "Abcdefgh " * 200 + "x", "NASA/" + "Mc" * 500 + "x",
+                   "NASA/A" + " " * 20000 + "x"):  # fmt: skip
+        _names_third_party(credit)
+    _credit_lines(["\n" * 20000])
+    assert time.perf_counter() - start < 1.0

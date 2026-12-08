@@ -45,13 +45,85 @@ _TIERS = ("orig", "large", "medium", "small", "mobile")
 # line, or a courtesy / credit line naming someone else. Errs toward "third party" (no
 # licence): a false positive costs a hit at the gate, a false negative a copyright breach.
 _THIRD_PARTY_RE = re.compile(
-    r"©|\(c\)\s*\d|\bcopyright(?:ed)?\b(?!-free)|\bcourtesy\b|"
-    r"\b(?:image|video|photo|footage)\s+credit\s*:",
+    r"©|\(c\)\s*\d|\bcopyright(?:ed)?\b(?!-free)|\bcourtesy\b",
     re.I,
 )
-_NASA_CREDIT_RE = re.compile(
-    r"\bnasa\b|\bjpl\b|\bgsfc\b|\bjsc\b|\bksc\b|\bmsfc\b|\bhq\b", re.I
+# A credit line anywhere in the text ("Credit: ...", "Credits - ...", "Image: ...",
+# "Source: ...", "Photo by ..."): what it names is weighed like a credited creator
+# (:func:`_names_third_party`). The capture stops at a sentence end, so a later sentence
+# naming NASA cannot make someone else's credit look like NASA's.
+_CREDIT_LINE_RE = re.compile(
+    r"(?:\bcr[eé]dits?|(?:^|\n)[^\S\n]*(?:image|photo|source)s?)\s*[:\-–—]\s*"
+    r"(?P<a>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)"
+    r"|\b(?:image|photo|video|footage)s?\s+by\s+(?P<b>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)",
+    re.I,
 )
+# What NASA's own credits are made of, one party at a time: NASA (and "NASA ..."), its
+# centres and JPL. Anything else in a credit is someone else's, except a person's name
+# after a NASA party ("NASA/Bill Ingalls": NASA's photographer). An allowlist, so an owner
+# no list foresaw (a firm, a university, a lab) is third party: it errs toward no licence.
+_NASA_CENTRE = (
+    r"(?:goddard|johnson|kennedy|marshall|langley|ames|glenn|armstrong|stennis|wallops)"
+    r"(?:\s(?:space flight|space|research|flight research|flight)\s+(?:center|facility))?"
+)
+# "NASA" alone, or followed only by words of NASA's own (a centre, HQ, TV, its studios):
+# "NASA ESA" or "NASA SpaceX" is a co-credit, not NASA's.
+_NASA_PARTY_RE = re.compile(
+    r"^(?:nasa(?:'s)?(?:\s+(?:hq|headquarters|tv|television|jpl|svs|cil|sdo|"
+    r"scientific visualization studio|conceptual image lab|" + _NASA_CENTRE + r"))*"
+    r"|jpl|jpl-caltech|gsfc|jsc|ksc|msfc|arc|grc|larc|afrc|ssc|wff|svs|cil|sdo|"
+    r"conceptual image lab|scientific visualization studio|" + _NASA_CENTRE + r")$",
+    re.I,
+)
+# One way to match each name, whatever it is ("McDonald", "O'Connell", "Jean-Luc"), so a
+# long run of capitalised words cannot make the match backtrack exponentially.
+_NAME = r"(?:(?:Mc|Mac|O')?[A-Z][a-z]+(?:-[A-Z][a-z]+)?)"
+_PERSON_RE = re.compile(rf"^(?:{_NAME}|[A-Z]\.)(?:\s[A-Z]\.)?(?:\s{_NAME})+$")
+_ORG_WORD_RE = re.compile(
+    r"\b(?:aerospace|labs?|images?|technolog(?:y|ies)|universit(?:y|é)|institute|agency|"
+    r"space|inc|corp|corporation|ltd|llc|gmbh|films?|studios?|productions?|news|press|"
+    r"systems|observatory|foundation|media|group|martin|grumman|origin|alliance|machines|"
+    r"now|dynamics|industries|robotics|launch|airbus|boeing|maxar|ventures|partners|"
+    r"company|co|team|project|mission|center|centre)\b",
+    re.I,
+)
+_PARTY_SPLIT_RE = re.compile(r"[/,;&+]|\band\b", re.I)
+
+
+def _names_third_party(credit: "str | None") -> bool:
+    """Whether a credit (a photographer, a secondary creator, a credit line) names anyone
+    besides NASA: every party in it must be NASA's (:data:`_NASA_PARTY_RE`), or a person's
+    name after a NASA party.
+
+    >>> [_names_third_party(c) for c in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech",
+    ...      "NASA Goddard", "ESA/NASA", "NASA, ESA, CSA, STScI", "SpaceX HQ", "NASA/Maxar",
+    ...      "NASA/Ball Aerospace", "NASA/European Space Agency", "JPL-Caltech/MSSS", None)]
+    [False, False, False, False, True, True, True, True, True, True, True, False]
+    """
+    if not credit:
+        return False
+    parties = [x.strip().strip(" .()[]") for x in _PARTY_SPLIT_RE.split(str(credit))]
+    parties = [x for x in parties if x]
+    if not parties:
+        return False
+    seen_nasa = False
+    for party in parties:
+        if _NASA_PARTY_RE.match(party):
+            seen_nasa = True
+        elif not (seen_nasa and _PERSON_RE.match(party) and not _ORG_WORD_RE.search(party)):
+            return True
+    return not seen_nasa
+
+
+def _credit_lines(texts: "list[str]") -> "list[str]":
+    """Every credit a text states (see :data:`_CREDIT_LINE_RE`)."""
+    return [
+        (m.group("a") or m.group("b") or "").strip()
+        for t in texts
+        for m in _CREDIT_LINE_RE.finditer(t)
+    ]
+
+
 _CLOCK_RE = re.compile(r"^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$")
 _SECONDS_RE = re.compile(r"^(\d+(?:\.\d+)?) ?s$")
 
@@ -156,15 +228,33 @@ class NasaVideoSource(RetrievalSource):
         poster_url = _https(poster["href"]) if poster else None
         description = data.get("description")
         author = data.get("photographer") or data.get("secondary_creator") or None
+        # every text the record carries about the item, where a copyright or a credit
+        # line can sit (errs toward "third party": no licence)
+        keywords = data.get("keywords") or []
+        if isinstance(keywords, str):  # one string, not a list: its words, not its letters
+            keywords = [k.strip() for k in keywords.split(",") if k.strip()]
+        texts = [
+            str(t)
+            for t in (
+                description,
+                data.get("description_508"),
+                data.get("title"),
+                *keywords,
+            )
+            if t
+        ]
+        credits = _credit_lines(texts)
         third_party = (
             bool(data.get("copyright"))
-            or bool(_THIRD_PARTY_RE.search(description or ""))
-            # a credited creator that is not NASA's own (a NASA centre or "NASA ...")
+            or any(_THIRD_PARTY_RE.search(t) for t in texts)
+            # a credited creator or credit line that is not NASA's alone
             or any(
-                v and not _NASA_CREDIT_RE.search(str(v))
+                _names_third_party(v)
                 for v in (data.get("photographer"), data.get("secondary_creator"))
             )
+            or any(_names_third_party(c) for c in credits)
         )
+        foreign = next((c for c in credits if _names_third_party(c)), None)
         page = f"https://images.nasa.gov/details/{nasa_id}"
         return VideoResult(
             provider=self.name,
@@ -174,11 +264,22 @@ class NasaVideoSource(RetrievalSource):
             poster_url=poster_url,
             title=data.get("title"),
             description=description,
-            tags=[str(k) for k in data.get("keywords") or []],
+            tags=[str(k) for k in keywords],
             license=None if third_party else NASA_LICENSE,
             license_url=None if third_party else _USAGE_URL,
-            attribution=(f"Credit: {author} / NASA" if author else "Credit: NASA")
-            + (f" ({data['center']})" if data.get("center") else ""),
+            # someone else's work is credited to them, not co-credited to NASA
+            attribution=(
+                (
+                    f"Credit: {author}"
+                    if author and _names_third_party(author)
+                    else f"Credit: {foreign}"
+                    if foreign
+                    else "Credit: see the source page"
+                )
+                if third_party
+                else (f"Credit: {author} / NASA" if author else "Credit: NASA")
+                + (f" ({data['center']})" if data.get("center") else "")
+            ),
             source_page_url=page,
             author=author,
             cacheable=not third_party,
