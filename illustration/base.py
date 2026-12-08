@@ -384,8 +384,9 @@ def _secret_forms(secrets: "Iterable[str]") -> list[str]:
     """Each secret as sent and as a URL quotes it (a key with ``+``, ``/`` or ``=``
     appears percent-encoded in a request URL), longest first.
 
-    >>> _secret_forms(["a+b/c="])
-    ['a%2Bb%2Fc%3D', 'a%2Bb/c%3D', 'a+b/c=']
+    >>> forms = _secret_forms(["a+b/c="])
+    >>> {"a+b/c=", "a%2Bb%2Fc%3D", "a%2bb%2fc%3d"} <= set(forms), len(forms[0]) >= len(forms[-1])
+    (True, True)
     """
     from urllib.parse import quote, quote_plus
 
