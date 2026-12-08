@@ -181,6 +181,12 @@ describe('the Europeana key stays out of results and errors', () => {
     expect(JSON.stringify(hits)).not.toContain('SECRETKEY');
   });
 
+  it('redacts a percent-encoded key in an error body', async () => {
+    const body = { error: 'bad key ab%2Bc%2Fd%3D' };
+    const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: 'ab+c/d=' }, fetch: fakeFetch(body, 400).fetch }).catch((e: Error) => e);
+    expect(String((err as Error).message)).not.toContain('ab%2B');
+  });
+
   it('redacts an error body that echoes the key, before cutting it', async () => {
     const body = { apikey: 'SECRETKEY', success: false, error: 'x'.repeat(170) + 'SECRETKEY' };
     const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: 'SECRETKEY' }, fetch: fakeFetch(body, 400).fetch }).catch((e: Error) => e);
@@ -234,6 +240,15 @@ describe('resolve', () => {
     expect(done.cacheable).toBe(false);
     expect(done.attribution).toContain('In Copyright');
     expect(done.renditions).toEqual([]);
+  });
+
+  it('never opens a restricted hit because its file claims freer rights', async () => {
+    const credentials = { europeana_video: 'K' };
+    const item = { id: '/1/a', rights: ['http://rightsstatements.org/vocab/NoC-NC/1.0/'], edmIsShownBy: ['https://m.example/a.mp4'] };
+    const [h] = await search('x', { n: 1, media: 'video', source: 'europeana_video', credentials, fetch: fakeFetch({ items: [item] }).fetch });
+    const own = { object: { aggregations: [{ webResources: [{ about: h!.url, ebucoreHasMimeType: 'video/mp4', webResourceEdmRights: ['http://creativecommons.org/licenses/by/4.0/'] }] }] } };
+    const done = (await resolveHit(h!, { credentials, fetch: fakeFetch(own).fetch })) as VideoResult;
+    expect([done.license_url, done.cacheable]).toEqual([h!.license_url, h!.cacheable]);
   });
 
   it('plays the best listed file when the hit points at a player page', async () => {

@@ -174,6 +174,15 @@ function europeanaRendition(w: Json): Rendition {
   };
 }
 
+/** How much each Creative Commons code restricts reuse (higher is stricter); a rights
+ *  statement, or no licence at all, is stricter than any of them. */
+const STRICTNESS: Record<string, number> = { cc0: 0, pdm: 0, by: 1, 'by-sa': 2, 'by-nd': 3, 'by-nc': 3, 'by-nc-sa': 4, 'by-nc-nd': 5 };
+const UNKNOWN_STRICTNESS = 9;
+function strictness(rights: string | null): number {
+  if (!rights) return UNKNOWN_STRICTNESS;
+  return STRICTNESS[normalizeLicense(licenseFromUrl(rights) ?? rights) ?? ''] ?? UNKNOWN_STRICTNESS;
+}
+
 /** The licence fields of a hit under `rights` (a CC or rightsstatements.org URI). */
 function rightsFields(rights: string, result: MediaResult): Partial<VideoResult> {
   const license = licenseFromUrl(rights);
@@ -246,17 +255,19 @@ export const europeanaVideo = defineSource('europeana_video', {
     );
     let shown = video.find((w) => w.about === result.url) ?? null;
     const update: Partial<VideoResult> = { renditions: video.filter((w) => w.about).map(europeanaRendition) };
-    const own = resources.find((w) => w.about === result.url);
-    if (own && !sameRights(own, result)) {
-      // the file the hit plays has rights of its own, which override the record's: the hit
-      // now carries them (a restricted file must not keep an open licence)
-      Object.assign(update, rightsFields(first(own.webResourceEdmRights)!, result));
-    }
     if (!shown && isPlayerPage(resources, result.url)) {
       // `edmIsShownBy` is sometimes a player page, not a media file: play the best file the
       // record lists (it is then the resource the hit plays)
       shown = bestFile(video);
       if (shown) update.url = shown.about as string;
+    }
+    // the resource the hit plays (after any player-page swap) may carry rights of its own:
+    // when they are stricter than the record's, the hit carries them (a restricted file must
+    // not keep an open licence); never when they are freer
+    const played = shown ?? resources.find((w) => w.about === result.url) ?? null;
+    const ownRights = played ? first(played.webResourceEdmRights) : null;
+    if (ownRights && strictness(ownRights) > strictness(result.license_url ?? null)) {
+      Object.assign(update, rightsFields(ownRights, result));
     }
     if (shown) {
       // only the resource the hit plays: another file's length is not its

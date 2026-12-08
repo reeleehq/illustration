@@ -312,7 +312,12 @@ async function get(
 }
 
 /** `text` with the key replaced by `***`. */
-const redact = (text: string, secret: string | null): string => (secret ? text.split(secret).join('***') : text);
+const redact = (text: string, secret: string | null): string => {
+  if (!secret) return text;
+  // as sent, and as a URL percent-encodes it (a key with `+`, `/` or `=`), longest first
+  const forms = [...new Set([secret, encodeURIComponent(secret), encodeURIComponent(secret).replace(/%20/g, '+')])];
+  return forms.sort((a, b) => b.length - a.length).reduce((t, f) => t.split(f).join('***'), text);
+};
 
 /** The start of an error body, the key redacted first (a key cut at the limit would leave its head in clear). */
 async function shortBody(response: Response, secret: string | null): Promise<string> {

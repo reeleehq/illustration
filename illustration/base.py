@@ -328,7 +328,7 @@ class RetrievalSource(ABC):
         ):
             # the key rides on the request: it goes only to this API's own host
             raise ProviderError(self.name, f"refusing a request to another host: {url}")
-        secrets = [
+        secrets = _secret_forms(
             str(v)
             for v in (
                 api_key,
@@ -336,7 +336,8 @@ class RetrievalSource(ABC):
                 *self._auth_headers(api_key).values(),
             )
             if v
-        ]
+        )
+        failure = None
         try:
             resp = session.get(
                 url or self.endpoint,
@@ -346,11 +347,11 @@ class RetrievalSource(ABC):
             )
         except Exception as e:  # network/transport failure
             # a transport error quotes the URL, and a key sent as a query param is in it:
-            # its text is redacted, and it is not chained (a logged traceback prints the cause)
-            raise ProviderError(
-                self.name,
-                f"request failed ({type(e).__name__}): {_redact(str(e), secrets)}",
-            ) from None
+            # its text is redacted, and it is raised outside this block, so neither
+            # ``__cause__`` nor ``__context__`` holds the raw error
+            failure = f"request failed ({type(e).__name__}): {_redact(str(e), secrets)}"
+        if failure is not None:
+            raise ProviderError(self.name, failure)
         status = getattr(resp, "status_code", None)
         if status == 429:
             raise RateLimitError(self.name, "rate limit exceeded", status=429)
@@ -376,6 +377,21 @@ class RetrievalSource(ABC):
                 status=status,
             )
         return decoded
+
+
+def _secret_forms(secrets: "Iterable[str]") -> list[str]:
+    """Each secret as sent and as a URL quotes it (a key with ``+``, ``/`` or ``=``
+    appears percent-encoded in a request URL), longest first.
+
+    >>> _secret_forms(["a+b/c="])
+    ['a%2Bb%2Fc%3D', 'a%2Bb/c%3D', 'a+b/c=']
+    """
+    from urllib.parse import quote, quote_plus
+
+    forms = {
+        f for s in secrets for f in (s, quote(s, safe=""), quote_plus(s), quote(s))
+    }
+    return sorted(forms, key=lambda f: (-len(f), f))
 
 
 def _redact(text: str, secrets: "Iterable[str]") -> str:

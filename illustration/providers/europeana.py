@@ -152,25 +152,48 @@ class EuropeanaVideoSource(RetrievalSource):
         update: dict[str, Any] = {
             "renditions": [_rendition(w) for w in video if w.get("about")]
         }
-        own = next((w for w in resources if w.get("about") == result.url), None)
-        if own is not None and not _same_rights(own, result):
-            # the file the hit plays has rights of its own, which override the record's:
-            # the hit now carries them (a restricted file must not keep an open licence)
-            update.update(
-                _rights_fields(_first(own.get("webResourceEdmRights")), result)
-            )
         if shown is None and _is_player_page(resources, result.url):
             # `edmIsShownBy` is sometimes a player page, not a media file: play the
             # best file the record lists (it is then the resource the hit plays)
             shown = _best_file(video)
             if shown:
                 update["url"] = shown["about"]
+        # the resource the hit plays (after any player-page swap) may carry rights of its
+        # own: when they are stricter than the record's, the hit carries them (a
+        # restricted file must not keep an open licence); never when they are freer
+        played = shown or next(
+            (w for w in resources if w.get("about") == result.url), None
+        )
+        own_rights = _first((played or {}).get("webResourceEdmRights"))
+        if own_rights and _strictness(own_rights) > _strictness(result.license_url):
+            update.update(_rights_fields(own_rights, result))
         if shown:  # only the resource the hit plays: another file's length is not its
             update["duration_s"] = _duration_s(shown.get("ebucoreDuration"))
             update["width"] = _int(shown.get("ebucoreWidth")) or result.width
             update["height"] = _int(shown.get("ebucoreHeight")) or result.height
             update["fps"] = _float(shown.get("ebucoreFrameRate"))
         return result.model_copy(update=update)
+
+
+#: How much each Creative Commons code restricts reuse (higher is stricter). A rights
+#: statement, or no licence at all, is stricter than any of them.
+_STRICTNESS = {
+    "cc0": 0, "pdm": 0, "by": 1, "by-sa": 2, "by-nd": 3, "by-nc": 3, "by-nc-sa": 4, "by-nc-nd": 5,
+}  # fmt: skip
+_UNKNOWN_STRICTNESS = 9
+
+
+def _strictness(rights: "str | None") -> int:
+    """How much ``rights`` (a CC or rightsstatements.org URI) restricts reuse.
+
+    >>> by, inc = "http://creativecommons.org/licenses/by/4.0/", "http://rightsstatements.org/vocab/InC/1.0/"
+    >>> _strictness(by) < _strictness(inc) == _strictness(None)
+    True
+    """
+    if not rights:
+        return _UNKNOWN_STRICTNESS
+    code = normalize_license(license_from_url(rights) or rights)
+    return _STRICTNESS.get(code, _UNKNOWN_STRICTNESS)
 
 
 def _rights_fields(rights: str, result: MediaResult) -> dict:
