@@ -53,7 +53,7 @@ _THIRD_PARTY_RE = re.compile(
 # (:func:`_names_third_party`). The capture stops at a sentence end, so a later sentence
 # naming NASA cannot make someone else's credit look like NASA's.
 _CREDIT_LINE_RE = re.compile(
-    r"(?:\bcr[eé]dits?|(?:^|\n)\s*(?:image|photo|video|footage|source)s?)\s*[:\-–—]\s*"
+    r"(?:\bcr[eé]dits?|(?:^|\n)\s*(?:image|photo|source)s?)\s*[:\-–—]\s*"
     r"(?P<a>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)"
     r"|\b(?:image|photo|video|footage)s?\s+by\s+(?P<b>[^\n;]+?)(?=\.\s|\.$|[\n;]|$)",
     re.I,
@@ -75,7 +75,9 @@ _NASA_PARTY_RE = re.compile(
     r"conceptual image lab|scientific visualization studio|" + _NASA_CENTRE + r")$",
     re.I,
 )
-_NAME = r"(?:[A-Z][a-z]*'?[A-Z]?[a-z'\-]+)"
+# One way to match each name, whatever it is ("McDonald", "O'Connell", "Jean-Luc"), so a
+# long run of capitalised words cannot make the match backtrack exponentially.
+_NAME = r"(?:(?:Mc|Mac|O')?[A-Z][a-z]+(?:-[A-Z][a-z]+)?)"
 _PERSON_RE = re.compile(rf"^(?:{_NAME}|[A-Z]\.)(?:\s[A-Z]\.)?(?:\s{_NAME})+$")
 _ORG_WORD_RE = re.compile(
     r"\b(?:aerospace|labs?|images?|technolog(?:y|ies)|universit(?:y|é)|institute|agency|"

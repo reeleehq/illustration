@@ -375,3 +375,15 @@ def test_nasa_own_credits_stay_public_domain():
                 "description": "Liftoff. Photo Credit: (NASA/Kim Shiflett). Image: the pad at dawn"}  # fmt: skip
         hit = src._normalize({"data": [data], "links": []}, query="q")
         assert hit.license == NASA_LICENSE, who
+
+
+def test_nasa_a_long_credit_is_judged_quickly():
+    """No exponential backtracking: a run of capitalised words then a lowercase one."""
+    import time
+
+    from illustration.providers.nasa import _names_third_party
+
+    start = time.perf_counter()
+    for credit in ("NASA/" + "Abcdefgh " * 200 + "x", "NASA/" + "Mc" * 500 + "x"):
+        _names_third_party(credit)
+    assert time.perf_counter() - start < 1.0
