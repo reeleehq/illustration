@@ -139,8 +139,8 @@ def test_hits_record_the_licence_their_url_names():
     by_id = {r.id: r for r in results}
     assert by_id["hobby-central"].license == "cc-by-nc-nd-4.0"
     assert by_id["img-9342_202612"].license == "cc-by-sa-4.0"
-    assert by_id["saigon_christ_hotmail_HE2"].license == "pdm-1.0"
-    assert by_id["saigon_christ_hotmail_HE2"].license_url.startswith("http://")
+    assert by_id["sample_vob_item"].license == "pdm-1.0"
+    assert by_id["sample_vob_item"].license_url.startswith("http://")
     assert all(r.cacheable and r.license_url for r in results)
     hit = by_id["img-9342_202612"]
     assert hit.url == hit.source_page_url == "https://archive.org/details/img-9342_202612"
@@ -152,7 +152,7 @@ def test_the_default_gate_drops_nc_and_nd_and_keeps_the_open_ones():
     results, _ = _search()
     gated = {r.id for r in license_allowlist(results)}
     assert "hobby-central" not in gated  # by-nc-nd
-    assert {"img-9342_202612", "saigon_christ_hotmail_HE2"} <= gated
+    assert {"img-9342_202612", "sample_vob_item"} <= gated
     assert {r.id for r in license_allowlist(results, allow={"by-nc-nd"})} == {
         "hobby-central"
     }
@@ -165,7 +165,7 @@ def test_attribution_names_creator_title_licence_and_the_archive():
         "Robert W. Adams / “2026 MBTA Blue Line Holiday Train” / CC BY-SA 4.0,"
         " via Internet Archive"
     )
-    pd = next(r for r in results if r.id == "saigon_christ_hotmail_HE2")
+    pd = next(r for r in results if r.id == "sample_vob_item")
     assert "Public Domain Mark 1.0" in pd.attribution
     assert check_attributions(results) == []  # every CC BY credit names its licence
 
@@ -236,13 +236,13 @@ def test_resolve_prefers_a_derivative_over_an_mp4_original_and_quotes_names():
         {"name": "my film.mp4", "source": "original", "format": "MPEG4", "width": "1920", "height": "1080"},
         {"name": "my film.ia.mp4", "source": "derivative", "format": "h.264 IA", "original": "my film.mp4", "width": "640", "height": "360"},
     ] + meta["files"]
-    resolved, _ = _resolve(_hit("saigon_christ_hotmail_HE2"), meta)
+    resolved, _ = _resolve(_hit("sample_vob_item"), meta)
     assert resolved.url.endswith("/my%20film.ia.mp4")
     assert [r.quality_label for r in resolved.renditions] == ["h.264 IA", "MPEG4"]
 
 
 def test_resolve_skips_ogv_and_vob_and_reads_the_length():
-    resolved, _ = _resolve(_hit("saigon_christ_hotmail_HE2"), _META_VOB)
+    resolved, _ = _resolve(_hit("sample_vob_item"), _META_VOB)
     assert resolved.url.endswith("/HE2.mp4") and len(resolved.renditions) == 1
     assert resolved.duration_s == pytest.approx(985.59)
 
@@ -250,7 +250,7 @@ def test_resolve_skips_ogv_and_vob_and_reads_the_length():
 def test_resolve_with_no_mp4_keeps_the_page():
     meta = copy.deepcopy(_META_VOB)
     meta["files"] = [f for f in meta["files"] if not f["name"].endswith(".mp4")]
-    hit = _hit("saigon_christ_hotmail_HE2")
+    hit = _hit("sample_vob_item")
     resolved, _ = _resolve(hit, meta)
     assert resolved.url == hit.url and resolved.renditions == hit.renditions
     assert resolved.license == hit.license

@@ -1,6 +1,6 @@
 {
  "metadata": {
-  "identifier": "saigon_christ_hotmail_HE2",
+  "identifier": "sample_vob_item",
   "mediatype": "movies",
   "collection": [
    "opensource_movies",
@@ -53,24 +53,24 @@
    "size": "3336"
   },
   {
-   "name": "saigon_christ_hotmail_HE2_archive.torrent",
+   "name": "sample_vob_item_archive.torrent",
    "source": "metadata",
    "format": "Archive BitTorrent",
    "size": "24408"
   },
   {
-   "name": "saigon_christ_hotmail_HE2_files.xml",
+   "name": "sample_vob_item_files.xml",
    "source": "original",
    "format": "Metadata"
   },
   {
-   "name": "saigon_christ_hotmail_HE2_meta.sqlite",
+   "name": "sample_vob_item_meta.sqlite",
    "source": "original",
    "format": "Metadata",
    "size": "12288"
   },
   {
-   "name": "saigon_christ_hotmail_HE2_meta.xml",
+   "name": "sample_vob_item_meta.xml",
    "source": "original",
    "format": "Metadata",
    "size": "1533"
