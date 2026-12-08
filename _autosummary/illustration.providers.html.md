@@ -12,17 +12,18 @@ shadow the public `illustration.sources` registry view.)
 
 ### Classes
 
-| [`EuropeanaVideoSource`](#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
-|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`LocVideoSource`](#illustration.providers.LocVideoSource)(\*[, session])         | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
-| [`NasaVideoSource`](#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
-| [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
-| [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
-| [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
-| [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
-| [`PixabayVideoSource`](#illustration.providers.PixabayVideoSource)(\*[, session])     | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
-| [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
-| [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+| [`EuropeanaVideoSource`](#illustration.providers.EuropeanaVideoSource)(\*[, session])            | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InternetArchiveVideoSource`](#illustration.providers.InternetArchiveVideoSource)(\*[, session, ...]) | Search adapter for the Internet Archive's licensed movies (`internet_archive_video`).                                                          |
+| [`LocVideoSource`](#illustration.providers.LocVideoSource)(\*[, session])                  | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
+| [`NasaVideoSource`](#illustration.providers.NasaVideoSource)(\*[, session])                 | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
+| [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])                 | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
+| [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])                    | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](#illustration.providers.PexelsVideoSource)(\*[, session])               | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
+| [`PixabaySource`](#illustration.providers.PixabaySource)(\*[, session])                   | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`PixabayVideoSource`](#illustration.providers.PixabayVideoSource)(\*[, session])              | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
+| [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])                 | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+| [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session])            | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
 ### *class* illustration.providers.EuropeanaVideoSource(, session=None)
 
@@ -60,6 +61,67 @@ Add the duration and the renditions the record’s `webResources` list.
 
 One call to the record endpoint (`wskey` as for search). A result that is
 not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.InternetArchiveVideoSource(, session=None, require_license=True)
+
+Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the Internet Archive’s licensed movies (`internet_archive_video`).
+
+`require_license` (default `True`) skips an item whose `licenseurl` is not one
+accepted Creative Commons / public-domain URL; `False` keeps it with no licence.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://archive.org/advancedsearch.php'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'fl[]': ['identifier', 'title', 'description', 'creator', 'licenseurl', 'subject', 'date'], 'output': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='internet_archive_video', description='Internet Archive movies with a Creative Commons or public-domain licence URL.', requires_key=False, homepage='https://archive.org/details/movies', default_cacheable=True, license_note="Per-item licenseurl, the uploader's unverified claim: only CC licences and public-domain tools are kept. Terms speak of research use; read the item page.", rate_limit='undocumented (anonymous); heavy use may be throttled', tags=('archival', 'keyless', 'lazy-resolve', 'uploader-licensed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'internet_archive_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'rows'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the playable files (and length and frame size) of one item, and re-read its
+licence from the item’s own metadata.
+
+One keyless call (`/metadata/{identifier}`). `url` becomes the best MP4 of the
+item’s first video (`_playable()`). The licence is the metadata’s
+`licenseurl` read as in search: when it no longer names an accepted licence the
+hit keeps no licence (and is not cacheable). A result that is not a video of this
+source, or whose id is not an Archive identifier, is returned as it is; an item
+with no MP4 keeps its page as `url`.
 
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
@@ -436,11 +498,12 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.           |
-|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`loc`](illustration.providers.loc.html.md#module-illustration.providers.loc)               | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
-| [`nasa`](illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
-| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
-| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                        |
-| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.        |
-| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |
+| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)               | Europeana video source — archival and cultural footage, **API key required**.           |
+|------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| [`internet_archive`](illustration.providers.internet_archive.html.md#module-illustration.providers.internet_archive) | Internet Archive source (`internet_archive_video`): keyless, licensed movies only.      |
+| [`loc`](illustration.providers.loc.html.md#module-illustration.providers.loc)                           | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
+| [`nasa`](illustration.providers.nasa.html.md#module-illustration.providers.nasa)                         | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
+| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)               | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
+| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)                     | Pexels source — high-quality stock photos, **API key required**.                        |
+| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)                   | Pixabay source — free commercial-use images, **API key required (query param)**.        |
+| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)               | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |

@@ -1,0 +1,18 @@
+illustration.providers.internet\_archive
+========================================
+
+.. automodule:: illustration.providers.internet_archive
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      IA_LICENSE_CODES
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      InternetArchiveVideoSource
+   

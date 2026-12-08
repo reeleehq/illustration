@@ -1,4 +1,4 @@
-> built 2026-12-08 14:52 UTC from 14b3d60 (main) · illustration 0.0.39. Details: build_info.json
+> built 2026-12-08 15:59 UTC from 6d4cd52 (main) · illustration 0.0.40. Details: build_info.json
 
 # index.html.md
 
@@ -4167,6 +4167,7 @@ the recorded spelling rather than the normalised code.
 | [`license_from_url`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_from_url)(value)                     | The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.                                                                                              |
 |----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`license_jurisdiction`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_jurisdiction)(value)                 | The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or `None`.                                                                                        |
+| [`license_credit`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_credit)(value)                       | How a credit line names a licence: `CC BY 3.0` and, for a ported licence, its country, `CC BY 3.0 DE`; a rights statement by its label.                                        |
 | [`attribution_names_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.attribution_names_license)(attribution, ...) | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
 | [`normalize_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license)(value)                    | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
 | [`display_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
@@ -4256,6 +4257,23 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 >>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
 'In Copyright'
 >>> display_license(None) is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_credit(value)
+
+How a credit line names a licence: `CC BY 3.0` and, for a ported licence, its
+country, `CC BY 3.0 DE`; a rights statement by its label.
+
+```pycon
+>>> license_credit("http://creativecommons.org/licenses/by/3.0/de/")
+'CC BY 3.0 DE'
+>>> license_credit("https://creativecommons.org/publicdomain/mark/1.0/")
+'Public Domain Mark 1.0'
+>>> license_credit(None) is None
 True
 ```
 
@@ -4614,17 +4632,18 @@ shadow the public `illustration.sources` registry view.)
 
 ### Classes
 
-| [`EuropeanaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
-|----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
-| [`LocVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.LocVideoSource)(\*[, session])         | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
-| [`NasaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
-| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
-| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
-| [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])      | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
-| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])          | Pure-search adapter for the Pixabay image API.                                                                                                 |
-| [`PixabayVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabayVideoSource)(\*[, session])     | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
-| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])        | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
-| [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session])   | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
+| [`EuropeanaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.EuropeanaVideoSource)(\*[, session])            | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
+|-------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`InternetArchiveVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.InternetArchiveVideoSource)(\*[, session, ...]) | Search adapter for the Internet Archive's licensed movies (`internet_archive_video`).                                                          |
+| [`LocVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.LocVideoSource)(\*[, session])                  | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
+| [`NasaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.NasaVideoSource)(\*[, session])                 | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
+| [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])                 | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
+| [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])                    | Pure-search adapter for the Pexels photo API.                                                                                                  |
+| [`PexelsVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsVideoSource)(\*[, session])               | Pure-search adapter for the Pexels video API (`pexels_video`).                                                                                 |
+| [`PixabaySource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabaySource)(\*[, session])                   | Pure-search adapter for the Pixabay image API.                                                                                                 |
+| [`PixabayVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.PixabayVideoSource)(\*[, session])              | Pure-search adapter for the Pixabay video API (`pixabay_video`).                                                                               |
+| [`WikimediaSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaSource)(\*[, session])                 | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
+| [`WikimediaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.WikimediaVideoSource)(\*[, session])            | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
 ### *class* illustration.providers.EuropeanaVideoSource(, session=None)
 
@@ -4662,6 +4681,67 @@ Add the duration and the renditions the record’s `webResources` list.
 
 One call to the record endpoint (`wskey` as for search). A result that is
 not a video, or a record with no matching web resource, is returned as it is.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.InternetArchiveVideoSource(, session=None, require_license=True)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the Internet Archive’s licensed movies (`internet_archive_video`).
+
+`require_license` (default `True`) skips an item whose `licenseurl` is not one
+accepted Creative Commons / public-domain URL; `False` keeps it with no licence.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://archive.org/advancedsearch.php'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'fl[]': ['identifier', 'title', 'description', 'creator', 'licenseurl', 'subject', 'date'], 'output': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='internet_archive_video', description='Internet Archive movies with a Creative Commons or public-domain licence URL.', requires_key=False, homepage='https://archive.org/details/movies', default_cacheable=True, license_note="Per-item licenseurl, the uploader's unverified claim: only CC licences and public-domain tools are kept. Terms speak of research use; read the item page.", rate_limit='undocumented (anonymous); heavy use may be throttled', tags=('archival', 'keyless', 'lazy-resolve', 'uploader-licensed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'internet_archive_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'rows'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the playable files (and length and frame size) of one item, and re-read its
+licence from the item’s own metadata.
+
+One keyless call (`/metadata/{identifier}`). `url` becomes the best MP4 of the
+item’s first video (`_playable()`). The licence is the metadata’s
+`licenseurl` read as in search: when it no longer names an accepted licence the
+hit keeps no licence (and is not cacheable). A result that is not a video of this
+source, or whose id is not an Archive identifier, is returned as it is; an item
+with no MP4 keeps its page as `url`.
 
 * **Return type:**
   [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
@@ -5038,14 +5118,127 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.           |
-|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
-| [`loc`](_autosummary/illustration.providers.loc.html.md#module-illustration.providers.loc)               | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
-| [`nasa`](_autosummary/illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
-| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
-| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                        |
-| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.        |
-| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |
+| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)               | Europeana video source — archival and cultural footage, **API key required**.           |
+|------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| [`internet_archive`](_autosummary/illustration.providers.internet_archive.html.md#module-illustration.providers.internet_archive) | Internet Archive source (`internet_archive_video`): keyless, licensed movies only.      |
+| [`loc`](_autosummary/illustration.providers.loc.html.md#module-illustration.providers.loc)                           | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
+| [`nasa`](_autosummary/illustration.providers.nasa.html.md#module-illustration.providers.nasa)                         | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
+| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)               | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
+| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)                     | Pexels source — high-quality stock photos, **API key required**.                        |
+| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)                   | Pixabay source — free commercial-use images, **API key required (query param)**.        |
+| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)               | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |
+
+
+# _autosummary/illustration.providers.internet_archive.html.md
+
+# illustration.providers.internet_archive
+
+Internet Archive source (`internet_archive_video`): keyless, licensed movies only.
+
+`GET https://archive.org/advancedsearch.php?q=...&output=json` needs no key. A search
+hit carries the identifier, title, description, creator, subjects and the item’s
+`licenseurl`, but **not** its files: those take one more call
+(`/metadata/{identifier}`), so they live in
+[`InternetArchiveVideoSource.resolve()`](_autosummary/illustration.providers.internet_archive.html.md#illustration.providers.internet_archive.InternetArchiveVideoSource.resolve), called only for a shortlisted result. A search
+result’s `url` is therefore its details page (never a media link) until it is resolved.
+
+**Licence: fails closed.** Rights sit per item in the `licenseurl` field, which most
+items do not have. An item is kept only when that field is **one** Creative Commons
+licence or public-domain tool URL that [`illustration.licensing.license_from_url()`](_autosummary/illustration.licensing.html.md#illustration.licensing.license_from_url)
+reads (`/licenses/by-sa/4.0/`, `/publicdomain/mark/1.0/`, `/publicdomain/zero/1.0/`,
+with or without `www`, `https`, a jurisdiction port or a trailing slash). It is
+recorded under the code that URL names, `nc` and `nd` included, so the licence gate
+does with it what it does with any other source’s (the default allowlist drops NC and ND).
+No `licenseurl`, two different ones, a URL that is not a CC licence or tool (a
+rights statement, a bare `/licenses/publicdomain/` with no version, any other page),
+or rights in free text only: the item is skipped. `require_license=False` keeps such
+items instead, with `license=None` and `cacheable=False`, so they fail the gate.
+
+The search asks for `mediatype:movies AND licenseurl:*` to spare the skipped items, but
+each item is still checked, and [`resolve()`](_autosummary/illustration.providers.internet_archive.html.md#illustration.providers.internet_archive.InternetArchiveVideoSource.resolve) re-reads the
+licence from the item’s own metadata (the hit takes that one, or none).
+
+`licenseurl` is the **uploader’s** claim, which the Archive does not verify: a 1940s
+feature film marked with the Public Domain Mark may or may not be. The terms of use also
+speak of scholarship and research use; both are why this is not a default video source
+(name it, `source="internet_archive_video"`) and why a caller should read the item’s
+page (`source_page_url`) before publishing a hit.
+
+### Module Attributes
+
+| [`IA_LICENSE_CODES`](_autosummary/illustration.providers.internet_archive.html.md#illustration.providers.internet_archive.IA_LICENSE_CODES)   | The canonical codes ([`normalize_license()`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license)) an item may carry: the six Creative Commons licences and the two public-domain tools.   |
+|---------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+
+### Classes
+
+| [`InternetArchiveVideoSource`](_autosummary/illustration.providers.internet_archive.html.md#illustration.providers.internet_archive.InternetArchiveVideoSource)(\*[, session, ...])   | Search adapter for the Internet Archive's licensed movies (`internet_archive_video`).   |
+|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+
+### illustration.providers.internet_archive.IA_LICENSE_CODES *= frozenset({'by', 'by-nc', 'by-nc-nd', 'by-nc-sa', 'by-nd', 'by-sa', 'cc0', 'pdm'})*
+
+The canonical codes ([`normalize_license()`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license)) an item may
+carry: the six Creative Commons licences and the two public-domain tools.
+
+### *class* illustration.providers.internet_archive.InternetArchiveVideoSource(, session=None, require_license=True)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the Internet Archive’s licensed movies (`internet_archive_video`).
+
+`require_license` (default `True`) skips an item whose `licenseurl` is not one
+accepted Creative Commons / public-domain URL; `False` keeps it with no licence.
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://archive.org/advancedsearch.php'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'fl[]': ['identifier', 'title', 'description', 'creator', 'licenseurl', 'subject', 'date'], 'output': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='internet_archive_video', description='Internet Archive movies with a Creative Commons or public-domain licence URL.', requires_key=False, homepage='https://archive.org/details/movies', default_cacheable=True, license_note="Per-item licenseurl, the uploader's unverified claim: only CC licences and public-domain tools are kept. Terms speak of research use; read the item page.", rate_limit='undocumented (anonymous); heavy use may be throttled', tags=('archival', 'keyless', 'lazy-resolve', 'uploader-licensed'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'internet_archive_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'page'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'rows'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
+
+#### resolve(result)
+
+Add the playable files (and length and frame size) of one item, and re-read its
+licence from the item’s own metadata.
+
+One keyless call (`/metadata/{identifier}`). `url` becomes the best MP4 of the
+item’s first video (`_playable()`). The licence is the metadata’s
+`licenseurl` read as in search: when it no longer names an accepted licence the
+hit keeps no licence (and is not cacheable). A result that is not a video of this
+source, or whose id is not an Archive identifier, is returned as it is; an item
+with no MP4 keeps its page as `url`.
+
+* **Return type:**
+  [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
 
 
 # _autosummary/illustration.providers.loc.html.md
@@ -5720,7 +5913,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['europeana_video', 'loc_video', 'nasa_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'pixabay_video', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['europeana_video', 'internet_archive_video', 'loc_video', 'nasa_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'pixabay_video', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -6658,16 +6851,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-08 14:52 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/14b3d60e77044fcbf76c4ae7e3f3e206683f99ec"><code>14b3d60</code></a> on branch <code>main</code>, for **illustration 0.0.39** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 15:59 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/6d4cd5235bc4195c035d3603ca62611dc3057fe7"><code>6d4cd52</code></a> on branch <code>main</code>, for **illustration 0.0.40** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.40) is behind the latest release on PyPI (0.0.41): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/14b3d60e77044fcbf76c4ae7e3f3e206683f99ec"><code>14b3d60e77044fcbf76c4ae7e3f3e206683f99ec</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/6d4cd5235bc4195c035d3603ca62611dc3057fe7"><code>6d4cd5235bc4195c035d3603ca62611dc3057fe7</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -6678,9 +6873,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/48086223775">48086223775</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/48100033192">48100033192</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>14b3d60e77044fcbf76c4ae7e3f3e206683f99ec</code> (in the history of the built commit)  |
+| Event commit | <code>6d4cd5235bc4195c035d3603ca62611dc3057fe7</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6705,13 +6900,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.39/">0.0.39</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/illustration/0.0.41/">0.0.41</a>, newer than the documented version (0.0.40).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 14b3d60e77044fcbf76c4ae7e3f3e206683f99ec
+git checkout 6d4cd5235bc4195c035d3603ca62611dc3057fe7
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

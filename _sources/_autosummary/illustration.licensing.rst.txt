@@ -17,6 +17,7 @@ illustration.licensing
    
       license_from_url
       license_jurisdiction
+      license_credit
       attribution_names_license
       normalize_license
       display_license

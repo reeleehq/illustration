@@ -46,6 +46,7 @@ the recorded spelling rather than the normalised code.
 | [`license_from_url`](#illustration.licensing.license_from_url)(value)                     | The spelling (`cc-by-sa-4.0`) a licence or rights-statement URI names, or `None`.                                                                                              |
 |----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`license_jurisdiction`](#illustration.licensing.license_jurisdiction)(value)                 | The jurisdiction port of a ported Creative Commons licence URI, upper-cased, or `None`.                                                                                        |
+| [`license_credit`](#illustration.licensing.license_credit)(value)                       | How a credit line names a licence: `CC BY 3.0` and, for a ported licence, its country, `CC BY 3.0 DE`; a rights statement by its label.                                        |
 | [`attribution_names_license`](#illustration.licensing.attribution_names_license)(attribution, ...) | Whether `attribution` identifies `license` well enough to render.                                                                                                              |
 | [`normalize_license`](#illustration.licensing.normalize_license)(value)                    | Fold a provider's licence spelling onto one canonical, comparable code.                                                                                                        |
 | [`display_license`](#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
@@ -135,6 +136,23 @@ case and version kept), never reinterpreted — it must still fail [`normalize_l
 >>> display_license("http://rightsstatements.org/vocab/InC/1.0/")
 'In Copyright'
 >>> display_license(None) is None
+True
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_credit(value)
+
+How a credit line names a licence: `CC BY 3.0` and, for a ported licence, its
+country, `CC BY 3.0 DE`; a rights statement by its label.
+
+```pycon
+>>> license_credit("http://creativecommons.org/licenses/by/3.0/de/")
+'CC BY 3.0 DE'
+>>> license_credit("https://creativecommons.org/publicdomain/mark/1.0/")
+'Public Domain Mark 1.0'
+>>> license_credit(None) is None
 True
 ```
 

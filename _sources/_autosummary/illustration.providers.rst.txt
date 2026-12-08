@@ -9,6 +9,7 @@ illustration.providers
    .. autosummary::
    
       EuropeanaVideoSource
+      InternetArchiveVideoSource
       LocVideoSource
       NasaVideoSource
       OpenverseSource
@@ -26,6 +27,7 @@ illustration.providers
    :recursive:
 
    europeana
+   internet_archive
    loc
    nasa
    openverse

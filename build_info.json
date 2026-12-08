@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-08T14:52:12Z",
+  "built_at": "2026-12-08T15:59:42Z",
   "package": {
     "name": "illustration",
-    "version": "0.0.39",
+    "version": "0.0.40",
     "display_name": "illustration",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
-    "short_commit": "14b3d60",
+    "commit": "6d4cd5235bc4195c035d3603ca62611dc3057fe7",
+    "short_commit": "6d4cd52",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/illustration",
-    "commit_url": "https://github.com/reeleehq/illustration/commit/14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
+    "commit_url": "https://github.com/reeleehq/illustration/commit/6d4cd5235bc4195c035d3603ca62611dc3057fe7",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/illustration",
-    "sha": "14b3d60e77044fcbf76c4ae7e3f3e206683f99ec",
+    "sha": "6d4cd5235bc4195c035d3603ca62611dc3057fe7",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48086223775",
-    "run_url": "https://github.com/reeleehq/illustration/actions/runs/48086223775",
+    "run_id": "48100033192",
+    "run_url": "https://github.com/reeleehq/illustration/actions/runs/48100033192",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -55,19 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 31,
-    "objects_documented": 545
+    "modules_documented": 32,
+    "objects_documented": 569
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.39",
-    "relation": "same",
+    "latest": "0.0.41",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 14b3d60e77044fcbf76c4ae7e3f3e206683f99ec\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 6d4cd5235bc4195c035d3603ca62611dc3057fe7\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.40) is behind the latest release on PyPI (0.0.41): `pip install illustration` gives newer code than these docs describe."
+    ]
   }
 }
