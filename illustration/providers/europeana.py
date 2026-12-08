@@ -37,6 +37,8 @@ _RECORD_ENDPOINT = "https://api.europeana.eu/record/v2{id}.json"
 #: ``/<dataset>/<local id>``: what may be put in the record URL (never a path of its own).
 _RECORD_ID_RE = re.compile(r"/[\w-]+/[\w.-]+", re.A)
 #: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
+#: Fields of a search hit that carry the API key (``link`` is ``...json?wskey=KEY``).
+_KEYED_FIELDS = frozenset({"link", "apikey", "wskey"})
 _CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 
 
@@ -119,7 +121,8 @@ class EuropeanaVideoSource(RetrievalSource):
             # a rights statement (in copyright, restricted, unknown) may not.
             cacheable=normalize_license(license_ or rights) in _CC_CODES,
             query=query,
-            raw=dict(item),
+            # `link` is the record's API url, with our `wskey` in it; `apikey` echoes it
+            raw={k: v for k, v in item.items() if k not in _KEYED_FIELDS},
         )
 
     def resolve(self, result: MediaResult) -> MediaResult:
@@ -149,6 +152,13 @@ class EuropeanaVideoSource(RetrievalSource):
         update: dict[str, Any] = {
             "renditions": [_rendition(w) for w in video if w.get("about")]
         }
+        own = next((w for w in resources if w.get("about") == result.url), None)
+        if own is not None and not _same_rights(own, result):
+            # the file the hit plays has rights of its own, which override the record's:
+            # the hit now carries them (a restricted file must not keep an open licence)
+            update.update(
+                _rights_fields(_first(own.get("webResourceEdmRights")), result)
+            )
         if shown is None and _is_player_page(resources, result.url):
             # `edmIsShownBy` is sometimes a player page, not a media file: play the
             # best file the record lists (it is then the resource the hit plays)
@@ -161,6 +171,20 @@ class EuropeanaVideoSource(RetrievalSource):
             update["height"] = _int(shown.get("ebucoreHeight")) or result.height
             update["fps"] = _float(shown.get("ebucoreFrameRate"))
         return result.model_copy(update=update)
+
+
+def _rights_fields(rights: str, result: MediaResult) -> dict:
+    """The licence fields of a hit under ``rights`` (a CC or rightsstatements.org URI)."""
+    license_ = license_from_url(rights)
+    raw = result.raw or {}
+    return {
+        "license": license_ or rights,
+        "license_url": rights,
+        "cacheable": normalize_license(license_ or rights) in _CC_CODES,
+        "attribution": _attribution(
+            result.author, result.title, _first(raw.get("dataProvider")), rights
+        ),
+    }
 
 
 def _same_rights(web_resource: Mapping[str, Any], result: MediaResult) -> bool:

@@ -289,14 +289,16 @@ async function get(
       signal: opts.signal,
     });
   } catch (e) {
-    throw new ProviderError(source.name, `request failed: ${(e as Error).message ?? e}`);
+    // a transport error may quote the URL, and a key sent as a query param is in it
+    throw new ProviderError(source.name, `request failed: ${redact(String((e as Error).message ?? e), opts.apiKey)}`);
   }
   const { status } = response;
   if (status === 429) throw new RateLimitError(source.name, 'rate limit exceeded', 429);
   if (status === 401 || status === 403) {
     throw new ProviderError(source.name, 'authentication failed (check API key)', status);
   }
-  if (status >= 400) throw new ProviderError(source.name, await shortBody(response), status);
+  // an error body may echo the request, key included (Europeana's does)
+  if (status >= 400) throw new ProviderError(source.name, await shortBody(response, opts.apiKey), status);
   let decoded: unknown;
   try {
     decoded = await response.json();
@@ -309,9 +311,13 @@ async function get(
   return decoded as Json;
 }
 
-async function shortBody(response: Response): Promise<string> {
+/** `text` with the key replaced by `***`. */
+const redact = (text: string, secret: string | null): string => (secret ? text.split(secret).join('***') : text);
+
+/** The start of an error body, the key redacted first (a key cut at the limit would leave its head in clear). */
+async function shortBody(response: Response, secret: string | null): Promise<string> {
   try {
-    const text = (await response.text()).trim();
+    const text = redact(await response.text(), secret).trim();
     return text.length > 200 ? `${text.slice(0, 200)}…` : text || `HTTP ${response.status}`;
   } catch {
     return `HTTP ${response.status}`;

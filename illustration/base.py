@@ -328,6 +328,15 @@ class RetrievalSource(ABC):
         ):
             # the key rides on the request: it goes only to this API's own host
             raise ProviderError(self.name, f"refusing a request to another host: {url}")
+        secrets = [
+            str(v)
+            for v in (
+                api_key,
+                *self._auth_params(api_key).values(),
+                *self._auth_headers(api_key).values(),
+            )
+            if v
+        ]
         try:
             resp = session.get(
                 url or self.endpoint,
@@ -336,12 +345,12 @@ class RetrievalSource(ABC):
                 timeout=HTTP_TIMEOUT,
             )
         except Exception as e:  # network/transport failure
-            # a transport error quotes the URL, and a key sent as a query param is in it
-            message = str(e)
-            for secret in (api_key, *self._auth_params(api_key).values()):
-                if secret:
-                    message = message.replace(str(secret), "***")
-            raise ProviderError(self.name, f"request failed: {message}") from e
+            # a transport error quotes the URL, and a key sent as a query param is in it:
+            # its text is redacted, and it is not chained (a logged traceback prints the cause)
+            raise ProviderError(
+                self.name,
+                f"request failed ({type(e).__name__}): {_redact(str(e), secrets)}",
+            ) from None
         status = getattr(resp, "status_code", None)
         if status == 429:
             raise RateLimitError(self.name, "rate limit exceeded", status=429)
@@ -350,7 +359,10 @@ class RetrievalSource(ABC):
                 self.name, "authentication failed (check API key)", status=status
             )
         if status is not None and status >= 400:
-            raise ProviderError(self.name, _short_body(resp), status=status)
+            # an error body may echo the request, key included (Europeana's does)
+            raise ProviderError(
+                self.name, _short_body(resp, secrets=secrets), status=status
+            )
         try:
             decoded = resp.json()
         except Exception as e:
@@ -366,7 +378,20 @@ class RetrievalSource(ABC):
         return decoded
 
 
-def _short_body(resp: Any, limit: int = 200) -> str:
-    text = getattr(resp, "text", "") or ""
+def _redact(text: str, secrets: "Iterable[str]") -> str:
+    """``text`` with every secret replaced by ``***``.
+
+    >>> _redact('HTTP 400 {"apikey": "K3Y"} ?wskey=K3Y', ["K3Y"])
+    'HTTP 400 {"apikey": "***"} ?wskey=***'
+    """
+    for secret in secrets:
+        text = text.replace(secret, "***")
+    return text
+
+
+def _short_body(resp: Any, limit: int = 200, *, secrets: "Iterable[str]" = ()) -> str:
+    """The start of an error body, secrets redacted first (a key cut at ``limit`` would
+    leave its head in clear)."""
+    text = _redact(getattr(resp, "text", "") or "", secrets)
     text = text.strip().replace("\n", " ")
     return text[:limit] if text else "request failed"

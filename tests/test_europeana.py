@@ -249,3 +249,46 @@ def test_a_ported_licence_is_credited_with_its_country_and_the_title():
     )
     unported = "http://creativecommons.org/licenses/by/3.0/"
     assert _attribution(None, None, None, unported) == "CC BY 3.0, via Europeana"
+
+
+def test_an_error_body_that_echoes_the_key_does_not_leak_it(make_session):
+    from illustration.errors import ProviderError
+
+    body = '{"apikey": "SECRETKEY", "success": false, "error": "' + "x" * 190 + 'SECRETKEY"}'
+    sess = make_session(status_code=400, text=body)
+    with pytest.raises(ProviderError) as exc:
+        EuropeanaVideoSource(session=sess).search("x", n=1, api_key="SECRETKEY")
+    assert "SECRE" not in str(exc.value)  # redacted before the cut, so no head is left
+
+
+def test_a_transport_error_is_not_chained_to_the_raw_error(monkeypatch):
+    from illustration.errors import ProviderError
+
+    class Boom:
+        def get(self, url, params=None, headers=None, timeout=None):
+            raise RuntimeError(f"cannot connect to {url}?wskey={params['wskey']}")
+
+    with pytest.raises(ProviderError) as exc:
+        EuropeanaVideoSource(session=Boom()).search("x", n=1, api_key="SECRETKEY")
+    assert exc.value.__cause__ is None and exc.value.__suppress_context__
+
+
+def test_a_hit_keeps_no_field_that_carries_the_key(make_session, europeana_video_payload):
+    keyed = [{**item, "link": "https://api.europeana.eu/record/v2/1/a.json?wskey=SECRETKEY", "apikey": "SECRETKEY"}
+             for item in europeana_video_payload["items"]]  # fmt: skip
+    hits, _ = _search(make_session, {**europeana_video_payload, "items": keyed})
+    assert hits and all("SECRETKEY" not in h.model_dump_json() for h in hits)
+
+
+def test_resolve_gives_the_hit_the_rights_of_the_file_it_plays(make_session, europeana_video_payload, monkeypatch):
+    (cc, _), _ = _search(make_session, europeana_video_payload)
+    assert cc.cacheable
+    inc = "http://rightsstatements.org/vocab/InC/1.0/"
+    record = {"object": {"aggregations": [{"webResources": [
+        {"about": cc.url, "ebucoreHasMimeType": "video/mp4", "webResourceEdmRights": inc},
+    ]}]}}  # fmt: skip
+    monkeypatch.setenv("EUROPEANA_API_KEY", "K")
+    out = EuropeanaVideoSource(session=make_session(response=record)).resolve(cc)
+    assert out.license_url == inc and out.license != cc.license and out.cacheable is False
+    assert "In Copyright" in (out.attribution or "") and out.renditions == []
+    assert license_allowlist([out], allow=DFLT_LICENSE_ALLOWLIST) == []

@@ -172,6 +172,22 @@ describe('Europeana cursor paging and credit', () => {
   });
 });
 
+describe('the Europeana key stays out of results and errors', () => {
+  it('keeps no hit field that carries the key', async () => {
+    const base = payload('europeana_video');
+    const items = (base.items as Record<string, unknown>[]).map((i) => ({ ...i, link: 'https://api.europeana.eu/record/v2/1/a.json?wskey=SECRETKEY', apikey: 'SECRETKEY' }));
+    const hits = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: 'SECRETKEY' }, fetch: fakeFetch({ ...base, items }).fetch });
+    expect(hits.length).toBeGreaterThan(0);
+    expect(JSON.stringify(hits)).not.toContain('SECRETKEY');
+  });
+
+  it('redacts an error body that echoes the key, before cutting it', async () => {
+    const body = { apikey: 'SECRETKEY', success: false, error: 'x'.repeat(170) + 'SECRETKEY' };
+    const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: 'SECRETKEY' }, fetch: fakeFetch(body, 400).fetch }).catch((e: Error) => e);
+    expect(String((err as Error).message)).not.toContain('SECRE');
+  });
+});
+
 describe('resolve', () => {
   const record = {
     object: {
@@ -206,6 +222,18 @@ describe('resolve', () => {
     // the resource under other rights is not offered under the hit's; the image is not video
     expect(done.renditions.map((r) => r.url)).toEqual(['https://media.europeana.example/BG_1234.mp4']);
     expect(first.duration_s).toBeNull(); // never mutates
+  });
+
+  it('gives the hit the rights of the file it plays, when that file has its own', async () => {
+    const { first, credentials } = await hit();
+    expect(first.cacheable).toBe(true);
+    const inc = 'http://rightsstatements.org/vocab/InC/1.0/';
+    const own = { object: { aggregations: [{ webResources: [{ about: first.url, ebucoreHasMimeType: 'video/mp4', webResourceEdmRights: [inc] }] }] } };
+    const done = (await resolveHit(first, { credentials, fetch: fakeFetch(own).fetch })) as VideoResult;
+    expect(done.license_url).toBe(inc);
+    expect(done.cacheable).toBe(false);
+    expect(done.attribution).toContain('In Copyright');
+    expect(done.renditions).toEqual([]);
   });
 
   it('plays the best listed file when the hit points at a player page', async () => {
