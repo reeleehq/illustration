@@ -110,7 +110,9 @@ def _names_third_party(credit: "str | None") -> bool:
     for party in parties:
         if _NASA_PARTY_RE.match(party):
             seen_nasa = True
-        elif not (seen_nasa and _PERSON_RE.match(party) and not _ORG_WORD_RE.search(party)):
+        elif not (
+            seen_nasa and _PERSON_RE.match(party) and not _ORG_WORD_RE.search(party)
+        ):
             return True
     return not seen_nasa
 
@@ -231,7 +233,9 @@ class NasaVideoSource(RetrievalSource):
         # every text the record carries about the item, where a copyright or a credit
         # line can sit (errs toward "third party": no licence)
         keywords = data.get("keywords") or []
-        if isinstance(keywords, str):  # one string, not a list: its words, not its letters
+        if isinstance(
+            keywords, str
+        ):  # one string, not a list: its words, not its letters
             keywords = [k.strip() for k in keywords.split(",") if k.strip()]
         texts = [
             str(t)
