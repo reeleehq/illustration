@@ -39,6 +39,7 @@ import re
 __all__ = [
     "license_from_url",
     "license_jurisdiction",
+    "license_credit",
     "attribution_names_license",
     "normalize_license",
     "display_license",
@@ -184,6 +185,22 @@ def license_jurisdiction(value: "str | None") -> "str | None":
     match = _CC_URL_RE.match((value or "").strip())
     port = match["port"] if match else None
     return port.upper() if port else None
+
+
+def license_credit(value: "str | None") -> "str | None":
+    """How a credit line names a licence: ``CC BY 3.0`` and, for a ported licence, its
+    country, ``CC BY 3.0 DE``; a rights statement by its label.
+
+    >>> license_credit("http://creativecommons.org/licenses/by/3.0/de/")
+    'CC BY 3.0 DE'
+    >>> license_credit("https://creativecommons.org/publicdomain/mark/1.0/")
+    'Public Domain Mark 1.0'
+    >>> license_credit(None) is None
+    True
+    """
+    name = display_license(value)
+    port = license_jurisdiction(value)
+    return f"{name} {port}" if name and port else name
 
 
 #: Conventional human spelling for every canonical permission code

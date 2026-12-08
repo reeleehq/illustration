@@ -63,6 +63,59 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "name": null
     },
     "console_url": null,
+    "endpoint": "https://archive.org/advancedsearch.php",
+    "env_var": null,
+    "fixed_params": {
+      "fl[]": [
+        "identifier",
+        "title",
+        "description",
+        "creator",
+        "licenseurl",
+        "subject",
+        "date"
+      ],
+      "output": "json"
+    },
+    "info": {
+      "default_cacheable": true,
+      "description": "Internet Archive movies with a Creative Commons or public-domain licence URL.",
+      "homepage": "https://archive.org/details/movies",
+      "license_note": "Per-item licenseurl, the uploader's unverified claim: only CC licences and public-domain tools are kept. Terms speak of research use; read the item page.",
+      "media_type": "video",
+      "name": "internet_archive_video",
+      "rate_limit": "undocumented (anonymous); heavy use may be throttled",
+      "requires_key": false,
+      "tags": [
+        "archival",
+        "keyless",
+        "lazy-resolve",
+        "uploader-licensed"
+      ]
+    },
+    "max_per_page": 100,
+    "min_per_page": 1,
+    "name": "internet_archive_video",
+    "page_param": "page",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
+      "safe": null,
+      "size": null
+    },
+    "per_page_param": "rows",
+    "query_param": "q"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
+      "format": null,
+      "kind": "none",
+      "name": null
+    },
+    "console_url": null,
     "endpoint": "https://www.loc.gov/collections/national-screening-room/",
     "env_var": null,
     "fixed_params": {

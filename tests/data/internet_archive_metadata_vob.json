@@ -1,0 +1,79 @@
+{
+ "metadata": {
+  "identifier": "sample_vob_item",
+  "mediatype": "movies",
+  "collection": [
+   "opensource_movies",
+   "community"
+  ],
+  "description": "<span class=\"a-size-base review-text\">Express\"  features  the son of a murdered engineer on </span><span class=\"a-size-base review-text\"><span class=\"a-size-base review-text\">the world's <br />\nfastest train </span></span><span class=\"a-size-base review-text\"><span class=\"a-size-base review-text\">the </span><span class=\"a-size-base review-text\"><span class=\"a-size-base review-text\"></span></span>Hurricane Express. He must finish the train's run and capture the murderer ( \"The Wrecker.\")</span>",
+  "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+  "subject": [
+   "Mascot",
+   "John Wayne",
+   "serial",
+   "Cliffhanger"
+  ],
+  "title": "Hurricane Express 2"
+ },
+ "files": [
+  {
+   "name": "HE2.VOB",
+   "source": "original",
+   "format": "MPEG2",
+   "size": "403820544",
+   "length": "985.34",
+   "width": "640",
+   "height": "480"
+  },
+  {
+   "name": "HE2.mp4",
+   "source": "derivative",
+   "format": "h.264",
+   "original": "HE2.VOB",
+   "size": "102689284",
+   "length": "985.59",
+   "width": "640",
+   "height": "480"
+  },
+  {
+   "name": "HE2.ogv",
+   "source": "derivative",
+   "format": "Ogg Video",
+   "original": "HE2.VOB",
+   "size": "75097257",
+   "length": "985.58",
+   "width": "400",
+   "height": "300"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "format": "Item Tile",
+   "size": "3336"
+  },
+  {
+   "name": "sample_vob_item_archive.torrent",
+   "source": "metadata",
+   "format": "Archive BitTorrent",
+   "size": "24408"
+  },
+  {
+   "name": "sample_vob_item_files.xml",
+   "source": "original",
+   "format": "Metadata"
+  },
+  {
+   "name": "sample_vob_item_meta.sqlite",
+   "source": "original",
+   "format": "Metadata",
+   "size": "12288"
+  },
+  {
+   "name": "sample_vob_item_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "size": "1533"
+  }
+ ]
+}

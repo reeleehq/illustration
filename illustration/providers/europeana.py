@@ -23,9 +23,8 @@ from typing import Any, Iterable, Mapping
 from illustration.base import RetrievalSource, SourceInfo
 from illustration.credentials import check_requirements
 from illustration.licensing import (
-    display_license,
+    license_credit,
     license_from_url,
-    license_jurisdiction,
     normalize_license,
 )
 from illustration.schema import MediaResult, Rendition, VideoResult
@@ -247,13 +246,6 @@ def _best_file(video: "list[Mapping[str, Any]]") -> "Mapping[str, Any] | None":
     )
 
 
-def _licence_credit(rights: "str | None") -> "str | None":
-    """``CC BY 3.0`` and, for a ported licence, its country: ``CC BY 3.0 DE``."""
-    name = display_license(rights)
-    port = license_jurisdiction(rights)
-    return f"{name} {port}" if name and port else name
-
-
 def _attribution(
     creator: "str | None",
     title: "str | None",
@@ -266,7 +258,7 @@ def _attribution(
         for p in (
             creator,
             f"\u201c{title}\u201d" if title else None,
-            _licence_credit(rights),
+            license_credit(rights),
         )
         if p
     ]
