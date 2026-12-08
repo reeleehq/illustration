@@ -285,6 +285,18 @@ def test_a_percent_encoded_key_is_redacted_too():
     assert "ab%2B" not in str(exc.value) and "ab+c" not in str(exc.value)
 
 
+def test_a_key_echoed_with_lower_case_escapes_is_redacted():
+    from illustration.errors import ProviderError
+
+    class Boom:
+        def get(self, url, params=None, headers=None, timeout=None):
+            raise RuntimeError(f"cannot connect to {url}?wskey=ab%2bc%2fd%3d")
+
+    with pytest.raises(ProviderError) as exc:
+        EuropeanaVideoSource(session=Boom()).search("x", n=1, api_key="ab+c/d=")
+    assert "ab%2b" not in str(exc.value)
+
+
 @pytest.mark.parametrize(
     "record_rights, file_rights",
     [

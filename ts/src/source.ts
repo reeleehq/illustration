@@ -315,7 +315,14 @@ async function get(
 const redact = (text: string, secret: string | null): string => {
   if (!secret) return text;
   // as sent, and as a URL percent-encodes it (a key with `+`, `/` or `=`), longest first
-  const forms = [...new Set([secret, encodeURIComponent(secret), encodeURIComponent(secret).replace(/%20/g, '+')])];
+  const forms = [
+    ...new Set([
+      secret,
+      encodeURIComponent(secret),
+      encodeURIComponent(secret).replace(/%20/g, '+'),
+      new URLSearchParams({ k: secret }).toString().slice(2), // how `url.searchParams` sends it
+    ]),
+  ];
   return forms.sort((a, b) => b.length - a.length).reduce((t, f) => t.split(f).join('***'), text);
 };
 

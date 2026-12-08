@@ -181,6 +181,13 @@ describe('the Europeana key stays out of results and errors', () => {
     expect(JSON.stringify(hits)).not.toContain('SECRETKEY');
   });
 
+  it('redacts a key encoded as url.searchParams sends it', async () => {
+    const key = 'ab~c!d(e)f+g/h=';
+    const sent = new URLSearchParams({ k: key }).toString().slice(2);
+    const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: key }, fetch: fakeFetch({ error: `bad ${sent}` }, 400).fetch }).catch((e: Error) => e);
+    expect(String((err as Error).message)).not.toContain(sent);
+  });
+
   it('redacts a percent-encoded key in an error body', async () => {
     const body = { error: 'bad key ab%2Bc%2Fd%3D' };
     const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: 'ab+c/d=' }, fetch: fakeFetch(body, 400).fetch }).catch((e: Error) => e);

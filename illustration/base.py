@@ -21,6 +21,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from types import MappingProxyType
+import re
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
@@ -389,7 +390,11 @@ def _secret_forms(secrets: "Iterable[str]") -> list[str]:
     from urllib.parse import quote, quote_plus
 
     forms = {
-        f for s in secrets for f in (s, quote(s, safe=""), quote_plus(s), quote(s))
+        f
+        for s in secrets
+        for q in (s, quote(s, safe=""), quote_plus(s), quote(s))
+        # a server may echo the escapes in lower case
+        for f in (q, re.sub(r"%[0-9A-F]{2}", lambda m: m.group().lower(), q))
     }
     return sorted(forms, key=lambda f: (-len(f), f))
 
