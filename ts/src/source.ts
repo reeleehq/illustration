@@ -323,6 +323,8 @@ const redact = (text: string, secret: string | null): string => {
       new URLSearchParams({ k: secret }).toString().slice(2), // how `url.searchParams` sends it
     ]),
   ];
+  // a server may echo the escapes in lower case
+  for (const f of [...forms]) forms.push(f.replace(/%[0-9A-F]{2}/g, (m) => m.toLowerCase()));
   return forms.sort((a, b) => b.length - a.length).reduce((t, f) => t.split(f).join('***'), text);
 };
 

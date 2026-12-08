@@ -181,6 +181,12 @@ describe('the Europeana key stays out of results and errors', () => {
     expect(JSON.stringify(hits)).not.toContain('SECRETKEY');
   });
 
+  it('redacts a key echoed with lower-case escapes', async () => {
+    const key = 'a+b/c=';
+    const err = await search('x', { media: 'video', source: 'europeana_video', credentials: { europeana_video: key }, fetch: fakeFetch({ error: 'bad a%2bb%2fc%3d' }, 400).fetch }).catch((e: Error) => e);
+    expect(String((err as Error).message)).not.toContain('a%2bb');
+  });
+
   it('redacts a key encoded as url.searchParams sends it', async () => {
     const key = 'ab~c!d(e)f+g/h=';
     const sent = new URLSearchParams({ k: key }).toString().slice(2);
