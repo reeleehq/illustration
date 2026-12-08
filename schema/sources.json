@@ -57,6 +57,50 @@
       "name": null
     },
     "console_url": null,
+    "endpoint": "https://www.loc.gov/collections/national-screening-room/",
+    "env_var": null,
+    "fixed_params": {
+      "at": "results,pagination",
+      "fo": "json"
+    },
+    "info": {
+      "default_cacheable": false,
+      "description": "Library of Congress National Screening Room: historical film.",
+      "homepage": "https://www.loc.gov/collections/national-screening-room/",
+      "license_note": "No per-item licence: mostly free of known restrictions, but rights assessment is yours. Credit the Library of Congress.",
+      "media_type": "video",
+      "name": "loc_video",
+      "rate_limit": "20 requests/minute, one-hour block beyond it",
+      "requires_key": false,
+      "tags": [
+        "archival",
+        "history",
+        "keyless"
+      ]
+    },
+    "max_per_page": 100,
+    "min_per_page": 25,
+    "name": "loc_video",
+    "page_param": "sp",
+    "params": {
+      "color": null,
+      "content_type": null,
+      "license_type": null,
+      "orientation": null,
+      "safe": null,
+      "size": null
+    },
+    "per_page_param": "c",
+    "query_param": "q"
+  },
+  {
+    "api_user_agent": false,
+    "auth": {
+      "format": null,
+      "kind": "none",
+      "name": null
+    },
+    "console_url": null,
     "endpoint": "https://images-api.nasa.gov/search",
     "env_var": null,
     "fixed_params": {

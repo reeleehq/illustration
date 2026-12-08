@@ -1,0 +1,94 @@
+{
+ "pagination": {
+  "current": 1,
+  "next": null,
+  "of": 2,
+  "perpage": 3
+ },
+ "results": [
+  {
+   "id": "http://www.loc.gov/item/00694211/",
+   "url": "https://www.loc.gov/item/00694211/",
+   "title": "Freight train",
+   "date": "1898",
+   "description": [
+    "\"The long train is just coming out of the tunnel. An engine and a header, nineteen freight cars, a caboose and a pusher engine creep slowly round the curve and up the steep grade. Fine smoke effects. "
+   ],
+   "subject": [
+    "actualities (motion pictures)",
+    "california",
+    "mountains"
+   ],
+   "contributor": [
+    "blechynden, frederick",
+    "thomas a. edison, inc"
+   ],
+   "access_restricted": false,
+   "mime_type": [
+    "image/gif",
+    "video/mp4",
+    "image/jpeg",
+    "video/quicktime",
+    "application/x-video"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.gif"
+   ],
+   "resources": [
+    {
+     "caption": "Digital viewing copy",
+     "duration": 67,
+     "files": 1,
+     "height": 1080,
+     "poster": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.jpg",
+     "url": "https://www.loc.gov/resource/ntscrm.00047124/",
+     "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/00047124/00047124.mp4",
+     "video_stream": "https://tile.loc.gov/streaming-services/iiif/service:mbrs:ntscrm:00047124:00047124/full/full/0/full/default.m3u8",
+     "width": 1440
+    }
+   ]
+  },
+  {
+   "id": "http://www.loc.gov/item/98501114/",
+   "url": "https://www.loc.gov/item/98501114/",
+   "title": "Observation train following parade",
+   "date": "1898",
+   "description": [
+    "\"There were two freight trains standing on the tracks between the river and the Riverside Park, and they furnished a perfect impromptu observation train service to the men and boys who clambered up on"
+   ],
+   "subject": [
+    "actualities (motion pictures)",
+    "naval ceremonies, honors, and salutes",
+    "railroad trains"
+   ],
+   "contributor": [
+    "paper print collection (library of congress)",
+    "niver (kemp) collection (library of congress)"
+   ],
+   "access_restricted": false,
+   "mime_type": [
+    "image/gif",
+    "video/mp4",
+    "image/jpeg",
+    "video/quicktime",
+    "application/x-video"
+   ],
+   "image_url": [
+    "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/02498394/02498394.gif"
+   ],
+   "resources": [
+    {
+     "caption": "Digital viewing copy",
+     "duration": 57,
+     "files": 1,
+     "height": 1080,
+     "poster": "//tile.loc.gov/storage-services/service/mbrs/ntscrm/02498394/02498394.jpg",
+     "url": "https://www.loc.gov/resource/ntscrm.02498394/",
+     "video": "https://tile.loc.gov/storage-services/service/mbrs/ntscrm/02498394/02498394.mp4",
+     "video_stream": "https://tile.loc.gov/streaming-services/iiif/service:mbrs:ntscrm:02498394:02498394/full/full/0/full/default.m3u8",
+     "width": 1440
+    }
+   ]
+  }
+ ]
+}
