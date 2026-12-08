@@ -1,0 +1,106 @@
+{
+ "metadata": {
+  "identifier": "img-9342_202612",
+  "mediatype": "movies",
+  "collection": "opensource_movies",
+  "creator": "Robert W. Adams",
+  "date": "2026-11-30",
+  "description": "These two videos were recorded at the Wood Island Station by Robert W. Adams. Copyright belongs to Robert W. Adams. If used, please credit. ",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "subject": [
+   "MBTA",
+   "Blue Line",
+   "Public Transportaiton",
+   "Transit",
+   "Subways",
+   "Trains",
+   "Holidays",
+   "Holiday Lights",
+   "Massachusetts Bay Transportation Authority"
+  ],
+  "title": "2026 MBTA Blue Line Holiday Train"
+ },
+ "files": [
+  {
+   "name": "IMG_9342.MOV",
+   "source": "original",
+   "format": "QuickTime",
+   "size": "461568666",
+   "length": "35.28",
+   "width": "3840",
+   "height": "2160"
+  },
+  {
+   "name": "IMG_9342.mp4",
+   "source": "derivative",
+   "format": "h.264",
+   "original": "IMG_9342.MOV",
+   "size": "3617704",
+   "length": "35.28",
+   "width": "854",
+   "height": "480"
+  },
+  {
+   "name": "IMG_9343.MOV",
+   "source": "original",
+   "format": "QuickTime",
+   "size": "417344925",
+   "length": "34.16",
+   "width": "3840",
+   "height": "2160"
+  },
+  {
+   "name": "IMG_9343.mp4",
+   "source": "derivative",
+   "format": "h.264",
+   "original": "IMG_9343.MOV",
+   "size": "3335140",
+   "length": "34.18",
+   "width": "854",
+   "height": "480"
+  },
+  {
+   "name": "__ia_thumb.jpg",
+   "source": "original",
+   "format": "Item Tile",
+   "size": "3964"
+  },
+  {
+   "name": "img-9342_202612.thumbs/IMG_9342_000001.jpg",
+   "source": "derivative",
+   "format": "Thumbnail",
+   "original": "IMG_9342.MOV",
+   "size": "15786"
+  },
+  {
+   "name": "img-9342_202612.thumbs/IMG_9343_000001.jpg",
+   "source": "derivative",
+   "format": "Thumbnail",
+   "original": "IMG_9343.MOV",
+   "size": "36514"
+  },
+  {
+   "name": "img-9342_202612_archive.torrent",
+   "source": "metadata",
+   "format": "Archive BitTorrent",
+   "size": "36133"
+  },
+  {
+   "name": "img-9342_202612_files.xml",
+   "source": "original",
+   "format": "Metadata"
+  },
+  {
+   "name": "img-9342_202612_meta.sqlite",
+   "source": "original",
+   "format": "Metadata",
+   "size": "28672"
+  },
+  {
+   "name": "img-9342_202612_meta.xml",
+   "source": "original",
+   "format": "Metadata",
+   "size": "1227"
+  }
+ ]
+}

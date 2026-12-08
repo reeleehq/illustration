@@ -12,6 +12,7 @@ shadow the public :data:`illustration.sources` registry view.)
 from __future__ import annotations
 
 from illustration.providers.europeana import EuropeanaVideoSource
+from illustration.providers.internet_archive import InternetArchiveVideoSource
 from illustration.providers.loc import LocVideoSource
 from illustration.providers.openverse import OpenverseSource
 from illustration.providers.pexels import PexelsSource, PexelsVideoSource
@@ -22,6 +23,7 @@ from illustration.registry import register_source
 
 __all__ = [
     "EuropeanaVideoSource",
+    "InternetArchiveVideoSource",
     "LocVideoSource",
     "NasaVideoSource",
     "OpenverseSource",
@@ -35,6 +37,7 @@ __all__ = [
 
 # Register the built-ins (idempotent: re-registering overwrites the same key).
 register_source(EuropeanaVideoSource())
+register_source(InternetArchiveVideoSource())
 register_source(LocVideoSource())
 register_source(NasaVideoSource())
 register_source(OpenverseSource())

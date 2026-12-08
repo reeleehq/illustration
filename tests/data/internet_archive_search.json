@@ -1,0 +1,110 @@
+{
+ "responseHeader": {
+  "status": 0,
+  "params": {
+   "qin": "(train) AND mediatype:movies AND licenseurl:*",
+   "fields": "identifier,title,description,creator,licenseurl,subject,date,rights",
+   "wt": "json",
+   "rows": 8,
+   "start": 0
+  }
+ },
+ "response": {
+  "numFound": 4938,
+  "start": 0,
+  "docs": [
+   {
+    "identifier": "hobby-central",
+    "title": "Hobby Central (Pilot Program)",
+    "description": "Title:  Hobby Central                                                      Form: Synopsis, Logline                  Producer/ Director: Louis Laporte                               Pages: 1            ",
+    "creator": "©louis laporte aka stilzink",
+    "licenseurl": "https://creativecommons.org/licenses/by-nc-nd/4.0/",
+    "subject": [
+     "models",
+     "rc car",
+     "boats",
+     "trains"
+    ],
+    "date": "2000-03-20T00:00:00Z"
+   },
+   {
+    "identifier": "howlround-performance-daddy-loves-you-PEN-world-voices-segal-center",
+    "title": "A Performance Of Daddy Loves You At The PEN World Voices International Play Festival at the Martin E. Segal Theatre Center",
+    "description": "Daddy Loves You Written by Sivan Ben-Yishai Directed by: Tina Satter Livestreamed Tuesday 7 May 2019 at 1 p.m. PDT (San Francisco) / 3 p.m. CDT (Chicago) / 4 p.m. EDT (New York) A high speed train app",
+    "creator": "HowlRound Theatre Commons",
+    "licenseurl": "https://creativecommons.org/licenses/by/4.0/",
+    "subject": [
+     "howlround",
+     "commons",
+     "theater",
+     "theatre",
+     "performance"
+    ],
+    "date": "2019-05-07T00:00:00Z"
+   },
+   {
+    "identifier": "img-9342_202612",
+    "title": "2026 MBTA Blue Line Holiday Train",
+    "description": "These two videos were recorded at the Wood Island Station by Robert W. Adams. Copyright belongs to Robert W. Adams. If used, please credit. ",
+    "creator": "Robert W. Adams",
+    "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "subject": [
+     "MBTA",
+     "Blue Line",
+     "Public Transportaiton",
+     "Transit",
+     "Subways"
+    ],
+    "date": "2026-11-30T00:00:00Z"
+   },
+   {
+    "identifier": "real-train-drive-simulator-3-d-1.0.1-apkpure",
+    "title": "Real Train Drive Simulator 3D",
+    "description": "Real Train Drive Simulator 3D",
+    "creator": "MegaByte Studios - 3D Shooting & Simulation Games",
+    "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "subject": "Real Train Drive Simulator 3D",
+    "date": "2026-01-01T00:00:00Z"
+   },
+   {
+    "identifier": "seven-alone-1974",
+    "title": "Seven Alone (1974)",
+    "description": "A fictionalized account of the real-life adventure of the Sager family. Travelling with a wagon train from Missouri to Oregon, things are going well for the Sagers, until father Sager dies from blood ",
+    "creator": "Earl Bellamy",
+    "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "subject": "Seven Alone (1974)",
+    "date": "1974-12-20T00:00:00Z"
+   },
+   {
+    "identifier": "sherlock-holmes-le-train-de-la-mort-roy-william-neill-1946-basil-rathbone-policier_202404",
+    "title": "Sherlock Holmes Le Train De La Mort Roy William Neill 1946 Basil Rathbone Policier",
+    "description": "Une enquête de Sherlock Holmes.",
+    "creator": "Roy William Neill",
+    "licenseurl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "subject": "Policier",
+    "date": "1946-01-01T00:00:00Z"
+   },
+   {
+    "identifier": "saigon_christ_hotmail_HE2",
+    "title": "Hurricane Express 2",
+    "description": "Express\"  features  the son of a murdered engineer on the world's fastest train the Hurricane Express. He must finish the train's run and capture the murderer ( \"The Wrecker.\")",
+    "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "subject": [
+     "Mascot",
+     "John Wayne",
+     "serial",
+     "Cliffhanger"
+    ]
+   },
+   {
+    "identifier": "sem-titulo-4-1080p_20220210",
+    "title": "GTA III - Riding a Train",
+    "description": "Riding a Train",
+    "creator": "V88 box",
+    "licenseurl": "http://creativecommons.org/publicdomain/mark/1.0/",
+    "subject": "GTA III",
+    "date": "2022-02-10T00:00:00Z"
+   }
+  ]
+ }
+}
