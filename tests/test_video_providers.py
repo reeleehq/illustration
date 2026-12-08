@@ -337,6 +337,16 @@ def test_extra_hosts_never_carry_a_key():
         {"title": "© Example Films 2019"},
         {"keywords": ["Copyright Example Films"]},
         {"description_508": "Copyright 2020 Example Films"},
+        {"description": "Credit: NASA/Maxar"},
+        {"photographer": "NASA/Ball Aerospace"},
+        {"photographer": "NASA/European Space Agency"},
+        {"photographer": "JPL-Caltech/MSSS"},
+        {"description": "Image: ESO"},
+        {"description": "Photo by Getty Images"},
+        {"description": "Source: Roscosmos"},
+        {"description": "Credit - Roscosmos"},
+        {"description": "Credit: Maxar Technologies. NASA used this image."},
+        {"keywords": "Copyright Example Films"},
     ],
 )
 def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
@@ -347,11 +357,14 @@ def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
     hit = src._normalize({"data": [data], "links": []}, query="q")
     assert hit.license is None and hit.cacheable is False
     assert "/ NASA" not in hit.attribution  # someone else's work is not co-credited to NASA
+    if "NASA" not in str(fields):
+        assert "NASA" not in hit.attribution
 
 
 def test_nasa_own_credits_stay_public_domain():
     src = NasaVideoSource(session=_UrlSession({}))
-    for who in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech", "NASA/KSC"):
+    for who in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech", "NASA/KSC",
+                "NASA/Joel Kowsky", "NASA/J. Smith", "NASA Goddard"):
         data = {"nasa_id": "x-2", "title": "A clip", "photographer": who,
                 "description": "Liftoff. Credit: NASA"}  # fmt: skip
         hit = src._normalize({"data": [data], "links": []}, query="q")
