@@ -37,6 +37,8 @@ _RECORD_ENDPOINT = "https://api.europeana.eu/record/v2{id}.json"
 #: ``/<dataset>/<local id>``: what may be put in the record URL (never a path of its own).
 _RECORD_ID_RE = re.compile(r"/[\w-]+/[\w.-]+", re.A)
 #: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
+#: Fields of a search hit that carry the API key (``link`` is ``...json?wskey=KEY``).
+_KEYED_FIELDS = frozenset({"link", "apikey", "wskey"})
 _CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 
 
@@ -119,7 +121,8 @@ class EuropeanaVideoSource(RetrievalSource):
             # a rights statement (in copyright, restricted, unknown) may not.
             cacheable=normalize_license(license_ or rights) in _CC_CODES,
             query=query,
-            raw=dict(item),
+            # `link` is the record's API url, with our `wskey` in it; `apikey` echoes it
+            raw={k: v for k, v in item.items() if k not in _KEYED_FIELDS},
         )
 
     def resolve(self, result: MediaResult) -> MediaResult:
@@ -155,12 +158,56 @@ class EuropeanaVideoSource(RetrievalSource):
             shown = _best_file(video)
             if shown:
                 update["url"] = shown["about"]
+        # the resource the hit plays (after any player-page swap) may carry rights of its
+        # own: when they are stricter than the record's, the hit carries them (a
+        # restricted file must not keep an open licence); never when they are freer
+        played = shown or next(
+            (w for w in resources if w.get("about") == result.url), None
+        )
+        own_rights = _first((played or {}).get("webResourceEdmRights"))
+        if own_rights and _strictness(own_rights) > _strictness(result.license_url):
+            update.update(_rights_fields(own_rights, result))
         if shown:  # only the resource the hit plays: another file's length is not its
             update["duration_s"] = _duration_s(shown.get("ebucoreDuration"))
             update["width"] = _int(shown.get("ebucoreWidth")) or result.width
             update["height"] = _int(shown.get("ebucoreHeight")) or result.height
             update["fps"] = _float(shown.get("ebucoreFrameRate"))
         return result.model_copy(update=update)
+
+
+#: How much each Creative Commons code restricts reuse (higher is stricter). A rights
+#: statement, or no licence at all, is stricter than any of them.
+_STRICTNESS = {
+    "cc0": 0, "pdm": 0, "by": 1, "by-sa": 2, "by-nd": 3, "by-nc": 3, "by-nc-sa": 4, "by-nc-nd": 5,
+}  # fmt: skip
+_UNKNOWN_STRICTNESS = 9
+
+
+def _strictness(rights: "str | None") -> int:
+    """How much ``rights`` (a CC or rightsstatements.org URI) restricts reuse.
+
+    >>> by, inc = "http://creativecommons.org/licenses/by/4.0/", "http://rightsstatements.org/vocab/InC/1.0/"
+    >>> _strictness(by) < _strictness(inc) == _strictness(None)
+    True
+    """
+    if not rights:
+        return _UNKNOWN_STRICTNESS
+    code = normalize_license(license_from_url(rights) or rights)
+    return _STRICTNESS.get(code, _UNKNOWN_STRICTNESS)
+
+
+def _rights_fields(rights: str, result: MediaResult) -> dict:
+    """The licence fields of a hit under ``rights`` (a CC or rightsstatements.org URI)."""
+    license_ = license_from_url(rights)
+    raw = result.raw or {}
+    return {
+        "license": license_ or rights,
+        "license_url": rights,
+        "cacheable": normalize_license(license_ or rights) in _CC_CODES,
+        "attribution": _attribution(
+            result.author, result.title, _first(raw.get("dataProvider")), rights
+        ),
+    }
 
 
 def _same_rights(web_resource: Mapping[str, Any], result: MediaResult) -> bool:

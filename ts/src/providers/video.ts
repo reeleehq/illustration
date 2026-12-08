@@ -107,6 +107,8 @@ export const pexelsVideo = defineSource('pexels_video', {
 const RECORD_ENDPOINT = 'https://api.europeana.eu/record/v2';
 /** `/<dataset>/<local id>`: what may be put in the record URL (never a path of its own). */
 const RECORD_ID_RE = /^\/[\w-]+\/[\w.-]+$/;
+/** Fields of a search hit that carry the API key (`link` is `...json?wskey=KEY`). */
+const KEYED_FIELDS = new Set(['link', 'apikey', 'wskey']);
 const CC_CODES = new Set(['by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd', 'cc0', 'pdm']);
 
 /** Europeana wraps most fields in a list: its first non-empty string. */
@@ -172,6 +174,27 @@ function europeanaRendition(w: Json): Rendition {
   };
 }
 
+/** How much each Creative Commons code restricts reuse (higher is stricter); a rights
+ *  statement, or no licence at all, is stricter than any of them. */
+const STRICTNESS: Record<string, number> = { cc0: 0, pdm: 0, by: 1, 'by-sa': 2, 'by-nd': 3, 'by-nc': 3, 'by-nc-sa': 4, 'by-nc-nd': 5 };
+const UNKNOWN_STRICTNESS = 9;
+function strictness(rights: string | null): number {
+  if (!rights) return UNKNOWN_STRICTNESS;
+  return STRICTNESS[normalizeLicense(licenseFromUrl(rights) ?? rights) ?? ''] ?? UNKNOWN_STRICTNESS;
+}
+
+/** The licence fields of a hit under `rights` (a CC or rightsstatements.org URI). */
+function rightsFields(rights: string, result: MediaResult): Partial<VideoResult> {
+  const license = licenseFromUrl(rights);
+  const raw = (result.raw ?? {}) as Json;
+  return {
+    license: license || rights,
+    license_url: rights,
+    cacheable: CC_CODES.has(normalizeLicense(license || rights) ?? ''),
+    attribution: europeanaAttribution(result.author ?? null, result.title ?? null, first(raw.dataProvider), rights),
+  };
+}
+
 /** A web resource may carry its own rights, which override the record's: one that says
  *  something else is not offered under the hit's. */
 function sameRights(webResource: Json, result: MediaResult): boolean {
@@ -216,7 +239,8 @@ export const europeanaVideo = defineSource('europeana_video', {
       // a rights statement (in copyright, restricted, unknown) may not.
       cacheable: CC_CODES.has(normalizeLicense(license || rights) ?? ''),
       query,
-      raw: { ...item },
+      // `link` is the record's API url, with our `wskey` in it; `apikey` echoes it
+      raw: Object.fromEntries(Object.entries(item).filter(([k]) => !KEYED_FIELDS.has(k))),
     });
   },
   async resolve(result, io) {
@@ -236,6 +260,14 @@ export const europeanaVideo = defineSource('europeana_video', {
       // record lists (it is then the resource the hit plays)
       shown = bestFile(video);
       if (shown) update.url = shown.about as string;
+    }
+    // the resource the hit plays (after any player-page swap) may carry rights of its own:
+    // when they are stricter than the record's, the hit carries them (a restricted file must
+    // not keep an open licence); never when they are freer
+    const played = shown ?? resources.find((w) => w.about === result.url) ?? null;
+    const ownRights = played ? first(played.webResourceEdmRights) : null;
+    if (ownRights && strictness(ownRights) > strictness(result.license_url ?? null)) {
+      Object.assign(update, rightsFields(ownRights, result));
     }
     if (shown) {
       // only the resource the hit plays: another file's length is not its

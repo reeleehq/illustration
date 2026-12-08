@@ -21,6 +21,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from types import MappingProxyType
+import re
 from typing import Any, Iterable, Mapping
 from urllib.parse import urlsplit
 
@@ -328,6 +329,16 @@ class RetrievalSource(ABC):
         ):
             # the key rides on the request: it goes only to this API's own host
             raise ProviderError(self.name, f"refusing a request to another host: {url}")
+        secrets = _secret_forms(
+            str(v)
+            for v in (
+                api_key,
+                *self._auth_params(api_key).values(),
+                *self._auth_headers(api_key).values(),
+            )
+            if v
+        )
+        failure = None
         try:
             resp = session.get(
                 url or self.endpoint,
@@ -336,12 +347,12 @@ class RetrievalSource(ABC):
                 timeout=HTTP_TIMEOUT,
             )
         except Exception as e:  # network/transport failure
-            # a transport error quotes the URL, and a key sent as a query param is in it
-            message = str(e)
-            for secret in (api_key, *self._auth_params(api_key).values()):
-                if secret:
-                    message = message.replace(str(secret), "***")
-            raise ProviderError(self.name, f"request failed: {message}") from e
+            # a transport error quotes the URL, and a key sent as a query param is in it:
+            # its text is redacted, and it is raised outside this block, so neither
+            # ``__cause__`` nor ``__context__`` holds the raw error
+            failure = f"request failed ({type(e).__name__}): {_redact(str(e), secrets)}"
+        if failure is not None:
+            raise ProviderError(self.name, failure)
         status = getattr(resp, "status_code", None)
         if status == 429:
             raise RateLimitError(self.name, "rate limit exceeded", status=429)
@@ -350,7 +361,10 @@ class RetrievalSource(ABC):
                 self.name, "authentication failed (check API key)", status=status
             )
         if status is not None and status >= 400:
-            raise ProviderError(self.name, _short_body(resp), status=status)
+            # an error body may echo the request, key included (Europeana's does)
+            raise ProviderError(
+                self.name, _short_body(resp, secrets=secrets), status=status
+            )
         try:
             decoded = resp.json()
         except Exception as e:
@@ -366,7 +380,40 @@ class RetrievalSource(ABC):
         return decoded
 
 
-def _short_body(resp: Any, limit: int = 200) -> str:
-    text = getattr(resp, "text", "") or ""
+def _secret_forms(secrets: "Iterable[str]") -> list[str]:
+    """Each secret as sent and as a URL quotes it (a key with ``+``, ``/`` or ``=``
+    appears percent-encoded in a request URL), longest first.
+
+    >>> forms = _secret_forms(["a+b/c="])
+    >>> {"a+b/c=", "a%2Bb%2Fc%3D", "a%2bb%2fc%3d"} <= set(forms), len(forms[0]) >= len(forms[-1])
+    (True, True)
+    """
+    from urllib.parse import quote, quote_plus
+
+    forms = {
+        f
+        for s in secrets
+        for q in (s, quote(s, safe=""), quote_plus(s), quote(s))
+        # a server may echo the escapes in lower case
+        for f in (q, re.sub(r"%[0-9A-F]{2}", lambda m: m.group().lower(), q))
+    }
+    return sorted(forms, key=lambda f: (-len(f), f))
+
+
+def _redact(text: str, secrets: "Iterable[str]") -> str:
+    """``text`` with every secret replaced by ``***``.
+
+    >>> _redact('HTTP 400 {"apikey": "K3Y"} ?wskey=K3Y', ["K3Y"])
+    'HTTP 400 {"apikey": "***"} ?wskey=***'
+    """
+    for secret in secrets:
+        text = text.replace(secret, "***")
+    return text
+
+
+def _short_body(resp: Any, limit: int = 200, *, secrets: "Iterable[str]" = ()) -> str:
+    """The start of an error body, secrets redacted first (a key cut at ``limit`` would
+    leave its head in clear)."""
+    text = _redact(getattr(resp, "text", "") or "", secrets)
     text = text.strip().replace("\n", " ")
     return text[:limit] if text else "request failed"
