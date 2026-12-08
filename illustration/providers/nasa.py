@@ -45,13 +45,37 @@ _TIERS = ("orig", "large", "medium", "small", "mobile")
 # line, or a courtesy / credit line naming someone else. Errs toward "third party" (no
 # licence): a false positive costs a hit at the gate, a false negative a copyright breach.
 _THIRD_PARTY_RE = re.compile(
-    r"©|\(c\)\s*\d|\bcopyright(?:ed)?\b(?!-free)|\bcourtesy\b|"
-    r"\b(?:image|video|photo|footage)\s+credit\s*:",
+    r"©|\(c\)\s*\d|\bcopyright(?:ed)?\b(?!-free)|\bcourtesy\b",
     re.I,
 )
+# A credit line anywhere in the text ("Credit: ...", "Credits: ...", "Image credit: ..."):
+# what it names is weighed like a credited creator (:func:`_names_third_party`).
+_CREDIT_LINE_RE = re.compile(r"\bcredits?\s*:\s*([^\n;]+)", re.I)
 _NASA_CREDIT_RE = re.compile(
-    r"\bnasa\b|\bjpl\b|\bgsfc\b|\bjsc\b|\bksc\b|\bmsfc\b|\bhq\b", re.I
+    r"\bnasa\b|\bjpl\b|\bgsfc\b|\bjsc\b|\bksc\b|\bmsfc\b", re.I
 )
+# Other agencies, firms and agencies' partners whose material NASA's library carries
+# under a co-credit ("NASA, ESA, CSA, STScI", "ESA/NASA", "SpaceX"): theirs, not NASA's.
+_OTHER_OWNER_RE = re.compile(
+    r"\b(?:esa|csa|stsci|jaxa|roscosmos|isro|cnes|dlr|eso|spacex|blue origin|boeing|"
+    r"lockheed|northrop|ula|united launch alliance|axiom|rocket lab|sierra (?:nevada|space)|"
+    r"getty|reuters|associated press|afp|ap photo|caltech/ipac|ipac|esa/atg|medialab)\b",
+    re.I,
+)
+
+
+def _names_third_party(credit: "str | None") -> bool:
+    """Whether a credit (a photographer, a secondary creator, a credit line) names someone
+    other than NASA: no NASA name in it, or another owner beside NASA's (a co-credit).
+
+    >>> [_names_third_party(c) for c in ("NASA/Bill Ingalls", "ESA/NASA", "NASA, ESA, CSA, STScI",
+    ...                                  "SpaceX HQ", "NASA HQ", "NASA/JPL-Caltech", None)]
+    [False, True, True, True, False, False, False]
+    """
+    if not credit:
+        return False
+    text = str(credit)
+    return not _NASA_CREDIT_RE.search(text) or bool(_OTHER_OWNER_RE.search(text))
 _CLOCK_RE = re.compile(r"^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$")
 _SECONDS_RE = re.compile(r"^(\d+(?:\.\d+)?) ?s$")
 
@@ -156,13 +180,30 @@ class NasaVideoSource(RetrievalSource):
         poster_url = _https(poster["href"]) if poster else None
         description = data.get("description")
         author = data.get("photographer") or data.get("secondary_creator") or None
+        # every text the record carries about the item, where a copyright or a credit
+        # line can sit (errs toward "third party": no licence)
+        texts = [
+            str(t)
+            for t in (
+                description,
+                data.get("description_508"),
+                data.get("title"),
+                *(data.get("keywords") or []),
+            )
+            if t
+        ]
         third_party = (
             bool(data.get("copyright"))
-            or bool(_THIRD_PARTY_RE.search(description or ""))
-            # a credited creator that is not NASA's own (a NASA centre or "NASA ...")
+            or any(_THIRD_PARTY_RE.search(t) for t in texts)
+            # a credited creator or credit line that is not NASA's alone
             or any(
-                v and not _NASA_CREDIT_RE.search(str(v))
+                _names_third_party(v)
                 for v in (data.get("photographer"), data.get("secondary_creator"))
+            )
+            or any(
+                _names_third_party(m.group(1))
+                for t in texts
+                for m in _CREDIT_LINE_RE.finditer(t)
             )
         )
         page = f"https://images.nasa.gov/details/{nasa_id}"
@@ -177,7 +218,12 @@ class NasaVideoSource(RetrievalSource):
             tags=[str(k) for k in data.get("keywords") or []],
             license=None if third_party else NASA_LICENSE,
             license_url=None if third_party else _USAGE_URL,
-            attribution=(f"Credit: {author} / NASA" if author else "Credit: NASA")
+            # someone else's work is credited to them, not co-credited to NASA
+            attribution=(
+                f"Credit: {author}"
+                if author and third_party
+                else (f"Credit: {author} / NASA" if author else "Credit: NASA")
+            )
             + (f" ({data['center']})" if data.get("center") else ""),
             source_page_url=page,
             author=author,

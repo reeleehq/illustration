@@ -324,3 +324,35 @@ def test_extra_hosts_never_carry_a_key():
         Keyed(session=_UrlSession({}))._get(
             {}, api_key="SECRET", url="https://images-assets.nasa.gov/x.json"
         )
+
+
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"photographer": "ESA/NASA"},
+        {"secondary_creator": "NASA, ESA, CSA, STScI"},
+        {"description": "Launch of a Falcon 9. Credit: SpaceX"},
+        {"description": "An artist's view. Credits: ESA/ATG medialab"},
+        {"photographer": "SpaceX HQ"},
+        {"title": "© Example Films 2019"},
+        {"keywords": ["Copyright Example Films"]},
+        {"description_508": "Copyright 2020 Example Films"},
+    ],
+)
+def test_nasa_a_co_credit_or_a_mark_anywhere_makes_a_hit_third_party(fields):
+    """NASA's library carries other agencies' and firms' work under co-credits: theirs, not
+    public domain. A copyright mark or a credit line counts wherever the record has it."""
+    src = NasaVideoSource(session=_UrlSession({}))
+    data = {"nasa_id": "x-1", "title": "A clip", "description": "A clip.", **fields}
+    hit = src._normalize({"data": [data], "links": []}, query="q")
+    assert hit.license is None and hit.cacheable is False
+    assert "/ NASA" not in hit.attribution  # someone else's work is not co-credited to NASA
+
+
+def test_nasa_own_credits_stay_public_domain():
+    src = NasaVideoSource(session=_UrlSession({}))
+    for who in ("NASA/Bill Ingalls", "NASA HQ", "NASA/JPL-Caltech", "NASA/KSC"):
+        data = {"nasa_id": "x-2", "title": "A clip", "photographer": who,
+                "description": "Liftoff. Credit: NASA"}  # fmt: skip
+        hit = src._normalize({"data": [data], "links": []}, query="q")
+        assert hit.license == NASA_LICENSE, who
