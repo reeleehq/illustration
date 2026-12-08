@@ -1,4 +1,4 @@
-> built 2026-12-06 20:07 UTC from b0c3391 (main) · illustration 0.0.36. Details: build_info.json
+> built 2026-12-08 09:55 UTC from 8254df1 (main) · illustration 0.0.37. Details: build_info.json
 
 # index.html.md
 
@@ -4616,6 +4616,7 @@ shadow the public `illustration.sources` registry view.)
 
 | [`EuropeanaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
 |----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`LocVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.LocVideoSource)(\*[, session])         | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
 | [`NasaVideoSource`](_autosummary/illustration.providers.html.md#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
 | [`OpenverseSource`](_autosummary/illustration.providers.html.md#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 | [`PexelsSource`](_autosummary/illustration.providers.html.md#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
@@ -4664,6 +4665,56 @@ not a video, or a record with no matching web resource, is returned as it is.
 
 * **Return type:**
   [`MediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.LocVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the National Screening Room (`loc_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://www.loc.gov/collections/national-screening-room/'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'at': 'results,pagination', 'fo': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='loc_video', description='Library of Congress National Screening Room: historical film.', requires_key=False, homepage='https://www.loc.gov/collections/national-screening-room/', default_cacheable=False, license_note='No per-item licence: mostly free of known restrictions, but rights assessment is yours. Credit the Library of Congress.', rate_limit='20 requests/minute, one-hour block beyond it', tags=('archival', 'history', 'keyless'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### min_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 25*
+
+Floor on results per page this provider allows. Default 1 (no floor);
+raise it for a provider that *rejects* a small page (Pixabay’s documented
+minimum is 3), so `search(q, n=1)` asks for a page the API accepts and
+the extra rows are trimmed by the `n` slice rather than 400-ing.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'loc_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'sp'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'c'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
 
 ### *class* illustration.providers.NasaVideoSource(, session=None)
 
@@ -4987,13 +5038,93 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.        |
-|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [`nasa`](_autosummary/illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions. |
-| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.         |
-| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                     |
-| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.     |
-| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.         |
+| [`europeana`](_autosummary/illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.           |
+|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| [`loc`](_autosummary/illustration.providers.loc.html.md#module-illustration.providers.loc)               | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
+| [`nasa`](_autosummary/illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
+| [`openverse`](_autosummary/illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
+| [`pexels`](_autosummary/illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                        |
+| [`pixabay`](_autosummary/illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.        |
+| [`wikimedia`](_autosummary/illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |
+
+
+# _autosummary/illustration.providers.loc.html.md
+
+# illustration.providers.loc
+
+Library of Congress National Screening Room source (`loc_video`): keyless film history.
+
+`GET https://www.loc.gov/collections/national-screening-room/?fo=json&q=...` needs no
+key, and one search response already carries each film’s progressive MP4, its length,
+frame size and poster, so there is no second call and no `resolve`.
+
+**Licence: none is recorded.** The collection has one blanket rights statement, not a
+licence per item: the Library “is not aware of any U.S. copyright or other restrictions in
+the vast majority” of these films, some are available by special permission for
+educational use only, and “rights assessment is your responsibility”. So every hit has
+`license=None` and `cacheable=False`: it fails a licence gate (`license_allow`), and
+a caller who wants one reads the item’s page (`source_page_url`) first. For the same
+reason it is not one of the default video sources: name it, `source="loc_video"`.
+
+Operations (`misc/docs/research/video_footage_sources.md` §5.3): 20 requests a minute,
+with an hour’s block beyond it, and some hosts are refused with a Cloudflare challenge
+(a [`ProviderError`](_autosummary/illustration.errors.html.md#illustration.errors.ProviderError) here). The response shape was checked
+against a live call on 2026-12-08.
+
+### Classes
+
+| [`LocVideoSource`](_autosummary/illustration.providers.loc.html.md#illustration.providers.loc.LocVideoSource)(\*[, session])   | Search adapter for the National Screening Room (`loc_video`).   |
+|----------------------------------------------------------------------------------|-----------------------------------------------------------------|
+
+### *class* illustration.providers.loc.LocVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the National Screening Room (`loc_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://www.loc.gov/collections/national-screening-room/'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'at': 'results,pagination', 'fo': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='loc_video', description='Library of Congress National Screening Room: historical film.', requires_key=False, homepage='https://www.loc.gov/collections/national-screening-room/', default_cacheable=False, license_note='No per-item licence: mostly free of known restrictions, but rights assessment is yours. Credit the Library of Congress.', rate_limit='20 requests/minute, one-hour block beyond it', tags=('archival', 'history', 'keyless'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### min_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 25*
+
+Floor on results per page this provider allows. Default 1 (no floor);
+raise it for a provider that *rejects* a small page (Pixabay’s documented
+minimum is 3), so `search(q, n=1)` asks for a page the API accepts and
+the extra rows are trimmed by the `n` slice rather than 400-ing.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'loc_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'sp'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'c'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
 
 
 # _autosummary/illustration.providers.nasa.html.md
@@ -5589,7 +5720,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](_autosummary/illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.registry.sources *= SourcesView(['europeana_video', 'nasa_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'pixabay_video', 'wikimedia', 'wikimedia_video'])*
+### illustration.registry.sources *= SourcesView(['europeana_video', 'loc_video', 'nasa_video', 'openverse', 'pexels', 'pexels_video', 'pixabay', 'pixabay_video', 'wikimedia', 'wikimedia_video'])*
 
 `illustration.sources["openverse"]` or `.openverse`.
 
@@ -6527,16 +6658,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-06 20:07 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/b0c3391e33cad364bda61e12730b102c8f1062bc"><code>b0c3391</code></a> on branch <code>main</code>, for **illustration 0.0.36** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-08 09:55 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/8254df12dd06e9812c9411162c9b5e6b2bd8e29a"><code>8254df1</code></a> on branch <code>main</code>, for **illustration 0.0.37** (from <code>pyproject.toml</code>).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.37) is behind the latest release on PyPI (0.0.38): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/b0c3391e33cad364bda61e12730b102c8f1062bc"><code>b0c3391e33cad364bda61e12730b102c8f1062bc</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/8254df12dd06e9812c9411162c9b5e6b2bd8e29a"><code>8254df12dd06e9812c9411162c9b5e6b2bd8e29a</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
 | Tags at this commit | none                                                                                                                                                         |
 | Working tree        | clean                                                                                                                                                        |
@@ -6547,9 +6680,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/47695456513">47695456513</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/48034143463">48034143463</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>b0c3391e33cad364bda61e12730b102c8f1062bc</code> (in the history of the built commit)  |
+| Event commit | <code>8254df12dd06e9812c9411162c9b5e6b2bd8e29a</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6574,13 +6707,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.36/">0.0.36</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/illustration/0.0.38/">0.0.38</a>, newer than the documented version (0.0.37).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout b0c3391e33cad364bda61e12730b102c8f1062bc
+git checkout 8254df12dd06e9812c9411162c9b5e6b2bd8e29a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

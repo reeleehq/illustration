@@ -23,6 +23,7 @@
 - [illustration.persistence](illustration.persistence.html.md): Persist curation/selection decisions as &#96;lacing&#96; standoff annotations (R2 §6).
 - [illustration.providers](illustration.providers.html.md): Built-in provider sources, registered on import.
 - [illustration.providers.europeana](illustration.providers.europeana.html.md): Europeana video source — archival and cultural footage, &#42;&#42;API key required&#42;&#42;.
+- [illustration.providers.loc](illustration.providers.loc.html.md): Library of Congress National Screening Room source (&#96;loc_video&#96;): keyless film history.
 - [illustration.providers.nasa](illustration.providers.nasa.html.md): NASA Image and Video Library source (&#96;nasa_video&#96;): keyless search, lazy renditions.
 - [illustration.providers.openverse](illustration.providers.openverse.html.md): Openverse source — 800M+ openly-licensed / public-domain images, &#42;&#42;no key&#42;&#42;.
 - [illustration.providers.pexels](illustration.providers.pexels.html.md): Pexels source — high-quality stock photos, &#42;&#42;API key required&#42;&#42;.

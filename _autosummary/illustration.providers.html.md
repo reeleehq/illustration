@@ -14,6 +14,7 @@ shadow the public `illustration.sources` registry view.)
 
 | [`EuropeanaVideoSource`](#illustration.providers.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).                                                                         |
 |----------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`LocVideoSource`](#illustration.providers.LocVideoSource)(\*[, session])         | Search adapter for the National Screening Room (`loc_video`).                                                                                  |
 | [`NasaVideoSource`](#illustration.providers.NasaVideoSource)(\*[, session])        | Search adapter for the NASA Image and Video Library, videos only (`nasa_video`).                                                               |
 | [`OpenverseSource`](#illustration.providers.OpenverseSource)(\*[, session])        | Pure-search adapter for the Openverse image API (anonymous tier).                                                                              |
 | [`PexelsSource`](#illustration.providers.PexelsSource)(\*[, session])           | Pure-search adapter for the Pexels photo API.                                                                                                  |
@@ -62,6 +63,56 @@ not a video, or a record with no matching web resource, is returned as it is.
 
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
+
+### *class* illustration.providers.LocVideoSource(, session=None)
+
+Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
+
+Search adapter for the National Screening Room (`loc_video`).
+
+#### endpoint *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'https://www.loc.gov/collections/national-screening-room/'*
+
+Search endpoint URL. Required.
+
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'at': 'results,pagination', 'fo': 'json'}*
+
+Constant native params sent on every request (e.g. an API mode/format).
+
+#### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='loc_video', description='Library of Congress National Screening Room: historical film.', requires_key=False, homepage='https://www.loc.gov/collections/national-screening-room/', default_cacheable=False, license_note='No per-item licence: mostly free of known restrictions, but rights assessment is yours. Credit the Library of Congress.', rate_limit='20 requests/minute, one-hour block beyond it', tags=('archival', 'history', 'keyless'), media_type='video')*
+
+Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 100*
+
+Hard cap on results per page this provider allows.
+
+#### min_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 25*
+
+Floor on results per page this provider allows. Default 1 (no floor);
+raise it for a provider that *rejects* a small page (Pixabay’s documented
+minimum is 3), so `search(q, n=1)` asks for a page the API accepts and
+the extra rows are trimmed by the `n` slice rather than 400-ing.
+
+#### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'loc_video'*
+
+Registry key, e.g. `"openverse"`. Required.
+
+#### page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'sp'*
+
+Native name of the page-number parameter.
+
+#### param_map *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'color': None, 'content_type': None, 'license_type': None, 'orientation': None, 'safe': None, 'size': None}*
+
+Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
+Immutable empty default so subclasses never share one mutable dict.
+
+#### per_page_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'c'*
+
+Native name of the results-per-page parameter.
+
+#### query_param *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'q'*
+
+Native name of the free-text query parameter.
 
 ### *class* illustration.providers.NasaVideoSource(, session=None)
 
@@ -385,10 +436,11 @@ Registry key, e.g. `"openverse"`. Required.
 
 ### Modules
 
-| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.        |
-|------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
-| [`nasa`](illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions. |
-| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.         |
-| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                     |
-| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.     |
-| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.         |
+| [`europeana`](illustration.providers.europeana.html.md#module-illustration.providers.europeana)   | Europeana video source — archival and cultural footage, **API key required**.           |
+|------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------|
+| [`loc`](illustration.providers.loc.html.md#module-illustration.providers.loc)               | Library of Congress National Screening Room source (`loc_video`): keyless film history. |
+| [`nasa`](illustration.providers.nasa.html.md#module-illustration.providers.nasa)             | NASA Image and Video Library source (`nasa_video`): keyless search, lazy renditions.    |
+| [`openverse`](illustration.providers.openverse.html.md#module-illustration.providers.openverse)   | Openverse source — 800M+ openly-licensed / public-domain images, **no key**.            |
+| [`pexels`](illustration.providers.pexels.html.md#module-illustration.providers.pexels)         | Pexels source — high-quality stock photos, **API key required**.                        |
+| [`pixabay`](illustration.providers.pixabay.html.md#module-illustration.providers.pixabay)       | Pixabay source — free commercial-use images, **API key required (query param)**.        |
+| [`wikimedia`](illustration.providers.wikimedia.html.md#module-illustration.providers.wikimedia)   | Wikimedia Commons source — 140M+ free media, **no key**, deep file metadata.            |

@@ -83,6 +83,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">illustration.providers</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.loc.html">illustration.providers.loc</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
 <li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
@@ -122,6 +123,19 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#illustration.providers.EuropeanaVideoSource.name"><code class="docutils literal notranslate"><span class="pre">EuropeanaVideoSource.name</span></code></a></li>
 <li><a class="reference internal" href="#illustration.providers.EuropeanaVideoSource.query_param"><code class="docutils literal notranslate"><span class="pre">EuropeanaVideoSource.query_param</span></code></a></li>
 <li><a class="reference internal" href="#illustration.providers.EuropeanaVideoSource.resolve"><code class="docutils literal notranslate"><span class="pre">EuropeanaVideoSource.resolve()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource"><code class="docutils literal notranslate"><span class="pre">LocVideoSource</span></code></a><ul>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.endpoint"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.endpoint</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.fixed_params"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.fixed_params</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.info"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.info</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.max_per_page"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.max_per_page</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.min_per_page"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.min_per_page</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.name"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.name</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.page_param"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.page_param</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.param_map"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.param_map</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.per_page_param"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.per_page_param</span></code></a></li>
+<li><a class="reference internal" href="#illustration.providers.LocVideoSource.query_param"><code class="docutils literal notranslate"><span class="pre">LocVideoSource.query_param</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#illustration.providers.NasaVideoSource"><code class="docutils literal notranslate"><span class="pre">NasaVideoSource</span></code></a><ul>
@@ -256,28 +270,31 @@ shadow the public <code class="xref py py-data docutils literal notranslate"><sp
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.EuropeanaVideoSource" title="illustration.providers.EuropeanaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EuropeanaVideoSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for Europeana's video records (<code class="docutils literal notranslate"><span class="pre">europeana_video</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.NasaVideoSource" title="illustration.providers.NasaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NasaVideoSource</span></code></a>(*[, session])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.LocVideoSource" title="illustration.providers.LocVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LocVideoSource</span></code></a>(*[, session])</p></td>
+<td><p>Search adapter for the National Screening Room (<code class="docutils literal notranslate"><span class="pre">loc_video</span></code>).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.NasaVideoSource" title="illustration.providers.NasaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NasaVideoSource</span></code></a>(*[, session])</p></td>
 <td><p>Search adapter for the NASA Image and Video Library, videos only (<code class="docutils literal notranslate"><span class="pre">nasa_video</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.OpenverseSource" title="illustration.providers.OpenverseSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenverseSource</span></code></a>(*[, session])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.OpenverseSource" title="illustration.providers.OpenverseSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OpenverseSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Openverse image API (anonymous tier).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.PexelsSource" title="illustration.providers.PexelsSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsSource</span></code></a>(*[, session])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.PexelsSource" title="illustration.providers.PexelsSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pexels photo API.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.PexelsVideoSource" title="illustration.providers.PexelsVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsVideoSource</span></code></a>(*[, session])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.PexelsVideoSource" title="illustration.providers.PexelsVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PexelsVideoSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pexels video API (<code class="docutils literal notranslate"><span class="pre">pexels_video</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.PixabaySource" title="illustration.providers.PixabaySource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabaySource</span></code></a>(*[, session])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.PixabaySource" title="illustration.providers.PixabaySource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabaySource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pixabay image API.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.PixabayVideoSource" title="illustration.providers.PixabayVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabayVideoSource</span></code></a>(*[, session])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.PixabayVideoSource" title="illustration.providers.PixabayVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PixabayVideoSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for the Pixabay video API (<code class="docutils literal notranslate"><span class="pre">pixabay_video</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.WikimediaSource" title="illustration.providers.WikimediaSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaSource</span></code></a>(*[, session])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.WikimediaSource" title="illustration.providers.WikimediaSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaSource</span></code></a>(*[, session])</p></td>
 <td><p>Pure-search adapter for Wikimedia Commons (MediaWiki Action API).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.providers.WikimediaVideoSource" title="illustration.providers.WikimediaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaVideoSource</span></code></a>(*[, session])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.providers.WikimediaVideoSource" title="illustration.providers.WikimediaVideoSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">WikimediaVideoSource</span></code></a>(*[, session])</p></td>
 <td><p>Wikimedia Commons <strong>video</strong> (<code class="docutils literal notranslate"><span class="pre">wikimedia_video</span></code>): the image source's search restricted to <code class="docutils literal notranslate"><span class="pre">filetype:video</span></code>, asking for <code class="docutils literal notranslate"><span class="pre">videoinfo</span></code> derivatives.</p></td>
 </tr>
 </tbody>
@@ -337,6 +354,79 @@ not a video, or a record with no matching web resource, is returned as it is.</p
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="illustration.schema.html#illustration.schema.MediaResult" title="illustration.schema.MediaResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">MediaResult</span></code></a></span></p>
 </dd>
 </dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.providers.</span></span><span class="sig-name descname"><span class="pre">LocVideoSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">session</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/providers/loc.html#LocVideoSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.providers.LocVideoSource" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference internal" href="illustration.base.html#illustration.base.RetrievalSource" title="illustration.base.RetrievalSource"><code class="xref py py-class docutils literal notranslate"><span class="pre">RetrievalSource</span></code></a></p>
+<p>Search adapter for the National Screening Room (<code class="docutils literal notranslate"><span class="pre">loc_video</span></code>).</p>
+<dl class="field-list simple">
+</dl>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.endpoint">
+<span class="sig-name descname"><span class="pre">endpoint</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://www.loc.gov/collections/national-screening-room/'</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.endpoint" title="Link to this definition">#</a></dt>
+<dd><p>Search endpoint URL. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.fixed_params">
+<span class="sig-name descname"><span class="pre">fixed_params</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'at':</span> <span class="pre">'results,pagination',</span> <span class="pre">'fo':</span> <span class="pre">'json'}</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.fixed_params" title="Link to this definition">#</a></dt>
+<dd><p>Constant native params sent on every request (e.g. an API mode/format).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.info">
+<span class="sig-name descname"><span class="pre">info</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="illustration.base.html#illustration.base.SourceInfo" title="illustration.base.SourceInfo"><span class="pre">SourceInfo</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">SourceInfo(name='loc_video',</span> <span class="pre">description='Library</span> <span class="pre">of</span> <span class="pre">Congress</span> <span class="pre">National</span> <span class="pre">Screening</span> <span class="pre">Room:</span> <span class="pre">historical</span> <span class="pre">film.',</span> <span class="pre">requires_key=False,</span> <span class="pre">homepage='https://www.loc.gov/collections/national-screening-room/',</span> <span class="pre">default_cacheable=False,</span> <span class="pre">license_note='No</span> <span class="pre">per-item</span> <span class="pre">licence:</span> <span class="pre">mostly</span> <span class="pre">free</span> <span class="pre">of</span> <span class="pre">known</span> <span class="pre">restrictions,</span> <span class="pre">but</span> <span class="pre">rights</span> <span class="pre">assessment</span> <span class="pre">is</span> <span class="pre">yours.</span> <span class="pre">Credit</span> <span class="pre">the</span> <span class="pre">Library</span> <span class="pre">of</span> <span class="pre">Congress.',</span> <span class="pre">rate_limit='20</span> <span class="pre">requests/minute,</span> <span class="pre">one-hour</span> <span class="pre">block</span> <span class="pre">beyond</span> <span class="pre">it',</span> <span class="pre">tags=('archival',</span> <span class="pre">'history',</span> <span class="pre">'keyless'),</span> <span class="pre">media_type='video')</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.info" title="Link to this definition">#</a></dt>
+<dd><p>Static metadata (a per-instance one is synthesized in __init__ if unset).</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.max_per_page">
+<span class="sig-name descname"><span class="pre">max_per_page</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">100</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.max_per_page" title="Link to this definition">#</a></dt>
+<dd><p>Hard cap on results per page this provider allows.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.min_per_page">
+<span class="sig-name descname"><span class="pre">min_per_page</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">25</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.min_per_page" title="Link to this definition">#</a></dt>
+<dd><p>Floor on results per page this provider allows. Default 1 (no floor);
+raise it for a provider that <em>rejects</em> a small page (Pixabay’s documented
+minimum is 3), so <code class="docutils literal notranslate"><span class="pre">search(q,</span> <span class="pre">n=1)</span></code> asks for a page the API accepts and
+the extra rows are trimmed by the <code class="docutils literal notranslate"><span class="pre">n</span></code> slice rather than 400-ing.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.name">
+<span class="sig-name descname"><span class="pre">name</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'loc_video'</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.name" title="Link to this definition">#</a></dt>
+<dd><p>Registry key, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;openverse&quot;</span></code>. Required.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.page_param">
+<span class="sig-name descname"><span class="pre">page_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'sp'</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.page_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the page-number parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.param_map">
+<span class="sig-name descname"><span class="pre">param_map</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><span class="pre">Any</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'color':</span> <span class="pre">None,</span> <span class="pre">'content_type':</span> <span class="pre">None,</span> <span class="pre">'license_type':</span> <span class="pre">None,</span> <span class="pre">'orientation':</span> <span class="pre">None,</span> <span class="pre">'safe':</span> <span class="pre">None,</span> <span class="pre">'size':</span> <span class="pre">None}</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.param_map" title="Link to this definition">#</a></dt>
+<dd><p>Canonical→native parameter spec (see <a class="reference internal" href="illustration.translation.html#module-illustration.translation" title="illustration.translation"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.translation</span></code></a>).
+Immutable empty default so subclasses never share one mutable dict.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.per_page_param">
+<span class="sig-name descname"><span class="pre">per_page_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'c'</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.per_page_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the results-per-page parameter.</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="illustration.providers.LocVideoSource.query_param">
+<span class="sig-name descname"><span class="pre">query_param</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'q'</span></span><a class="headerlink" href="#illustration.providers.LocVideoSource.query_param" title="Link to this definition">#</a></dt>
+<dd><p>Native name of the free-text query parameter.</p>
 </dd></dl>
 
 </dd></dl>
@@ -798,19 +888,22 @@ original upload (the best quality); <code class="docutils literal notranslate"><
 <tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.europeana.html#module-illustration.providers.europeana" title="illustration.providers.europeana"><code class="xref py py-obj docutils literal notranslate"><span class="pre">europeana</span></code></a></p></td>
 <td><p>Europeana video source — archival and cultural footage, <strong>API key required</strong>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.nasa.html#module-illustration.providers.nasa" title="illustration.providers.nasa"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nasa</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.loc.html#module-illustration.providers.loc" title="illustration.providers.loc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loc</span></code></a></p></td>
+<td><p>Library of Congress National Screening Room source (<code class="docutils literal notranslate"><span class="pre">loc_video</span></code>): keyless film history.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.nasa.html#module-illustration.providers.nasa" title="illustration.providers.nasa"><code class="xref py py-obj docutils literal notranslate"><span class="pre">nasa</span></code></a></p></td>
 <td><p>NASA Image and Video Library source (<code class="docutils literal notranslate"><span class="pre">nasa_video</span></code>): keyless search, lazy renditions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.openverse.html#module-illustration.providers.openverse" title="illustration.providers.openverse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">openverse</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.openverse.html#module-illustration.providers.openverse" title="illustration.providers.openverse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">openverse</span></code></a></p></td>
 <td><p>Openverse source — 800M+ openly-licensed / public-domain images, <strong>no key</strong>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.pexels.html#module-illustration.providers.pexels" title="illustration.providers.pexels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pexels</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.pexels.html#module-illustration.providers.pexels" title="illustration.providers.pexels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pexels</span></code></a></p></td>
 <td><p>Pexels source — high-quality stock photos, <strong>API key required</strong>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.pixabay.html#module-illustration.providers.pixabay" title="illustration.providers.pixabay"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixabay</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.pixabay.html#module-illustration.providers.pixabay" title="illustration.providers.pixabay"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pixabay</span></code></a></p></td>
 <td><p>Pixabay source — free commercial-use images, <strong>API key required (query param)</strong>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.wikimedia.html#module-illustration.providers.wikimedia" title="illustration.providers.wikimedia"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wikimedia</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.wikimedia.html#module-illustration.providers.wikimedia" title="illustration.providers.wikimedia"><code class="xref py py-obj docutils literal notranslate"><span class="pre">wikimedia</span></code></a></p></td>
 <td><p>Wikimedia Commons source — 140M+ free media, <strong>no key</strong>, deep file metadata.</p></td>
 </tr>
 </tbody>
@@ -858,7 +951,7 @@ original upload (the best quality); <code class="docutils literal notranslate"><
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=0e525676"></script>
+      <script src="../_static/documentation_options.js?v=aa2ad26f"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

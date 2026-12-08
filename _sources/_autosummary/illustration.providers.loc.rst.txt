@@ -1,0 +1,12 @@
+illustration.providers.loc
+==========================
+
+.. automodule:: illustration.providers.loc
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      LocVideoSource
+   
