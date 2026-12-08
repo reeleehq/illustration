@@ -49,7 +49,15 @@ IA_LICENSE_CODES = frozenset(
 )
 #: What every search adds to the caller's query (movies that name a licence URL).
 _SEARCH_FILTER = "mediatype:movies AND licenseurl:*"
-_FIELDS = ("identifier", "title", "description", "creator", "licenseurl", "subject", "date")
+_FIELDS = (
+    "identifier",
+    "title",
+    "description",
+    "creator",
+    "licenseurl",
+    "subject",
+    "date",
+)
 _SITE = "https://archive.org"
 _DETAILS = _SITE + "/details/{id}"
 _THUMB = _SITE + "/services/img/{id}"
@@ -107,7 +115,11 @@ def _attribution(
         )
         if p
     ]
-    return " / ".join(parts) + ", via Internet Archive" if parts else "via Internet Archive"
+    return (
+        " / ".join(parts) + ", via Internet Archive"
+        if parts
+        else "via Internet Archive"
+    )
 
 
 def _number(value: Any, kind: type = float) -> "Any | None":
@@ -141,7 +153,8 @@ def _playable(files: "list[Mapping[str, Any]]") -> "list[Mapping[str, Any]]":
     mp4 = [
         f
         for f in files
-        if f.get("format") in _MP4_FORMATS and str(f.get("name", "")).lower().endswith(".mp4")
+        if f.get("format") in _MP4_FORMATS
+        and str(f.get("name", "")).lower().endswith(".mp4")
     ]
     if not mp4:
         return []
@@ -155,7 +168,10 @@ def _playable(files: "list[Mapping[str, Any]]") -> "list[Mapping[str, Any]]":
         same,
         key=lambda f: (
             f.get("source") != "derivative",
-            -((_number(f.get("width"), int) or 0) * (_number(f.get("height"), int) or 0)),
+            -(
+                (_number(f.get("width"), int) or 0)
+                * (_number(f.get("height"), int) or 0)
+            ),
         ),
     )
 
