@@ -1,4 +1,4 @@
-> built 2026-12-08 15:59 UTC from 6d4cd52 (main) · illustration 0.0.40. Details: build_info.json
+> built 2026-12-10 18:02 UTC from 4c3d9b7 (main) · illustration 0.0.42. Details: build_info.json
 
 # index.html.md
 
@@ -6851,20 +6851,18 @@ Beats with no chosen image are skipped. Needs the `[video]` extra.
 
 # About this build
 
-This documentation was built on **2026-12-08 15:59 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/6d4cd5235bc4195c035d3603ca62611dc3057fe7"><code>6d4cd52</code></a> on branch <code>main</code>, for **illustration 0.0.40** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-10 18:02 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/4c3d9b78bbfb52f6157f28c0629eb840570438b7"><code>4c3d9b7</code></a> on branch <code>main</code>, for **illustration 0.0.42** (from <code>pyproject.toml</code>).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.40) is behind the latest release on PyPI (0.0.41): `pip install illustration` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                                                                                                                                              |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commit              | <a href="https://github.com/reeleehq/illustration/commit/6d4cd5235bc4195c035d3603ca62611dc3057fe7"><code>6d4cd5235bc4195c035d3603ca62611dc3057fe7</code></a> |
+| Commit              | <a href="https://github.com/reeleehq/illustration/commit/4c3d9b78bbfb52f6157f28c0629eb840570438b7"><code>4c3d9b78bbfb52f6157f28c0629eb840570438b7</code></a> |
 | Branch              | <code>main</code>                                                                                                                                            |
-| Tags at this commit | none                                                                                                                                                         |
+| Tags at this commit | <code>0.0.42</code>                                                                                                                                          |
 | Working tree        | clean                                                                                                                                                        |
 | Remote              | <code>https://github.com/reeleehq/illustration</code>                                                                                                        |
 
@@ -6873,9 +6871,9 @@ The documentation and the package may be misaligned:
 |              |                                                                                             |
 |--------------|---------------------------------------------------------------------------------------------|
 | Repository   | <code>reeleehq/illustration</code>                                                          |
-| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/48100033192">48100033192</a> |
+| Run          | <a href="https://github.com/reeleehq/illustration/actions/runs/48610358249">48610358249</a> |
 | Ref          | <code>refs/heads/main</code>                                                                |
-| Event commit | <code>6d4cd5235bc4195c035d3603ca62611dc3057fe7</code> (in the history of the built commit)  |
+| Event commit | <code>b0639039d0867cb20ac3ba48281ccb0cda969f5a</code> (in the history of the built commit)  |
 
 ## Tools
 
@@ -6900,13 +6898,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.41/">0.0.41</a>, newer than the documented version (0.0.40).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.42/">0.0.42</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 6d4cd5235bc4195c035d3603ca62611dc3057fe7
+git checkout 4c3d9b78bbfb52f6157f28c0629eb840570438b7
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
@@ -6932,22 +6930,22 @@ Skills are folders holding a `SKILL.md` (the [Agent Skills](https://agentskills.
 
 Use when you need to FIND AN EXISTING image — stock, Creative-Commons, or public-domain — to illustrate a narration beat, storyboard panel, script line, scene description, or slide. Retrieval, NOT generation. Triggers on “find a photo/image for this beat”, “illustrate this narration”, “get b-roll stills for a voiceover”, “search stock images”, “find a public-domain / CC image of X”, “pick one image per beat for a storyboard”, “openverse / wikimedia commons / pexels / pixabay search”, and any use of illustration.search / rerank / curate / curate_sequence / license_allowlist / to_walkthru_document. Use INSTEAD of generating an image whenever a real photograph or existing artwork is wanted, and BEFORE hand-rolling an HTTP client against a stock-photo API. ALSO read it before shipping any retrieved image into a video, page, or deck — it carries the licence and attribution obligations that come with third-party media.
 
-Source: [`.claude/skills/illustration`](https://github.com/thorwhalen/illustration/tree/HEAD/.claude/skills/illustration).
+Source: [`.claude/skills/illustration`](https://github.com/reeleehq/illustration/tree/HEAD/.claude/skills/illustration).
 
 ## Instruction files
 
 Files agents read before working in this repository.
 
-- [`CLAUDE.md`](https://github.com/thorwhalen/illustration/tree/HEAD/CLAUDE.md): read by Claude Code
+- [`CLAUDE.md`](https://github.com/reeleehq/illustration/tree/HEAD/CLAUDE.md): read by Claude Code
 
 ## Machine-readable documentation
 
 This site publishes the same documentation in forms that fit an agent’s context window:
 
-- [`llms.txt`](https://thorwhalen.github.io/illustration/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
-- [`illustration.md`](https://thorwhalen.github.io/illustration/illustration.md): the whole documentation as one Markdown file
+- [`llms.txt`](https://reeleehq.github.io/illustration/llms.txt): an index of every page with a one-line description ([llms.txt](https://llmstxt.org) format)
+- [`illustration.md`](https://reeleehq.github.io/illustration/illustration.md): the whole documentation as one Markdown file
 - `<page>.html.md`: a rendered Markdown twin of every page, advertised from each page’s `<head>` with `<link rel="alternate" type="text/markdown">`
-- [`objects.inv`](https://thorwhalen.github.io/illustration/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
+- [`objects.inv`](https://reeleehq.github.io/illustration/objects.inv): the Sphinx inventory: a symbol-to-URL index (`sphobjinv convert plain objects.inv -`)
 
 
 # api.html.md

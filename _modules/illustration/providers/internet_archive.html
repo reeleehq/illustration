@@ -37,7 +37,7 @@
   <input type="text" name="q" placeholder="Search" />
   <kbd>/</kbd>
 </form><div class="sy-head-socials">
-  <a href="https://github.com/thorwhalen/illustration" aria-label="GitHub">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
     <iconify-icon icon="simple-icons:github"></iconify-icon>
   </a></div></div>
     </div>
@@ -197,262 +197,278 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="49"><span class="p">)</span>
 </span><span data-line="50"><span class="c1">#: What every search adds to the caller's query (movies that name a licence URL).</span>
 </span><span data-line="51"><span class="n">_SEARCH_FILTER</span> <span class="o">=</span> <span class="s2">"mediatype:movies AND licenseurl:*"</span>
-</span><span data-line="52"><span class="n">_FIELDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"identifier"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"creator"</span><span class="p">,</span> <span class="s2">"licenseurl"</span><span class="p">,</span> <span class="s2">"subject"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">)</span>
-</span><span data-line="53"><span class="n">_SITE</span> <span class="o">=</span> <span class="s2">"https://archive.org"</span>
-</span><span data-line="54"><span class="n">_DETAILS</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/details/</span><span class="si">{id}</span><span class="s2">"</span>
-</span><span data-line="55"><span class="n">_THUMB</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/services/img/</span><span class="si">{id}</span><span class="s2">"</span>
-</span><span data-line="56"><span class="n">_DOWNLOAD</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/download/</span><span class="si">{id}</span><span class="s2">/</span><span class="si">{name}</span><span class="s2">"</span>
-</span><span data-line="57"><span class="n">_METADATA</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/metadata/</span><span class="si">{id}</span><span class="s2">"</span>
-</span><span data-line="58"><span class="c1"># Archive identifiers: letters, digits, ``.``, ``-`` and ``_`` (never a path of their own).</span>
-</span><span data-line="59"><span class="n">_ID_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">A</span><span class="p">)</span>
-</span><span data-line="60"><span class="c1">#: File formats the Archive gives its MP4 (H.264) files, derivatives first.</span>
-</span><span data-line="61"><span class="n">_MP4_FORMATS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"h.264 HD"</span><span class="p">,</span> <span class="s2">"h.264"</span><span class="p">,</span> <span class="s2">"h.264 IA"</span><span class="p">,</span> <span class="s2">"MPEG4"</span><span class="p">,</span> <span class="s2">"512Kb MPEG4"</span><span class="p">)</span>
-</span><span data-line="62"><span class="n">_TAG_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;[^&gt;]+&gt;"</span><span class="p">)</span>
-</span><span data-line="63"><span class="n">_CLOCK_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$"</span><span class="p">)</span>
-</span><span data-line="64">
-</span><span data-line="65">
-</span><span data-line="66"><span class="k">def</span><span class="w"> </span><span class="nf">_texts</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[str]"</span><span class="p">:</span>
-</span><span data-line="67"><span class="w">    </span><span class="sd">"""A field the API sends as a string or a list, as a list of non-empty strings."""</span>
-</span><span data-line="68">    <span class="n">values</span> <span class="o">=</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
-</span><span data-line="69">    <span class="k">return</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
-</span><span data-line="70">
-</span><span data-line="71">
-</span><span data-line="72"><span class="k">def</span><span class="w"> </span><span class="nf">_plain</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"str | None"</span><span class="p">:</span>
-</span><span data-line="73"><span class="w">    </span><span class="sd">"""The first text of a field, without HTML tags and with whitespace collapsed."""</span>
-</span><span data-line="74">    <span class="n">text</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">value</span><span class="p">)),</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="75">    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_TAG_RE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="ow">or</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">text</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="76">
-</span><span data-line="77">
-</span><span data-line="78"><span class="k">def</span><span class="w"> </span><span class="nf">_license</span><span class="p">(</span><span class="n">licenseurl</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[str | None, str | None]"</span><span class="p">:</span>
-</span><span data-line="79"><span class="w">    </span><span class="sd">"""``(code, url)`` for an item's ``licenseurl``, or ``(None, None)`` when it is not</span>
-</span><span data-line="80"><span class="sd">    exactly one licence this source accepts (:data:`IA_LICENSE_CODES`).</span>
-</span><span data-line="81">
-</span><span data-line="82"><span class="sd">    &gt;&gt;&gt; _license("http://creativecommons.org/licenses/by-nc-nd/3.0/us/")</span>
-</span><span data-line="83"><span class="sd">    ('cc-by-nc-nd-3.0', 'http://creativecommons.org/licenses/by-nc-nd/3.0/us/')</span>
-</span><span data-line="84"><span class="sd">    &gt;&gt;&gt; _license("https://creativecommons.org/publicdomain/mark/1.0/")</span>
-</span><span data-line="85"><span class="sd">    ('pdm-1.0', 'https://creativecommons.org/publicdomain/mark/1.0/')</span>
-</span><span data-line="86"><span class="sd">    &gt;&gt;&gt; _license(None), _license("http://rightsstatements.org/vocab/InC/1.0/")</span>
-</span><span data-line="87"><span class="sd">    ((None, None), (None, None))</span>
-</span><span data-line="88"><span class="sd">    """</span>
-</span><span data-line="89">    <span class="n">urls</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">licenseurl</span><span class="p">))</span>
-</span><span data-line="90">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">urls</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># none, or two that disagree: which governs is not ours to pick</span>
-</span><span data-line="91">        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
-</span><span data-line="92">    <span class="p">(</span><span class="n">url</span><span class="p">,)</span> <span class="o">=</span> <span class="n">urls</span>
-</span><span data-line="93">    <span class="n">code</span> <span class="o">=</span> <span class="n">license_from_url</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-</span><span data-line="94">    <span class="k">return</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span> <span class="k">if</span> <span class="n">normalize_license</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="ow">in</span> <span class="n">IA_LICENSE_CODES</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="95">
-</span><span data-line="96">
-</span><span data-line="97"><span class="k">def</span><span class="w"> </span><span class="nf">_attribution</span><span class="p">(</span>
-</span><span data-line="98">    <span class="n">creator</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span> <span class="n">license_url</span><span class="p">:</span> <span class="s2">"str | None"</span>
-</span><span data-line="99"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="100"><span class="w">    </span><span class="sd">"""Credit the creator, the title (CC BY asks for it), the licence, and the Archive."""</span>
-</span><span data-line="101">    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="102">        <span class="n">p</span>
-</span><span data-line="103">        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span>
-</span><span data-line="104">            <span class="n">creator</span><span class="p">,</span>
-</span><span data-line="105">            <span class="sa">f</span><span class="s2">"“</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">”"</span> <span class="k">if</span> <span class="n">title</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="106">            <span class="n">license_credit</span><span class="p">(</span><span class="n">license_url</span><span class="p">),</span>
-</span><span data-line="107">        <span class="p">)</span>
-</span><span data-line="108">        <span class="k">if</span> <span class="n">p</span>
-</span><span data-line="109">    <span class="p">]</span>
-</span><span data-line="110">    <span class="k">return</span> <span class="s2">" / "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">", via Internet Archive"</span> <span class="k">if</span> <span class="n">parts</span> <span class="k">else</span> <span class="s2">"via Internet Archive"</span>
-</span><span data-line="111">
-</span><span data-line="112">
-</span><span data-line="113"><span class="k">def</span><span class="w"> </span><span class="nf">_number</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">type</span> <span class="o">=</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Any | None"</span><span class="p">:</span>
-</span><span data-line="114">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="115">        <span class="n">number</span> <span class="o">=</span> <span class="n">kind</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
-</span><span data-line="116">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">):</span>
-</span><span data-line="117">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="118">    <span class="k">return</span> <span class="n">number</span> <span class="k">if</span> <span class="n">number</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
-</span><span data-line="119">
-</span><span data-line="120">
-</span><span data-line="121"><span class="k">def</span><span class="w"> </span><span class="nf">_duration_s</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | None"</span><span class="p">:</span>
-</span><span data-line="122"><span class="w">    </span><span class="sd">"""A file's ``length``: seconds (``"35.28"``) or a clock (``"00:16:25"``).</span>
+</span><span data-line="52"><span class="n">_FIELDS</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="53">    <span class="s2">"identifier"</span><span class="p">,</span>
+</span><span data-line="54">    <span class="s2">"title"</span><span class="p">,</span>
+</span><span data-line="55">    <span class="s2">"description"</span><span class="p">,</span>
+</span><span data-line="56">    <span class="s2">"creator"</span><span class="p">,</span>
+</span><span data-line="57">    <span class="s2">"licenseurl"</span><span class="p">,</span>
+</span><span data-line="58">    <span class="s2">"subject"</span><span class="p">,</span>
+</span><span data-line="59">    <span class="s2">"date"</span><span class="p">,</span>
+</span><span data-line="60"><span class="p">)</span>
+</span><span data-line="61"><span class="n">_SITE</span> <span class="o">=</span> <span class="s2">"https://archive.org"</span>
+</span><span data-line="62"><span class="n">_DETAILS</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/details/</span><span class="si">{id}</span><span class="s2">"</span>
+</span><span data-line="63"><span class="n">_THUMB</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/services/img/</span><span class="si">{id}</span><span class="s2">"</span>
+</span><span data-line="64"><span class="n">_DOWNLOAD</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/download/</span><span class="si">{id}</span><span class="s2">/</span><span class="si">{name}</span><span class="s2">"</span>
+</span><span data-line="65"><span class="n">_METADATA</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/metadata/</span><span class="si">{id}</span><span class="s2">"</span>
+</span><span data-line="66"><span class="c1"># Archive identifiers: letters, digits, ``.``, ``-`` and ``_`` (never a path of their own).</span>
+</span><span data-line="67"><span class="n">_ID_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[A-Za-z0-9][A-Za-z0-9._-]{0,99}"</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">A</span><span class="p">)</span>
+</span><span data-line="68"><span class="c1">#: File formats the Archive gives its MP4 (H.264) files, derivatives first.</span>
+</span><span data-line="69"><span class="n">_MP4_FORMATS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"h.264 HD"</span><span class="p">,</span> <span class="s2">"h.264"</span><span class="p">,</span> <span class="s2">"h.264 IA"</span><span class="p">,</span> <span class="s2">"MPEG4"</span><span class="p">,</span> <span class="s2">"512Kb MPEG4"</span><span class="p">)</span>
+</span><span data-line="70"><span class="n">_TAG_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;[^&gt;]+&gt;"</span><span class="p">)</span>
+</span><span data-line="71"><span class="n">_CLOCK_RE</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"^(?:(\d+):)?(\d+):(\d+(?:\.\d+)?)$"</span><span class="p">)</span>
+</span><span data-line="72">
+</span><span data-line="73">
+</span><span data-line="74"><span class="k">def</span><span class="w"> </span><span class="nf">_texts</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[str]"</span><span class="p">:</span>
+</span><span data-line="75"><span class="w">    </span><span class="sd">"""A field the API sends as a string or a list, as a list of non-empty strings."""</span>
+</span><span data-line="76">    <span class="n">values</span> <span class="o">=</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="p">[</span><span class="n">value</span><span class="p">]</span>
+</span><span data-line="77">    <span class="k">return</span> <span class="p">[</span><span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">values</span> <span class="k">if</span> <span class="n">v</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">v</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+</span><span data-line="78">
+</span><span data-line="79">
+</span><span data-line="80"><span class="k">def</span><span class="w"> </span><span class="nf">_plain</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"str | None"</span><span class="p">:</span>
+</span><span data-line="81"><span class="w">    </span><span class="sd">"""The first text of a field, without HTML tags and with whitespace collapsed."""</span>
+</span><span data-line="82">    <span class="n">text</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="nb">iter</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">value</span><span class="p">)),</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="83">    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_TAG_RE</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="n">text</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="ow">or</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">text</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="84">
+</span><span data-line="85">
+</span><span data-line="86"><span class="k">def</span><span class="w"> </span><span class="nf">_license</span><span class="p">(</span><span class="n">licenseurl</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"tuple[str | None, str | None]"</span><span class="p">:</span>
+</span><span data-line="87"><span class="w">    </span><span class="sd">"""``(code, url)`` for an item's ``licenseurl``, or ``(None, None)`` when it is not</span>
+</span><span data-line="88"><span class="sd">    exactly one licence this source accepts (:data:`IA_LICENSE_CODES`).</span>
+</span><span data-line="89">
+</span><span data-line="90"><span class="sd">    &gt;&gt;&gt; _license("http://creativecommons.org/licenses/by-nc-nd/3.0/us/")</span>
+</span><span data-line="91"><span class="sd">    ('cc-by-nc-nd-3.0', 'http://creativecommons.org/licenses/by-nc-nd/3.0/us/')</span>
+</span><span data-line="92"><span class="sd">    &gt;&gt;&gt; _license("https://creativecommons.org/publicdomain/mark/1.0/")</span>
+</span><span data-line="93"><span class="sd">    ('pdm-1.0', 'https://creativecommons.org/publicdomain/mark/1.0/')</span>
+</span><span data-line="94"><span class="sd">    &gt;&gt;&gt; _license(None), _license("http://rightsstatements.org/vocab/InC/1.0/")</span>
+</span><span data-line="95"><span class="sd">    ((None, None), (None, None))</span>
+</span><span data-line="96"><span class="sd">    """</span>
+</span><span data-line="97">    <span class="n">urls</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">licenseurl</span><span class="p">))</span>
+</span><span data-line="98">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">urls</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># none, or two that disagree: which governs is not ours to pick</span>
+</span><span data-line="99">        <span class="k">return</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+</span><span data-line="100">    <span class="p">(</span><span class="n">url</span><span class="p">,)</span> <span class="o">=</span> <span class="n">urls</span>
+</span><span data-line="101">    <span class="n">code</span> <span class="o">=</span> <span class="n">license_from_url</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+</span><span data-line="102">    <span class="k">return</span> <span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">url</span><span class="p">)</span> <span class="k">if</span> <span class="n">normalize_license</span><span class="p">(</span><span class="n">code</span><span class="p">)</span> <span class="ow">in</span> <span class="n">IA_LICENSE_CODES</span> <span class="k">else</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="103">
+</span><span data-line="104">
+</span><span data-line="105"><span class="k">def</span><span class="w"> </span><span class="nf">_attribution</span><span class="p">(</span>
+</span><span data-line="106">    <span class="n">creator</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span> <span class="n">license_url</span><span class="p">:</span> <span class="s2">"str | None"</span>
+</span><span data-line="107"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="108"><span class="w">    </span><span class="sd">"""Credit the creator, the title (CC BY asks for it), the licence, and the Archive."""</span>
+</span><span data-line="109">    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="110">        <span class="n">p</span>
+</span><span data-line="111">        <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="p">(</span>
+</span><span data-line="112">            <span class="n">creator</span><span class="p">,</span>
+</span><span data-line="113">            <span class="sa">f</span><span class="s2">"“</span><span class="si">{</span><span class="n">title</span><span class="si">}</span><span class="s2">”"</span> <span class="k">if</span> <span class="n">title</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="114">            <span class="n">license_credit</span><span class="p">(</span><span class="n">license_url</span><span class="p">),</span>
+</span><span data-line="115">        <span class="p">)</span>
+</span><span data-line="116">        <span class="k">if</span> <span class="n">p</span>
+</span><span data-line="117">    <span class="p">]</span>
+</span><span data-line="118">    <span class="k">return</span> <span class="p">(</span>
+</span><span data-line="119">        <span class="s2">" / "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">+</span> <span class="s2">", via Internet Archive"</span>
+</span><span data-line="120">        <span class="k">if</span> <span class="n">parts</span>
+</span><span data-line="121">        <span class="k">else</span> <span class="s2">"via Internet Archive"</span>
+</span><span data-line="122">    <span class="p">)</span>
 </span><span data-line="123">
-</span><span data-line="124"><span class="sd">    &gt;&gt;&gt; _duration_s("35.28"), _duration_s("1:02:03"), _duration_s("16:25"), _duration_s("x")</span>
-</span><span data-line="125"><span class="sd">    (35.28, 3723.0, 985.0, None)</span>
-</span><span data-line="126"><span class="sd">    """</span>
-</span><span data-line="127">    <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span data-line="128">    <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="n">_CLOCK_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
-</span><span data-line="129">        <span class="n">h</span><span class="p">,</span> <span class="n">mi</span><span class="p">,</span> <span class="n">sec</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
-</span><span data-line="130">        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">3600</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">mi</span><span class="p">)</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">sec</span><span class="p">)</span>
-</span><span data-line="131">    <span class="k">return</span> <span class="n">_number</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="124">
+</span><span data-line="125"><span class="k">def</span><span class="w"> </span><span class="nf">_number</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">kind</span><span class="p">:</span> <span class="nb">type</span> <span class="o">=</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"Any | None"</span><span class="p">:</span>
+</span><span data-line="126">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="127">        <span class="n">number</span> <span class="o">=</span> <span class="n">kind</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">value</span><span class="p">))</span>
+</span><span data-line="128">    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">,</span> <span class="ne">OverflowError</span><span class="p">):</span>
+</span><span data-line="129">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="130">    <span class="k">return</span> <span class="n">number</span> <span class="k">if</span> <span class="n">number</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="kc">None</span>
+</span><span data-line="131">
 </span><span data-line="132">
-</span><span data-line="133">
-</span><span data-line="134"><span class="k">def</span><span class="w"> </span><span class="nf">_playable</span><span class="p">(</span><span class="n">files</span><span class="p">:</span> <span class="s2">"list[Mapping[str, Any]]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[Mapping[str, Any]]"</span><span class="p">:</span>
-</span><span data-line="135"><span class="w">    </span><span class="sd">"""The MP4 files of the item's **first** video, best first.</span>
-</span><span data-line="136">
-</span><span data-line="137"><span class="sd">    An item can hold several videos (one original each, with its derivatives); the first</span>
-</span><span data-line="138"><span class="sd">    one with an MP4 is the hit's. Within it, an H.264 derivative comes before the</span>
-</span><span data-line="139"><span class="sd">    original, and among derivatives the larger frame first.</span>
-</span><span data-line="140"><span class="sd">    """</span>
-</span><span data-line="141">    <span class="n">mp4</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="142">        <span class="n">f</span>
-</span><span data-line="143">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span>
-</span><span data-line="144">        <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_MP4_FORMATS</span> <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
-</span><span data-line="145">    <span class="p">]</span>
-</span><span data-line="146">    <span class="k">if</span> <span class="ow">not</span> <span class="n">mp4</span><span class="p">:</span>
-</span><span data-line="147">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="133"><span class="k">def</span><span class="w"> </span><span class="nf">_duration_s</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"float | None"</span><span class="p">:</span>
+</span><span data-line="134"><span class="w">    </span><span class="sd">"""A file's ``length``: seconds (``"35.28"``) or a clock (``"00:16:25"``).</span>
+</span><span data-line="135">
+</span><span data-line="136"><span class="sd">    &gt;&gt;&gt; _duration_s("35.28"), _duration_s("1:02:03"), _duration_s("16:25"), _duration_s("x")</span>
+</span><span data-line="137"><span class="sd">    (35.28, 3723.0, 985.0, None)</span>
+</span><span data-line="138"><span class="sd">    """</span>
+</span><span data-line="139">    <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span data-line="140">    <span class="k">if</span> <span class="n">m</span> <span class="o">:=</span> <span class="n">_CLOCK_RE</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+</span><span data-line="141">        <span class="n">h</span><span class="p">,</span> <span class="n">mi</span><span class="p">,</span> <span class="n">sec</span> <span class="o">=</span> <span class="n">m</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
+</span><span data-line="142">        <span class="k">return</span> <span class="nb">int</span><span class="p">(</span><span class="n">h</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="mi">3600</span> <span class="o">+</span> <span class="nb">int</span><span class="p">(</span><span class="n">mi</span><span class="p">)</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">+</span> <span class="nb">float</span><span class="p">(</span><span class="n">sec</span><span class="p">)</span>
+</span><span data-line="143">    <span class="k">return</span> <span class="n">_number</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+</span><span data-line="144">
+</span><span data-line="145">
+</span><span data-line="146"><span class="k">def</span><span class="w"> </span><span class="nf">_playable</span><span class="p">(</span><span class="n">files</span><span class="p">:</span> <span class="s2">"list[Mapping[str, Any]]"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="s2">"list[Mapping[str, Any]]"</span><span class="p">:</span>
+</span><span data-line="147"><span class="w">    </span><span class="sd">"""The MP4 files of the item's **first** video, best first.</span>
 </span><span data-line="148">
-</span><span data-line="149">    <span class="k">def</span><span class="w"> </span><span class="nf">video_of</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
-</span><span data-line="150">        <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"original"</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"derivative"</span> <span class="k">else</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
-</span><span data-line="151">
-</span><span data-line="152">    <span class="n">first</span> <span class="o">=</span> <span class="n">video_of</span><span class="p">(</span><span class="n">mp4</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-</span><span data-line="153">    <span class="n">same</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">mp4</span> <span class="k">if</span> <span class="n">video_of</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">==</span> <span class="n">first</span><span class="p">]</span>
-</span><span data-line="154">    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
-</span><span data-line="155">        <span class="n">same</span><span class="p">,</span>
-</span><span data-line="156">        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="p">(</span>
-</span><span data-line="157">            <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"derivative"</span><span class="p">,</span>
-</span><span data-line="158">            <span class="o">-</span><span class="p">((</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"height"</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)),</span>
-</span><span data-line="159">        <span class="p">),</span>
-</span><span data-line="160">    <span class="p">)</span>
+</span><span data-line="149"><span class="sd">    An item can hold several videos (one original each, with its derivatives); the first</span>
+</span><span data-line="150"><span class="sd">    one with an MP4 is the hit's. Within it, an H.264 derivative comes before the</span>
+</span><span data-line="151"><span class="sd">    original, and among derivatives the larger frame first.</span>
+</span><span data-line="152"><span class="sd">    """</span>
+</span><span data-line="153">    <span class="n">mp4</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="154">        <span class="n">f</span>
+</span><span data-line="155">        <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span>
+</span><span data-line="156">        <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">)</span> <span class="ow">in</span> <span class="n">_MP4_FORMATS</span>
+</span><span data-line="157">        <span class="ow">and</span> <span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">""</span><span class="p">))</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">".mp4"</span><span class="p">)</span>
+</span><span data-line="158">    <span class="p">]</span>
+</span><span data-line="159">    <span class="k">if</span> <span class="ow">not</span> <span class="n">mp4</span><span class="p">:</span>
+</span><span data-line="160">        <span class="k">return</span> <span class="p">[]</span>
 </span><span data-line="161">
-</span><span data-line="162">
+</span><span data-line="162">    <span class="k">def</span><span class="w"> </span><span class="nf">video_of</span><span class="p">(</span><span class="n">f</span><span class="p">):</span>
+</span><span data-line="163">        <span class="k">return</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"original"</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"derivative"</span> <span class="k">else</span> <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">)</span>
+</span><span data-line="164">
+</span><span data-line="165">    <span class="n">first</span> <span class="o">=</span> <span class="n">video_of</span><span class="p">(</span><span class="n">mp4</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="166">    <span class="n">same</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">mp4</span> <span class="k">if</span> <span class="n">video_of</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="o">==</span> <span class="n">first</span><span class="p">]</span>
+</span><span data-line="167">    <span class="k">return</span> <span class="nb">sorted</span><span class="p">(</span>
+</span><span data-line="168">        <span class="n">same</span><span class="p">,</span>
+</span><span data-line="169">        <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">f</span><span class="p">:</span> <span class="p">(</span>
+</span><span data-line="170">            <span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"source"</span><span class="p">)</span> <span class="o">!=</span> <span class="s2">"derivative"</span><span class="p">,</span>
+</span><span data-line="171">            <span class="o">-</span><span class="p">(</span>
+</span><span data-line="172">                <span class="p">(</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="173">                <span class="o">*</span> <span class="p">(</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"height"</span><span class="p">),</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">)</span>
+</span><span data-line="174">            <span class="p">),</span>
+</span><span data-line="175">        <span class="p">),</span>
+</span><span data-line="176">    <span class="p">)</span>
+</span><span data-line="177">
+</span><span data-line="178">
 <div class="viewcode-block" id="InternetArchiveVideoSource">
 <a class="viewcode-back" href="../../../_autosummary/illustration.providers.internet_archive.html#illustration.providers.InternetArchiveVideoSource">[docs]</a>
-</span><span data-line="163"><span class="k">class</span><span class="w"> </span><span class="nc">InternetArchiveVideoSource</span><span class="p">(</span><span class="n">RetrievalSource</span><span class="p">):</span>
-</span><span data-line="164"><span class="w">    </span><span class="sd">"""Search adapter for the Internet Archive's licensed movies (``internet_archive_video``).</span>
-</span><span data-line="165">
-</span><span data-line="166"><span class="sd">    ``require_license`` (default ``True``) skips an item whose ``licenseurl`` is not one</span>
-</span><span data-line="167"><span class="sd">    accepted Creative Commons / public-domain URL; ``False`` keeps it with no licence.</span>
-</span><span data-line="168"><span class="sd">    """</span>
-</span><span data-line="169">
-</span><span data-line="170">    <span class="n">name</span> <span class="o">=</span> <span class="s2">"internet_archive_video"</span>
-</span><span data-line="171">    <span class="n">endpoint</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/advancedsearch.php"</span>
-</span><span data-line="172">    <span class="n">query_param</span> <span class="o">=</span> <span class="s2">"q"</span>
-</span><span data-line="173">    <span class="n">page_param</span> <span class="o">=</span> <span class="s2">"page"</span>
-</span><span data-line="174">    <span class="n">per_page_param</span> <span class="o">=</span> <span class="s2">"rows"</span>
-</span><span data-line="175">    <span class="n">max_per_page</span> <span class="o">=</span> <span class="mi">100</span>
-</span><span data-line="176">    <span class="n">fixed_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"fl[]"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">_FIELDS</span><span class="p">),</span> <span class="s2">"output"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">}</span>
-</span><span data-line="177">    <span class="n">param_map</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="178">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="179">        <span class="s2">"size"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="180">        <span class="s2">"safe"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="181">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="182">        <span class="s2">"color"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="183">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="184">    <span class="p">}</span>
-</span><span data-line="185">    <span class="n">info</span> <span class="o">=</span> <span class="n">SourceInfo</span><span class="p">(</span>
-</span><span data-line="186">        <span class="n">name</span><span class="o">=</span><span class="s2">"internet_archive_video"</span><span class="p">,</span>
-</span><span data-line="187">        <span class="n">description</span><span class="o">=</span><span class="s2">"Internet Archive movies with a Creative Commons or public-domain licence URL."</span><span class="p">,</span>
-</span><span data-line="188">        <span class="n">requires_key</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-</span><span data-line="189">        <span class="n">homepage</span><span class="o">=</span><span class="s2">"https://archive.org/details/movies"</span><span class="p">,</span>
-</span><span data-line="190">        <span class="n">default_cacheable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="191">        <span class="n">license_note</span><span class="o">=</span><span class="p">(</span>
-</span><span data-line="192">            <span class="s2">"Per-item licenseurl, the uploader's unverified claim: only CC licences and "</span>
-</span><span data-line="193">            <span class="s2">"public-domain tools are kept. Terms speak of research use; read the item page."</span>
-</span><span data-line="194">        <span class="p">),</span>
-</span><span data-line="195">        <span class="n">rate_limit</span><span class="o">=</span><span class="s2">"undocumented (anonymous); heavy use may be throttled"</span><span class="p">,</span>
-</span><span data-line="196">        <span class="n">tags</span><span class="o">=</span><span class="p">(</span><span class="s2">"archival"</span><span class="p">,</span> <span class="s2">"keyless"</span><span class="p">,</span> <span class="s2">"lazy-resolve"</span><span class="p">,</span> <span class="s2">"uploader-licensed"</span><span class="p">),</span>
-</span><span data-line="197">        <span class="n">media_type</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span>
-</span><span data-line="198">    <span class="p">)</span>
-</span><span data-line="199">
-</span><span data-line="200">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">require_license</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
-</span><span data-line="201">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">)</span>
-</span><span data-line="202">        <span class="bp">self</span><span class="o">.</span><span class="n">require_license</span> <span class="o">=</span> <span class="n">require_license</span>
-</span><span data-line="203">
-</span><span data-line="204">    <span class="k">def</span><span class="w"> </span><span class="nf">_query_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">page</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">per_page</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="205">        <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="206">            <span class="bp">self</span><span class="o">.</span><span class="n">query_param</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">) AND </span><span class="si">{</span><span class="n">_SEARCH_FILTER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="207">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_page_params</span><span class="p">(</span><span class="n">page</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">per_page</span><span class="o">=</span><span class="n">per_page</span><span class="p">),</span>
-</span><span data-line="208">        <span class="p">}</span>
-</span><span data-line="209">
-</span><span data-line="210">    <span class="k">def</span><span class="w"> </span><span class="nf">_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
-</span><span data-line="211">        <span class="k">return</span> <span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"response"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"docs"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-</span><span data-line="212">
-</span><span data-line="213">    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VideoResult</span><span class="p">:</span>
-</span><span data-line="214">        <span class="n">identifier</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">"identifier"</span><span class="p">])</span>
-</span><span data-line="215">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_ID_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">identifier</span><span class="p">):</span>
-</span><span data-line="216">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"not an Archive identifier"</span><span class="p">)</span>  <span class="c1"># skipped by the search</span>
-</span><span data-line="217">        <span class="n">code</span><span class="p">,</span> <span class="n">license_url</span> <span class="o">=</span> <span class="n">_license</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"licenseurl"</span><span class="p">))</span>
-</span><span data-line="218">        <span class="k">if</span> <span class="n">code</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">require_license</span><span class="p">:</span>
-</span><span data-line="219">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no accepted licence"</span><span class="p">)</span>  <span class="c1"># skipped by the search</span>
-</span><span data-line="220">        <span class="n">title</span> <span class="o">=</span> <span class="n">_plain</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">))</span>
-</span><span data-line="221">        <span class="n">creator</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"creator"</span><span class="p">)))</span> <span class="ow">or</span> <span class="kc">None</span>
-</span><span data-line="222">        <span class="n">subjects</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="223">            <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span data-line="224">            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_texts</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"subject"</span><span class="p">))</span>
-</span><span data-line="225">            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span>
-</span><span data-line="226">            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-</span><span data-line="227">        <span class="p">]</span>
-</span><span data-line="228">        <span class="n">page</span> <span class="o">=</span> <span class="n">_DETAILS</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">)</span>
-</span><span data-line="229">        <span class="n">thumb</span> <span class="o">=</span> <span class="n">_THUMB</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">)</span>
-</span><span data-line="230">        <span class="k">return</span> <span class="n">VideoResult</span><span class="p">(</span>
-</span><span data-line="231">            <span class="n">provider</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
-</span><span data-line="232">            <span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">,</span>
-</span><span data-line="233">            <span class="n">url</span><span class="o">=</span><span class="n">page</span><span class="p">,</span>  <span class="c1"># no playable link at search time: resolve() lists the files</span>
-</span><span data-line="234">            <span class="n">thumbnail_url</span><span class="o">=</span><span class="n">thumb</span><span class="p">,</span>
-</span><span data-line="235">            <span class="n">poster_url</span><span class="o">=</span><span class="n">thumb</span><span class="p">,</span>
-</span><span data-line="236">            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
-</span><span data-line="237">            <span class="n">description</span><span class="o">=</span><span class="n">_plain</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)),</span>
-</span><span data-line="238">            <span class="n">tags</span><span class="o">=</span><span class="n">subjects</span><span class="p">,</span>
-</span><span data-line="239">            <span class="o">**</span><span class="n">_rights</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">license_url</span><span class="p">,</span> <span class="n">creator</span><span class="p">,</span> <span class="n">title</span><span class="p">),</span>
-</span><span data-line="240">            <span class="n">source_page_url</span><span class="o">=</span><span class="n">page</span><span class="p">,</span>
-</span><span data-line="241">            <span class="n">author</span><span class="o">=</span><span class="n">creator</span><span class="p">,</span>
-</span><span data-line="242">            <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
-</span><span data-line="243">            <span class="n">raw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
-</span><span data-line="244">        <span class="p">)</span>
-</span><span data-line="245">
+</span><span data-line="179"><span class="k">class</span><span class="w"> </span><span class="nc">InternetArchiveVideoSource</span><span class="p">(</span><span class="n">RetrievalSource</span><span class="p">):</span>
+</span><span data-line="180"><span class="w">    </span><span class="sd">"""Search adapter for the Internet Archive's licensed movies (``internet_archive_video``).</span>
+</span><span data-line="181">
+</span><span data-line="182"><span class="sd">    ``require_license`` (default ``True``) skips an item whose ``licenseurl`` is not one</span>
+</span><span data-line="183"><span class="sd">    accepted Creative Commons / public-domain URL; ``False`` keeps it with no licence.</span>
+</span><span data-line="184"><span class="sd">    """</span>
+</span><span data-line="185">
+</span><span data-line="186">    <span class="n">name</span> <span class="o">=</span> <span class="s2">"internet_archive_video"</span>
+</span><span data-line="187">    <span class="n">endpoint</span> <span class="o">=</span> <span class="n">_SITE</span> <span class="o">+</span> <span class="s2">"/advancedsearch.php"</span>
+</span><span data-line="188">    <span class="n">query_param</span> <span class="o">=</span> <span class="s2">"q"</span>
+</span><span data-line="189">    <span class="n">page_param</span> <span class="o">=</span> <span class="s2">"page"</span>
+</span><span data-line="190">    <span class="n">per_page_param</span> <span class="o">=</span> <span class="s2">"rows"</span>
+</span><span data-line="191">    <span class="n">max_per_page</span> <span class="o">=</span> <span class="mi">100</span>
+</span><span data-line="192">    <span class="n">fixed_params</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"fl[]"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">_FIELDS</span><span class="p">),</span> <span class="s2">"output"</span><span class="p">:</span> <span class="s2">"json"</span><span class="p">}</span>
+</span><span data-line="193">    <span class="n">param_map</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="194">        <span class="s2">"orientation"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="195">        <span class="s2">"size"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="196">        <span class="s2">"safe"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="197">        <span class="s2">"license_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="198">        <span class="s2">"color"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="199">        <span class="s2">"content_type"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="200">    <span class="p">}</span>
+</span><span data-line="201">    <span class="n">info</span> <span class="o">=</span> <span class="n">SourceInfo</span><span class="p">(</span>
+</span><span data-line="202">        <span class="n">name</span><span class="o">=</span><span class="s2">"internet_archive_video"</span><span class="p">,</span>
+</span><span data-line="203">        <span class="n">description</span><span class="o">=</span><span class="s2">"Internet Archive movies with a Creative Commons or public-domain licence URL."</span><span class="p">,</span>
+</span><span data-line="204">        <span class="n">requires_key</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+</span><span data-line="205">        <span class="n">homepage</span><span class="o">=</span><span class="s2">"https://archive.org/details/movies"</span><span class="p">,</span>
+</span><span data-line="206">        <span class="n">default_cacheable</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="207">        <span class="n">license_note</span><span class="o">=</span><span class="p">(</span>
+</span><span data-line="208">            <span class="s2">"Per-item licenseurl, the uploader's unverified claim: only CC licences and "</span>
+</span><span data-line="209">            <span class="s2">"public-domain tools are kept. Terms speak of research use; read the item page."</span>
+</span><span data-line="210">        <span class="p">),</span>
+</span><span data-line="211">        <span class="n">rate_limit</span><span class="o">=</span><span class="s2">"undocumented (anonymous); heavy use may be throttled"</span><span class="p">,</span>
+</span><span data-line="212">        <span class="n">tags</span><span class="o">=</span><span class="p">(</span><span class="s2">"archival"</span><span class="p">,</span> <span class="s2">"keyless"</span><span class="p">,</span> <span class="s2">"lazy-resolve"</span><span class="p">,</span> <span class="s2">"uploader-licensed"</span><span class="p">),</span>
+</span><span data-line="213">        <span class="n">media_type</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span>
+</span><span data-line="214">    <span class="p">)</span>
+</span><span data-line="215">
+</span><span data-line="216">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">require_license</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">):</span>
+</span><span data-line="217">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">session</span><span class="o">=</span><span class="n">session</span><span class="p">)</span>
+</span><span data-line="218">        <span class="bp">self</span><span class="o">.</span><span class="n">require_license</span> <span class="o">=</span> <span class="n">require_license</span>
+</span><span data-line="219">
+</span><span data-line="220">    <span class="k">def</span><span class="w"> </span><span class="nf">_query_params</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">page</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">per_page</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="221">        <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="222">            <span class="bp">self</span><span class="o">.</span><span class="n">query_param</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"(</span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">) AND </span><span class="si">{</span><span class="n">_SEARCH_FILTER</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="223">            <span class="o">**</span><span class="bp">self</span><span class="o">.</span><span class="n">_page_params</span><span class="p">(</span><span class="n">page</span><span class="o">=</span><span class="n">page</span><span class="p">,</span> <span class="n">per_page</span><span class="o">=</span><span class="n">per_page</span><span class="p">),</span>
+</span><span data-line="224">        <span class="p">}</span>
+</span><span data-line="225">
+</span><span data-line="226">    <span class="k">def</span><span class="w"> </span><span class="nf">_items</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">response</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Iterable</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+</span><span data-line="227">        <span class="k">return</span> <span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"response"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"docs"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+</span><span data-line="228">
+</span><span data-line="229">    <span class="k">def</span><span class="w"> </span><span class="nf">_normalize</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">item</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VideoResult</span><span class="p">:</span>
+</span><span data-line="230">        <span class="n">identifier</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">item</span><span class="p">[</span><span class="s2">"identifier"</span><span class="p">])</span>
+</span><span data-line="231">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_ID_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">identifier</span><span class="p">):</span>
+</span><span data-line="232">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"not an Archive identifier"</span><span class="p">)</span>  <span class="c1"># skipped by the search</span>
+</span><span data-line="233">        <span class="n">code</span><span class="p">,</span> <span class="n">license_url</span> <span class="o">=</span> <span class="n">_license</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"licenseurl"</span><span class="p">))</span>
+</span><span data-line="234">        <span class="k">if</span> <span class="n">code</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">require_license</span><span class="p">:</span>
+</span><span data-line="235">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"no accepted licence"</span><span class="p">)</span>  <span class="c1"># skipped by the search</span>
+</span><span data-line="236">        <span class="n">title</span> <span class="o">=</span> <span class="n">_plain</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">))</span>
+</span><span data-line="237">        <span class="n">creator</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_texts</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"creator"</span><span class="p">)))</span> <span class="ow">or</span> <span class="kc">None</span>
+</span><span data-line="238">        <span class="n">subjects</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="239">            <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span data-line="240">            <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_texts</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"subject"</span><span class="p">))</span>
+</span><span data-line="241">            <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">t</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">";"</span><span class="p">)</span>
+</span><span data-line="242">            <span class="k">if</span> <span class="n">s</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+</span><span data-line="243">        <span class="p">]</span>
+</span><span data-line="244">        <span class="n">page</span> <span class="o">=</span> <span class="n">_DETAILS</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">)</span>
+</span><span data-line="245">        <span class="n">thumb</span> <span class="o">=</span> <span class="n">_THUMB</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">)</span>
+</span><span data-line="246">        <span class="k">return</span> <span class="n">VideoResult</span><span class="p">(</span>
+</span><span data-line="247">            <span class="n">provider</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
+</span><span data-line="248">            <span class="nb">id</span><span class="o">=</span><span class="n">identifier</span><span class="p">,</span>
+</span><span data-line="249">            <span class="n">url</span><span class="o">=</span><span class="n">page</span><span class="p">,</span>  <span class="c1"># no playable link at search time: resolve() lists the files</span>
+</span><span data-line="250">            <span class="n">thumbnail_url</span><span class="o">=</span><span class="n">thumb</span><span class="p">,</span>
+</span><span data-line="251">            <span class="n">poster_url</span><span class="o">=</span><span class="n">thumb</span><span class="p">,</span>
+</span><span data-line="252">            <span class="n">title</span><span class="o">=</span><span class="n">title</span><span class="p">,</span>
+</span><span data-line="253">            <span class="n">description</span><span class="o">=</span><span class="n">_plain</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">)),</span>
+</span><span data-line="254">            <span class="n">tags</span><span class="o">=</span><span class="n">subjects</span><span class="p">,</span>
+</span><span data-line="255">            <span class="o">**</span><span class="n">_rights</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">license_url</span><span class="p">,</span> <span class="n">creator</span><span class="p">,</span> <span class="n">title</span><span class="p">),</span>
+</span><span data-line="256">            <span class="n">source_page_url</span><span class="o">=</span><span class="n">page</span><span class="p">,</span>
+</span><span data-line="257">            <span class="n">author</span><span class="o">=</span><span class="n">creator</span><span class="p">,</span>
+</span><span data-line="258">            <span class="n">query</span><span class="o">=</span><span class="n">query</span><span class="p">,</span>
+</span><span data-line="259">            <span class="n">raw</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">item</span><span class="p">),</span>
+</span><span data-line="260">        <span class="p">)</span>
+</span><span data-line="261">
 <div class="viewcode-block" id="InternetArchiveVideoSource.resolve">
 <a class="viewcode-back" href="../../../_autosummary/illustration.providers.internet_archive.html#illustration.providers.InternetArchiveVideoSource.resolve">[docs]</a>
-</span><span data-line="246">    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">MediaResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaResult</span><span class="p">:</span>
-</span><span data-line="247"><span class="w">        </span><span class="sd">"""Add the playable files (and length and frame size) of one item, and re-read its</span>
-</span><span data-line="248"><span class="sd">        licence from the item's own metadata.</span>
-</span><span data-line="249">
-</span><span data-line="250"><span class="sd">        One keyless call (``/metadata/{identifier}``). ``url`` becomes the best MP4 of the</span>
-</span><span data-line="251"><span class="sd">        item's first video (:func:`_playable`). The licence is the metadata's</span>
-</span><span data-line="252"><span class="sd">        ``licenseurl`` read as in search: when it no longer names an accepted licence the</span>
-</span><span data-line="253"><span class="sd">        hit keeps no licence (and is not cacheable). A result that is not a video of this</span>
-</span><span data-line="254"><span class="sd">        source, or whose id is not an Archive identifier, is returned as it is; an item</span>
-</span><span data-line="255"><span class="sd">        with no MP4 keeps its page as ``url``.</span>
-</span><span data-line="256"><span class="sd">        """</span>
-</span><span data-line="257">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">VideoResult</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
-</span><span data-line="258">            <span class="k">return</span> <span class="n">result</span>
-</span><span data-line="259">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_ID_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">):</span>
-</span><span data-line="260">            <span class="k">return</span> <span class="n">result</span>
-</span><span data-line="261">        <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">({},</span> <span class="n">url</span><span class="o">=</span><span class="n">_METADATA</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
-</span><span data-line="262">        <span class="n">meta</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
-</span><span data-line="263">        <span class="n">code</span><span class="p">,</span> <span class="n">license_url</span> <span class="o">=</span> <span class="n">_license</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"licenseurl"</span><span class="p">))</span>
-</span><span data-line="264">        <span class="n">update</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_rights</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">license_url</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">author</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
-</span><span data-line="265">        <span class="n">files</span> <span class="o">=</span> <span class="n">_playable</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"files"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
-</span><span data-line="266">        <span class="n">renditions</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="267">            <span class="n">Rendition</span><span class="p">(</span>
-</span><span data-line="268">                <span class="n">url</span><span class="o">=</span><span class="n">_DOWNLOAD</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">quote</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]))),</span>
-</span><span data-line="269">                <span class="n">mime_type</span><span class="o">=</span><span class="s2">"video/mp4"</span><span class="p">,</span>
-</span><span data-line="270">                <span class="n">width</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
-</span><span data-line="271">                <span class="n">height</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"height"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
-</span><span data-line="272">                <span class="n">size_bytes</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"size"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
-</span><span data-line="273">                <span class="n">quality_label</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">),</span>
-</span><span data-line="274">            <span class="p">)</span>
-</span><span data-line="275">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span>
-</span><span data-line="276">        <span class="p">]</span>
-</span><span data-line="277">        <span class="k">if</span> <span class="n">renditions</span><span class="p">:</span>
-</span><span data-line="278">            <span class="n">best</span> <span class="o">=</span> <span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="279">            <span class="n">update</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
-</span><span data-line="280">                <span class="n">url</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
-</span><span data-line="281">                <span class="n">renditions</span><span class="o">=</span><span class="n">renditions</span><span class="p">,</span>
-</span><span data-line="282">                <span class="n">duration_s</span><span class="o">=</span><span class="n">_duration_s</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"length"</span><span class="p">)),</span>
-</span><span data-line="283">                <span class="n">width</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">width</span><span class="p">,</span>
-</span><span data-line="284">                <span class="n">height</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
-</span><span data-line="285">            <span class="p">)</span>
-</span><span data-line="286">        <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="n">update</span><span class="p">)</span></div>
+</span><span data-line="262">    <span class="k">def</span><span class="w"> </span><span class="nf">resolve</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">MediaResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">MediaResult</span><span class="p">:</span>
+</span><span data-line="263"><span class="w">        </span><span class="sd">"""Add the playable files (and length and frame size) of one item, and re-read its</span>
+</span><span data-line="264"><span class="sd">        licence from the item's own metadata.</span>
+</span><span data-line="265">
+</span><span data-line="266"><span class="sd">        One keyless call (``/metadata/{identifier}``). ``url`` becomes the best MP4 of the</span>
+</span><span data-line="267"><span class="sd">        item's first video (:func:`_playable`). The licence is the metadata's</span>
+</span><span data-line="268"><span class="sd">        ``licenseurl`` read as in search: when it no longer names an accepted licence the</span>
+</span><span data-line="269"><span class="sd">        hit keeps no licence (and is not cacheable). A result that is not a video of this</span>
+</span><span data-line="270"><span class="sd">        source, or whose id is not an Archive identifier, is returned as it is; an item</span>
+</span><span data-line="271"><span class="sd">        with no MP4 keeps its page as ``url``.</span>
+</span><span data-line="272"><span class="sd">        """</span>
+</span><span data-line="273">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">VideoResult</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">:</span>
+</span><span data-line="274">            <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="275">        <span class="k">if</span> <span class="ow">not</span> <span class="n">_ID_RE</span><span class="o">.</span><span class="n">fullmatch</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">):</span>
+</span><span data-line="276">            <span class="k">return</span> <span class="n">result</span>
+</span><span data-line="277">        <span class="n">record</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get</span><span class="p">({},</span> <span class="n">url</span><span class="o">=</span><span class="n">_METADATA</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">))</span>
+</span><span data-line="278">        <span class="n">meta</span> <span class="o">=</span> <span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"metadata"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+</span><span data-line="279">        <span class="n">code</span><span class="p">,</span> <span class="n">license_url</span> <span class="o">=</span> <span class="n">_license</span><span class="p">(</span><span class="n">meta</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"licenseurl"</span><span class="p">))</span>
+</span><span data-line="280">        <span class="n">update</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">_rights</span><span class="p">(</span><span class="n">code</span><span class="p">,</span> <span class="n">license_url</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">author</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">title</span><span class="p">)</span>
+</span><span data-line="281">        <span class="n">files</span> <span class="o">=</span> <span class="n">_playable</span><span class="p">(</span><span class="n">record</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"files"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+</span><span data-line="282">        <span class="n">renditions</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="283">            <span class="n">Rendition</span><span class="p">(</span>
+</span><span data-line="284">                <span class="n">url</span><span class="o">=</span><span class="n">_DOWNLOAD</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="n">result</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">quote</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">f</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]))),</span>
+</span><span data-line="285">                <span class="n">mime_type</span><span class="o">=</span><span class="s2">"video/mp4"</span><span class="p">,</span>
+</span><span data-line="286">                <span class="n">width</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"width"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
+</span><span data-line="287">                <span class="n">height</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"height"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
+</span><span data-line="288">                <span class="n">size_bytes</span><span class="o">=</span><span class="n">_number</span><span class="p">(</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"size"</span><span class="p">),</span> <span class="nb">int</span><span class="p">),</span>
+</span><span data-line="289">                <span class="n">quality_label</span><span class="o">=</span><span class="n">f</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"format"</span><span class="p">),</span>
+</span><span data-line="290">            <span class="p">)</span>
+</span><span data-line="291">            <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">files</span>
+</span><span data-line="292">        <span class="p">]</span>
+</span><span data-line="293">        <span class="k">if</span> <span class="n">renditions</span><span class="p">:</span>
+</span><span data-line="294">            <span class="n">best</span> <span class="o">=</span> <span class="n">files</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="295">            <span class="n">update</span><span class="o">.</span><span class="n">update</span><span class="p">(</span>
+</span><span data-line="296">                <span class="n">url</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
+</span><span data-line="297">                <span class="n">renditions</span><span class="o">=</span><span class="n">renditions</span><span class="p">,</span>
+</span><span data-line="298">                <span class="n">duration_s</span><span class="o">=</span><span class="n">_duration_s</span><span class="p">(</span><span class="n">best</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"length"</span><span class="p">)),</span>
+</span><span data-line="299">                <span class="n">width</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">width</span><span class="p">,</span>
+</span><span data-line="300">                <span class="n">height</span><span class="o">=</span><span class="n">renditions</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
+</span><span data-line="301">            <span class="p">)</span>
+</span><span data-line="302">        <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="n">update</span><span class="p">)</span></div>
 </div>
 
-</span><span data-line="287">
-</span><span data-line="288">
-</span><span data-line="289"><span class="k">def</span><span class="w"> </span><span class="nf">_rights</span><span class="p">(</span>
-</span><span data-line="290">    <span class="n">code</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
-</span><span data-line="291">    <span class="n">license_url</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
-</span><span data-line="292">    <span class="n">creator</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
-</span><span data-line="293">    <span class="n">title</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
-</span><span data-line="294"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-</span><span data-line="295"><span class="w">    </span><span class="sd">"""The licence fields of a hit: a CC / public-domain code, or none (not cacheable)."""</span>
-</span><span data-line="296">    <span class="k">return</span> <span class="p">{</span>
-</span><span data-line="297">        <span class="s2">"license"</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
-</span><span data-line="298">        <span class="s2">"license_url"</span><span class="p">:</span> <span class="n">license_url</span><span class="p">,</span>
-</span><span data-line="299">        <span class="s2">"attribution"</span><span class="p">:</span> <span class="n">_attribution</span><span class="p">(</span><span class="n">creator</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">license_url</span><span class="p">),</span>
-</span><span data-line="300">        <span class="s2">"cacheable"</span><span class="p">:</span> <span class="n">code</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="301">    <span class="p">}</span>
+</span><span data-line="303">
+</span><span data-line="304">
+</span><span data-line="305"><span class="k">def</span><span class="w"> </span><span class="nf">_rights</span><span class="p">(</span>
+</span><span data-line="306">    <span class="n">code</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
+</span><span data-line="307">    <span class="n">license_url</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
+</span><span data-line="308">    <span class="n">creator</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
+</span><span data-line="309">    <span class="n">title</span><span class="p">:</span> <span class="s2">"str | None"</span><span class="p">,</span>
+</span><span data-line="310"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+</span><span data-line="311"><span class="w">    </span><span class="sd">"""The licence fields of a hit: a CC / public-domain code, or none (not cacheable)."""</span>
+</span><span data-line="312">    <span class="k">return</span> <span class="p">{</span>
+</span><span data-line="313">        <span class="s2">"license"</span><span class="p">:</span> <span class="n">code</span><span class="p">,</span>
+</span><span data-line="314">        <span class="s2">"license_url"</span><span class="p">:</span> <span class="n">license_url</span><span class="p">,</span>
+</span><span data-line="315">        <span class="s2">"attribution"</span><span class="p">:</span> <span class="n">_attribution</span><span class="p">(</span><span class="n">creator</span><span class="p">,</span> <span class="n">title</span><span class="p">,</span> <span class="n">license_url</span><span class="p">),</span>
+</span><span data-line="316">        <span class="s2">"cacheable"</span><span class="p">:</span> <span class="n">code</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="317">    <span class="p">}</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -474,13 +490,13 @@ data-aria-dark="Switch to auto color mode">
   </p>
 </div>
       <div class="sy-foot-socials">
-  <a href="https://github.com/thorwhalen/illustration" aria-label="GitHub">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
     <iconify-icon icon="simple-icons:github"></iconify-icon>
   </a></div>
     </div>
   </div>
 </footer>
-      <script src="../../../_static/documentation_options.js?v=84bd753f"></script>
+      <script src="../../../_static/documentation_options.js?v=173d7b4c"></script>
       <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
