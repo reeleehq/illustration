@@ -37,9 +37,9 @@ illustration = "illustration.__main__:main"
 text = "mit"
 
 [project.urls]
-Homepage = "https://github.com/thorwhalen/illustration"
-Repository = "https://github.com/thorwhalen/illustration"
-Documentation = "https://thorwhalen.github.io/illustration"
+Homepage = "https://github.com/reeleehq/illustration"
+Repository = "https://github.com/reeleehq/illustration"
+Documentation = "https://reeleehq.github.io/illustration"
 
 [project.optional-dependencies]
 rerank = [
