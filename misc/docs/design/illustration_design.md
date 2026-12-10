@@ -21,7 +21,7 @@ order:
 
 This document records the decisions, their rationale, and the rejected
 alternatives. It is the durable design record; the running dev journal is
-[issue #1](https://github.com/thorwhalen/illustration/issues/1).
+[issue #1](https://github.com/reeleehq/illustration/issues/1).
 
 ---
 

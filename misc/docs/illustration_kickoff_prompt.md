@@ -1,6 +1,6 @@
 # Kickoff Prompt — `illustration`: a façade + agentic layer for image *retrieval*
 
-You are a senior Python architect building a new package, **`illustration`**, in Thor Whalen's ecosystem. Project root is `/Users/thorwhalen/Dropbox/py/proj/t/illustration/`. You have broad autonomy: plan thoroughly, make and record design decisions, do your own research when needed — but bias hard toward shipping a working vertical slice early (see *Definition of Done — Milestone 1*). Don't block on questions you can answer yourself by reading the research, studying the ecosystem packages, or reading provider docs. When a fork is genuinely consequential (e.g., the public shape of the escape-hatch API), pick a sensible default, record the decision and its rationale, and proceed.
+You are a senior Python architect building a new package, **`illustration`**, in Thor Whalen's ecosystem. Project root is `/Users/thorwhalen/Dropbox/py/proj/r/illustration/`. You have broad autonomy: plan thoroughly, make and record design decisions, do your own research when needed — but bias hard toward shipping a working vertical slice early (see *Definition of Done — Milestone 1*). Don't block on questions you can answer yourself by reading the research, studying the ecosystem packages, or reading provider docs. When a fork is genuinely consequential (e.g., the public shape of the escape-hatch API), pick a sensible default, record the decision and its rationale, and proceed.
 
 ## What this project is
 

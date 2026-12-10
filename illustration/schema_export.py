@@ -379,7 +379,7 @@ def _resolve_out_dir(out_dir: "str | Path | None") -> Path:
         raise FileNotFoundError(
             "export-schema is repository tooling: no schema/fixtures/*.payload.json "
             f"next to this package ({checkout}). Run it from a checkout of "
-            "thorwhalen/illustration, or pass out_dir explicitly."
+            "reeleehq/illustration, or pass out_dir explicitly."
         )
     return checkout
 

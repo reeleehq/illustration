@@ -1,6 +1,6 @@
 # illustration-search
 
-Text-to-image retrieval over open-media corpora, **in the browser**. The TypeScript twin of the Python [`illustration`](https://github.com/thorwhalen/illustration) package: one `search()` over Openverse, Wikimedia Commons, Pexels and Pixabay, every hit normalised into one schema with licence and attribution first-class.
+Text-to-image retrieval over open-media corpora, **in the browser**. The TypeScript twin of the Python [`illustration`](https://github.com/reeleehq/illustration) package: one `search()` over Openverse, Wikimedia Commons, Pexels and Pixabay, every hit normalised into one schema with licence and attribution first-class.
 
 ```bash
 npm install illustration-search
