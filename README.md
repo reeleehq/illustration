@@ -31,8 +31,12 @@ illustration info openverse
 Video is the same call with `media="video"`; hits are `VideoResult`s (same rights fields, plus duration and renditions):
 
 ```python
-clips = illustration.search("a stormy harbour at dusk", n=5, media="video")  # Wikimedia video, no key
-clips = illustration.search("harbour", media="video", source=["pexels_video", "nasa_video"])
+clips = illustration.search(
+    "a stormy harbour at dusk", n=5, media="video"
+)  # Wikimedia video, no key
+clips = illustration.search(
+    "harbour", media="video", source=["pexels_video", "nasa_video"]
+)
 ```
 
 That's the whole common case. Everything below is optional depth.
