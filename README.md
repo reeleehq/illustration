@@ -1,6 +1,6 @@
 # illustration
 
-Find **existing** images to illustrate narrated video — cross-modal text-to-image retrieval (semantic image search) over stock / open-media corpora. Not an image *generator*: given narration text, it *retrieves* fitting images.
+Find **existing images and video** from open-media and stock sources to illustrate narration, licence first — cross-modal text-to-media retrieval over stock / open-media corpora. Not a *generator*: given narration text, it *retrieves* fitting images and footage, each with its licence and attribution.
 
 ```bash
 pip install illustration
@@ -28,9 +28,34 @@ illustration sources
 illustration info openverse
 ```
 
+Video is the same call with `media="video"`; hits are `VideoResult`s (same rights fields, plus duration and renditions):
+
+```python
+clips = illustration.search("a stormy harbour at dusk", n=5, media="video")  # Wikimedia video, no key
+clips = illustration.search("harbour", media="video", source=["pexels_video", "nasa_video"])
+```
+
 That's the whole common case. Everything below is optional depth.
 
 ---
+
+## Sources
+
+<!-- sources-table: checked by tests/test_readme_sources.py against `illustration sources` and the TS registry -->
+
+| source | images | video | key needed | Python | browser (`illustration-search`) |
+|---|---|---|---|---|---|
+| `openverse` | yes | | no | yes | yes |
+| `wikimedia` | yes | | no | yes | yes |
+| `pexels` | yes | | `PEXELS_API_KEY` | yes | yes |
+| `pixabay` | yes | | `PIXABAY_API_KEY` | yes | yes |
+| `wikimedia_video` | | yes | no | yes | yes |
+| `pexels_video` | | yes | `PEXELS_API_KEY` | yes | yes |
+| `europeana_video` | | yes | `EUROPEANA_API_KEY` | yes | yes |
+| `pixabay_video` | | yes | `PIXABAY_API_KEY` | yes | no |
+| `internet_archive_video` | | yes | no | yes | no |
+| `loc_video` | | yes | no | yes | no |
+| `nasa_video` | | yes | no | yes | no |
 
 ## What it is
 
