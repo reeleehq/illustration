@@ -68,7 +68,7 @@ A scorer maps (query, results) -> one relevance score per result (parallel).
 
 alias of `Callable`[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)]], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### *class* illustration.reranking.SiglipScorer(, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
+### *class* illustration.reranking.SiglipScorer(`*`, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -79,7 +79,7 @@ addressed (keyed by model + image URL) in an injectable `dol` store, so a
 re-rank of overlapping candidates is cheap. A candidate whose image can’t be
 fetched/embedded scores `-1.0` (sorted to the bottom) rather than failing.
 
-#### embed_pil_images(images, , batch=64)
+#### embed_pil_images(images, `*`, batch=64)
 
 L2-normalized SigLIP embeddings of in-memory images (PIL), in order.
 
@@ -119,7 +119,7 @@ The default (cached) SigLIP scorer for `model` — built once per model.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)]], [`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### illustration.reranking.embed_images(results, , model='google/siglip2-base-patch16-224')
+### illustration.reranking.embed_images(results, `*`, model='google/siglip2-base-patch16-224')
 
 L2-normalized SigLIP image embeddings for `results` (`None` per unfetchable).
 
@@ -131,14 +131,14 @@ it’s missing. The returned list is aligned 1:1 with `results`.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)
 
-### illustration.reranking.make_siglip_scorer(, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
+### illustration.reranking.make_siglip_scorer(`*`, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
 
 Build a SigLIP [`SiglipScorer`](#illustration.reranking.SiglipScorer) (raises if the extra is missing).
 
 * **Return type:**
   [`SiglipScorer`](#illustration.reranking.SiglipScorer)
 
-### illustration.reranking.rerank(query, results, , scorer=None, descending=True)
+### illustration.reranking.rerank(query, results, `*`, scorer=None, descending=True)
 
 Re-score `results` against `query` and return them sorted by score.
 

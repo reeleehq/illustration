@@ -67,7 +67,7 @@ by the default gate; `test_every_alias_key_is_reachable` now pins that.
 Tokens that *restrict* use. Present only so the guard test can assert that
 normalisation never removes one; nothing in the transform consults it.
 
-### illustration.licensing.attribution_names_license(attribution, license, , license_url=None)
+### illustration.licensing.attribution_names_license(attribution, license, `*`, license_url=None)
 
 Whether `attribution` identifies `license` well enough to render.
 

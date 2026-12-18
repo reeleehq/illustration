@@ -106,7 +106,7 @@ A describe seam maps (image_ref, prompt) -> text. `image_ref` is anything
 
 alias of `Callable`[[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### *class* illustration.inspection.InspectReport(, provider, id, mode, caption=None, rubric=None, rationale=None)
+### *class* illustration.inspection.InspectReport(`*`, provider, id, mode, caption=None, rubric=None, rationale=None)
 
 Bases: `BaseModel`
 
@@ -136,7 +136,7 @@ The outcome of pre-filtering a candidate set.
 
 Reports for the candidates that failed at least one check.
 
-### *class* illustration.inspection.RubricScore(, subject=0.0, action=0.0, setting=0.0, mood=0.0, style=0.0, quality=0.0, overall=0.0, rationale='', parsed=True)
+### *class* illustration.inspection.RubricScore(`*`, subject=0.0, action=0.0, setting=0.0, mood=0.0, style=0.0, quality=0.0, overall=0.0, rationale='', parsed=True)
 
 Bases: `BaseModel`
 
@@ -159,7 +159,7 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 
 Raised when the default pre-filter set runs without the NSFW safety gate.
 
-### illustration.inspection.aspect_ratio_check(, min_ratio=0.2, max_ratio=5.0)
+### illustration.inspection.aspect_ratio_check(`*`, min_ratio=0.2, max_ratio=5.0)
 
 Reject degenerate aspect ratios (extreme slivers/panoramas). Metadata-only.
 
@@ -169,7 +169,7 @@ assess). `ratio = width / height`.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](#illustration.inspection.CheckOutcome)]
 
-### illustration.inspection.blur_check(, min_variance=100.0)
+### illustration.inspection.blur_check(`*`, min_variance=100.0)
 
 Reject blurry images via variance of the Laplacian (R2 §3; OpenCV-free).
 
@@ -179,7 +179,7 @@ a low response variance means few sharp edges, i.e. blur.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](#illustration.inspection.CheckOutcome)]
 
-### illustration.inspection.brightness_check(, min_brightness=0.1, max_brightness=0.95)
+### illustration.inspection.brightness_check(`*`, min_brightness=0.1, max_brightness=0.95)
 
 Reject near-black / blown-out images. Mean luminance, normalized to [0, 1].
 
@@ -199,7 +199,7 @@ never silent (install ``illustration[rerank]`` to enable it). Passing
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)
 
-### illustration.inspection.inspect_candidate(query, result, , mode='caption', describe=None, model=None, max_tokens=None)
+### illustration.inspection.inspect_candidate(query, result, `*`, mode='caption', describe=None, model=None, max_tokens=None)
 
 Inspect one candidate: a cheap caption (default) or a full rubric judge.
 
@@ -212,7 +212,7 @@ to [`judge_candidate()`](#illustration.inspection.judge_candidate). `describe` d
 * **Return type:**
   [`InspectReport`](#illustration.inspection.InspectReport)
 
-### illustration.inspection.judge_candidate(query, result, , describe=None, model=None, max_tokens=None)
+### illustration.inspection.judge_candidate(query, result, `*`, describe=None, model=None, max_tokens=None)
 
 Score one candidate against `query` with a pointwise VLM rubric.
 
@@ -226,14 +226,14 @@ can treat it as ambiguous rather than wrongly accept or reject.
 * **Return type:**
   [`InspectReport`](#illustration.inspection.InspectReport)
 
-### illustration.inspection.min_dimension_check(, min_width=200, min_height=200)
+### illustration.inspection.min_dimension_check(`*`, min_width=200, min_height=200)
 
 Reject tiny images. Metadata-only (passes when dimensions are unknown).
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](#illustration.inspection.CheckOutcome)]
 
-### illustration.inspection.nsfw_check(, max_prob=0.5, classifier=None)
+### illustration.inspection.nsfw_check(`*`, max_prob=0.5, classifier=None)
 
 Hard-drop unsafe images (R2: NSFW is a non-negotiable drop).
 
@@ -245,7 +245,7 @@ fetched or classified is dropped, never passed.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](#illustration.inspection.CheckOutcome)]
 
-### illustration.inspection.prefilter(results, , checks=None, field='thumbnail_url', fetch=None)
+### illustration.inspection.prefilter(results, `*`, checks=None, field='thumbnail_url', fetch=None)
 
 Run `checks` over `results`, keeping only candidates that pass all.
 

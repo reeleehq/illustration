@@ -179,7 +179,7 @@ video never sits in memory whole.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### illustration.frames.search_frames(text, , store=None, scorer=None, model=None, k=10, per_video=3, min_gap_s=12.0, videos=None, index=None)
+### illustration.frames.search_frames(text, `*`, store=None, scorer=None, model=None, k=10, per_video=3, min_gap_s=12.0, videos=None, index=None)
 
 The `k` frames that best match `text`, best first.
 

@@ -37,7 +37,7 @@ this adapter was written, so re-read before relying on a clause).
 
 The licence code a NASA-made item is recorded under (see the module docstring).
 
-### *class* illustration.providers.nasa.NasaVideoSource(, session=None)
+### *class* illustration.providers.nasa.NasaVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 

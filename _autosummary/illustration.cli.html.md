@@ -22,7 +22,7 @@ illustration info openverse
 | [`info`](#illustration.cli.info)(name)                                         | Show metadata for one source.                                            |
 | [`export_schema`](#illustration.cli.export_schema)(\*[, out_dir])                       | Write the JSON contract the TypeScript twin (`ts/`) is generated from.   |
 
-### illustration.cli.curate(beat, , source=None, n=12, max_iter=3, model=None, json=False)
+### illustration.cli.curate(beat, `*`, source=None, n=12, max_iter=3, model=None, json=False)
 
 Curate the best image for a narration BEAT via the bounded CRAG loop.
 
@@ -39,7 +39,7 @@ Pass one quoted beat per argument. Optimizes relevance + cross-shot coherence
 the [curate]/[rerank] extras for the full signal. Prints the chosen image per
 beat, or the full result with –json.
 
-### illustration.cli.export_schema(, out_dir=None)
+### illustration.cli.export_schema(`*`, out_dir=None)
 
 Write the JSON contract the TypeScript twin (`ts/`) is generated from.
 
@@ -52,7 +52,7 @@ defaults to this checkout’s `schema/`; outside a checkout it refuses.
 
 Show metadata for one source.
 
-### illustration.cli.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, json=False)
+### illustration.cli.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, json=False)
 
 Search for images and print the results (one per line, or `--json`).
 

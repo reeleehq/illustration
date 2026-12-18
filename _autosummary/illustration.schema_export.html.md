@@ -90,7 +90,7 @@ must never fold onto an open code.
 The `Category:` and `File:` forms exercise Wikimedia’s routing; the
 others are plain paging.
 
-### illustration.schema_export.export_schema(out_dir=None, , sources=None)
+### illustration.schema_export.export_schema(out_dir=None, `*`, sources=None)
 
 Write the JSON contract under `out_dir`; return the paths written.
 

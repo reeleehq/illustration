@@ -130,7 +130,7 @@ See `misc/docs/design/illustration_design.md` for the full design.
 | [`RerankDependencyError`](#illustration.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                       |
 | [`CurateDependencyError`](#illustration.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                             |
 
-### *class* illustration.BeatSelection(, beat_index, chosen, relevance=0.0, coherence=0.0, redundancy=0.0, forced_duplicate=False, n_candidates=0)
+### *class* illustration.BeatSelection(`*`, beat_index, chosen, relevance=0.0, coherence=0.0, redundancy=0.0, forced_duplicate=False, n_candidates=0)
 
 Bases: `BaseModel`
 
@@ -187,7 +187,7 @@ relative-only (the loop’s quality bar lives in the rubric, which is 0-1).
 
 `ir.select` tuning for the grade (conservative selector).
 
-### *class* illustration.Candidate(, result, score=None, caption=None, rubric=None, rationale=None)
+### *class* illustration.Candidate(`*`, result, score=None, caption=None, rubric=None, rationale=None)
 
 Bases: `BaseModel`
 
@@ -204,7 +204,7 @@ the rubric overall if judged, else 0.
 * **Type:**
   A 0-1 comparable quality
 
-### *exception* illustration.CurateDependencyError(missing=None, , extra='curate', purpose='agentic curation')
+### *exception* illustration.CurateDependencyError(missing=None, `*`, extra='curate', purpose='agentic curation')
 
 Bases: [`IllustrationError`](illustration.errors.html.md#illustration.errors.IllustrationError), [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
 
@@ -295,7 +295,7 @@ Always `"image"`; deliberately not a serialized field (see [`MediaResult`](#illu
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.InspectReport(, provider, id, mode, caption=None, rubric=None, rationale=None)
+### *class* illustration.InspectReport(`*`, provider, id, mode, caption=None, rubric=None, rationale=None)
 
 Bases: `BaseModel`
 
@@ -305,7 +305,7 @@ A VLM inspection of one candidate (caption or judge mode; R2 INSPECT).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.IterationRecord(, iteration, queries, n_candidates, n_passed, grade, action, best_score=None, search_calls=0, caption_calls=0, judge_calls=0, notes='')
+### *class* illustration.IterationRecord(`*`, iteration, queries, n_candidates, n_passed, grade, action, best_score=None, search_calls=0, caption_calls=0, judge_calls=0, notes='')
 
 Bases: `BaseModel`
 
@@ -343,7 +343,7 @@ Adapt to an `ir.SearchHit` for Layer-2 cross-provider fusion.
 
 Imported lazily so `import illustration` never requires `ir`.
 
-### *exception* illustration.MissingCredentialError(provider, , env_var=None, console_url=None)
+### *exception* illustration.MissingCredentialError(provider, `*`, env_var=None, console_url=None)
 
 Bases: [`IllustrationError`](illustration.errors.html.md#illustration.errors.IllustrationError)
 
@@ -378,19 +378,19 @@ The outcome of pre-filtering a candidate set.
 
 Reports for the candidates that failed at least one check.
 
-### *exception* illustration.ProviderError(provider, message, , status=None)
+### *exception* illustration.ProviderError(provider, message, `*`, status=None)
 
 Bases: [`IllustrationError`](illustration.errors.html.md#illustration.errors.IllustrationError)
 
 A provider’s HTTP API returned an error or an unusable response.
 
-### *exception* illustration.RateLimitError(provider, message, , status=None)
+### *exception* illustration.RateLimitError(provider, message, `*`, status=None)
 
 Bases: [`ProviderError`](illustration.errors.html.md#illustration.errors.ProviderError)
 
 A provider returned HTTP 429 (rate limit exceeded).
 
-### *class* illustration.Rendition(, url, mime_type=None, video_codec=None, width=None, height=None, fps=None, size_bytes=None, quality_label=None, expires_at=None)
+### *class* illustration.Rendition(`*`, url, mime_type=None, video_codec=None, width=None, height=None, fps=None, size_bytes=None, quality_label=None, expires_at=None)
 
 Bases: `BaseModel`
 
@@ -408,7 +408,7 @@ The optional local-rerank dependencies are not installed.
 
 The message names the missing packages and the extra that provides them.
 
-### *class* illustration.RetrievalSource(, session=None)
+### *class* illustration.RetrievalSource(`*`, session=None)
 
 Bases: [`ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 
@@ -480,7 +480,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-#### raw_search(, api_key=None, \*\*native_params)
+#### raw_search(`*`, api_key=None, \*\*native_params)
 
 Hit the endpoint with zero translation — the deepest escape hatch.
 
@@ -504,7 +504,7 @@ It is called for the items a caller shortlists or chooses
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-#### search(query, , n=10, api_key=None, native_params=None, \*\*canonical)
+#### search(query, `*`, n=10, api_key=None, native_params=None, \*\*canonical)
 
 Search `query` and return up to `n` normalized [`ImageResult`](#illustration.ImageResult).
 
@@ -517,7 +517,7 @@ translated ones.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)]
 
-### *class* illustration.RubricScore(, subject=0.0, action=0.0, setting=0.0, mood=0.0, style=0.0, quality=0.0, overall=0.0, rationale='', parsed=True)
+### *class* illustration.RubricScore(`*`, subject=0.0, action=0.0, setting=0.0, mood=0.0, style=0.0, quality=0.0, overall=0.0, rationale='', parsed=True)
 
 Bases: `BaseModel`
 
@@ -567,7 +567,7 @@ The typed body of an illustration selection annotation (lacing body schema).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.SequenceResult(, beats, selection)
+### *class* illustration.SequenceResult(`*`, beats, selection)
 
 Bases: `BaseModel`
 
@@ -618,7 +618,7 @@ Attribute access (`sources.openverse`) is a convenience; dict access
 for a source whose name collides with a `Mapping` method (`get`,
 `keys`, `values`, …).
 
-### *class* illustration.TimeSpan(, start, end)
+### *class* illustration.TimeSpan(`*`, start, end)
 
 Bases: `BaseModel`
 
@@ -654,7 +654,7 @@ recorded\*.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### illustration.blur_check(, min_variance=100.0)
+### illustration.blur_check(`*`, min_variance=100.0)
 
 Reject blurry images via variance of the Laplacian (R2 §3; OpenCV-free).
 
@@ -664,14 +664,14 @@ a low response variance means few sharp edges, i.e. blur.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](illustration.inspection.html.md#illustration.inspection.CheckOutcome)]
 
-### illustration.brightness_check(, min_brightness=0.1, max_brightness=0.95)
+### illustration.brightness_check(`*`, min_brightness=0.1, max_brightness=0.95)
 
 Reject near-black / blown-out images. Mean luminance, normalized to [0, 1].
 
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`CheckOutcome`](illustration.inspection.html.md#illustration.inspection.CheckOutcome)]
 
-### illustration.cache_dir(, ensure=False)
+### illustration.cache_dir(`*`, ensure=False)
 
 Directory for regenerable caches (the default search-result store).
 
@@ -718,7 +718,7 @@ that matters to the caller.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)]
 
-### illustration.check_requirements(provider, , api_key=None)
+### illustration.check_requirements(provider, `*`, api_key=None)
 
 Return the key for `provider`, raising if a *required* key is missing.
 
@@ -736,7 +736,7 @@ Raise [`RerankDependencyError`](#illustration.RerankDependencyError) if the rera
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### illustration.curate(beat, , sources=None, n=12, budget=None, expander=None, refiner=None, grader=None, describe=None, scorer=None, checks=None, model=None, search_fn=None, fetch=None)
+### illustration.curate(beat, `*`, sources=None, n=12, budget=None, expander=None, refiner=None, grader=None, describe=None, scorer=None, checks=None, model=None, search_fn=None, fetch=None)
 
 Curate the single best image for a narration `beat` via the CRAG loop.
 
@@ -762,7 +762,7 @@ Curate the single best image for a narration `beat` via the CRAG loop.
   A [`CurationResult`](#illustration.CurationResult) — the accepted (or best-so-far) candidate, the
   full candidate set, the per-iteration trace, and the spend accounting.
 
-### illustration.curate_sequence(beats, , sources=None, n=12, per_beat=None, \*\*select_kwargs)
+### illustration.curate_sequence(beats, `*`, sources=None, n=12, per_beat=None, \*\*select_kwargs)
 
 Curate a whole sequence: gather a candidate pool per beat, then select.
 
@@ -867,7 +867,7 @@ configured defaults are present, so the façade always has something to query
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### illustration.dinov2_signature(model='facebook/dinov2-small', , field='thumbnail_url', fetch=None)
+### illustration.dinov2_signature(model='facebook/dinov2-small', `*`, field='thumbnail_url', fetch=None)
 
 DINOv2 embeddings — the preferred tier for “is this the same thing?”.
 
@@ -930,7 +930,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### illustration.expand_query(beat, , n=3, expander=None, model=None, include_verbatim=True)
+### illustration.expand_query(beat, `*`, n=3, expander=None, model=None, include_verbatim=True)
 
 Expand a narration `beat` into a deduped list of image-search queries.
 
@@ -1052,7 +1052,7 @@ video never sits in memory whole.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)
 
-### illustration.inspect_candidate(query, result, , mode='caption', describe=None, model=None, max_tokens=None)
+### illustration.inspect_candidate(query, result, `*`, mode='caption', describe=None, model=None, max_tokens=None)
 
 Inspect one candidate: a cheap caption (default) or a full rubric judge.
 
@@ -1065,7 +1065,7 @@ to [`judge_candidate()`](#illustration.judge_candidate). `describe` defaults to 
 * **Return type:**
   [`InspectReport`](illustration.inspection.html.md#illustration.inspection.InspectReport)
 
-### illustration.judge_candidate(query, result, , describe=None, model=None, max_tokens=None)
+### illustration.judge_candidate(query, result, `*`, describe=None, model=None, max_tokens=None)
 
 Score one candidate against `query` with a pointwise VLM rubric.
 
@@ -1079,7 +1079,7 @@ can treat it as ambiguous rather than wrongly accept or reject.
 * **Return type:**
   [`InspectReport`](illustration.inspection.html.md#illustration.inspection.InspectReport)
 
-### illustration.license_allowlist(results, , allow=None)
+### illustration.license_allowlist(results, `*`, allow=None)
 
 Keep only results whose license is on the allowlist (R3’s license gate).
 
@@ -1140,7 +1140,7 @@ step, and no way for one image in a batch to be fetched over HTTP.
 * **Return type:**
   [`Signature`](illustration.duplicates.html.md#illustration.duplicates.Signature)
 
-### illustration.make_param_translator(param_map, , on_unsupported='ignore', source_name='')
+### illustration.make_param_translator(param_map, `*`, on_unsupported='ignore', source_name='')
 
 Build a translator from a `param_map` (see module docstring).
 
@@ -1152,7 +1152,7 @@ Parameters whose value is `None` are skipped entirely (an unset filter).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]]
 
-### illustration.make_phash_hasher(, field='thumbnail_url', fetch=None)
+### illustration.make_phash_hasher(`*`, field='thumbnail_url', fetch=None)
 
 A pHash hasher that fetches each result’s image once (cached for the pass).
 
@@ -1163,7 +1163,7 @@ Pillow/NumPy aren’t installed), suitable as [`select_sequence()`](#illustratio
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)], [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### illustration.make_siglip_scorer(, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
+### illustration.make_siglip_scorer(`*`, model='google/siglip2-base-patch16-224', cache=None, device=None, image_field='thumbnail_url')
 
 Build a SigLIP `SiglipScorer` (raises if the extra is missing).
 
@@ -1198,7 +1198,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### illustration.nsfw_check(, max_prob=0.5, classifier=None)
+### illustration.nsfw_check(`*`, max_prob=0.5, classifier=None)
 
 Hard-drop unsafe images (R2: NSFW is a non-negotiable drop).
 
@@ -1236,7 +1236,7 @@ Validate a dict (or pass through a model) into the right result type.
 * **Return type:**
   [`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult) | [`VideoResult`](illustration.schema.html.md#illustration.schema.VideoResult)
 
-### illustration.persist_sequence(result, , store=None, actor='agent:illustration-curate', activity='infer', at_time=None)
+### illustration.persist_sequence(result, `*`, store=None, actor='agent:illustration-curate', activity='infer', at_time=None)
 
 Persist a [`SequenceResult`](illustration.sequence.html.md#illustration.sequence.SequenceResult) as lacing annotations.
 
@@ -1249,7 +1249,7 @@ to wall-clock `RationalTime.now()`.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### illustration.phash(image, , hash_size=8, highfreq_factor=4)
+### illustration.phash(image, `*`, hash_size=8, highfreq_factor=4)
 
 A DCT perceptual hash of a PIL image, as a `hash_size**2`-bit integer.
 
@@ -1260,7 +1260,7 @@ Implemented with a NumPy DCT matrix so it needs only Pillow + NumPy.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### illustration.phash_signature(, field='thumbnail_url', fetch=None)
+### illustration.phash_signature(`*`, field='thumbnail_url', fetch=None)
 
 Perceptual hash as ±1 bits — the always-available tier.
 
@@ -1271,7 +1271,7 @@ The threshold is the cosine image of `sequence.DFLT_PHASH_THRESHOLD`.
 * **Return type:**
   [`Signature`](illustration.duplicates.html.md#illustration.duplicates.Signature)
 
-### illustration.prefilter(results, , checks=None, field='thumbnail_url', fetch=None)
+### illustration.prefilter(results, `*`, checks=None, field='thumbnail_url', fetch=None)
 
 Run `checks` over `results`, keeping only candidates that pass all.
 
@@ -1288,7 +1288,7 @@ a [`PrefilterReport`](#illustration.PrefilterReport) per input candidate.
 * **Return type:**
   [`PrefilterResult`](illustration.inspection.html.md#illustration.inspection.PrefilterResult)
 
-### illustration.record_override(store, beat_index, chosen, , beat=None, actor='user:director', reason=None, at_time=None)
+### illustration.record_override(store, beat_index, chosen, `*`, beat=None, actor='user:director', reason=None, at_time=None)
 
 Append a director override for `beat_index` (a new, superseding annotation).
 
@@ -1299,7 +1299,7 @@ prior selection (STAM-style append-only layering). Returns the new annotation.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### illustration.refine_query(beat, critique, , refiner=None, model=None)
+### illustration.refine_query(beat, critique, `*`, refiner=None, model=None)
 
 Refine a query for `beat` given a short `critique` of the last round.
 
@@ -1310,7 +1310,7 @@ Falls back to the verbatim beat if the refiner errors or returns nothing.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### illustration.register_source(source, , name=None)
+### illustration.register_source(source, `*`, name=None)
 
 Register a source instance under `name` (default `source.name`).
 
@@ -1319,7 +1319,7 @@ Returns the source, so it can be used as `SRC = register_source(MySource())`.
 * **Return type:**
   [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
-### illustration.render_sequence_video(selections, , saveas, durations=4.0, narration_audio=None, fps=30, style='push', output_aspect=None, image_loader=None, render=None)
+### illustration.render_sequence_video(selections, `*`, saveas, durations=4.0, narration_audio=None, fps=30, style='push', output_aspect=None, image_loader=None, render=None)
 
 Render chosen images into a single Ken-Burns film via `burns`.
 
@@ -1338,7 +1338,7 @@ Returns whatever `render` returns (the output path for the default).
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### illustration.require_image(obj, , where='this function', strict=True)
+### illustration.require_image(obj, `*`, where='this function', strict=True)
 
 Return `obj` if it is an [`ImageResult`](#illustration.ImageResult), else raise `TypeError`.
 
@@ -1380,7 +1380,7 @@ equivalent for Layer-2 helpers.)
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
 
-### illustration.rerank(query, results, , scorer=None, descending=True)
+### illustration.rerank(query, results, `*`, scorer=None, descending=True)
 
 Re-score `results` against `query` and return them sorted by score.
 
@@ -1392,7 +1392,7 @@ or a test double. An empty `results` returns `[]` without loading a model.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)]
 
-### illustration.resolve(result, , source=None)
+### illustration.resolve(result, `*`, source=None)
 
 Complete a shortlisted `result` through its source’s `resolve` hook.
 
@@ -1404,7 +1404,7 @@ nothing to add returns the result as it is.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### illustration.resolve_api_key(provider, , api_key=None)
+### illustration.resolve_api_key(provider, `*`, api_key=None)
 
 Resolve the API key for `provider` by precedence, or `None` if absent.
 
@@ -1444,7 +1444,7 @@ lives in the rubric (0-1), applied only on the Ambiguous path.
 * **Return type:**
   [`Grade`](illustration.curation.html.md#illustration.curation.Grade)
 
-### illustration.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
 
 Search for up to `n` images (or videos) matching `query` from one or more sources.
 
@@ -1531,7 +1531,7 @@ share a key.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### illustration.search_frames(text, , store=None, scorer=None, model=None, k=10, per_video=3, min_gap_s=12.0, videos=None, index=None)
+### illustration.search_frames(text, `*`, store=None, scorer=None, model=None, k=10, per_video=3, min_gap_s=12.0, videos=None, index=None)
 
 The `k` frames that best match `text`, best first.
 
@@ -1546,7 +1546,7 @@ instead of reading the store (`store` is then not read).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`FrameHit`](illustration.frames.html.md#illustration.frames.FrameHit)]
 
-### illustration.select_sequence(per_beat_candidates, , relevance=None, embed=None, hasher=None, shortlist=None, alpha=0.3, beta=0.5, phash_threshold=6, signature=None)
+### illustration.select_sequence(per_beat_candidates, `*`, relevance=None, embed=None, hasher=None, shortlist=None, alpha=0.3, beta=0.5, phash_threshold=6, signature=None)
 
 Choose one image per beat optimizing relevance + coherence − redundancy.
 
@@ -1606,7 +1606,7 @@ along in `metadata` too.
 Layer-2 reranker populates it; `ir.fuse_hits` (RRF) is rank-based, so this
 is correct for fusion.
 
-### illustration.to_walkthru_document(selections, , narration=None, durations=4.0, doc_id='illustration-storyboard', title=None)
+### illustration.to_walkthru_document(selections, `*`, narration=None, durations=4.0, doc_id='illustration-storyboard', title=None)
 
 Build a `walkthru.DemoDocument` from the selections (pure data, no render).
 

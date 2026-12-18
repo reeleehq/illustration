@@ -36,7 +36,7 @@ Both fit the seams [`illustration.frames`](illustration.frames.html.md#module-il
 
 Seconds between sampled frames of a local video.
 
-### illustration.frames_sources.file_sampler(path, , every_s=5.0, ffmpeg='ffmpeg')
+### illustration.frames_sources.file_sampler(path, `*`, every_s=5.0, ffmpeg='ffmpeg')
 
 A local video sampled every `every_s` seconds: `index_video_frames([...], sampler=file_sampler)`.
 
@@ -71,7 +71,7 @@ skipped.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`FrameHit`](illustration.frames.html.md#illustration.frames.FrameHit)]
 
-### illustration.frames_sources.youtube_caption_loader(url, , langs=('en',))
+### illustration.frames_sources.youtube_caption_loader(url, `*`, langs=('en',))
 
 `(meta, cues)` for a YouTube video, through `yb.download.download_youtube_subtitles`.
 

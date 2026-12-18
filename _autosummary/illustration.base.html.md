@@ -23,7 +23,7 @@ See `illustration/providers/openverse.py` for the canonical example.
 |---------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
 | [`SourceInfo`](#illustration.base.SourceInfo)(name[, description, ...]) | Static, human-facing metadata about a source (for discovery + the gate). |
 
-### *class* illustration.base.RetrievalSource(, session=None)
+### *class* illustration.base.RetrievalSource(`*`, session=None)
 
 Bases: [`ABC`](https://docs.python.org/3/library/abc.html#abc.ABC)
 
@@ -95,7 +95,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-#### raw_search(, api_key=None, \*\*native_params)
+#### raw_search(`*`, api_key=None, \*\*native_params)
 
 Hit the endpoint with zero translation — the deepest escape hatch.
 
@@ -119,7 +119,7 @@ It is called for the items a caller shortlists or chooses
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-#### search(query, , n=10, api_key=None, native_params=None, \*\*canonical)
+#### search(query, `*`, n=10, api_key=None, native_params=None, \*\*canonical)
 
 Search `query` and return up to `n` normalized `ImageResult`.
 

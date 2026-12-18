@@ -25,7 +25,7 @@ illustration.errors.MissingCredentialError: ...
 | [`RerankDependencyError`](#illustration.errors.RerankDependencyError)([missing])                 | The optional local-rerank dependencies are not installed.                                                                     |
 | [`CurateDependencyError`](#illustration.errors.CurateDependencyError)([missing, extra, purpose]) | An optional Layer-2 (agentic curation) dependency is not installed.                                                           |
 
-### *exception* illustration.errors.CurateDependencyError(missing=None, , extra='curate', purpose='agentic curation')
+### *exception* illustration.errors.CurateDependencyError(missing=None, `*`, extra='curate', purpose='agentic curation')
 
 Bases: [`IllustrationError`](#illustration.errors.IllustrationError), [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
 
@@ -40,7 +40,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 Base class for every error raised by [`illustration`](illustration.html.md#module-illustration).
 
-### *exception* illustration.errors.MissingCredentialError(provider, , env_var=None, console_url=None)
+### *exception* illustration.errors.MissingCredentialError(provider, `*`, env_var=None, console_url=None)
 
 Bases: [`IllustrationError`](#illustration.errors.IllustrationError)
 
@@ -55,13 +55,13 @@ Bases: [`UserWarning`](https://docs.python.org/3/builtins/exceptions.html#UserWa
 A search had no source to ask (e.g. `media="video"` with no video source
 registered): the result is empty, and this says why.
 
-### *exception* illustration.errors.ProviderError(provider, message, , status=None)
+### *exception* illustration.errors.ProviderError(provider, message, `*`, status=None)
 
 Bases: [`IllustrationError`](#illustration.errors.IllustrationError)
 
 A provider’s HTTP API returned an error or an unusable response.
 
-### *exception* illustration.errors.RateLimitError(provider, message, , status=None)
+### *exception* illustration.errors.RateLimitError(provider, message, `*`, status=None)
 
 Bases: [`ProviderError`](#illustration.errors.ProviderError)
 

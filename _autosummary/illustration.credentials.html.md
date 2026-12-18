@@ -58,7 +58,7 @@ read it through [`credential_name()`](#illustration.credentials.credential_name)
 Provider name -> the environment variable that holds its API key.
 Appendable: add a row when a new keyed provider is registered.
 
-### illustration.credentials.check_requirements(provider, , api_key=None)
+### illustration.credentials.check_requirements(provider, `*`, api_key=None)
 
 Return the key for `provider`, raising if a *required* key is missing.
 
@@ -108,7 +108,7 @@ equivalent for Layer-2 helpers.)
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)
 
-### illustration.credentials.resolve_api_key(provider, , api_key=None)
+### illustration.credentials.resolve_api_key(provider, `*`, api_key=None)
 
 Resolve the API key for `provider` by precedence, or `None` if absent.
 

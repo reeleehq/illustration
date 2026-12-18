@@ -125,21 +125,21 @@ invalidates the cache *structurally* (a new key) rather than by deletion.
 Width (px) of the Wikimedia thumbnail bucket used when fetching bytes for
 real work. 1280 and 1024 are reliable buckets; 1600 answers 400 for many files.
 
-### illustration.config.cache_dir(, ensure=False)
+### illustration.config.cache_dir(`*`, ensure=False)
 
 Directory for regenerable caches (the default search-result store).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### illustration.config.config_dir(, ensure=False)
+### illustration.config.config_dir(`*`, ensure=False)
 
 Directory for durable configuration (e.g. registered sources).
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
-### illustration.config.data_dir(, ensure=False)
+### illustration.config.data_dir(`*`, ensure=False)
 
 Directory for durable data.
 
@@ -158,7 +158,7 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### illustration.config.user_agent(, contact=None)
+### illustration.config.user_agent(`*`, contact=None)
 
 A policy-compliant User-Agent: `name/version (contact) library/version`.
 

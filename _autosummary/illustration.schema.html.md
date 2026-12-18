@@ -122,7 +122,7 @@ unable to answer it.
 * **Type:**
   The **rights record**
 
-### *class* illustration.schema.Rendition(, url, mime_type=None, video_codec=None, width=None, height=None, fps=None, size_bytes=None, quality_label=None, expires_at=None)
+### *class* illustration.schema.Rendition(`*`, url, mime_type=None, video_codec=None, width=None, height=None, fps=None, size_bytes=None, quality_label=None, expires_at=None)
 
 Bases: `BaseModel`
 
@@ -132,7 +132,7 @@ One playable encoding of a video, as a provider offers it.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.schema.TimeSpan(, start, end)
+### *class* illustration.schema.TimeSpan(`*`, start, end)
 
 Bases: `BaseModel`
 
@@ -212,7 +212,7 @@ that matters to the caller.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](#illustration.schema.MediaResult)]
 
-### illustration.schema.license_allowlist(results, , allow=None)
+### illustration.schema.license_allowlist(results, `*`, allow=None)
 
 Keep only results whose license is on the allowlist (R3’s license gate).
 
@@ -262,7 +262,7 @@ Validate a dict (or pass through a model) into the right result type.
 * **Return type:**
   [`ImageResult`](#illustration.schema.ImageResult) | [`VideoResult`](#illustration.schema.VideoResult)
 
-### illustration.schema.require_image(obj, , where='this function', strict=True)
+### illustration.schema.require_image(obj, `*`, where='this function', strict=True)
 
 Return `obj` if it is an [`ImageResult`](#illustration.schema.ImageResult), else raise `TypeError`.
 

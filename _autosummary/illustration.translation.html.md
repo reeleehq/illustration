@@ -49,7 +49,7 @@ A translator maps canonical kwargs -> (native kwargs, dropped canonical names).
 
 alias of `Callable`[[[`Mapping`](https://docs.python.org/3/library/typing.html#typing.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]], `Tuple`[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)]]
 
-### illustration.translation.make_param_translator(param_map, , on_unsupported='ignore', source_name='')
+### illustration.translation.make_param_translator(param_map, `*`, on_unsupported='ignore', source_name='')
 
 Build a translator from a `param_map` (see module docstring).
 

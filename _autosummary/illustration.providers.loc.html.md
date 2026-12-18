@@ -24,7 +24,7 @@ against a live call on 2026-12-08.
 | [`LocVideoSource`](#illustration.providers.loc.LocVideoSource)(\*[, session])   | Search adapter for the National Screening Room (`loc_video`).   |
 |----------------------------------------------------------------------------------|-----------------------------------------------------------------|
 
-### *class* illustration.providers.loc.LocVideoSource(, session=None)
+### *class* illustration.providers.loc.LocVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 

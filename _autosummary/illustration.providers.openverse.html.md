@@ -18,7 +18,7 @@ Openverse proxy, and the anonymous tier caps `page_size` at 20.
 | [`OpenverseSource`](#illustration.providers.openverse.OpenverseSource)(\*[, session])   | Pure-search adapter for the Openverse image API (anonymous tier).   |
 |-----------------------------------------------------------------------------------|---------------------------------------------------------------------|
 
-### *class* illustration.providers.openverse.OpenverseSource(, session=None)
+### *class* illustration.providers.openverse.OpenverseSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 

@@ -68,7 +68,7 @@ exactly like M3’s `Scorer` seam.
 | [`BeatSelection`](#illustration.sequence.BeatSelection)(\*, beat_index, chosen[, ...]) | The chosen image (and why) for one beat in a sequence.               |
 | [`SequenceResult`](#illustration.sequence.SequenceResult)(\*, beats, selection)         | The result of curating a whole sequence of beats.                    |
 
-### *class* illustration.sequence.BeatSelection(, beat_index, chosen, relevance=0.0, coherence=0.0, redundancy=0.0, forced_duplicate=False, n_candidates=0)
+### *class* illustration.sequence.BeatSelection(`*`, beat_index, chosen, relevance=0.0, coherence=0.0, redundancy=0.0, forced_duplicate=False, n_candidates=0)
 
 Bases: `BaseModel`
 
@@ -94,7 +94,7 @@ Perceptual-hash Hamming distance below which two images are “near-duplicate”
 
 Default candidate-pool width requested per beat by [`curate_sequence()`](#illustration.sequence.curate_sequence).
 
-### *class* illustration.sequence.SequenceResult(, beats, selection)
+### *class* illustration.sequence.SequenceResult(`*`, beats, selection)
 
 Bases: `BaseModel`
 
@@ -118,7 +118,7 @@ The chosen image per beat, in order (`None` where a beat was empty).
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### illustration.sequence.curate_sequence(beats, , sources=None, n=12, per_beat=None, \*\*select_kwargs)
+### illustration.sequence.curate_sequence(beats, `*`, sources=None, n=12, per_beat=None, \*\*select_kwargs)
 
 Curate a whole sequence: gather a candidate pool per beat, then select.
 
@@ -139,7 +139,7 @@ Number of differing bits between two perceptual hashes.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### illustration.sequence.make_phash_hasher(, field='thumbnail_url', fetch=None)
+### illustration.sequence.make_phash_hasher(`*`, field='thumbnail_url', fetch=None)
 
 A pHash hasher that fetches each result’s image once (cached for the pass).
 
@@ -150,7 +150,7 @@ Pillow/NumPy aren’t installed), suitable as [`select_sequence()`](#illustratio
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)], [`int`](https://docs.python.org/3/builtins/functions.html#int) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-### illustration.sequence.phash(image, , hash_size=8, highfreq_factor=4)
+### illustration.sequence.phash(image, `*`, hash_size=8, highfreq_factor=4)
 
 A DCT perceptual hash of a PIL image, as a `hash_size**2`-bit integer.
 
@@ -161,7 +161,7 @@ Implemented with a NumPy DCT matrix so it needs only Pillow + NumPy.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### illustration.sequence.select_sequence(per_beat_candidates, , relevance=None, embed=None, hasher=None, shortlist=None, alpha=0.3, beta=0.5, phash_threshold=6, signature=None)
+### illustration.sequence.select_sequence(per_beat_candidates, `*`, relevance=None, embed=None, hasher=None, shortlist=None, alpha=0.3, beta=0.5, phash_threshold=6, signature=None)
 
 Choose one image per beat optimizing relevance + coherence − redundancy.
 

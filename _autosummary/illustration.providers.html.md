@@ -25,7 +25,7 @@ shadow the public `illustration.sources` registry view.)
 | [`WikimediaSource`](#illustration.providers.WikimediaSource)(\*[, session])                 | Pure-search adapter for Wikimedia Commons (MediaWiki Action API).                                                                              |
 | [`WikimediaVideoSource`](#illustration.providers.WikimediaVideoSource)(\*[, session])            | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
-### *class* illustration.providers.EuropeanaVideoSource(, session=None)
+### *class* illustration.providers.EuropeanaVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -65,7 +65,7 @@ not a video, or a record with no matching web resource, is returned as it is.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### *class* illustration.providers.InternetArchiveVideoSource(, session=None, require_license=True)
+### *class* illustration.providers.InternetArchiveVideoSource(`*`, session=None, require_license=True)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -126,7 +126,7 @@ with no MP4 keeps its page as `url`.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### *class* illustration.providers.LocVideoSource(, session=None)
+### *class* illustration.providers.LocVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -176,7 +176,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.NasaVideoSource(, session=None)
+### *class* illustration.providers.NasaVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -238,7 +238,7 @@ is not a NASA id, is returned as it is; an item with no `.mp4` is too.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### *class* illustration.providers.OpenverseSource(, session=None)
+### *class* illustration.providers.OpenverseSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -277,7 +277,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.PexelsSource(, session=None)
+### *class* illustration.providers.PexelsSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -316,7 +316,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.PexelsVideoSource(, session=None)
+### *class* illustration.providers.PexelsVideoSource(`*`, session=None)
 
 Bases: [`PexelsSource`](illustration.providers.pexels.html.md#illustration.providers.pexels.PexelsSource)
 
@@ -346,7 +346,7 @@ Registry key, e.g. `"openverse"`. Required.
 Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
 Immutable empty default so subclasses never share one mutable dict.
 
-### *class* illustration.providers.PixabaySource(, session=None)
+### *class* illustration.providers.PixabaySource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -392,7 +392,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.PixabayVideoSource(, session=None)
+### *class* illustration.providers.PixabayVideoSource(`*`, session=None)
 
 Bases: [`PixabaySource`](illustration.providers.pixabay.html.md#illustration.providers.pixabay.PixabaySource)
 
@@ -434,7 +434,7 @@ Registry key, e.g. `"openverse"`. Required.
 Canonical→native parameter spec (see [`illustration.translation`](illustration.translation.html.md#module-illustration.translation)).
 Immutable empty default so subclasses never share one mutable dict.
 
-### *class* illustration.providers.WikimediaSource(, session=None)
+### *class* illustration.providers.WikimediaSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -471,7 +471,7 @@ Registry key, e.g. `"openverse"`. Required.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.WikimediaVideoSource(, session=None)
+### *class* illustration.providers.WikimediaVideoSource(`*`, session=None)
 
 Bases: [`WikimediaSource`](illustration.providers.wikimedia.html.md#illustration.providers.wikimedia.WikimediaSource)
 

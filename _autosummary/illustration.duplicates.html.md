@@ -189,7 +189,7 @@ back on the network and drop the `kwargs` on the floor. Ask for it by name.
 * **Return type:**
   [`Signature`](#illustration.duplicates.Signature)
 
-### illustration.duplicates.dinov2_signature(model='facebook/dinov2-small', , field='thumbnail_url', fetch=None)
+### illustration.duplicates.dinov2_signature(model='facebook/dinov2-small', `*`, field='thumbnail_url', fetch=None)
 
 DINOv2 embeddings — the preferred tier for “is this the same thing?”.
 
@@ -285,7 +285,7 @@ step, and no way for one image in a batch to be fetched over HTTP.
 * **Return type:**
   [`Signature`](#illustration.duplicates.Signature)
 
-### illustration.duplicates.phash_signature(, field='thumbnail_url', fetch=None)
+### illustration.duplicates.phash_signature(`*`, field='thumbnail_url', fetch=None)
 
 Perceptual hash as ±1 bits — the always-available tier.
 

@@ -119,7 +119,7 @@ relative-only (the loop’s quality bar lives in the rubric, which is 0-1).
 
 `ir.select` tuning for the grade (conservative selector).
 
-### *class* illustration.curation.Candidate(, result, score=None, caption=None, rubric=None, rationale=None)
+### *class* illustration.curation.Candidate(`*`, result, score=None, caption=None, rubric=None, rationale=None)
 
 Bases: `BaseModel`
 
@@ -162,7 +162,7 @@ A grader maps (reranked results, ir.Selection) -> a [`Grade`](#illustration.cura
 
 alias of `Callable`[[[`Sequence`](https://docs.python.org/3/library/typing.html#typing.Sequence)[[`ImageResult`](illustration.schema.html.md#illustration.schema.ImageResult)], [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`Grade`](#illustration.curation.Grade)]
 
-### *class* illustration.curation.IterationRecord(, iteration, queries, n_candidates, n_passed, grade, action, best_score=None, search_calls=0, caption_calls=0, judge_calls=0, notes='')
+### *class* illustration.curation.IterationRecord(`*`, iteration, queries, n_candidates, n_passed, grade, action, best_score=None, search_calls=0, caption_calls=0, judge_calls=0, notes='')
 
 Bases: `BaseModel`
 
@@ -172,7 +172,7 @@ One iteration of the loop — the run-log R2 requires for observability.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### illustration.curation.curate(beat, , sources=None, n=12, budget=None, expander=None, refiner=None, grader=None, describe=None, scorer=None, checks=None, model=None, search_fn=None, fetch=None)
+### illustration.curation.curate(beat, `*`, sources=None, n=12, budget=None, expander=None, refiner=None, grader=None, describe=None, scorer=None, checks=None, model=None, search_fn=None, fetch=None)
 
 Curate the single best image for a narration `beat` via the CRAG loop.
 

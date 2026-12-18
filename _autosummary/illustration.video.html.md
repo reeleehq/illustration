@@ -45,7 +45,7 @@ Default frame rate for the rendered film.
 
 Default per-beat on-screen duration (seconds) when none is supplied.
 
-### illustration.video.render_sequence_video(selections, , saveas, durations=4.0, narration_audio=None, fps=30, style='push', output_aspect=None, image_loader=None, render=None)
+### illustration.video.render_sequence_video(selections, `*`, saveas, durations=4.0, narration_audio=None, fps=30, style='push', output_aspect=None, image_loader=None, render=None)
 
 Render chosen images into a single Ken-Burns film via `burns`.
 
@@ -64,7 +64,7 @@ Returns whatever `render` returns (the output path for the default).
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### illustration.video.to_walkthru_document(selections, , narration=None, durations=4.0, doc_id='illustration-storyboard', title=None)
+### illustration.video.to_walkthru_document(selections, `*`, narration=None, durations=4.0, doc_id='illustration-storyboard', title=None)
 
 Build a `walkthru.DemoDocument` from the selections (pure data, no render).
 

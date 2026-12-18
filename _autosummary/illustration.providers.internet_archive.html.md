@@ -46,7 +46,7 @@ page (`source_page_url`) before publishing a hit.
 The canonical codes ([`normalize_license()`](illustration.licensing.html.md#illustration.licensing.normalize_license)) an item may
 carry: the six Creative Commons licences and the two public-domain tools.
 
-### *class* illustration.providers.internet_archive.InternetArchiveVideoSource(, session=None, require_license=True)
+### *class* illustration.providers.internet_archive.InternetArchiveVideoSource(`*`, session=None, require_license=True)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 

@@ -76,7 +76,7 @@ Sorted names of all registered sources.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### illustration.registry.register_source(source, , name=None)
+### illustration.registry.register_source(source, `*`, name=None)
 
 Register a source instance under `name` (default `source.name`).
 

@@ -21,7 +21,7 @@ fetches it for the items a caller shortlists (and the façade’s `min_duration`
 | [`EuropeanaVideoSource`](#illustration.providers.europeana.EuropeanaVideoSource)(\*[, session])   | Pure-search adapter for Europeana's video records (`europeana_video`).   |
 |----------------------------------------------------------------------------------------|--------------------------------------------------------------------------|
 
-### *class* illustration.providers.europeana.EuropeanaVideoSource(, session=None)
+### *class* illustration.providers.europeana.EuropeanaVideoSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 

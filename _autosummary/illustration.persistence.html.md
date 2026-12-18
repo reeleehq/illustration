@@ -93,7 +93,7 @@ tools. Returns the bytes when `target` is None, else writes the file.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### illustration.persistence.persist_sequence(result, , store=None, actor='agent:illustration-curate', activity='infer', at_time=None)
+### illustration.persistence.persist_sequence(result, `*`, store=None, actor='agent:illustration-curate', activity='infer', at_time=None)
 
 Persist a [`SequenceResult`](illustration.sequence.html.md#illustration.sequence.SequenceResult) as lacing annotations.
 
@@ -106,7 +106,7 @@ to wall-clock `RationalTime.now()`.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### illustration.persistence.record_override(store, beat_index, chosen, , beat=None, actor='user:director', reason=None, at_time=None)
+### illustration.persistence.record_override(store, beat_index, chosen, `*`, beat=None, actor='user:director', reason=None, at_time=None)
 
 Append a director override for `beat_index` (a new, superseding annotation).
 

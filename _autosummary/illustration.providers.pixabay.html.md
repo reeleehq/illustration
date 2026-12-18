@@ -23,7 +23,7 @@ there is no per-result license (the single Pixabay Content License).
 |------------------------------------------------------------------------------------|------------------------------------------------------------------|
 | [`PixabayVideoSource`](#illustration.providers.pixabay.PixabayVideoSource)(\*[, session]) | Pure-search adapter for the Pixabay video API (`pixabay_video`). |
 
-### *class* illustration.providers.pixabay.PixabaySource(, session=None)
+### *class* illustration.providers.pixabay.PixabaySource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -69,7 +69,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.pixabay.PixabayVideoSource(, session=None)
+### *class* illustration.providers.pixabay.PixabayVideoSource(`*`, session=None)
 
 Bases: [`PixabaySource`](#illustration.providers.pixabay.PixabaySource)
 

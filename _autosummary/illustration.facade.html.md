@@ -49,7 +49,7 @@ The escape hatch is the four-rung ladder from the design doc:
 |-----------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------|
 | [`resolve`](#illustration.facade.resolve)(result, \*[, source])                      | Complete a shortlisted `result` through its source's `resolve` hook.                 |
 
-### illustration.facade.resolve(result, , source=None)
+### illustration.facade.resolve(result, `*`, source=None)
 
 Complete a shortlisted `result` through its source’s `resolve` hook.
 
@@ -61,7 +61,7 @@ nothing to add returns the result as it is.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### illustration.facade.search(query, , n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.facade.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
 
 Search for up to `n` images (or videos) matching `query` from one or more sources.
 

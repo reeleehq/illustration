@@ -17,7 +17,7 @@ tags and no per-result license (all content is the single Pexels License).
 |-----------------------------------------------------------------------------------|----------------------------------------------------------------|
 | [`PexelsVideoSource`](#illustration.providers.pexels.PexelsVideoSource)(\*[, session]) | Pure-search adapter for the Pexels video API (`pexels_video`). |
 
-### *class* illustration.providers.pexels.PexelsSource(, session=None)
+### *class* illustration.providers.pexels.PexelsSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -56,7 +56,7 @@ Native name of the results-per-page parameter.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.pexels.PexelsVideoSource(, session=None)
+### *class* illustration.providers.pexels.PexelsVideoSource(`*`, session=None)
 
 Bases: [`PexelsSource`](#illustration.providers.pexels.PexelsSource)
 

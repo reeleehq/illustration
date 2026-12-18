@@ -35,7 +35,7 @@ safe/license_type/color/content_type) — they degrade gracefully.
 |--------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`WikimediaVideoSource`](#illustration.providers.wikimedia.WikimediaVideoSource)(\*[, session]) | Wikimedia Commons **video** (`wikimedia_video`): the image source's search restricted to `filetype:video`, asking for `videoinfo` derivatives. |
 
-### *class* illustration.providers.wikimedia.WikimediaSource(, session=None)
+### *class* illustration.providers.wikimedia.WikimediaSource(`*`, session=None)
 
 Bases: [`RetrievalSource`](illustration.base.html.md#illustration.base.RetrievalSource)
 
@@ -72,7 +72,7 @@ Registry key, e.g. `"openverse"`. Required.
 
 Native name of the free-text query parameter.
 
-### *class* illustration.providers.wikimedia.WikimediaVideoSource(, session=None)
+### *class* illustration.providers.wikimedia.WikimediaVideoSource(`*`, session=None)
 
 Bases: [`WikimediaSource`](#illustration.providers.wikimedia.WikimediaSource)
 
@@ -97,7 +97,7 @@ Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
 
 Registry key, e.g. `"openverse"`. Required.
 
-### illustration.providers.wikimedia.thumbnail_at_width(url, width, , original_width=None)
+### illustration.providers.wikimedia.thumbnail_at_width(url, width, `*`, original_width=None)
 
 Rewrite a Commons thumbnail URL to render at least `width` px wide.
 

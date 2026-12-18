@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-10T18:02:52Z",
+  "built_at": "2026-12-18T17:18:21Z",
   "package": {
     "name": "illustration",
     "version": "0.0.42",
@@ -9,26 +9,24 @@
   },
   "git": {
     "available": true,
-    "commit": "4c3d9b78bbfb52f6157f28c0629eb840570438b7",
-    "short_commit": "4c3d9b7",
+    "commit": "5e6352968de7cf16cf58117b88f79d30c9ed0cdc",
+    "short_commit": "5e63529",
     "branch": "main",
-    "tags": [
-      "0.0.42"
-    ],
+    "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/illustration",
-    "commit_url": "https://github.com/reeleehq/illustration/commit/4c3d9b78bbfb52f6157f28c0629eb840570438b7",
+    "commit_url": "https://github.com/reeleehq/illustration/commit/5e6352968de7cf16cf58117b88f79d30c9ed0cdc",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/illustration",
-    "sha": "b0639039d0867cb20ac3ba48281ccb0cda969f5a",
+    "sha": "5e6352968de7cf16cf58117b88f79d30c9ed0cdc",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "48610358249",
-    "run_url": "https://github.com/reeleehq/illustration/actions/runs/48610358249",
+    "run_id": "50347443757",
+    "run_url": "https://github.com/reeleehq/illustration/actions/runs/50347443757",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -62,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.42",
-    "relation": "same",
+    "latest": "0.0.43",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 4c3d9b78bbfb52f6157f28c0629eb840570438b7\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 5e6352968de7cf16cf58117b88f79d30c9ed0cdc\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.42) is behind the latest release on PyPI (0.0.43): `pip install illustration` gives newer code than these docs describe."
+    ]
   }
 }
