@@ -255,6 +255,16 @@
     "color",
     "content_type"
   ],
+  "cc_codes": [
+    "by",
+    "by-nc",
+    "by-nc-nd",
+    "by-nc-sa",
+    "by-nd",
+    "by-sa",
+    "cc0",
+    "pdm"
+  ],
   "default_license_allowlist": [
     "by",
     "by-sa",
@@ -287,96 +297,135 @@
     "publicdomain": "pdm",
     "zero": "cc0"
   },
+  "license_display_names": {
+    "by": "CC BY",
+    "by-nc": "CC BY-NC",
+    "by-nc-nd": "CC BY-NC-ND",
+    "by-nc-sa": "CC BY-NC-SA",
+    "by-nd": "CC BY-ND",
+    "by-sa": "CC BY-SA",
+    "cc0": "CC0",
+    "pd-usgov": "US Government work (public domain)",
+    "pdm": "Public Domain Mark"
+  },
   "license_normalization_cases": [
     {
+      "display": null,
       "input": null,
       "output": null
     },
     {
+      "display": null,
       "input": "",
       "output": null
     },
     {
+      "display": null,
       "input": "   ",
       "output": null
     },
     {
+      "display": "CC BY-SA",
       "input": "by-sa",
       "output": "by-sa"
     },
     {
+      "display": "CC BY",
       "input": "BY",
       "output": "by"
     },
     {
+      "display": "CC BY",
       "input": "  BY  ",
       "output": "by"
     },
     {
+      "display": "CC0",
       "input": "cc0",
       "output": "cc0"
     },
     {
+      "display": "CC0 1.0",
       "input": "CC0 1.0",
       "output": "cc0"
     },
     {
+      "display": "CC0",
       "input": "cc-0",
       "output": "cc0"
     },
     {
+      "display": "CC0",
       "input": "cc-zero",
       "output": "cc0"
     },
     {
+      "display": "CC BY-SA 4.0",
       "input": "cc-by-sa-4.0",
       "output": "by-sa"
     },
     {
+      "display": "CC BY-SA 4.0",
       "input": "CC BY-SA 4.0",
       "output": "by-sa"
     },
     {
+      "display": "CC BY-NC-ND 2.0",
       "input": "cc-by-nc-nd-2.0",
       "output": "by-nc-nd"
     },
     {
+      "display": "CC BY 3.0",
       "input": "cc_by_3.0",
       "output": "by"
     },
     {
+      "display": "Pexels License",
       "input": "Pexels License",
       "output": "pexels-license"
     },
     {
+      "display": "Pixabay License",
       "input": "Pixabay License",
       "output": "pixabay-license"
     },
     {
+      "display": "US Government work (public domain)",
+      "input": "PD-USGov",
+      "output": "pd-usgov"
+    },
+    {
+      "display": "Public Domain Mark",
       "input": "public domain",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "Public Domain Mark",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "pdm",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "cc-pdm",
       "output": "pdm"
     },
     {
+      "display": "sampling+",
       "input": "sampling+",
       "output": "sampling+"
     },
     {
+      "display": "CC BY-NC",
       "input": "by-nc",
       "output": "by-nc"
     },
     {
+      "display": "CC BY-SA 2.5",
       "input": "CC-BY-SA-v2.5",
       "output": "by-sa"
     }
@@ -528,6 +577,20 @@
       "jurisdiction": null,
       "license_from_url": "cc-by-4.0",
       "normalized": "by"
+    },
+    {
+      "display": "US Government work (public domain)",
+      "input": "PD-USGov",
+      "jurisdiction": null,
+      "license_from_url": null,
+      "normalized": "pd-usgov"
+    },
+    {
+      "display": "US Government work (public domain)",
+      "input": "pd-usgov",
+      "jurisdiction": null,
+      "license_from_url": null,
+      "normalized": "pd-usgov"
     },
     {
       "display": "In Copyright",
@@ -889,5 +952,19 @@
     "author",
     "author_url",
     "cacheable"
-  ]
+  ],
+  "rights_statement_labels": {
+    "cne": "Copyright Not Evaluated",
+    "inc": "In Copyright",
+    "inc-edu": "In Copyright - Educational Use Permitted",
+    "inc-nc": "In Copyright - Non-Commercial Use Permitted",
+    "inc-ow-eu": "In Copyright - EU Orphan Work",
+    "inc-ruu": "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable",
+    "nkc": "No Known Copyright",
+    "noc-cr": "No Copyright - Contractual Restrictions",
+    "noc-nc": "No Copyright - Non-Commercial Use Only",
+    "noc-oklr": "No Copyright - Other Known Legal Restrictions",
+    "noc-us": "No Copyright - United States",
+    "und": "Copyright Undetermined"
+  }
 }

@@ -60,7 +60,10 @@ from illustration.credentials import (
 )
 from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
+    CC_CODES,
+    _DISPLAY_NAMES,
     LICENSE_ALIASES,
+    _RIGHTS_STATEMENT_LABELS,
     RESTRICTION_TOKENS,
     attribution_names_license,
     display_license,
@@ -141,6 +144,7 @@ LICENSE_CASES: tuple[str | None, ...] = (
     "cc_by_3.0",
     "Pexels License",
     "Pixabay License",
+    "PD-USGov",
     "public domain",
     "Public Domain Mark",
     "pdm",
@@ -179,6 +183,8 @@ LICENSE_URL_CASES: tuple[str | None, ...] = (
     f"{_CC}/licenses/by/2.0/en-gb/",
     f"{_CC}/licenses/by-sa/4.0/deed.zh-hans",
     "  http://creativecommons.org/licenses/by/4.0/  ",
+    "PD-USGov",
+    "pd-usgov",
     *(
         f"{scheme}://rightsstatements.org/vocab/{name}/1.0/"
         for scheme in ("http", "https")
@@ -323,7 +329,16 @@ def export_schema(
     written = [
         _write(out / "image-result.schema.json", ImageResult.model_json_schema()),
         _write(out / "media-result.schema.json", _media_result_schema()),
-        _write(out / "sources.json", [_source_record(get_source(n)) for n in names]),
+        _write(
+            out / "sources.json",
+            [
+                _source_record(
+                    get_source(n),
+                    ts_twin=(fixtures_dir / f"{n}.payload.json").exists(),
+                )
+                for n in names
+            ],
+        ),
         _write(out / "constants.json", _constants()),
     ]
     for name in names:
@@ -387,10 +402,16 @@ def _resolve_out_dir(out_dir: "str | Path | None") -> Path:
 # --- records ------------------------------------------------------------------
 
 
-def _source_record(src: RetrievalSource) -> dict:
-    """Everything about a source that is declared rather than coded."""
+def _source_record(src: RetrievalSource, *, ts_twin: bool) -> dict:
+    """Everything about a source that is declared rather than coded.
+
+    ``ts_twin`` says the TS package has a provider for it: true exactly when a
+    canned payload fixture exists (the parity suite's input). A source without
+    one is Python-only, and the TS registry must not list it (#77).
+    """
     return {
         "name": src.name,
+        "ts_twin": ts_twin,
         "endpoint": src.endpoint,
         "query_param": src.query_param,
         "page_param": src.page_param,
@@ -454,6 +475,10 @@ def _constants() -> dict:
         "rights_fields": list(RIGHTS_FIELDS),
         "canonical_params": list(_CANONICAL_PARAMS),
         "license_aliases": dict(LICENSE_ALIASES),
+        # The display and cacheability tables are data the TS twin reads, not copies (#77).
+        "license_display_names": dict(_DISPLAY_NAMES),
+        "rights_statement_labels": dict(_RIGHTS_STATEMENT_LABELS),
+        "cc_codes": sorted(CC_CODES),
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {
@@ -466,7 +491,11 @@ def _constants() -> dict:
         "provider_env_vars": dict(PROVIDER_ENV_VARS),
         "provider_console_urls": dict(PROVIDER_CONSOLE_URLS),
         "license_normalization_cases": [
-            {"input": value, "output": normalize_license(value)}
+            {
+                "input": value,
+                "output": normalize_license(value),
+                "display": display_license(value),
+            }
             for value in LICENSE_CASES
         ],
         "attribution_cases": [_attribution_record(c) for c in ATTRIBUTION_CASES],

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 
+from illustration.licensing import CC_CODES
 from illustration.registry import get_source, list_sources
 from illustration.schema import RIGHTS_FIELDS
 from illustration.schema_export import export_schema
@@ -74,3 +75,18 @@ def test_every_registered_source_has_a_payload_and_an_expected_fixture(name):
 def test_sources_json_lists_every_registered_source():
     names = {s["name"] for s in json.loads((SCHEMA_DIR / "sources.json").read_text())}
     assert names == set(list_sources())
+
+
+def test_a_source_is_marked_with_a_ts_twin_exactly_when_it_has_a_payload_fixture():
+    """The TS registry lists the sources with a twin; the rest are Python-only (#77)."""
+    records = json.loads((SCHEMA_DIR / "sources.json").read_text())
+    for record in records:
+        has_fixture = (SCHEMA_DIR / "fixtures" / f"{record['name']}.payload.json").exists()
+        assert record["ts_twin"] is has_fixture, record["name"]
+
+
+def test_the_display_and_cacheability_tables_are_exported_not_copied():
+    constants = json.loads((SCHEMA_DIR / "constants.json").read_text())
+    assert constants["license_display_names"]["pd-usgov"].startswith("US Government work")
+    assert set(constants["cc_codes"]) == set(CC_CODES)
+    assert constants["rights_statement_labels"]["nkc"] == "No Known Copyright"

@@ -9,7 +9,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
+import { UnknownSourceError } from './errors';
 import { CONSTANTS } from './generated/constants';
+import { SOURCE_RECORDS } from './generated/sources';
 import {
   attributionNamesLicense,
   licenseJurisdiction,
@@ -48,6 +50,18 @@ describe('every exported source is registered here, and vice versa', () => {
   it('registry ⇔ fixtures', () => {
     expect(listSources().sort()).toEqual(exported.sort());
   });
+
+  it('registry ⇔ the generated records that have a TS twin', () => {
+    const twins = SOURCE_RECORDS.filter((r) => r.ts_twin).map((r) => r.name);
+    expect(listSources().sort()).toEqual(twins.sort());
+  });
+
+  it.each(SOURCE_RECORDS.filter((r) => !r.ts_twin).map((r) => r.name))(
+    '%s is Python-only: recorded, never registered',
+    (name) => {
+      expect(() => getSource(name)).toThrow(UnknownSourceError);
+    },
+  );
 });
 
 describe.each(exported)('%s', (name) => {
@@ -104,6 +118,7 @@ describe('credit lines', () => {
 describe('licence normalisation', () => {
   it.each(CONSTANTS.license_normalization_cases)('folds %o', (c) => {
     expect(normalizeLicense(c.input)).toBe(c.output);
+    expect(displayLicense(c.input)).toBe(c.display);
   });
 
   it('never drops a restriction token', () => {

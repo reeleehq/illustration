@@ -3,7 +3,7 @@
 
 import type { SourceRecord } from '../source-record';
 
-/** One record per source registered on the Python side, in registration order. */
+/** One record per source registered on the Python side, in registration order; those with `ts_twin: false` have no provider here (filter on it before listing). */
 export const SOURCE_RECORDS: readonly SourceRecord[] = [
   {
     "api_user_agent": false,
@@ -53,7 +53,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "page_size",
-    "query_param": "query"
+    "query_param": "query",
+    "ts_twin": true
   },
   {
     "api_user_agent": false,
@@ -106,7 +107,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "rows",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": false
   },
   {
     "api_user_agent": false,
@@ -150,7 +152,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "c",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": false
   },
   {
     "api_user_agent": false,
@@ -195,7 +198,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "page_size",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": false
   },
   {
     "api_user_agent": false,
@@ -264,7 +268,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       }
     },
     "per_page_param": "page_size",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": true
   },
   {
     "api_user_agent": false,
@@ -325,7 +330,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       }
     },
     "per_page_param": "per_page",
-    "query_param": "query"
+    "query_param": "query",
+    "ts_twin": true
   },
   {
     "api_user_agent": false,
@@ -382,7 +388,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       }
     },
     "per_page_param": "per_page",
-    "query_param": "query"
+    "query_param": "query",
+    "ts_twin": true
   },
   {
     "api_user_agent": false,
@@ -456,7 +463,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       }
     },
     "per_page_param": "per_page",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": true
   },
   {
     "api_user_agent": false,
@@ -511,7 +519,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       }
     },
     "per_page_param": "per_page",
-    "query_param": "q"
+    "query_param": "q",
+    "ts_twin": false
   },
   {
     "api_user_agent": true,
@@ -564,7 +573,8 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "page_size",
-    "query_param": "gsrsearch"
+    "query_param": "gsrsearch",
+    "ts_twin": true
   },
   {
     "api_user_agent": true,
@@ -618,6 +628,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "size": null
     },
     "per_page_param": "page_size",
-    "query_param": "gsrsearch"
+    "query_param": "gsrsearch",
+    "ts_twin": true
   }
 ];

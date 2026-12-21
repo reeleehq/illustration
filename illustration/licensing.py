@@ -47,6 +47,7 @@ __all__ = [
     "licenses_named",
     "LICENSE_ALIASES",
     "RESTRICTION_TOKENS",
+    "CC_CODES",
 ]
 
 #: Whole-code spellings that no mechanical rule can fold, mapped by hand. Kept
@@ -205,7 +206,7 @@ def license_credit(value: "str | None") -> "str | None":
 
 #: Conventional human spelling for every canonical permission code
 #: :func:`normalize_license` can produce (the six CC by-family combinations,
-#: plus the two public-domain-flavoured codes). Deliberately does not cover
+#: plus the public-domain-flavoured codes: cc0, pdm and pd-usgov). Deliberately does not cover
 #: every key of :data:`LICENSE_ALIASES` by name — the *values* of that table
 #: are exactly this dict's keys, so it stays reachable the same way
 #: ``test_every_alias_key_is_reachable`` pins normalize_license's table.
@@ -220,6 +221,12 @@ _DISPLAY_NAMES = {
     "pdm": "Public Domain Mark",
     "pd-usgov": "US Government work (public domain)",
 }
+
+
+#: The canonical codes of an open Creative Commons / public-domain licence: the only
+#: ones a result may be cached or downloaded under on a rights-statement source
+#: (Europeana). Exported to the TS twin through ``schema/constants.json``.
+CC_CODES = frozenset({"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"})
 
 
 def normalize_license(value: "str | None") -> "str | None":

@@ -85,7 +85,7 @@ function sourcesModule() {
   return (
     HEADER('sources.json') +
     "import type { SourceRecord } from '../source-record';\n\n" +
-    '/** One record per source registered on the Python side, in registration order. */\n' +
+    '/** One record per source registered on the Python side, in registration order; those with `ts_twin: false` have no provider here (filter on it before listing). */\n' +
     `export const SOURCE_RECORDS: readonly SourceRecord[] = ${JSON.stringify(records, null, 2)};\n`
   );
 }
