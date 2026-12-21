@@ -37,9 +37,10 @@ the recorded spelling rather than the normalised code.
 
 ### Module Attributes
 
-| [`LICENSE_ALIASES`](#illustration.licensing.LICENSE_ALIASES)    | Whole-code spellings that no mechanical rule can fold, mapped by hand.   |
-|---------------------------------------------------------------------|--------------------------------------------------------------------------|
-| [`RESTRICTION_TOKENS`](#illustration.licensing.RESTRICTION_TOKENS) | Tokens that *restrict* use.                                              |
+| [`LICENSE_ALIASES`](#illustration.licensing.LICENSE_ALIASES)    | Whole-code spellings that no mechanical rule can fold, mapped by hand.                             |
+|---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| [`RESTRICTION_TOKENS`](#illustration.licensing.RESTRICTION_TOKENS) | Tokens that *restrict* use.                                                                        |
+| [`CC_CODES`](#illustration.licensing.CC_CODES)           | the only ones a result may be cached or downloaded under on a rights-statement source (Europeana). |
 
 ### Functions
 
@@ -52,6 +53,15 @@ the recorded spelling rather than the normalised code.
 | [`display_license`](#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
 | [`mentions_license`](#illustration.licensing.mentions_license)(attribution)               | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
 | [`licenses_named`](#illustration.licensing.licenses_named)(text)                        | The canonical codes (as [`normalize_license()`](#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
+
+### illustration.licensing.CC_CODES *= frozenset({'by', 'by-nc', 'by-nc-nd', 'by-nc-sa', 'by-nd', 'by-sa', 'cc0', 'pdm'})*
+
+the only
+ones a result may be cached or downloaded under on a rights-statement source
+(Europeana). Exported to the TS twin through `schema/constants.json`.
+
+* **Type:**
+  The canonical codes of an open Creative Commons / public-domain licence
 
 ### illustration.licensing.LICENSE_ALIASES *= {'cc-0': 'cc0', 'cc-pdm': 'pdm', 'cc-publicdomain': 'pdm', 'cc-zero': 'cc0', 'creative-commons-attribution-license-(reuse-allowed)': 'by', 'pd': 'pdm', 'pdm-owner': 'pdm', 'public-domain': 'pdm', 'public-domain-mark': 'pdm', 'publicdomain': 'pdm', 'zero': 'cc0'}*
 

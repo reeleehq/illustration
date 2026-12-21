@@ -1,4 +1,4 @@
-> built 2026-12-18 17:18 UTC from 5e63529 (main) · illustration 0.0.42. Details: build_info.json
+> built 2026-12-21 14:30 UTC from 8760599 (main) · illustration 0.0.43. Details: build_info.json
 
 # index.html.md
 
@@ -35,8 +35,12 @@ illustration info openverse
 Video is the same call with `media="video"`; hits are `VideoResult`s (same rights fields, plus duration and renditions):
 
 ```python
-clips = illustration.search("a stormy harbour at dusk", n=5, media="video")  # Wikimedia video, no key
-clips = illustration.search("harbour", media="video", source=["pexels_video", "nasa_video"])
+clips = illustration.search(
+    "a stormy harbour at dusk", n=5, media="video"
+)  # Wikimedia video, no key
+clips = illustration.search(
+    "harbour", media="video", source=["pexels_video", "nasa_video"]
+)
 ```
 
 That’s the whole common case. Everything below is optional depth.
@@ -4178,9 +4182,10 @@ the recorded spelling rather than the normalised code.
 
 ### Module Attributes
 
-| [`LICENSE_ALIASES`](_autosummary/illustration.licensing.html.md#illustration.licensing.LICENSE_ALIASES)    | Whole-code spellings that no mechanical rule can fold, mapped by hand.   |
-|---------------------------------------------------------------------|--------------------------------------------------------------------------|
-| [`RESTRICTION_TOKENS`](_autosummary/illustration.licensing.html.md#illustration.licensing.RESTRICTION_TOKENS) | Tokens that *restrict* use.                                              |
+| [`LICENSE_ALIASES`](_autosummary/illustration.licensing.html.md#illustration.licensing.LICENSE_ALIASES)    | Whole-code spellings that no mechanical rule can fold, mapped by hand.                             |
+|---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
+| [`RESTRICTION_TOKENS`](_autosummary/illustration.licensing.html.md#illustration.licensing.RESTRICTION_TOKENS) | Tokens that *restrict* use.                                                                        |
+| [`CC_CODES`](_autosummary/illustration.licensing.html.md#illustration.licensing.CC_CODES)           | the only ones a result may be cached or downloaded under on a rights-statement source (Europeana). |
 
 ### Functions
 
@@ -4193,6 +4198,15 @@ the recorded spelling rather than the normalised code.
 | [`display_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
 | [`mentions_license`](_autosummary/illustration.licensing.html.md#illustration.licensing.mentions_license)(attribution)               | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
 | [`licenses_named`](_autosummary/illustration.licensing.html.md#illustration.licensing.licenses_named)(text)                        | The canonical codes (as [`normalize_license()`](_autosummary/illustration.licensing.html.md#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
+
+### illustration.licensing.CC_CODES *= frozenset({'by', 'by-nc', 'by-nc-nd', 'by-nc-sa', 'by-nd', 'by-sa', 'cc0', 'pdm'})*
+
+the only
+ones a result may be cached or downloaded under on a rights-statement source
+(Europeana). Exported to the TS twin through `schema/constants.json`.
+
+* **Type:**
+  The canonical codes of an open Creative Commons / public-domain licence
 
 ### illustration.licensing.LICENSE_ALIASES *= {'cc-0': 'cc0', 'cc-pdm': 'pdm', 'cc-publicdomain': 'pdm', 'cc-zero': 'cc0', 'creative-commons-attribution-license-(reuse-allowed)': 'by', 'pd': 'pdm', 'pdm-owner': 'pdm', 'public-domain': 'pdm', 'public-domain-mark': 'pdm', 'publicdomain': 'pdm', 'zero': 'cc0'}*
 
@@ -6487,11 +6501,11 @@ value), a boolean coercion in both states, and the empty case.
 
 The query every fixture is normalised under (it lands in `ImageResult.query`).
 
-### illustration.schema_export.LICENSE_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', '   ', 'by-sa', 'BY', '  BY  ', 'cc0', 'CC0 1.0', 'cc-0', 'cc-zero', 'cc-by-sa-4.0', 'CC BY-SA 4.0', 'cc-by-nc-nd-2.0', 'cc_by_3.0', 'Pexels License', 'Pixabay License', 'public domain', 'Public Domain Mark', 'pdm', 'cc-pdm', 'sampling+', 'by-nc', 'CC-BY-SA-v2.5')*
+### illustration.schema_export.LICENSE_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', '   ', 'by-sa', 'BY', '  BY  ', 'cc0', 'CC0 1.0', 'cc-0', 'cc-zero', 'cc-by-sa-4.0', 'CC BY-SA 4.0', 'cc-by-nc-nd-2.0', 'cc_by_3.0', 'Pexels License', 'Pixabay License', 'PD-USGov', 'public domain', 'Public Domain Mark', 'pdm', 'cc-pdm', 'sampling+', 'by-nc', 'CC-BY-SA-v2.5')*
 
 Licence spellings the TS `normalizeLicense` must fold identically.
 
-### illustration.schema_export.LICENSE_URL_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', 'http://creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/3.0/de/', 'http://creativecommons.org/licenses/by/3.0/de/deed.en', 'http://creativecommons.org/licenses/by/2.0/en-gb/legalcode', 'http://creativecommons.org/licenses/by-nc/2.0/nl', 'https://www.creativecommons.org/licenses/by-sa/4.0/deed.en', 'http://creativecommons.org/licenses/by-nc/4.0', 'http://creativecommons.org/licenses/by-nd/2.5/', 'http://creativecommons.org/licenses/by-nc-sa/4.0/', 'http://creativecommons.org/licenses/by-nc-nd/4.0/', 'http://creativecommons.org/licenses/BY-SA/4.0/', 'http://creativecommons.org/publicdomain/zero/1.0/', 'http://creativecommons.org/publicdomain/zero/1.0/deed.nl', 'http://creativecommons.org/publicdomain/mark/1.0/', 'http://creativecommons.org/licenses/by/4.0/legalcode', 'http://creativecommons.org/licenses/by-sa/3.0/de/legalcode', 'http://creativecommons.org/licenses/by/2.0/en-gb/', 'http://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans', '  http://creativecommons.org/licenses/by/4.0/  ', 'http://rightsstatements.org/vocab/InC/1.0/', 'http://rightsstatements.org/vocab/InC-EDU/1.0/', 'http://rightsstatements.org/vocab/InC-NC/1.0/', 'http://rightsstatements.org/vocab/InC-RUU/1.0/', 'http://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'http://rightsstatements.org/vocab/NoC-CR/1.0/', 'http://rightsstatements.org/vocab/NoC-NC/1.0/', 'http://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'http://rightsstatements.org/vocab/NoC-US/1.0/', 'http://rightsstatements.org/vocab/CNE/1.0/', 'http://rightsstatements.org/vocab/UND/1.0/', 'http://rightsstatements.org/vocab/NKC/1.0/', 'https://rightsstatements.org/vocab/InC/1.0/', 'https://rightsstatements.org/vocab/InC-EDU/1.0/', 'https://rightsstatements.org/vocab/InC-NC/1.0/', 'https://rightsstatements.org/vocab/InC-RUU/1.0/', 'https://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'https://rightsstatements.org/vocab/NoC-CR/1.0/', 'https://rightsstatements.org/vocab/NoC-NC/1.0/', 'https://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'https://rightsstatements.org/vocab/NoC-US/1.0/', 'https://rightsstatements.org/vocab/CNE/1.0/', 'https://rightsstatements.org/vocab/UND/1.0/', 'https://rightsstatements.org/vocab/NKC/1.0/', 'http://creativecommons.org/licenses/by-xx/4.0/', 'http://creativecommons.org/licenses/sa/4.0/', 'http://creativecommons.org/licenses/by-nc-by/4.0/x/y', 'http://creativecommons.org/publicdomain/other/1.0/', 'https://example.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/', 'http://rightsstatements.org/', 'http://creativecommons.org/licenses/by/4.0/nc/', 'http://creativecommons.org/licenses/by/4.0/nc-nd/', 'http://creativecommons.org/licenses/by/4.0/deed.nc-nd', 'http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en', 'http://creativecommons.org/publicdomain/zero/1.0/nc/', 'http://creativecommons.org/licenses/by/4.0/-nc', 'http://creativecommons.org/licenses/by/4.0/by-nc/', 'http://creativecommons.org/licenses/by/4.0/\\nnc', 'http://creativecommons.org/licenses/by/4.0/ nc', 'http://creativecommons.org.evil.example/licenses/by/4.0/', 'http://user@creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/4.0/?x=1', 'http://creativecommons.org/licenses/by/4.0/#nc', 'http://creativecommons.org/licenses/by/%6Ec/4.0/', 'http://creativecommonſ.org/licenses/by/4.0/', 'http://creativecommons.org/publicdomain/marK/1.0/', 'http://creativecommons.org/licenses/by/４.0/')*
+### illustration.schema_export.LICENSE_URL_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str) | [None](https://docs.python.org/3/builtins/constants.html#None), ...]* *= (None, '', 'http://creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/3.0/de/', 'http://creativecommons.org/licenses/by/3.0/de/deed.en', 'http://creativecommons.org/licenses/by/2.0/en-gb/legalcode', 'http://creativecommons.org/licenses/by-nc/2.0/nl', 'https://www.creativecommons.org/licenses/by-sa/4.0/deed.en', 'http://creativecommons.org/licenses/by-nc/4.0', 'http://creativecommons.org/licenses/by-nd/2.5/', 'http://creativecommons.org/licenses/by-nc-sa/4.0/', 'http://creativecommons.org/licenses/by-nc-nd/4.0/', 'http://creativecommons.org/licenses/BY-SA/4.0/', 'http://creativecommons.org/publicdomain/zero/1.0/', 'http://creativecommons.org/publicdomain/zero/1.0/deed.nl', 'http://creativecommons.org/publicdomain/mark/1.0/', 'http://creativecommons.org/licenses/by/4.0/legalcode', 'http://creativecommons.org/licenses/by-sa/3.0/de/legalcode', 'http://creativecommons.org/licenses/by/2.0/en-gb/', 'http://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans', '  http://creativecommons.org/licenses/by/4.0/  ', 'PD-USGov', 'pd-usgov', 'http://rightsstatements.org/vocab/InC/1.0/', 'http://rightsstatements.org/vocab/InC-EDU/1.0/', 'http://rightsstatements.org/vocab/InC-NC/1.0/', 'http://rightsstatements.org/vocab/InC-RUU/1.0/', 'http://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'http://rightsstatements.org/vocab/NoC-CR/1.0/', 'http://rightsstatements.org/vocab/NoC-NC/1.0/', 'http://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'http://rightsstatements.org/vocab/NoC-US/1.0/', 'http://rightsstatements.org/vocab/CNE/1.0/', 'http://rightsstatements.org/vocab/UND/1.0/', 'http://rightsstatements.org/vocab/NKC/1.0/', 'https://rightsstatements.org/vocab/InC/1.0/', 'https://rightsstatements.org/vocab/InC-EDU/1.0/', 'https://rightsstatements.org/vocab/InC-NC/1.0/', 'https://rightsstatements.org/vocab/InC-RUU/1.0/', 'https://rightsstatements.org/vocab/InC-OW-EU/1.0/', 'https://rightsstatements.org/vocab/NoC-CR/1.0/', 'https://rightsstatements.org/vocab/NoC-NC/1.0/', 'https://rightsstatements.org/vocab/NoC-OKLR/1.0/', 'https://rightsstatements.org/vocab/NoC-US/1.0/', 'https://rightsstatements.org/vocab/CNE/1.0/', 'https://rightsstatements.org/vocab/UND/1.0/', 'https://rightsstatements.org/vocab/NKC/1.0/', 'http://creativecommons.org/licenses/by-xx/4.0/', 'http://creativecommons.org/licenses/sa/4.0/', 'http://creativecommons.org/licenses/by-nc-by/4.0/x/y', 'http://creativecommons.org/publicdomain/other/1.0/', 'https://example.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/', 'http://rightsstatements.org/', 'http://creativecommons.org/licenses/by/4.0/nc/', 'http://creativecommons.org/licenses/by/4.0/nc-nd/', 'http://creativecommons.org/licenses/by/4.0/deed.nc-nd', 'http://creativecommons.org/licenses/by-sa/4.0/nd/deed.en', 'http://creativecommons.org/publicdomain/zero/1.0/nc/', 'http://creativecommons.org/licenses/by/4.0/-nc', 'http://creativecommons.org/licenses/by/4.0/by-nc/', 'http://creativecommons.org/licenses/by/4.0/\\nnc', 'http://creativecommons.org/licenses/by/4.0/ nc', 'http://creativecommons.org.evil.example/licenses/by/4.0/', 'http://user@creativecommons.org/licenses/by/4.0/', 'http://creativecommons.org/licenses/by/4.0/?x=1', 'http://creativecommons.org/licenses/by/4.0/#nc', 'http://creativecommons.org/licenses/by/%6Ec/4.0/', 'http://creativecommonſ.org/licenses/by/4.0/', 'http://creativecommons.org/publicdomain/marK/1.0/', 'http://creativecommons.org/licenses/by/４.0/')*
 
 Licence and rights-statement URIs the TS `licenseFromUrl`, `normalizeLicense`
 and `displayLicense` must read identically: every spelling a deed or a record
@@ -6903,18 +6917,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-18 17:18 UTC** from commit 5e63529 on branch main, for **illustration 0.0.42** (from pyproject.toml).
+This documentation was built on **2026-12-21 14:30 UTC** from commit 8760599 on branch main, for **illustration 0.0.43** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.42) is behind the latest release on PyPI (0.0.43): `pip install illustration` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 5e6352968de7cf16cf58117b88f79d30c9ed0cdc |
+| Commit              | 87605991a68812653cac14af49d74635df01a067 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -6925,9 +6937,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50347443757                                                                   |
+| Run          | 50822562009                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 5e6352968de7cf16cf58117b88f79d30c9ed0cdc (in the history of the built commit) |
+| Event commit | 87605991a68812653cac14af49d74635df01a067 (in the history of the built commit) |
 
 ## Tools
 
@@ -6952,13 +6964,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.43, newer than the documented version (0.0.42).
+Latest release: 0.0.43, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 5e6352968de7cf16cf58117b88f79d30c9ed0cdc
+git checkout 87605991a68812653cac14af49d74635df01a067
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

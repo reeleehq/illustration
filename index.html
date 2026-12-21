@@ -194,8 +194,12 @@ data-aria-dark="Switch to auto color mode">
 </span></pre></div>
 </div>
 <p>Video is the same call with <code class="docutils literal notranslate"><span class="pre">media=&quot;video&quot;</span></code>; hits are <code class="docutils literal notranslate"><span class="pre">VideoResult</span></code>s (same rights fields, plus duration and renditions):</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">clips</span> <span class="o">=</span> <span class="n">illustration</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"a stormy harbour at dusk"</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">)</span>  <span class="c1"># Wikimedia video, no key</span>
-</span><span data-line="2"><span class="n">clips</span> <span class="o">=</span> <span class="n">illustration</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"harbour"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="p">[</span><span class="s2">"pexels_video"</span><span class="p">,</span> <span class="s2">"nasa_video"</span><span class="p">])</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="n">clips</span> <span class="o">=</span> <span class="n">illustration</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+</span><span data-line="2">    <span class="s2">"a stormy harbour at dusk"</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span>
+</span><span data-line="3"><span class="p">)</span>  <span class="c1"># Wikimedia video, no key</span>
+</span><span data-line="4"><span class="n">clips</span> <span class="o">=</span> <span class="n">illustration</span><span class="o">.</span><span class="n">search</span><span class="p">(</span>
+</span><span data-line="5">    <span class="s2">"harbour"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="p">[</span><span class="s2">"pexels_video"</span><span class="p">,</span> <span class="s2">"nasa_video"</span><span class="p">]</span>
+</span><span data-line="6"><span class="p">)</span>
 </span></pre></div>
 </div>
 <p>That’s the whole common case. Everything below is optional depth.</p>
@@ -631,7 +635,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-18 17:18 UTC from <a href="https://github.com/reeleehq/illustration/commit/5e6352968de7cf16cf58117b88f79d30c9ed0cdc">5e63529</a> (main) · illustration 0.0.42 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-21 14:30 UTC from <a href="https://github.com/reeleehq/illustration/commit/87605991a68812653cac14af49d74635df01a067">8760599</a> (main) · illustration 0.0.43 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -666,7 +670,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=173d7b4c"></script>
+      <script src="_static/documentation_options.js?v=b345ff55"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

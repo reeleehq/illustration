@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-18 17:18 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/5e6352968de7cf16cf58117b88f79d30c9ed0cdc"><code>5e63529</code></a> on branch <code>main</code>, for **illustration 0.0.42** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-21 14:30 UTC** from commit <a href="https://github.com/reeleehq/illustration/commit/87605991a68812653cac14af49d74635df01a067"><code>8760599</code></a> on branch <code>main</code>, for **illustration 0.0.43** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.42) is behind the latest release on PyPI (0.0.43): `pip install illustration` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/reeleehq/illustration/commit/5e6352968de7cf16cf58117b88f79d30c9ed0cdc"><code>5e6352968de7cf16cf58117b88f79d30c9ed0cdc</code></a> |
+| Commit | <a href="https://github.com/reeleehq/illustration/commit/87605991a68812653cac14af49d74635df01a067"><code>87605991a68812653cac14af49d74635df01a067</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,9 +26,9 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>reeleehq/illustration</code> |
-| Run | <a href="https://github.com/reeleehq/illustration/actions/runs/50347443757">50347443757</a> |
+| Run | <a href="https://github.com/reeleehq/illustration/actions/runs/50822562009">50822562009</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>5e6352968de7cf16cf58117b88f79d30c9ed0cdc</code> (in the history of the built commit) |
+| Event commit | <code>87605991a68812653cac14af49d74635df01a067</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -55,13 +53,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/illustration/0.0.43/">0.0.43</a>, newer than the documented version (0.0.42).
+Latest release: <a href="https://pypi.org/project/illustration/0.0.43/">0.0.43</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 5e6352968de7cf16cf58117b88f79d30c9ed0cdc
+git checkout 87605991a68812653cac14af49d74635df01a067
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

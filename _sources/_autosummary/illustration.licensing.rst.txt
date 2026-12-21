@@ -10,6 +10,7 @@ illustration.licensing
    
       LICENSE_ALIASES
       RESTRICTION_TOKENS
+      CC_CODES
    
    .. rubric:: Functions
 
