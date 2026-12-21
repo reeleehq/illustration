@@ -59,6 +59,7 @@ __all__ = [
 
 T = TypeVar("T")
 
+
 class StageContractError(ValueError):
     """A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed."""
 
@@ -72,7 +73,12 @@ _EPS: float = 1e-9
 
 #: How many candidates each stage lets through, by stage name: wide early, narrow late (see the
 #: module docstring for why).
-DFLT_KEEP: Mapping[str, int] = {"metadata": 200, "poster": 60, "keyframes": 20, "judge": 5}
+DFLT_KEEP: Mapping[str, int] = {
+    "metadata": 200,
+    "poster": 60,
+    "keyframes": 20,
+    "judge": 5,
+}
 
 Scorer = Callable[[str, Sequence[Any]], Sequence["float | None"]]
 
@@ -83,17 +89,27 @@ class Stage:
 
     name: str
     score: Scorer  # (query, survivors) -> a score per survivor; None = could not score (drops it)
-    keep: int | None = None  # at most this many go on (best first); None = all that pass the floor
+    keep: int | None = (
+        None  # at most this many go on (best first); None = all that pass the floor
+    )
     min_score: float | None = None  # a score at or below this drops the item
     cost: float = 0.0  # per item scored, in whatever unit the budget is in
 
     def __post_init__(self) -> None:
-        if self.keep is not None and (isinstance(self.keep, bool) or not isinstance(self.keep, int) or self.keep < 0):
-            raise ValueError(f"stage {self.name!r}: keep must be a whole number, 0 or more, got {self.keep!r}")
+        if self.keep is not None and (
+            isinstance(self.keep, bool)
+            or not isinstance(self.keep, int)
+            or self.keep < 0
+        ):
+            raise ValueError(
+                f"stage {self.name!r}: keep must be a whole number, 0 or more, got {self.keep!r}"
+            )
         if self.min_score is not None and self.min_score != self.min_score:
             raise ValueError(f"stage {self.name!r}: min_score must not be NaN")
         if not self.cost >= 0:
-            raise ValueError(f"stage {self.name!r}: cost must be 0 or more, got {self.cost}")
+            raise ValueError(
+                f"stage {self.name!r}: cost must be 0 or more, got {self.cost}"
+            )
 
 
 @dataclass(frozen=True)
@@ -111,9 +127,15 @@ class CascadeResult(Generic[T]):
 
     ranked: list[Cascaded[T]]
     spent: float
-    counts: Mapping[str, tuple[int, int]]  # stage -> (items it was given, items it kept); only stages that ran
-    stopped_by: str | None = None  # None: every stage ran; else "budget:<stage>", "empty:<stage>" or "error:<stage>"
-    error: str | None = None  # the exception a stage raised, when stopped_by is "error:..."
+    counts: Mapping[
+        str, tuple[int, int]
+    ]  # stage -> (items it was given, items it kept); only stages that ran
+    stopped_by: str | None = (
+        None  # None: every stage ran; else "budget:<stage>", "empty:<stage>" or "error:<stage>"
+    )
+    error: str | None = (
+        None  # the exception a stage raised, when stopped_by is "error:..."
+    )
     ran: tuple[str, ...] = ()  # the stages that ran, in order
 
 
@@ -157,21 +179,30 @@ def run_cascade(
             if on_error == "raise" or isinstance(exc, _BUGS):
                 raise  # a coding error is not a stage's outage: never swallowed
             stopped_by, error = f"error:{stage.name}", f"{type(exc).__name__}: {exc}"
-            warnings.warn(f"cascade stage {stage.name!r} failed, stopping with its survivors: {error}", stacklevel=2)
+            warnings.warn(
+                f"cascade stage {stage.name!r} failed, stopping with its survivors: {error}",
+                stacklevel=2,
+            )
             break
         if len(got) != len(alive):
-            raise StageContractError(f"stage {stage.name!r} returned {len(got)} scores for {len(alive)} items")
+            raise StageContractError(
+                f"stage {stage.name!r} returned {len(got)} scores for {len(alive)} items"
+            )
         spent += price
         ran.append(stage.name)
         last_stage = stage.name
         scored = []
         for position, ((i, item), s) in enumerate(zip(alive, got)):
-            if s is None or s != s:  # None or NaN: could not score, so it does not go on
+            if (
+                s is None or s != s
+            ):  # None or NaN: could not score, so it does not go on
                 continue
             scores[i][stage.name] = float(s)
             if stage.min_score is None or s > stage.min_score:
                 scored.append((position, i, item, float(s)))
-        scored.sort(key=lambda t: (-t[3], t[0]))  # best first, ties in the order the stage before gave
+        scored.sort(
+            key=lambda t: (-t[3], t[0])
+        )  # best first, ties in the order the stage before gave
         kept = scored[: stage.keep] if stage.keep is not None else scored
         counts[stage.name] = (len(alive), len(kept))
         alive = [(i, item) for _, i, item, _ in kept]
@@ -179,9 +210,17 @@ def run_cascade(
         if not alive and ran:
             stopped_by = f"empty:{ran[-1]}"
     # every survivor was scored by the last stage that ran, and `alive` is in that stage's order
-    ranked = [Cascaded(item=item, scores=dict(scores[i]), last_stage=last_stage) for i, item in alive]
+    ranked = [
+        Cascaded(item=item, scores=dict(scores[i]), last_stage=last_stage)
+        for i, item in alive
+    ]
     return CascadeResult(
-        ranked=ranked, spent=spent, counts=counts, stopped_by=stopped_by, error=error, ran=tuple(ran)
+        ranked=ranked,
+        spent=spent,
+        counts=counts,
+        stopped_by=stopped_by,
+        error=error,
+        ran=tuple(ran),
     )
 
 
@@ -189,7 +228,11 @@ def run_cascade(
 
 
 def _text_of(result: Any) -> str:
-    parts = [getattr(result, "title", None), getattr(result, "description", None), *(getattr(result, "tags", None) or [])]
+    parts = [
+        getattr(result, "title", None),
+        getattr(result, "description", None),
+        *(getattr(result, "tags", None) or []),
+    ]
     return " ".join(str(p) for p in parts if p)
 
 
@@ -230,7 +273,10 @@ def poster_stage(
     """
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
-        images = [getattr(r, "poster_url", None) or getattr(r, "thumbnail_url", None) for r in items]
+        images = [
+            getattr(r, "poster_url", None) or getattr(r, "thumbnail_url", None)
+            for r in items
+        ]
         have = [k for k, url in enumerate(images) if url]
         out: list[float | None] = [None] * len(items)
         if not have:
@@ -243,7 +289,9 @@ def poster_stage(
         shown = [items[k].model_copy(update={"thumbnail_url": images[k]}) for k in have]
         got = list(fn(query, shown))
         if len(got) != len(shown):
-            raise StageContractError(f"the poster scorer returned {len(got)} scores for {len(shown)} posters")
+            raise StageContractError(
+                f"the poster scorer returned {len(got)} scores for {len(shown)} posters"
+            )
         for k, s in zip(have, got):
             out[k] = None if (unscorable is not None and s == unscorable) else s
         return out
@@ -281,7 +329,9 @@ def keyframe_stage(
         flat = [f for frames in per_result for f in frames]
         got = list(scorer(query, flat)) if flat else []
         if len(got) != len(flat):
-            raise StageContractError(f"the frame scorer returned {len(got)} scores for {len(flat)} frames")
+            raise StageContractError(
+                f"the frame scorer returned {len(got)} scores for {len(flat)} frames"
+            )
         out: list[float | None] = []
         at = 0
         for frames in per_result:
@@ -294,7 +344,11 @@ def keyframe_stage(
 
 
 def judge_stage(
-    judge: Scorer, *, keep: int | None = DFLT_KEEP["judge"], min_score: float | None = None, cost: float = 20.0
+    judge: Scorer,
+    *,
+    keep: int | None = DFLT_KEEP["judge"],
+    min_score: float | None = None,
+    cost: float = 20.0,
 ) -> Stage:
     """A paid judge (a VLM reading the top windows) over the few that are left."""
     return Stage("judge", judge, keep=keep, min_score=min_score, cost=cost)
