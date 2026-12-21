@@ -6,15 +6,19 @@ reading a span) cost more per candidate than the search itself. A cascade runs t
 
 1. **metadata text** (:func:`metadata_stage`): the query's words against the title, description and
    tags the provider returned: free;
-2. **poster frame** (:func:`poster_stage`): the SigLIP reranker's scorer on ``poster_url``: one image;
-3. **keyframes** (:func:`keyframe_stage`): frames of the smallest rendition, scored by the same kind of
-   scorer and max-pooled ("any part matches"): a few images per candidate;
-4. **judge** (:func:`judge_stage`): a VLM on the top-k only (Gemini accepts start and end offsets).
+2. **poster frame** (:func:`poster_stage`): the SigLIP reranker's scorer on ``poster_url``: one image
+   (default: the package's own scorer, the ``[rerank]`` extra, built on first use);
+3. **keyframes** (:func:`keyframe_stage`): a few frames per candidate, max-pooled ("any part matches").
+   Which frames, and a scorer that reads them, are the caller's (``frames_of=``, ``scorer=``): the
+   samplers of :mod:`illustration.frames` or a smallest-rendition grab fit;
+4. **judge** (:func:`judge_stage`): a VLM on the top-k only; the judge is the caller's.
 
 Every stage is a :class:`Stage`: a scorer with the package's ``(query, items) -> scores`` shape, a
 ``keep`` (how many go on), an optional ``min_score`` floor and a ``cost`` per item. Each paid one is an
 injectable seam, so tests run offline and a missing one is simply a stage that is not there.
-:func:`run_cascade` stops before a stage the ``budget`` cannot pay for, and says so.
+:func:`run_cascade` stops before a stage the ``budget`` cannot pay for, and says so; a stage that
+raises ends the run with the survivors so far (``on_error="stop"``, the package's fail-soft rule) or
+raises (``on_error="raise"``).
 
 **Which error costs more.** A relevant clip dropped by an early stage is gone for good; an irrelevant one
 kept costs a later stage's price for one more item. So the early stages are generous (a low floor, a wide
@@ -35,7 +39,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
-from illustration.moments import word_overlap
+from illustration.text import word_overlap
 
 __all__ = [
     "DFLT_KEEP",
@@ -46,10 +50,14 @@ __all__ = [
     "keyframe_stage",
     "metadata_stage",
     "poster_stage",
+    "SIGLIP_UNSCORABLE",
     "run_cascade",
 ]
 
 T = TypeVar("T")
+
+#: Budget comparisons tolerate this much float rounding (0.1 x 3 is 0.30000000000000004).
+_EPS: float = 1e-9
 
 #: How many candidates each stage lets through, by stage name: wide early, narrow late (see the
 #: module docstring for why).
@@ -68,6 +76,12 @@ class Stage:
     min_score: float | None = None  # a score at or below this drops the item
     cost: float = 0.0  # per item scored, in whatever unit the budget is in
 
+    def __post_init__(self) -> None:
+        if self.keep is not None and self.keep < 0:
+            raise ValueError(f"stage {self.name!r}: keep must be 0 or more, got {self.keep}")
+        if not self.cost >= 0:
+            raise ValueError(f"stage {self.name!r}: cost must be 0 or more, got {self.cost}")
+
 
 @dataclass(frozen=True)
 class Cascaded(Generic[T]):
@@ -85,7 +99,9 @@ class CascadeResult(Generic[T]):
     ranked: list[Cascaded[T]]
     spent: float
     counts: Mapping[str, tuple[int, int]]  # stage -> (scored, kept)
-    stopped_by: str | None = None  # None: every stage ran; else "budget:<stage>"
+    stopped_by: str | None = None  # None: every stage ran; else "budget:<stage>", "empty:<stage>" or "error:<stage>"
+    error: str | None = None  # the exception a stage raised, when stopped_by is "error:..."
+    ran: tuple[str, ...] = ()  # the stages that ran, in order
 
 
 def run_cascade(
@@ -94,42 +110,63 @@ def run_cascade(
     stages: Sequence[Stage],
     *,
     budget: float | None = None,
+    on_error: str = "stop",
 ) -> CascadeResult[T]:
     """Run ``stages`` in order over ``items``; each scores only what the previous kept.
 
-    The survivors come back in the order of the last stage that ran (best first, ties in the original
-    order). A stage whose cost for its survivors would take the run past ``budget`` is not run, nor any
-    after it: the survivors of the stage before are returned, and ``stopped_by`` names it.
+    The survivors come back in the order of the last stage that ran (best first, ties in the order the
+    stage before gave). A stage whose cost for its survivors would take the run past ``budget`` is not
+    run, nor any after it: the survivors of the stage before are returned and ``stopped_by`` names it. A
+    stage that keeps nothing ends the run (``"empty:<stage>"``). A stage that raises ends it too
+    (``"error:<stage>"``, with the message in ``error``) unless ``on_error="raise"``.
     """
+    if on_error not in ("stop", "raise"):
+        raise ValueError(f"on_error must be 'stop' or 'raise', got {on_error!r}")
+    names = [st.name for st in stages]
+    if len(set(names)) != len(names):
+        raise ValueError(f"stage names must be unique, got {names}")
     alive: list[tuple[int, T]] = list(enumerate(items))
     scores: dict[int, dict[str, float]] = {i: {} for i, _ in alive}
-    spent, counts, stopped_by, last_stage = 0.0, {}, None, None
+    spent, counts, ran, stopped_by, error, last_stage = 0.0, {}, [], None, None, None
     for stage in stages:
         if not alive:
+            stopped_by = f"empty:{ran[-1]}" if ran else None
             break
         price = stage.cost * len(alive)
-        if budget is not None and spent + price > budget:
+        if budget is not None and spent + price > budget + _EPS:
             stopped_by = f"budget:{stage.name}"
             break
-        got = list(stage.score(query, [item for _, item in alive]))
+        try:
+            got = list(stage.score(query, [item for _, item in alive]))
+        except Exception as exc:
+            if on_error == "raise":
+                raise
+            stopped_by, error = f"error:{stage.name}", f"{type(exc).__name__}: {exc}"
+            break
         if len(got) != len(alive):
             raise ValueError(f"stage {stage.name!r} returned {len(got)} scores for {len(alive)} items")
         spent += price
+        ran.append(stage.name)
         last_stage = stage.name
         scored = []
-        for (i, item), s in zip(alive, got):
+        for position, ((i, item), s) in enumerate(zip(alive, got)):
             if s is None or s != s:  # None or NaN: could not score, so it does not go on
                 continue
             scores[i][stage.name] = float(s)
             if stage.min_score is None or s > stage.min_score:
-                scored.append((i, item, float(s)))
-        scored.sort(key=lambda t: (-t[2], t[0]))  # best first, ties in the original order
+                scored.append((position, i, item, float(s)))
+        scored.sort(key=lambda t: (-t[3], t[0]))  # best first, ties in the order the stage before gave
         kept = scored[: stage.keep] if stage.keep is not None else scored
         counts[stage.name] = (len(alive), len(kept))
-        alive = [(i, item) for i, item, _ in kept]
+        alive = [(i, item) for _, i, item, _ in kept]
+    else:
+        if not alive and ran:
+            stopped_by = f"empty:{ran[-1]}"
     # every survivor was scored by the last stage that ran, and `alive` is in that stage's order
     ranked = [Cascaded(item=item, scores=dict(scores[i]), last_stage=last_stage) for i, item in alive]
-    return CascadeResult(ranked=ranked, spent=spent, counts=counts, stopped_by=stopped_by)
+    return CascadeResult(
+        ranked=ranked, spent=spent, counts=counts, stopped_by=stopped_by, error=error, ran=tuple(ran)
+    )
 
 
 # --- the four stages of the video cascade -------------------------------------------------------
@@ -137,7 +174,7 @@ def run_cascade(
 
 def _text_of(result: Any) -> str:
     parts = [getattr(result, "title", None), getattr(result, "description", None), *(getattr(result, "tags", None) or [])]
-    return " ".join(p for p in parts if p)
+    return " ".join(str(p) for p in parts if p)
 
 
 def metadata_stage(
@@ -155,21 +192,42 @@ def metadata_stage(
     )
 
 
+#: What the package's SigLIP scorer gives an image it could not fetch or decode.
+SIGLIP_UNSCORABLE: float = -1.0
+
+
 def poster_stage(
-    scorer: Scorer, *, keep: int | None = DFLT_KEEP["poster"], min_score: float | None = None, cost: float = 1.0
+    scorer: Scorer | None = None,
+    *,
+    keep: int | None = DFLT_KEEP["poster"],
+    min_score: float | None = None,
+    cost: float = 1.0,
+    unscorable: float | None = SIGLIP_UNSCORABLE,
 ) -> Stage:
     """``scorer`` (the SigLIP reranker's ``(query, results) -> scores``) over each result's poster frame.
 
-    A result is shown to the scorer with its ``poster_url`` as the image it reads (``thumbnail_url``), so
-    the package's own scorer works unchanged.
+    ``scorer=None`` is the package's own (:func:`illustration.reranking.default_scorer`, the ``[rerank]``
+    extra), built on first use. A result is shown to the scorer with its poster as the image it reads
+    (``thumbnail_url``); one with no poster and no thumbnail is not shown at all and scores ``None``
+    (the scorer would otherwise fall back to the video file's own URL). A score equal to
+    ``unscorable`` (what SigLIP gives an image it could not fetch) also counts as ``None``.
     """
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
-        shown = [
-            r.model_copy(update={"thumbnail_url": getattr(r, "poster_url", None) or getattr(r, "thumbnail_url", None)})
-            for r in items
-        ]
-        return scorer(query, shown)
+        images = [getattr(r, "poster_url", None) or getattr(r, "thumbnail_url", None) for r in items]
+        have = [k for k, url in enumerate(images) if url]
+        out: list[float | None] = [None] * len(items)
+        if not have:
+            return out
+        fn = scorer
+        if fn is None:
+            from illustration.reranking import default_scorer
+
+            fn = default_scorer()
+        shown = [items[k].model_copy(update={"thumbnail_url": images[k]}) for k in have]
+        for k, s in zip(have, fn(query, shown)):
+            out[k] = None if (unscorable is not None and s == unscorable) else s
+        return out
 
     return Stage("poster", score, keep=keep, min_score=min_score, cost=cost)
 
@@ -185,15 +243,22 @@ def keyframe_stage(
     """The best of a few keyframes per result (max-pool: "any part matches").
 
     ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of
-    the result whose ``thumbnail_url`` is a frame); a result with none scores ``None`` and drops.
+    the result whose ``thumbnail_url`` is a frame); a result with none scores ``None`` and drops. All
+    frames of all results go to ``scorer`` in one call (the query is embedded once).
     """
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
+        per_result = [list(frames_of(r)) for r in items]
+        flat = [f for frames in per_result for f in frames]
+        got = list(scorer(query, flat)) if flat else []
+        if len(got) != len(flat):
+            raise ValueError(f"the frame scorer returned {len(got)} scores for {len(flat)} frames")
         out: list[float | None] = []
-        for result in items:
-            frames = list(frames_of(result))
-            sc = [s for s in scorer(query, frames) if s is not None and s == s] if frames else []
-            out.append(max(sc) if sc else None)
+        at = 0
+        for frames in per_result:
+            mine = [s for s in got[at : at + len(frames)] if s is not None and s == s]
+            at += len(frames)
+            out.append(max(mine) if mine else None)
         return out
 
     return Stage("keyframes", score, keep=keep, min_score=min_score, cost=cost)

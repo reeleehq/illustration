@@ -53,7 +53,7 @@ def test_a_floor_and_an_unscored_item_drop_it_and_ties_keep_the_original_order()
 def test_a_budget_stops_before_the_stage_it_cannot_pay_for_and_says_so():
     clips = [_clip(i) for i in range(10)]
     cheap = Stage("cheap", lambda q, items: [float(r.id) for r in items], keep=4, cost=0.0)
-    paid, seen = _recording("paid", {})
+    paid, seen = _recording("paid", {"9": 0.5, "8": 0.4, "7": 0.3, "6": 0.2})
     paid = Stage("paid", paid.score, keep=2, cost=10.0)
     out = run_cascade("q", clips, [cheap, paid], budget=30.0)  # 4 survivors x 10 = 40 > 30
     assert seen == [] and out.stopped_by == "budget:paid" and out.spent == 0.0
@@ -91,11 +91,21 @@ def test_the_poster_stage_lets_the_package_scorer_read_the_poster_as_the_image()
     assert seen == ["https://e.org/p0.jpg", "https://e.org/p1.jpg"]  # the poster wins over a thumbnail
 
 
-def test_keyframes_are_max_pooled_and_a_result_with_no_frames_drops():
+def test_keyframes_are_max_pooled_in_one_scorer_call_and_a_result_with_no_frames_drops():
     frames = {"0": [0.1, 0.9, 0.3], "1": [0.4], "2": []}
-    stage = keyframe_stage(lambda r: [r] * len(frames[r.id]), lambda q, fr: [frames[f.id][i] for i, f in enumerate(fr)])
+    calls = []
+
+    def scorer(query, flat):
+        calls.append(list(flat))
+        return list(flat)  # a "frame" here is its own score
+
+    stage = keyframe_stage(lambda r: frames[r.id], scorer)
     out = run_cascade("q", [_clip(0), _clip(1), _clip(2)], [stage])
     assert [(c.item.id, c.scores["keyframes"]) for c in out.ranked] == [("0", 0.9), ("1", 0.4)]
+    assert calls == [[0.1, 0.9, 0.3, 0.4]]  # one call, every frame of every clip
+    bad = keyframe_stage(lambda r: frames[r.id], lambda q, flat: [0.5])
+    with pytest.raises(ValueError, match="1 scores for 4 frames"):
+        run_cascade("q", [_clip(0), _clip(1)], [bad], on_error="raise")
 
 
 def test_the_whole_cascade_spends_the_judge_on_the_few_left():
@@ -112,3 +122,63 @@ def test_the_whole_cascade_spends_the_judge_on_the_few_left():
     assert [c.item.id for c in out.ranked] == ["0", "3", "6"] and out.spent == 200.0  # 10 x the judge's 20
     out = run_cascade("red kite", clips, stages, budget=100.0)  # the judge would cost 200
     assert judge_seen == [10] and out.stopped_by == "budget:judge" and len(out.ranked) == 10
+
+
+def test_a_clip_with_no_poster_is_not_shown_to_the_scorer_and_siglip_s_unscorable_value_drops():
+    seen = []
+
+    def scorer(query, results):
+        seen.extend(r.thumbnail_url for r in results)
+        return [-1.0 if r.thumbnail_url.endswith("broken.jpg") else 0.7 for r in results]
+
+    clips = [_clip(0), _clip(1, poster_url="https://e.org/broken.jpg"), _clip(2, thumbnail_url="https://e.org/t2.jpg")]
+    out = run_cascade("q", clips, [poster_stage(scorer)])
+    assert seen == ["https://e.org/broken.jpg", "https://e.org/t2.jpg"]  # clip 0 has no image: never shown
+    assert [c.item.id for c in out.ranked] == ["2"]  # a thumbnail is the fallback; broken and imageless drop
+
+
+def test_nan_drops_without_a_floor_and_a_score_on_the_floor_does_not_pass():
+    clips = [_clip(i) for i in range(4)]
+    out = run_cascade("q", clips, [Stage("s", lambda q, items: [float("nan"), 0.2, 0.3, 0.2])])
+    assert [c.item.id for c in out.ranked] == ["2", "1", "3"]
+    out = run_cascade("q", clips, [Stage("s", lambda q, items: [0.5, 0.2, 0.3, 0.2], min_score=0.2)])
+    assert [c.item.id for c in out.ranked] == ["0", "2"]  # "at or below the floor" drops
+
+
+def test_a_failing_stage_ends_the_run_with_what_was_scored_unless_asked_to_raise():
+    clips = [_clip(i) for i in range(5)]
+
+    def judge(query, items):
+        raise RuntimeError("quota")
+
+    stages = [Stage("cheap", lambda q, items: [float(r.id) for r in items], keep=3), Stage("judge", judge, cost=20.0)]
+    out = run_cascade("q", clips, stages)
+    assert out.stopped_by == "error:judge" and out.error == "RuntimeError: quota" and out.spent == 0.0
+    assert [c.item.id for c in out.ranked] == ["4", "3", "2"] and out.ran == ("cheap",)
+    with pytest.raises(RuntimeError, match="quota"):
+        run_cascade("q", clips, stages, on_error="raise")
+
+
+def test_a_stage_that_keeps_nothing_ends_the_run_and_says_so_and_bad_stages_are_refused():
+    clips = [_clip(0), _clip(1)]
+    never = Stage("never", lambda q, items: [0.0, 0.0], min_score=0.5)
+    later, seen = _recording("later", {})
+    out = run_cascade("q", clips, [never, later])
+    assert out.ranked == [] and out.stopped_by == "empty:never" and seen == [] and out.ran == ("never",)
+    assert out.counts == {"never": (2, 0)}  # nothing for a stage that did not run
+    with pytest.raises(ValueError, match="keep must be 0 or more"):
+        Stage("a", lambda q, i: [], keep=-1)
+    with pytest.raises(ValueError, match="cost must be 0 or more"):
+        Stage("a", lambda q, i: [], cost=-1.0)
+    with pytest.raises(ValueError, match="unique"):
+        run_cascade("q", clips, [Stage("a", lambda q, i: [1, 1]), Stage("a", lambda q, i: [1, 1])])
+
+
+def test_float_rounding_does_not_trip_the_budget_and_ties_keep_the_previous_stage_s_order():
+    clips = [_clip(i) for i in range(3)]
+    out = run_cascade("q", clips, [Stage("a", lambda q, items: [1, 1, 1], cost=0.1)], budget=0.3)
+    assert out.stopped_by is None  # 0.1 x 3 is 0.30000000000000004
+    first = Stage("first", lambda q, items: [0.1, 0.9, 0.5], keep=3)
+    tie = Stage("tie", lambda q, items: [7.0 for _ in items])
+    out = run_cascade("q", clips, [first, tie])
+    assert [c.item.id for c in out.ranked] == ["1", "2", "0"]  # all tie: the first stage's order stands
