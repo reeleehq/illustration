@@ -76,6 +76,7 @@ from illustration.licensing import (
 from illustration.registry import get_source, list_sources
 from illustration.schema import (
     _MEDIA_ADAPTER,
+    AUDIO_CODEC_PREFIXES,
     RIGHTS_FIELDS,
     ImageResult,
 )
@@ -479,6 +480,7 @@ def _constants() -> dict:
         "license_display_names": dict(_DISPLAY_NAMES),
         "rights_statement_labels": dict(_RIGHTS_STATEMENT_LABELS),
         "cc_codes": sorted(CC_CODES),
+        "audio_codec_prefixes": list(AUDIO_CODEC_PREFIXES),
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {

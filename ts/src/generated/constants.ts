@@ -251,6 +251,16 @@ export const CONSTANTS = {
       "raw": "ſhare-alike CC BY-SA"
     }
   ],
+  "audio_codec_prefixes": [
+    "opus",
+    "vorbis",
+    "mp4a",
+    "aac",
+    "flac",
+    "mp3",
+    "ac-3",
+    "ec-3"
+  ],
   "canonical_params": [
     "orientation",
     "size",

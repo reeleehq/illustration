@@ -309,6 +309,30 @@ def test_video_source_normalizes_derivatives_and_drops_non_video(make_session):
     assert r.description == "A storm."
 
 
+def _has_audio_of(make_session, derivative_types):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    page = {
+        **_VIDEO_PAGE,
+        "videoinfo": [{"derivatives": [
+            {"src": f"https://upload.wikimedia.example/v{i}.webm", "type": t, "transcodekey": f"v{i}"}
+            for i, t in enumerate(derivative_types)
+        ]}],
+    }
+    sess = make_session({1: {"query": {"pages": [page]}}})
+    return WikimediaVideoSource(session=sess).search("storm", n=1)[0].has_audio
+
+
+def test_has_audio_comes_from_the_codecs_a_transcode_names(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    sess = make_session({1: {"query": {"pages": [_VIDEO_PAGE]}}})
+    assert WikimediaVideoSource(session=sess).search("storm", n=1)[0].has_audio is True
+    assert _has_audio_of(make_session, ['video/webm; codecs="vp9"', 'video/webm; codecs="vp8"']) is False  # video only
+    assert _has_audio_of(make_session, ['video/webm; codecs="vp9"', 'video/webm; codecs="vp8, vorbis"']) is True
+    assert _has_audio_of(make_session, ["video/webm"]) is None  # no codecs named: nothing claimed
+
+
 def test_video_source_asks_for_filetype_video_and_derivatives(make_session):
     from illustration.providers.wikimedia import WikimediaVideoSource
 

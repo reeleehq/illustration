@@ -33,7 +33,12 @@ import re
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
-from illustration.schema import ImageResult, Rendition, VideoResult
+from illustration.schema import (
+    ImageResult,
+    Rendition,
+    VideoResult,
+    has_audio_from_codecs,
+)
 
 __all__ = ["WikimediaSource", "WikimediaVideoSource", "thumbnail_at_width"]
 
@@ -371,6 +376,9 @@ class WikimediaVideoSource(WikimediaSource):
         return VideoResult(
             **self._media_fields(item, query=query),
             duration_s=float(duration) if duration is not None else None,
+            # Commons lists a transcode's streams in its type (``codecs="vp9, opus"``): a
+            # video-only one names no audio codec.
+            has_audio=has_audio_from_codecs(_codec_list(d) for d in derivatives),
             poster_url=info.get("thumburl"),
             renditions=[
                 _rendition(d)
@@ -385,6 +393,12 @@ class WikimediaVideoSource(WikimediaSource):
 
 _VIDEO_FILTER = "filetype:video"
 _CODECS_RE = re.compile(r'codecs="?([^"]*)"?', re.I)
+
+
+def _codec_list(derivative: Mapping[str, Any]) -> "str | None":
+    """The ``codecs`` list of a derivative's type (``vp9, opus``), or ``None``."""
+    found = _CODECS_RE.search(str(derivative.get("type") or "").partition(";")[2])
+    return found.group(1) if found else None
 
 
 def _rendition(derivative: Mapping[str, Any]) -> Rendition:

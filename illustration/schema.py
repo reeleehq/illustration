@@ -33,6 +33,8 @@ from illustration.licensing import (
 )
 
 __all__ = [
+    "AUDIO_CODEC_PREFIXES",
+    "has_audio_from_codecs",
     "MediaResult",
     "ImageResult",
     "VideoResult",
@@ -167,6 +169,38 @@ class ImageResult(MediaResult):
     def media_type(self) -> Literal["image"]:
         """Always ``"image"``; deliberately not a serialized field (see :class:`MediaResult`)."""
         return "image"
+
+
+#: Codec names (the start of a ``codecs=`` entry) that are audio: ``opus``, ``vorbis``,
+#: ``mp4a.40.2`` and so on. A rendition whose codec list names one has a soundtrack.
+AUDIO_CODEC_PREFIXES: tuple[str, ...] = (
+    "opus", "vorbis", "mp4a", "aac", "flac", "mp3", "ac-3", "ec-3",
+)
+
+
+def has_audio_from_codecs(codec_lists: "Iterable[str | None]") -> bool | None:
+    """Whether a video has sound, from the ``codecs`` lists of its renditions.
+
+    ``True`` when any list names an audio codec; ``False`` when at least one list
+    is given and every given list names only video codecs (a video-only transcode);
+    ``None`` when no rendition says (nothing is known, so nothing is claimed).
+
+    >>> has_audio_from_codecs(["vp9, opus", "vp8, vorbis"])
+    True
+    >>> has_audio_from_codecs(["vp9"]), has_audio_from_codecs([None, ""])
+    (False, None)
+    >>> has_audio_from_codecs(["avc1.4D401E, mp4a.40.2"])
+    True
+    """
+    seen = False
+    for codecs in codec_lists:
+        names = [c.strip().lower() for c in (codecs or "").split(",") if c.strip()]
+        if not names:
+            continue
+        seen = True
+        if any(n.startswith(AUDIO_CODEC_PREFIXES) for n in names):
+            return True
+    return False if seen else None
 
 
 class Rendition(BaseModel):

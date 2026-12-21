@@ -11,6 +11,7 @@ import {
   licenseJurisdiction,
   normalizeLicense,
 } from '../licensing';
+import { CONSTANTS } from '../generated/constants';
 import { type Json, type MediaResult, defineSource, makeVideoResult, required } from '../source';
 import type { VideoResult } from '../generated/video-result';
 import { mediaFields, queryShape } from './wikimedia';
@@ -290,6 +291,28 @@ export const europeanaVideo = defineSource('europeana_video', {
 
 const CODECS_RE = /codecs="?([^"]*)"?/i;
 
+/** The `codecs` list of a derivative's type (`vp9, opus`), or null. */
+function wikimediaCodecs(d: Json): string | null {
+  const type = String(d.type ?? '');
+  const cut = type.indexOf(';');
+  const found = cut < 0 ? null : CODECS_RE.exec(type.slice(cut + 1));
+  return found ? found[1]! : null;
+}
+
+/** Whether a video has sound, from its renditions' codec lists: true when any names an audio
+ *  codec, false when some are given and none does (a video-only transcode), null when none say.
+ *  The twin of Python's `has_audio_from_codecs`; the codec table is the generated constant. */
+export function hasAudioFromCodecs(codecLists: Iterable<string | null | undefined>): boolean | null {
+  let seen = false;
+  for (const codecs of codecLists) {
+    const names = (codecs ?? '').split(',').map((c) => c.trim().toLowerCase()).filter(Boolean);
+    if (names.length === 0) continue;
+    seen = true;
+    if (names.some((n) => CONSTANTS.audio_codec_prefixes.some((prefix) => n.startsWith(prefix)))) return true;
+  }
+  return seen ? false : null;
+}
+
 /** One `videoinfo` derivative: `type` is `video/webm; codecs="vp9, opus"`, split into the
  *  mime type and the video codec. */
 function wikimediaRendition(d: Json): Rendition {
@@ -334,6 +357,7 @@ export const wikimediaVideo = defineSource('wikimedia_video', {
       provider: 'wikimedia_video',
       duration_s: duration !== undefined && duration !== null ? pyFloat(duration) : null,
       poster_url: (info.thumburl as string | null | undefined) ?? null,
+      has_audio: hasAudioFromCodecs(derivatives.map(wikimediaCodecs)),
       renditions: derivatives
         // playable video only (not a playlist), and not the original again
         .filter((d) => d.src && d.src !== info.url && String(d.type ?? '').startsWith('video/'))

@@ -11,7 +11,7 @@
       "duration_s": 12.48,
       "editorial_only": null,
       "fps": null,
-      "has_audio": null,
+      "has_audio": true,
       "has_model_release": null,
       "has_property_release": null,
       "height": 1080,
