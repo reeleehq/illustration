@@ -226,7 +226,9 @@ _DISPLAY_NAMES = {
 #: The canonical codes of an open Creative Commons / public-domain licence: the only
 #: ones a result may be cached or downloaded under on a rights-statement source
 #: (Europeana). Exported to the TS twin through ``schema/constants.json``.
-CC_CODES = frozenset({"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"})
+CC_CODES = frozenset(
+    {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
+)
 
 
 def normalize_license(value: "str | None") -> "str | None":
