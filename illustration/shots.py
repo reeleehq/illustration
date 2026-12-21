@@ -3,7 +3,7 @@
 Long footage is not one picture. To say *where* in a reel something is, the
 reel is first cut into shots (spans between hard cuts), each shot is scored, and
 the best span is chosen. This module is the first step: shots in, as
-:class:`~illustration.schema.TimeSpan`\\ s that cover the clip with no gap.
+:class:`~illustration.schema.TimeSpan` objects that cover the clip with no gap.
 
 Two ways in, one result.
 
