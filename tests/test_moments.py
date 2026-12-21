@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import pytest
 
-pytest.importorskip("ir")
-
 from illustration.moments import (  # noqa: E402
     best_moment,
     find_moment,
@@ -37,7 +35,7 @@ def test_frame_scores_are_max_pooled_per_shot_and_the_boundary_belongs_to_the_ne
 def test_transcript_scores_take_the_best_overlapping_segment():
     segments = [(0, 5, "a red kite"), (3, 11, "the kite flies"), (12, 14, "unrelated")]
     scores = transcript_shot_scores(SHOTS, segments, "red kite")
-    assert scores == [1.0, 1.0, 0.5, 0.0]  # shot [10,12) hears "the kite flies" (until 11): 1 of 2 words
+    assert scores == [1.0, 1.0, 0.5, None]  # a segment with no query word is no evidence; [10,12) hears "the kite flies" (until 11): 1 of 2 words
     assert transcript_shot_scores(SHOTS, [], "q") == [None] * 4
     assert word_overlap("red kite", "RED, kite!") == 1.0
 
@@ -49,10 +47,12 @@ def test_a_text_scorer_can_be_injected():
 
 def test_ranking_fuses_by_rank_not_by_score_and_leaves_out_what_a_signal_did_not_score():
     frames = [0.1, 0.9, None, 0.2]
-    # transcript scores are on another scale and disagree: shot 0 first
+    # transcript scores are on another scale (100 vs 1) and disagree on who is first: only ranks count
     transcript = [100.0, 1.0, None, None]
     ranked = rank_shots(SHOTS, {"frames": frames, "transcript": transcript})
-    assert len(ranked) == len(SHOTS) and sorted(r.index for r in ranked) == [0, 1, 2, 3]  # each shot once
+    # shot 1: 1st by frames + 2nd by transcript; 0: 3rd + 1st; 3: 2nd by frames only; 2: unscored
+    assert [r.index for r in ranked] == [1, 0, 3, 2]
+    assert [r.score for r in ranked] == pytest.approx([1 / 61 + 1 / 62, 1 / 63 + 1 / 61, 1 / 62, 0.0])
     assert ranked[0].signals.keys() == {"frames", "transcript"}
     assert ranked[-1].span == SHOTS[2] and ranked[-1].score == 0.0  # no signal scored it: last
 
@@ -158,3 +158,33 @@ def test_shots_out_of_order_or_with_a_gap_are_refused():
 def test_a_point_word_time_scores_the_shot_that_holds_it():
     scores = transcript_shot_scores(SHOTS, [(5.0, 5.0, "red kite")], "red kite")
     assert scores == [None, 1.0, None, None]
+
+
+def test_equal_scores_share_a_rank_so_time_does_not_break_the_tie_for_a_signal():
+    """Speech with no query word is not evidence; equal frame scores are one rank, not a time order."""
+    shots = _shots(0, 2, 4, 6, 8, 10, 12)
+    segs = [(0, 12, "the weather today")]
+    assert transcript_shot_scores(shots, segs, "red kite") == [None] * 6
+    frames = [(1, .8), (11, .9)]
+    m = find_moment(shots, "red kite", target_s=2.0, frame_scores=frames, segments=segs)
+    assert _b(m) == (10.0, 12.0)
+    ranked = rank_shots(shots, {"frames": [0.5, 0.5, 0.5, None, None, None]})
+    assert [r.score for r in ranked[:3]] == pytest.approx([1 / 61] * 3)  # a three-way tie for first
+    assert [r.index for r in ranked[:3]] == [0, 1, 2]  # ... broken by the earlier shot, openly
+
+
+def test_no_evidence_is_refused_not_answered_with_the_first_shot():
+    with pytest.raises(ValueError, match="no signal scored"):
+        find_moment(_shots(0, 2, 4), "q", target_s=1.0, frame_scores=[(50, 0.9)])
+
+
+def test_weights_must_be_finite_and_not_negative_and_shots_must_have_a_length():
+    with pytest.raises(ValueError, match="finite and not negative"):
+        rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frames": -1.0})
+    with pytest.raises(ValueError, match="finite and not negative"):
+        rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frames": float("nan")})
+    with pytest.raises(ValueError, match="must have a length"):
+        best_moment([TimeSpan(start=1, end=1)], rank_shots(_shots(0, 1), {"frames": [1]}), target_s=1.0)
+    ranked = rank_shots(_shots(0, 2, 4), {"frames": [1, 2]})
+    with pytest.raises(ValueError, match="twice"):
+        best_moment(_shots(0, 2, 4), [ranked[0], ranked[0]], target_s=1.0)

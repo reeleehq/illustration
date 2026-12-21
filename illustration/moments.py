@@ -9,10 +9,11 @@ duration) is answered in three steps, each a small function with a seam:
    :mod:`illustration.frames`) that fall inside a shot, "any part matches", and
    :func:`transcript_shot_scores` scores the words said in it against the query
    (``text_scorer=`` swaps the plain word-overlap for anything better).
-2. **Fuse the rankings** (:func:`rank_shots`): rank-based reciprocal rank fusion through
-   ``ir.fuse_hits``, as the package does across providers, so a frame score and a
-   transcript score are never added. A signal that is absent is left out; with one signal the
-   ranking is that signal's.
+2. **Fuse the rankings** (:func:`rank_shots`): rank-based reciprocal rank fusion, as the package
+   does across providers, so a frame score and a transcript score are never added. Equal scores
+   share a rank (``ir.fuse_hits`` numbers them in list order, which here would let time decide a
+   tie), and ties across signals go to the earlier shot. A signal that is absent is left out; with
+   one signal the ranking is that signal's.
 3. **Choose the span** (:func:`best_moment`): around the best shot, as long as the beat, no
    more than the footage, on a shot boundary when it can be: a shot longer than the beat is
    cut around the best frame, a shorter one takes its better neighbour until it is long enough.
@@ -121,11 +122,15 @@ def transcript_shot_scores(
     *,
     text_scorer: Callable[[str, str], float] = word_overlap,
 ) -> list[float | None]:
-    """Per shot, the best ``text_scorer(query, words)`` over the segments that overlap it, ``None`` if none does."""
+    """Per shot, the best ``text_scorer(query, words)`` over the segments that overlap it.
+
+    ``None`` where no segment overlaps the shot or none scores above 0: speech that shares no word
+    with the query is no evidence, and zeros must not rank the shots among themselves.
+    """
     best: list[float | None] = [None] * len(shots)
     for start, end, text in segments:
         score = text_scorer(query, text)
-        if not _finite(score):
+        if not _finite(score) or score <= 0:
             continue
         if end <= start:  # a point (one word's time): the shot that holds it
             hit = _shot_index(shots, start)
@@ -138,6 +143,16 @@ def transcript_shot_scores(
     return best
 
 
+def _ranks(scores: Sequence[float | None]) -> dict[int, int]:
+    """Shot index -> rank (from 1, best first) over the finite scores; equal scores share the best rank."""
+    scored = sorted(((i, float(v)) for i, v in enumerate(scores) if v is not None and _finite(v)),
+                    key=lambda iv: -iv[1])
+    ranks: dict[int, int] = {}
+    for position, (i, v) in enumerate(scored, start=1):
+        ranks[i] = ranks[scored[position - 2][0]] if position > 1 and scored[position - 2][1] == v else position
+    return ranks
+
+
 def rank_shots(
     shots: Sequence[TimeSpan],
     signals: Mapping[str, Sequence[float | None]],
@@ -148,43 +163,32 @@ def rank_shots(
     """The shots, best first, fused by rank across the ``signals`` (name -> a score per shot, ``None`` = unscored).
 
     Each shot's ``score`` is the sum over the signals that ranked it of ``weight / (rrf_k + rank)``
-    (ranks from 1), also with a single signal, so the score is always ordinal. A shot a signal has no
-    score for is absent from that signal's ranking, not worst in it; a non-finite score counts as
-    none. Shots no signal scored come last, in time order, with score 0. ``weights`` may name only
+    (ranks from 1; equal scores share a rank), also with a single signal, so the score is always
+    ordinal. A shot a signal has no score for is absent from that signal's ranking, not worst in it;
+    a non-finite score counts as none. Equal fused scores go to the earlier shot. Shots no signal
+    scored come last, in time order, with score 0. ``weights`` (finite, not negative) may name only
     the given signals.
     """
-    from ir import SearchHit, fuse_hits
-
     for name, scores in signals.items():
         if len(scores) != len(shots):
             raise ValueError(f"signal {name!r} has {len(scores)} scores for {len(shots)} shots")
     unknown = set(weights or ()) - set(signals)
     if unknown:
         raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are {sorted(signals)}")
-    by_source = {
-        name: [
-            SearchHit(artifact_id=str(i), surface_kind="shot", score=float(s), text="")
-            for i, s in enumerate(scores)
-            if s is not None and _finite(s)
-        ]
-        for name, scores in signals.items()
-    }
-    by_source = {k: v for k, v in by_source.items() if v}
-    # identity: the same shot from two signals is one artifact, so its reciprocal ranks add
-    fused = fuse_hits(by_source, rrf_k=rrf_k, weights=weights, identity=lambda hit: hit.artifact_id)
-    order = [int(h.artifact_id) for h in fused]
-    if len(by_source) == 1:  # fuse_hits passes a lone source through with its raw scores: make them ordinal too
-        (only,) = by_source
-        weight = (weights or {}).get(only, 1.0)
-        scored = {i: weight / (rrf_k + rank) for rank, i in enumerate(order, start=1)}
-    else:
-        scored = {int(h.artifact_id): float(h.score) for h in fused}
-    rest = [i for i in range(len(shots)) if i not in scored]
+    if any(not _finite(w) or w < 0 for w in (weights or {}).values()):
+        raise ValueError(f"weights must be finite and not negative, got {dict(weights)}")
+    total: dict[int, float] = {}
+    for name, scores in signals.items():
+        weight = (weights or {}).get(name, 1.0)
+        for i, rank in _ranks(scores).items():
+            total[i] = total.get(i, 0.0) + weight / (rrf_k + rank)
+    order = sorted(total, key=lambda i: (-total[i], i))
+    rest = [i for i in range(len(shots)) if i not in total]
     return [
         ScoredShot(
             index=i,
             span=shots[i],
-            score=scored.get(i, 0.0),
+            score=total.get(i, 0.0),
             signals={n: float(sc[i]) for n, sc in signals.items() if sc[i] is not None and _finite(sc[i])},
         )
         for i in [*order, *rest]
@@ -192,6 +196,9 @@ def rank_shots(
 
 
 def _check_shots(shots: Sequence[TimeSpan]) -> None:
+    for shot in shots:
+        if shot.end <= shot.start:
+            raise ValueError(f"a shot must have a length, got [{shot.start}, {shot.end}]")
     for a, b in zip(shots, shots[1:]):
         if abs(b.start - a.end) > 1e-6:
             raise ValueError(
@@ -222,6 +229,8 @@ def best_moment(
     _check_shots(shots)
     if not all(0 <= r.index < len(shots) for r in ranked):
         raise ValueError("ranked holds a shot that is not in shots")
+    if len({r.index for r in ranked}) != len(ranked):
+        raise ValueError("ranked holds a shot twice")
     rank_of = {r.index: k for k, r in enumerate(ranked)}
     best = ranked[0].index
     lo = hi = best
@@ -262,17 +271,19 @@ def find_moment(
     """
     _check_shots(shots)
     signals: dict[str, Sequence[float | None]] = {}
-    if frame_scores:
+    if frame_scores is not None and len(frame_scores):
         signals["frames"] = frame_shot_scores(shots, frame_scores)
-    if segments:
+    if segments is not None and len(segments):
         signals["transcript"] = transcript_shot_scores(shots, segments, query, text_scorer=text_scorer)
     if not signals:
         raise ValueError("find_moment needs frame_scores or segments (or both)")
     ranked = rank_shots(shots, signals, weights=weights, rrf_k=rrf_k)
+    if not ranked[0].signals:
+        raise ValueError("no signal scored any shot: the frames fall outside the shots and no speech matches the query")
     anchor = None
-    if frame_scores:  # the best frame of the best shot, by the same boundary rule as the scoring
+    if frame_scores is not None and len(frame_scores):  # the best frame of the best shot, by the same boundary rule as the scoring
         inside = [(s, t) for t, s in frame_scores if _finite(s) and _shot_index(shots, t) == ranked[0].index]
-        anchor = max(inside)[1] if inside else None
+        anchor = max(inside, key=lambda st: (st[0], -st[1]))[1] if inside else None  # ties: the earlier frame
     return best_moment(shots, ranked, target_s=target_s, anchor_t=anchor)
 
 
