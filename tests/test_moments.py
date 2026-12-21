@@ -178,13 +178,36 @@ def test_no_evidence_is_refused_not_answered_with_the_first_shot():
         find_moment(_shots(0, 2, 4), "q", target_s=1.0, frame_scores=[(50, 0.9)])
 
 
-def test_weights_must_be_finite_and_not_negative_and_shots_must_have_a_length():
-    with pytest.raises(ValueError, match="finite and not negative"):
-        rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frames": -1.0})
-    with pytest.raises(ValueError, match="finite and not negative"):
-        rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frames": float("nan")})
+def test_weights_must_be_finite_and_above_zero_and_shots_must_have_a_length():
+    for bad in (-1.0, 0.0, float("nan")):
+        with pytest.raises(ValueError, match="finite and above 0"):
+            rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frames": bad})
     with pytest.raises(ValueError, match="must have a length"):
         best_moment([TimeSpan(start=1, end=1)], rank_shots(_shots(0, 1), {"frames": [1]}), target_s=1.0)
     ranked = rank_shots(_shots(0, 2, 4), {"frames": [1, 2]})
     with pytest.raises(ValueError, match="twice"):
         best_moment(_shots(0, 2, 4), [ranked[0], ranked[0]], target_s=1.0)
+
+
+def test_a_scorer_below_zero_can_count_and_a_backwards_segment_is_refused():
+    logp = lambda q, t: -1.0 if "kite" in t else -9.0  # noqa: E731
+    assert transcript_shot_scores(SHOTS, [(0, 4, "kite")], "q", text_scorer=logp) == [None] * 4
+    assert transcript_shot_scores(SHOTS, [(0, 4, "kite")], "q", text_scorer=logp, min_text_score=None)[0] == -1.0
+    with pytest.raises(ValueError, match="end before it starts"):
+        transcript_shot_scores(SHOTS, [(5, 3, "x")], "q")
+
+
+def test_weights_for_a_signal_that_was_not_given_are_ignored_but_a_typo_is_not():
+    w = {"frames": 2.0, "transcript": 1.0}
+    m = find_moment(SHOTS, "q", target_s=2.0, frame_scores=[(6, .9)], weights=w)  # no speech for this video
+    assert _b(m) == (5.0, 7.0)
+    with pytest.raises(ValueError, match="no signal"):
+        find_moment(SHOTS, "q", target_s=2.0, frame_scores=[(6, .9)], weights={"frame": 2.0})
+
+
+def test_equal_totals_stay_equal_whatever_the_order_of_the_terms():
+    shots = _shots(0, 1, 2, 3)
+    signals = {"a": [3, 1, 2], "b": [2, 3, 1], "c": [1, 2, 3]}  # each shot: ranks 1, 2, 3 in some order
+    ranked = rank_shots(shots, signals, rrf_k=2)
+    assert [r.index for r in ranked] == [0, 1, 2]
+    assert len({r.score for r in ranked}) == 1

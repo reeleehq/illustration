@@ -36,6 +36,7 @@ than asked, rather than padded with nothing.
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -121,18 +122,23 @@ def transcript_shot_scores(
     query: str,
     *,
     text_scorer: Callable[[str, str], float] = word_overlap,
+    min_text_score: float | None = 0.0,
 ) -> list[float | None]:
     """Per shot, the best ``text_scorer(query, words)`` over the segments that overlap it.
 
-    ``None`` where no segment overlaps the shot or none scores above 0: speech that shares no word
-    with the query is no evidence, and zeros must not rank the shots among themselves.
+    ``None`` where no segment overlaps the shot or none scores above ``min_text_score``: speech that
+    shares no word with the query is no evidence, and zeros must not rank the shots among themselves.
+    A scorer whose scale goes below 0 (a log-probability) sets ``min_text_score`` lower, or ``None``
+    to let every finite score count.
     """
     best: list[float | None] = [None] * len(shots)
     for start, end, text in segments:
+        if end < start:
+            raise ValueError(f"a segment cannot end before it starts: [{start}, {end}]")
         score = text_scorer(query, text)
-        if not _finite(score) or score <= 0:
+        if not _finite(score) or (min_text_score is not None and score <= min_text_score):
             continue
-        if end <= start:  # a point (one word's time): the shot that holds it
+        if end == start:  # a point (one word's time): the shot that holds it
             hit = _shot_index(shots, start)
             touched = [] if hit is None else [hit]
         else:
@@ -166,7 +172,7 @@ def rank_shots(
     (ranks from 1; equal scores share a rank), also with a single signal, so the score is always
     ordinal. A shot a signal has no score for is absent from that signal's ranking, not worst in it;
     a non-finite score counts as none. Equal fused scores go to the earlier shot. Shots no signal
-    scored come last, in time order, with score 0. ``weights`` (finite, not negative) may name only
+    scored come last, in time order, with score 0. ``weights`` (finite, above 0) may name only
     the given signals.
     """
     for name, scores in signals.items():
@@ -175,13 +181,14 @@ def rank_shots(
     unknown = set(weights or ()) - set(signals)
     if unknown:
         raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are {sorted(signals)}")
-    if any(not _finite(w) or w < 0 for w in (weights or {}).values()):
-        raise ValueError(f"weights must be finite and not negative, got {dict(weights)}")
-    total: dict[int, float] = {}
+    if any(not _finite(w) or w <= 0 for w in (weights or {}).values()):
+        raise ValueError(f"weights must be finite and above 0 (leave a signal out to ignore it), got {dict(weights)}")
+    terms: dict[int, list[float]] = {}
     for name, scores in signals.items():
         weight = (weights or {}).get(name, 1.0)
         for i, rank in _ranks(scores).items():
-            total[i] = total.get(i, 0.0) + weight / (rrf_k + rank)
+            terms.setdefault(i, []).append(weight / (rrf_k + rank))
+    total = {i: math.fsum(t) for i, t in terms.items()}  # fsum: equal sums stay equal whatever the order
     order = sorted(total, key=lambda i: (-total[i], i))
     rest = [i for i in range(len(shots)) if i not in total]
     return [
@@ -262,22 +269,32 @@ def find_moment(
     frame_scores: Sequence[FrameScore] | None = None,
     segments: Sequence[Segment] | None = None,
     text_scorer: Callable[[str, str], float] = word_overlap,
+    min_text_score: float | None = 0.0,
     weights: Mapping[str, float] | None = None,
     rrf_k: int = DFLT_RRF_K,
 ) -> TimeSpan:
     """The span of ``shots`` that best answers ``query`` in ``target_s`` seconds: score, fuse, choose.
 
     Give ``frame_scores`` (``(t, score)``), ``segments`` (``(start, end, words)``) or both.
+    ``weights`` may name ``"frames"`` and ``"transcript"``; one for a signal not given is ignored.
+    Raises when no signal scored any shot. A signal whose scores are all equal (a failed model's
+    zeros) still ranks, by time; check the scores are informative before trusting the span.
     """
     _check_shots(shots)
     signals: dict[str, Sequence[float | None]] = {}
     if frame_scores is not None and len(frame_scores):
         signals["frames"] = frame_shot_scores(shots, frame_scores)
     if segments is not None and len(segments):
-        signals["transcript"] = transcript_shot_scores(shots, segments, query, text_scorer=text_scorer)
+        signals["transcript"] = transcript_shot_scores(
+            shots, segments, query, text_scorer=text_scorer, min_text_score=min_text_score
+        )
     if not signals:
         raise ValueError("find_moment needs frame_scores or segments (or both)")
-    ranked = rank_shots(shots, signals, weights=weights, rrf_k=rrf_k)
+    unknown = set(weights or ()) - {"frames", "transcript"}
+    if unknown:
+        raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are ['frames', 'transcript']")
+    given = {k: v for k, v in (weights or {}).items() if k in signals}
+    ranked = rank_shots(shots, signals, weights=given, rrf_k=rrf_k)
     if not ranked[0].signals:
         raise ValueError("no signal scored any shot: the frames fall outside the shots and no speech matches the query")
     anchor = None
