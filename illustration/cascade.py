@@ -18,7 +18,8 @@ Every stage is a :class:`Stage`: a scorer with the package's ``(query, items) ->
 injectable seam, so tests run offline and a missing one is simply a stage that is not there.
 :func:`run_cascade` stops before a stage the ``budget`` cannot pay for, and says so; a stage that
 raises ends the run with the survivors so far (``on_error="stop"``, the package's fail-soft rule) or
-raises (``on_error="raise"``).
+raises (``on_error="raise"``). Only outages are swallowed: a ``TypeError``, ``AttributeError``,
+``NameError`` or ``ImportError`` always raises, as does a scorer that returns the wrong number of scores.
 
 **Which error costs more.** A relevant clip dropped by an early stage is gone for good; an irrelevant one
 kept costs a later stage's price for one more item. So the early stages are generous (a low floor, a wide
@@ -35,6 +36,7 @@ lean that way; they are starting points, not benchmarked.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
@@ -45,16 +47,25 @@ __all__ = [
     "DFLT_KEEP",
     "CascadeResult",
     "Cascaded",
+    "SIGLIP_UNSCORABLE",
     "Stage",
+    "StageContractError",
     "judge_stage",
     "keyframe_stage",
     "metadata_stage",
     "poster_stage",
-    "SIGLIP_UNSCORABLE",
     "run_cascade",
 ]
 
 T = TypeVar("T")
+
+class StageContractError(ValueError):
+    """A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed."""
+
+
+#: What ``on_error="stop"`` never swallows: these mean the code is wrong (a bad signature, a missing
+#: extra), not that a paid service had an outage.
+_BUGS = (TypeError, AttributeError, NameError, ImportError, StageContractError)
 
 #: Budget comparisons tolerate this much float rounding (0.1 x 3 is 0.30000000000000004).
 _EPS: float = 1e-9
@@ -77,8 +88,10 @@ class Stage:
     cost: float = 0.0  # per item scored, in whatever unit the budget is in
 
     def __post_init__(self) -> None:
-        if self.keep is not None and self.keep < 0:
-            raise ValueError(f"stage {self.name!r}: keep must be 0 or more, got {self.keep}")
+        if self.keep is not None and (isinstance(self.keep, bool) or not isinstance(self.keep, int) or self.keep < 0):
+            raise ValueError(f"stage {self.name!r}: keep must be a whole number, 0 or more, got {self.keep!r}")
+        if self.min_score is not None and self.min_score != self.min_score:
+            raise ValueError(f"stage {self.name!r}: min_score must not be NaN")
         if not self.cost >= 0:
             raise ValueError(f"stage {self.name!r}: cost must be 0 or more, got {self.cost}")
 
@@ -98,7 +111,7 @@ class CascadeResult(Generic[T]):
 
     ranked: list[Cascaded[T]]
     spent: float
-    counts: Mapping[str, tuple[int, int]]  # stage -> (scored, kept)
+    counts: Mapping[str, tuple[int, int]]  # stage -> (items it was given, items it kept); only stages that ran
     stopped_by: str | None = None  # None: every stage ran; else "budget:<stage>", "empty:<stage>" or "error:<stage>"
     error: str | None = None  # the exception a stage raised, when stopped_by is "error:..."
     ran: tuple[str, ...] = ()  # the stages that ran, in order
@@ -122,6 +135,8 @@ def run_cascade(
     """
     if on_error not in ("stop", "raise"):
         raise ValueError(f"on_error must be 'stop' or 'raise', got {on_error!r}")
+    if budget is not None and not (budget >= 0 and budget != float("inf")):
+        raise ValueError(f"budget must be a finite number, 0 or more, got {budget}")
     names = [st.name for st in stages]
     if len(set(names)) != len(names):
         raise ValueError(f"stage names must be unique, got {names}")
@@ -130,7 +145,7 @@ def run_cascade(
     spent, counts, ran, stopped_by, error, last_stage = 0.0, {}, [], None, None, None
     for stage in stages:
         if not alive:
-            stopped_by = f"empty:{ran[-1]}" if ran else None
+            stopped_by = f"empty:{ran[-1]}" if ran else "empty:input"
             break
         price = stage.cost * len(alive)
         if budget is not None and spent + price > budget + _EPS:
@@ -139,12 +154,13 @@ def run_cascade(
         try:
             got = list(stage.score(query, [item for _, item in alive]))
         except Exception as exc:
-            if on_error == "raise":
-                raise
+            if on_error == "raise" or isinstance(exc, _BUGS):
+                raise  # a coding error is not a stage's outage: never swallowed
             stopped_by, error = f"error:{stage.name}", f"{type(exc).__name__}: {exc}"
+            warnings.warn(f"cascade stage {stage.name!r} failed, stopping with its survivors: {error}", stacklevel=2)
             break
         if len(got) != len(alive):
-            raise ValueError(f"stage {stage.name!r} returned {len(got)} scores for {len(alive)} items")
+            raise StageContractError(f"stage {stage.name!r} returned {len(got)} scores for {len(alive)} items")
         spent += price
         ran.append(stage.name)
         last_stage = stage.name
@@ -225,11 +241,24 @@ def poster_stage(
 
             fn = default_scorer()
         shown = [items[k].model_copy(update={"thumbnail_url": images[k]}) for k in have]
-        for k, s in zip(have, fn(query, shown)):
+        got = list(fn(query, shown))
+        if len(got) != len(shown):
+            raise StageContractError(f"the poster scorer returned {len(got)} scores for {len(shown)} posters")
+        for k, s in zip(have, got):
             out[k] = None if (unscorable is not None and s == unscorable) else s
         return out
 
     return Stage("poster", score, keep=keep, min_score=min_score, cost=cost)
+
+
+def _frames(frames_of: Callable[[Any], Sequence[Any] | None], result: Any) -> list[Any]:
+    """The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the stage)."""
+    try:
+        return list(frames_of(result) or [])
+    except _BUGS:
+        raise
+    except Exception:
+        return []
 
 
 def keyframe_stage(
@@ -243,16 +272,16 @@ def keyframe_stage(
     """The best of a few keyframes per result (max-pool: "any part matches").
 
     ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of
-    the result whose ``thumbnail_url`` is a frame); a result with none scores ``None`` and drops. All
+    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All
     frames of all results go to ``scorer`` in one call (the query is embedded once).
     """
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
-        per_result = [list(frames_of(r)) for r in items]
+        per_result = [_frames(frames_of, r) for r in items]
         flat = [f for frames in per_result for f in frames]
         got = list(scorer(query, flat)) if flat else []
         if len(got) != len(flat):
-            raise ValueError(f"the frame scorer returned {len(got)} scores for {len(flat)} frames")
+            raise StageContractError(f"the frame scorer returned {len(got)} scores for {len(flat)} frames")
         out: list[float | None] = []
         at = 0
         for frames in per_result:

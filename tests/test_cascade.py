@@ -152,7 +152,8 @@ def test_a_failing_stage_ends_the_run_with_what_was_scored_unless_asked_to_raise
         raise RuntimeError("quota")
 
     stages = [Stage("cheap", lambda q, items: [float(r.id) for r in items], keep=3), Stage("judge", judge, cost=20.0)]
-    out = run_cascade("q", clips, stages)
+    with pytest.warns(UserWarning, match="quota"):
+        out = run_cascade("q", clips, stages)
     assert out.stopped_by == "error:judge" and out.error == "RuntimeError: quota" and out.spent == 0.0
     assert [c.item.id for c in out.ranked] == ["4", "3", "2"] and out.ran == ("cheap",)
     with pytest.raises(RuntimeError, match="quota"):
@@ -166,7 +167,7 @@ def test_a_stage_that_keeps_nothing_ends_the_run_and_says_so_and_bad_stages_are_
     out = run_cascade("q", clips, [never, later])
     assert out.ranked == [] and out.stopped_by == "empty:never" and seen == [] and out.ran == ("never",)
     assert out.counts == {"never": (2, 0)}  # nothing for a stage that did not run
-    with pytest.raises(ValueError, match="keep must be 0 or more"):
+    with pytest.raises(ValueError, match="whole number"):
         Stage("a", lambda q, i: [], keep=-1)
     with pytest.raises(ValueError, match="cost must be 0 or more"):
         Stage("a", lambda q, i: [], cost=-1.0)
@@ -182,3 +183,47 @@ def test_float_rounding_does_not_trip_the_budget_and_ties_keep_the_previous_stag
     tie = Stage("tie", lambda q, items: [7.0 for _ in items])
     out = run_cascade("q", clips, [first, tie])
     assert [c.item.id for c in out.ranked] == ["1", "2", "0"]  # all tie: the first stage's order stands
+
+
+def test_programmer_errors_are_never_swallowed_but_an_outage_is_stopped_with_a_warning():
+    clips = [_clip(i) for i in range(3)]
+    wrong_signature = Stage("bad", lambda q: [1.0, 1.0, 1.0])  # TypeError when called
+    with pytest.raises(TypeError):
+        run_cascade("q", clips, [wrong_signature])
+
+    def outage(query, items):
+        raise ConnectionError("down")
+
+    with pytest.warns(UserWarning, match="stopping with its survivors"):
+        out = run_cascade("q", clips, [Stage("net", outage)])
+    assert out.stopped_by == "error:net" and out.ranked == [c for c in out.ranked] and out.error.startswith("ConnectionError")
+
+
+def test_the_poster_stage_refuses_a_scorer_that_returns_too_few_scores():
+    clips = [_clip(i, poster_url=f"https://e.org/{i}.jpg") for i in range(3)]
+    with pytest.raises(ValueError, match="1 scores for 3 posters"):
+        run_cascade("q", clips, [poster_stage(lambda q, r: [0.5])])
+
+
+def test_one_clip_whose_frames_fail_costs_that_clip_only():
+    def frames_of(r):
+        if r.id == "1":
+            raise OSError("no such rendition")
+        return [0.2 * (int(r.id) + 1)]
+
+    stage = keyframe_stage(frames_of, lambda q, flat: list(flat))
+    out = run_cascade("q", [_clip(0), _clip(1), _clip(2)], [stage])
+    assert [c.item.id for c in out.ranked] == ["2", "0"]
+
+
+def test_keep_budget_and_floor_are_validated_and_empty_input_says_so():
+    for bad in (2.0, True, float("nan"), -1):
+        with pytest.raises(ValueError, match="whole number"):
+            Stage("a", lambda q, i: [], keep=bad)
+    with pytest.raises(ValueError, match="NaN"):
+        Stage("a", lambda q, i: [], min_score=float("nan"))
+    for bad in (-1.0, float("nan"), float("inf")):
+        with pytest.raises(ValueError, match="budget must be"):
+            run_cascade("q", [_clip(0)], [metadata_stage()], budget=bad)
+    out = run_cascade("q", [], [metadata_stage()])
+    assert out.ranked == [] and out.stopped_by == "empty:input"
