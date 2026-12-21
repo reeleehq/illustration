@@ -77,9 +77,10 @@ frames = [
     "numpy>=1.24",
 ]
 # Shot detection from a video file (illustration.shots, #84): PySceneDetect's content
-# detector, exact to the frame. The detector over sampled frames needs only numpy/pillow.
+# detector (0.7+: min_scene_len in seconds; brings opencv-python), exact to the frame.
+# The detector over sampled frames needs only numpy/pillow.
 shots = [
-    "scenedetect[opencv-headless]>=0.6.4",
+    "scenedetect>=0.7",
     "pillow>=10",
     "numpy>=1.24",
 ]

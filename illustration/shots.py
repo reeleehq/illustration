@@ -19,6 +19,13 @@ Two ways in, one result.
 - **A file in** (:func:`scenedetect_shots`): PySceneDetect's ``ContentDetector``
   on the file, exact to the frame (the ``[shots]`` extra, imported lazily).
 
+**What a wrong answer costs** (:data:`ERROR_COSTS`, data): a *missed* cut joins two shots
+into one span, and the best-span choice downstream can then return footage from the wrong
+scene; a *false* cut only splits a shot in two, which moment retrieval (#86) re-joins when
+neighbouring shots score alike. So a missed cut costs more, and the defaults lean towards
+cutting too much (a low ``threshold`` and ``ratio``). The numbers are starting points, not
+benchmarked: a corpus with marked cuts would set them by expected cost.
+
 :func:`detect_shots` picks by the kind of ``source`` (a path: the file route;
 anything else: frames), and takes ``detector=`` to swap in another (TransNetV2,
 a hosted service): a callable ``source -> list[TimeSpan]``.
@@ -39,10 +46,12 @@ from typing import Any
 from illustration.schema import TimeSpan
 
 __all__ = [
+    "DFLT_CONTENT_THRESHOLD",
     "DFLT_MIN_SHOT_S",
     "DFLT_RATIO",
     "DFLT_THRESHOLD",
     "DFLT_WINDOW",
+    "ERROR_COSTS",
     "ShotDependencyError",
     "detect_shots",
     "frame_shots",
@@ -51,17 +60,20 @@ __all__ = [
     "spans_from_cuts",
 ]
 
+#: What each kind of wrong answer costs, relative (see the module docstring). A missed cut
+#: merges two shots; a false cut splits one, and is undone by neighbours that score alike.
+ERROR_COSTS: dict[str, float] = {"missed_cut": 3.0, "false_cut": 1.0}
 #: A cut needs a histogram distance (0 = same, 1 = disjoint) of at least this.
-DFLT_THRESHOLD: float = 0.35
-#: ... and at least this many times the mean distance of the ``window`` frames before it.
-DFLT_RATIO: float = 3.0
+DFLT_THRESHOLD: float = 0.3
+#: ... and at least this many times the mean of the last ``window`` distances that were not cuts.
+DFLT_RATIO: float = 2.5
 DFLT_WINDOW: int = 5
 #: Cuts closer than this (seconds) are one cut: the stronger one stays.
 DFLT_MIN_SHOT_S: float = 0.5
 #: Histogram bins per colour channel.
 DFLT_BINS: int = 16
-#: PySceneDetect's ``ContentDetector`` threshold (its own default).
-DFLT_SCENEDETECT_THRESHOLD: float = 27.0
+#: PySceneDetect's ``ContentDetector`` threshold (its own scale, 0-255 of colour change; its default).
+DFLT_CONTENT_THRESHOLD: float = 27.0
 
 Frame = tuple[float, Any]  # (seconds, a PIL image or an array)
 
@@ -71,14 +83,30 @@ class ShotDependencyError(ImportError):
 
 
 def _as_array(image: Any):
+    """``image`` as an ``(h, w, 3)`` uint8 array: PIL or numpy; grey is replicated, alpha dropped,
+    floats up to 1 are scaled by 255, 16-bit is shifted down."""
     import numpy as np
 
     if hasattr(image, "convert"):  # a PIL image
         image = image.convert("RGB")
     array = np.asarray(image)
-    if array.ndim == 2:  # grey: one channel
-        array = array[..., None]
-    return array
+    if array.ndim == 3 and array.shape[-1] == 1:
+        array = array[..., 0]
+    if array.ndim == 2:
+        array = np.repeat(array[..., None], 3, axis=-1)
+    if array.ndim != 3 or array.shape[-1] not in (3, 4) or array.size == 0:
+        raise ValueError(f"a frame must be a non-empty (h, w) or (h, w, 3|4) image, got shape {array.shape}")
+    array = array[..., :3]
+    if array.dtype == np.uint8:
+        return array
+    if array.dtype == np.uint16:
+        return (array >> 8).astype(np.uint8)
+    if array.dtype.kind == "f":
+        scale = 255.0 if float(np.nanmax(array)) <= 1.0 else 1.0
+        return np.clip(np.nan_to_num(array) * scale, 0, 255).astype(np.uint8)
+    if array.dtype.kind in "iub":
+        return np.clip(array, 0, 255).astype(np.uint8)
+    raise ValueError(f"unsupported frame dtype {array.dtype}")
 
 
 def _histogram(image: Any, bins: int):
@@ -127,15 +155,14 @@ def spans_from_cuts(
 
 
 def _keep_stronger(cuts: list[tuple[float, float]], *, min_len_s: float) -> list[float]:
-    """Cuts ``(t, score)`` in time order; of two closer than ``min_len_s`` only the stronger survives."""
-    kept: list[tuple[float, float]] = []
+    """Cuts ``(t, score)`` in time order; of the cuts within ``min_len_s`` of the first of a run, the strongest."""
+    groups: list[list[tuple[float, float]]] = []
     for t, score in cuts:
-        if kept and t - kept[-1][0] < min_len_s:
-            if score > kept[-1][1]:
-                kept[-1] = (t, score)
-            continue
-        kept.append((t, score))
-    return [t for t, _ in kept]
+        if groups and t - groups[-1][0][0] < min_len_s:
+            groups[-1].append((t, score))
+        else:
+            groups.append([(t, score)])
+    return [max(group, key=lambda cut: cut[1])[0] for group in groups]
 
 
 def frame_shots(
@@ -155,7 +182,8 @@ def frame_shots(
     placed at the first frame of the new shot. See the module docstring for
     ``threshold`` and ``ratio``; ``min_len_s`` merges cuts closer than it.
 
-    A single frame, or none, is one shot (or no shot).
+    A single frame, or none, is one shot (or no shot). A cut closer than ``min_len_s`` to the
+    start or the end of the clip is dropped: that is the shortest shot kept. Frames are sorted by time.
 
     >>> import numpy as np
     >>> a, b = np.zeros((8, 8, 3), np.uint8), np.full((8, 8, 3), 255, np.uint8)
@@ -164,53 +192,69 @@ def frame_shots(
     >>> frame_shots([])
     []
     """
-    sampled = list(frames)
+    sampled = _pairs(frames)
     if not sampled:
         return []
     histograms = [_histogram(image, bins) for _, image in sampled]
-    distances = [_distance(histograms[i], histograms[i - 1]) for i in range(1, len(sampled))]
     cuts: list[tuple[float, float]] = []
-    for i, d in enumerate(distances):
-        recent = distances[max(0, i - window) : i]
+    quiet: list[float] = []  # distances that were not cuts: what "normal change" looks like here
+    for i in range(1, len(sampled)):
+        d = _distance(histograms[i], histograms[i - 1])
+        recent = quiet[-window:]
         local = sum(recent) / len(recent) if recent else 0.0
         if d >= threshold and (not recent or d >= ratio * local):
-            cuts.append((float(sampled[i + 1][0]), d))
+            cuts.append((float(sampled[i][0]), d))
+        else:
+            quiet.append(d)
     start = float(sampled[0][0])
     end = float(duration) if duration is not None else float(sampled[-1][0])
-    if end <= start:
-        end = start + 1e-6 if len(sampled) == 1 else end
-    return spans_from_cuts(_keep_stronger(cuts, min_len_s=min_len_s), start=start, end=end)
+    if end < start:
+        raise ValueError(f"duration {duration} is before the first frame at {start}")
+    kept = [t for t in _keep_stronger(cuts, min_len_s=min_len_s) if start + min_len_s <= t <= end - min_len_s]
+    return spans_from_cuts(kept, start=start, end=end)
+
+
+def _pairs(frames: Iterable[Frame]) -> list[Frame]:
+    """``frames`` as ``(t, image)`` pairs in time order; anything else is refused by name."""
+    out = []
+    for item in frames:
+        if not (isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], (int, float))):
+            raise TypeError(
+                "frame detection takes (seconds, image) pairs; "
+                f"got {type(item).__name__}. For a video file pass one path, not a list"
+            )
+        out.append(item)
+    return sorted(out, key=lambda pair: pair[0])
 
 
 def scenedetect_shots(
     path: "str | os.PathLike[str]",
     *,
-    threshold: float = DFLT_SCENEDETECT_THRESHOLD,
+    content_threshold: float = DFLT_CONTENT_THRESHOLD,
     min_len_s: float = DFLT_MIN_SHOT_S,
 ) -> list[TimeSpan]:
-    """Shots of a video file by PySceneDetect's ``ContentDetector`` (the ``[shots]`` extra).
+    """Shots of a video file by PySceneDetect's ``ContentDetector`` (the ``[shots]`` extra, 0.7+).
 
-    Exact to the frame. A clip with no cut is one shot.
+    Exact to the frame. ``content_threshold`` is PySceneDetect's own scale (0-255 of colour
+    change), not :func:`frame_shots`'s ``threshold`` fraction. A clip with no cut is one shot.
     """
     try:
-        from scenedetect import ContentDetector, detect, open_video
-    except ImportError as exc:  # pragma: no cover - exercised through a fake module
+        from scenedetect import ContentDetector, detect
+    except ImportError as exc:
         raise ShotDependencyError(
-            "shot detection from a file needs PySceneDetect: pip install 'illustration[shots]'"
+            "shot detection from a file needs PySceneDetect 0.7+: pip install 'illustration[shots]'"
         ) from exc
     scenes = detect(
-        str(path), ContentDetector(threshold=threshold, min_scene_len=f"{min_len_s}s")
+        str(path),
+        ContentDetector(threshold=content_threshold, min_scene_len=float(min_len_s)),
+        start_in_scene=True,
     )
-    if scenes:
-        return [
-            TimeSpan(start=a.get_seconds(), end=b.get_seconds()) for a, b in scenes
-        ]
-    return [TimeSpan(start=0.0, end=open_video(str(path)).duration.get_seconds())]
+    return [TimeSpan(start=a.seconds, end=b.seconds) for a, b in scenes]
 
 
-def _checked(spans: Sequence[TimeSpan]) -> list[TimeSpan]:
-    """A detector's answer, refused unless its spans are ordered and touch."""
-    out = list(spans)
+def _checked(spans: Sequence[Any]) -> list[TimeSpan]:
+    """A detector's answer as :class:`TimeSpan` objects (``(start, end)`` pairs are converted), refused unless they touch."""
+    out = [s if isinstance(s, TimeSpan) else TimeSpan(start=s[0], end=s[1]) for s in spans]
     for a, b in zip(out, out[1:]):
         if abs(b.start - a.end) > 1e-6:
             raise ValueError(
@@ -228,10 +272,12 @@ def detect_shots(
 ) -> list[TimeSpan]:
     """The shots of ``source``, as ordered spans that touch.
 
-    ``source``: a file path (PySceneDetect) or ``(t, image)`` frames (the pure
-    detector); ``options`` go to that detector. ``detector=``: any callable
-    ``(source, **options) -> spans`` replaces both (TransNetV2, a hosted service);
-    its answer is checked for gaps.
+    ``source``: one file path (PySceneDetect) or ``(t, image)`` frames (the pure
+    detector); ``options`` go to that detector (their names differ: ``threshold`` for
+    frames, ``content_threshold`` for a file). ``detector=``: any callable
+    ``(source, **options) -> spans`` replaces both (TransNetV2, a hosted service); its
+    answer (``TimeSpan`` objects or ``(start, end)`` pairs) is checked to touch. The built-in
+    routes also start at the clip's start and end at its end.
     """
     if detector is not None:
         return _checked(detector(source, **options))
