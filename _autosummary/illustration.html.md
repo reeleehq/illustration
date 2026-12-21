@@ -1659,6 +1659,7 @@ through). Bindings nest: an inner block overlays the outer.
 | [`frames_sources`](illustration.frames_sources.html.md#module-illustration.frames_sources) | More ways into the frame corpus: frames from a local file, and a video's captions (#59).                          |
 | [`inspection`](illustration.inspection.html.md#module-illustration.inspection)         | Candidate inspection — classical-CV pre-filters + VLM caption/judge (R2 §2-3).                                    |
 | [`licensing`](illustration.licensing.html.md#module-illustration.licensing)           | Licence-code normalisation — one vocabulary for four provider vocabularies.                                       |
+| [`moments`](illustration.moments.html.md#module-illustration.moments)               | Moment retrieval in long footage: which span of a video answers a narration beat (#86, part of #37).              |
 | [`persistence`](illustration.persistence.html.md#module-illustration.persistence)       | Persist curation/selection decisions as `lacing` standoff annotations (R2 §6).                                    |
 | [`providers`](illustration.providers.html.md#module-illustration.providers)           | Built-in provider sources, registered on import.                                                                  |
 | [`registry`](illustration.registry.html.md#module-illustration.registry)             | The open-closed source registry and the `sources` view.                                                           |

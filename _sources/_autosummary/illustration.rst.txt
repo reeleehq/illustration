@@ -131,6 +131,7 @@
    frames_sources
    inspection
    licensing
+   moments
    persistence
    providers
    registry

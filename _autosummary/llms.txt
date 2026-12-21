@@ -19,6 +19,7 @@
 - [illustration.frames_sources](illustration.frames_sources.html.md): More ways into the frame corpus: frames from a local file, and a video’s captions (#59).
 - [illustration.inspection](illustration.inspection.html.md): Candidate inspection — classical-CV pre-filters + VLM caption/judge (R2 §2-3).
 - [illustration.licensing](illustration.licensing.html.md): Licence-code normalisation — one vocabulary for four provider vocabularies.
+- [illustration.moments](illustration.moments.html.md): Moment retrieval in long footage: which span of a video answers a narration beat (#86, part of #37).
 - [illustration.persistence](illustration.persistence.html.md): Persist curation/selection decisions as lacing standoff annotations (R2 §6).
 - [illustration.providers](illustration.providers.html.md): Built-in provider sources, registered on import.
 - [illustration.providers.europeana](illustration.providers.europeana.html.md): Europeana video source — archival and cultural footage, API key required.

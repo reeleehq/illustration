@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-21 15:05 UTC** from commit bac0a76 on branch main, for **illustration 0.0.44** (from pyproject.toml).
+This documentation was built on **2026-12-21 15:23 UTC** from commit 026cfc4 on branch main, for **illustration 0.0.45** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | bac0a764fa9b1f92e28d1b787d15012a160fecf8 |
+| Commit              | 026cfc4bea48456c6780b2069f99a4699373ae4c |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50829166585                                                                   |
+| Run          | 50832833794                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | bac0a764fa9b1f92e28d1b787d15012a160fecf8 (in the history of the built commit) |
+| Event commit | 026cfc4bea48456c6780b2069f99a4699373ae4c (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.44, the same as the documented version.
+Latest release: 0.0.45, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout bac0a764fa9b1f92e28d1b787d15012a160fecf8
+git checkout 026cfc4bea48456c6780b2069f99a4699373ae4c
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

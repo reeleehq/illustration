@@ -1,0 +1,30 @@
+illustration.moments
+====================
+
+.. automodule:: illustration.moments
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_RRF_K
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      best_moment
+      find_moment
+      frame_shot_scores
+      rank_shots
+      transcript_shot_scores
+      with_moment
+      word_overlap
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ScoredShot
+   
