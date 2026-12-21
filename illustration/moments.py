@@ -17,6 +17,12 @@ duration) is answered in three steps, each a small function with a seam:
    more than the footage, on a shot boundary when it can be: a shot longer than the beat is
    cut around the best frame, a shorter one takes its better neighbour until it is long enough.
 
+**Which error costs more.** A span a little *too short* loses the end of the answer; one *too
+long* spends the beat's time on other footage. The beat's length is the editor's ask, so the span
+is as long as the beat (never longer) and contains the best shot, or the best part of it, whenever
+the beat is at least as long as that shot; footage shorter than the beat is returned whole, shorter
+than asked, rather than padded with nothing.
+
 :func:`find_moment` is the three in one call; :func:`with_moment` puts the result on a
 :class:`~illustration.schema.VideoResult` (``moment``).
 
@@ -59,9 +65,10 @@ FrameScore = tuple[float, float]  # (seconds, score)
 class ScoredShot:
     """A shot and what the signals said of it; ``score`` is the fused (ordinal) score."""
 
+    index: int  # the shot's place in the list that was ranked
     span: TimeSpan
-    score: float
-    signals: Mapping[str, float]
+    score: float  # the fused score: ordinal (a sum of reciprocal ranks), never a raw signal score
+    signals: Mapping[str, float]  # the raw score each signal gave it
 
 
 _WORD = re.compile(r"\w+", re.UNICODE)
@@ -91,6 +98,10 @@ def _shot_index(shots: Sequence[TimeSpan], t: float) -> int | None:
     return None
 
 
+def _finite(score: float) -> bool:
+    return score == score and score not in (float("inf"), float("-inf"))
+
+
 def frame_shot_scores(
     shots: Sequence[TimeSpan], frame_scores: Sequence[FrameScore]
 ) -> list[float | None]:
@@ -98,7 +109,7 @@ def frame_shot_scores(
     best: list[float | None] = [None] * len(shots)
     for t, score in frame_scores:
         i = _shot_index(shots, t)
-        if i is not None and (best[i] is None or score > best[i]):
+        if i is not None and _finite(score) and (best[i] is None or score > best[i]):
             best[i] = float(score)
     return best
 
@@ -114,8 +125,15 @@ def transcript_shot_scores(
     best: list[float | None] = [None] * len(shots)
     for start, end, text in segments:
         score = text_scorer(query, text)
-        for i, shot in enumerate(shots):
-            if start < shot.end and end > shot.start and (best[i] is None or score > best[i]):
+        if not _finite(score):
+            continue
+        if end <= start:  # a point (one word's time): the shot that holds it
+            hit = _shot_index(shots, start)
+            touched = [] if hit is None else [hit]
+        else:
+            touched = [i for i, shot in enumerate(shots) if start < shot.end and end > shot.start]
+        for i in touched:
+            if best[i] is None or score > best[i]:
                 best[i] = float(score)
     return best
 
@@ -129,34 +147,57 @@ def rank_shots(
 ) -> list[ScoredShot]:
     """The shots, best first, fused by rank across the ``signals`` (name -> a score per shot, ``None`` = unscored).
 
-    A shot a signal has no score for is absent from that signal's ranking, not worst in it.
-    Shots no signal scored come last, in time order, with score 0.
+    Each shot's ``score`` is the sum over the signals that ranked it of ``weight / (rrf_k + rank)``
+    (ranks from 1), also with a single signal, so the score is always ordinal. A shot a signal has no
+    score for is absent from that signal's ranking, not worst in it; a non-finite score counts as
+    none. Shots no signal scored come last, in time order, with score 0. ``weights`` may name only
+    the given signals.
     """
     from ir import SearchHit, fuse_hits
 
     for name, scores in signals.items():
         if len(scores) != len(shots):
             raise ValueError(f"signal {name!r} has {len(scores)} scores for {len(shots)} shots")
+    unknown = set(weights or ()) - set(signals)
+    if unknown:
+        raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are {sorted(signals)}")
     by_source = {
         name: [
             SearchHit(artifact_id=str(i), surface_kind="shot", score=float(s), text="")
             for i, s in enumerate(scores)
-            if s is not None
+            if s is not None and _finite(s)
         ]
         for name, scores in signals.items()
     }
-    fused = fuse_hits({k: v for k, v in by_source.items() if v}, rrf_k=rrf_k, weights=weights)
+    by_source = {k: v for k, v in by_source.items() if v}
+    # identity: the same shot from two signals is one artifact, so its reciprocal ranks add
+    fused = fuse_hits(by_source, rrf_k=rrf_k, weights=weights, identity=lambda hit: hit.artifact_id)
     order = [int(h.artifact_id) for h in fused]
-    scored = {int(h.artifact_id): float(h.score) for h in fused}
+    if len(by_source) == 1:  # fuse_hits passes a lone source through with its raw scores: make them ordinal too
+        (only,) = by_source
+        weight = (weights or {}).get(only, 1.0)
+        scored = {i: weight / (rrf_k + rank) for rank, i in enumerate(order, start=1)}
+    else:
+        scored = {int(h.artifact_id): float(h.score) for h in fused}
     rest = [i for i in range(len(shots)) if i not in scored]
     return [
         ScoredShot(
+            index=i,
             span=shots[i],
             score=scored.get(i, 0.0),
-            signals={n: float(s[i]) for n, s in signals.items() if s[i] is not None},
+            signals={n: float(sc[i]) for n, sc in signals.items() if sc[i] is not None and _finite(sc[i])},
         )
         for i in [*order, *rest]
     ]
+
+
+def _check_shots(shots: Sequence[TimeSpan]) -> None:
+    for a, b in zip(shots, shots[1:]):
+        if abs(b.start - a.end) > 1e-6:
+            raise ValueError(
+                f"shots must be in time order and touch, as detect_shots gives them; "
+                f"[{a.start}, {a.end}] is followed by [{b.start}, {b.end}]"
+            )
 
 
 def best_moment(
@@ -166,24 +207,27 @@ def best_moment(
     target_s: float,
     anchor_t: float | None = None,
 ) -> TimeSpan:
-    """The span of about ``target_s`` seconds around the best of ``ranked``.
+    """The span of about ``target_s`` seconds around the best of ``ranked`` (see the module docstring).
 
     A best shot longer than ``target_s`` is cut to it, centred on ``anchor_t`` (the best frame's
-    time) when that is inside the shot, else on the shot's middle. A shorter one grows through its
-    better-ranked neighbour, one shot at a time, until it is long enough, then is trimmed to
-    ``target_s`` from the side away from the best shot. Footage shorter than ``target_s`` is
-    returned whole.
+    time) when that is inside the shot, else on the shot's middle, and kept inside the shot. A shorter
+    one grows through its better-ranked neighbour, one shot at a time, until it is long enough; the
+    span is then cut to ``target_s`` and always keeps the best shot whole. Footage shorter than
+    ``target_s`` is returned whole. ``shots`` must be in time order and touch.
     """
     if target_s <= 0:
         raise ValueError(f"target_s must be positive, got {target_s}")
     if not shots or not ranked:
         raise ValueError("no shots to choose a moment from")
-    rank_of = {(r.span.start, r.span.end): k for k, r in enumerate(ranked)}
-    best = next(i for i, s in enumerate(shots) if (s.start, s.end) == (ranked[0].span.start, ranked[0].span.end))
+    _check_shots(shots)
+    if not all(0 <= r.index < len(shots) for r in ranked):
+        raise ValueError("ranked holds a shot that is not in shots")
+    rank_of = {r.index: k for k, r in enumerate(ranked)}
+    best = ranked[0].index
     lo = hi = best
     while shots[hi].end - shots[lo].start < target_s and (lo > 0 or hi < len(shots) - 1):
-        left = rank_of.get((shots[lo - 1].start, shots[lo - 1].end), len(ranked)) if lo > 0 else None
-        right = rank_of.get((shots[hi + 1].start, shots[hi + 1].end), len(ranked)) if hi < len(shots) - 1 else None
+        left = rank_of.get(lo - 1, len(ranked)) if lo > 0 else None
+        right = rank_of.get(hi + 1, len(ranked)) if hi < len(shots) - 1 else None
         if right is None or (left is not None and left < right):
             lo -= 1
         else:
@@ -191,10 +235,13 @@ def best_moment(
     start, end = shots[lo].start, shots[hi].end
     if end - start <= target_s:
         return TimeSpan(start=start, end=end)
-    focus = anchor_t if anchor_t is not None and shots[best].start <= anchor_t <= shots[best].end else (
-        (shots[best].start + shots[best].end) / 2
-    )
-    new_start = min(max(focus - target_s / 2, start), end - target_s)
+    shot = shots[best]
+    focus = anchor_t if anchor_t is not None and shot.start <= anchor_t <= shot.end else (shot.start + shot.end) / 2
+    if target_s >= shot.end - shot.start:  # the window must hold the whole best shot
+        low, high = max(start, shot.end - target_s), min(shot.start, end - target_s)
+    else:  # the window sits inside the best shot
+        low, high = shot.start, shot.end - target_s
+    new_start = min(max(focus - target_s / 2, low), high)
     return TimeSpan(start=new_start, end=new_start + target_s)
 
 
@@ -213,6 +260,7 @@ def find_moment(
 
     Give ``frame_scores`` (``(t, score)``), ``segments`` (``(start, end, words)``) or both.
     """
+    _check_shots(shots)
     signals: dict[str, Sequence[float | None]] = {}
     if frame_scores:
         signals["frames"] = frame_shot_scores(shots, frame_scores)
@@ -222,8 +270,8 @@ def find_moment(
         raise ValueError("find_moment needs frame_scores or segments (or both)")
     ranked = rank_shots(shots, signals, weights=weights, rrf_k=rrf_k)
     anchor = None
-    if frame_scores:
-        inside = [(s, t) for t, s in frame_scores if ranked[0].span.start <= t <= ranked[0].span.end]
+    if frame_scores:  # the best frame of the best shot, by the same boundary rule as the scoring
+        inside = [(s, t) for t, s in frame_scores if _finite(s) and _shot_index(shots, t) == ranked[0].index]
         anchor = max(inside)[1] if inside else None
     return best_moment(shots, ranked, target_s=target_s, anchor_t=anchor)
 

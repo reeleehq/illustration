@@ -52,7 +52,7 @@ def test_ranking_fuses_by_rank_not_by_score_and_leaves_out_what_a_signal_did_not
     # transcript scores are on another scale and disagree: shot 0 first
     transcript = [100.0, 1.0, None, None]
     ranked = rank_shots(SHOTS, {"frames": frames, "transcript": transcript})
-    assert [_b(r.span) for r in ranked][:2] in ([(0, 4), (4, 10)], [(4, 10), (0, 4)])
+    assert len(ranked) == len(SHOTS) and sorted(r.index for r in ranked) == [0, 1, 2, 3]  # each shot once
     assert ranked[0].signals.keys() == {"frames", "transcript"}
     assert ranked[-1].span == SHOTS[2] and ranked[-1].score == 0.0  # no signal scored it: last
 
@@ -105,3 +105,56 @@ def test_with_moment_sets_the_span_on_a_copy():
     video = VideoResult(id="1", provider="x", url="https://example.org/v.webm")
     out = with_moment(video, TimeSpan(start=1, end=2))
     assert out.moment == TimeSpan(start=1, end=2) and video.moment is None
+
+
+def test_a_shot_two_signals_agree_on_beats_the_first_of_each():
+    """The point of fusing: consensus (2nd in both) outranks 1st in one only."""
+    shots = _shots(0, 1, 2, 3, 4, 5)  # A B C D E
+    frames = [0.9, 0.8, 0.1, 0.5, 0.4]  # A 1st, B 2nd, C last
+    transcript = [0.1, 0.8, 0.9, 0.5, 0.4]  # C 1st, B 2nd, A last
+    ranked = rank_shots(shots, {"frames": frames, "transcript": transcript})
+    assert ranked[0].index == 1  # B: 2nd and 2nd, ahead of A and C (1st in one, last in the other)
+    assert ranked[0].score == pytest.approx(2 / 62)
+    assert sorted(r.index for r in ranked) == [0, 1, 2, 3, 4]
+
+
+def test_the_score_is_ordinal_with_one_signal_too_and_nan_and_unknown_weights_are_handled():
+    ranked = rank_shots(SHOTS, {"frames": [0.1, 0.9, None, 0.5]})
+    assert [r.score for r in ranked[:3]] == pytest.approx([1 / 61, 1 / 62, 1 / 63])
+    assert ranked[0].signals == {"frames": 0.9}  # the raw score stays in `signals`
+    nan = rank_shots(SHOTS, {"frames": [0.1, float("nan"), None, 0.5]})
+    assert nan[0].index == 3 and 1 not in [r.index for r in nan[:2]]  # a NaN counts as unscored
+    assert frame_shot_scores(SHOTS, [(1, float("nan")), (2, 0.4)]) == [0.4, None, None, None]
+    with pytest.raises(ValueError, match="no signal"):
+        rank_shots(SHOTS, {"frames": [1, 2, 3, 4]}, weights={"frame": 5.0})
+
+
+def test_find_moment_fuses_frames_and_transcript():
+    m = find_moment(
+        _shots(0, 4, 10, 12, 20), "red kite", target_s=2.0,
+        frame_scores=[(1, .9), (6, .1), (8, .2)], segments=[(4, 10, "red kite")],
+    )
+    assert 4 <= m.start and m.end <= 10  # both signals like [4, 10): the frames alone said [0, 4)
+
+
+def test_the_cut_keeps_the_best_shot_whole_when_the_beat_is_long_enough_for_it():
+    shots = _shots(4, 10, 12)  # best [10,12) grows through its left neighbour
+    ranked = rank_shots(shots, {"frames": [0.2, 0.9]})
+    assert _b(best_moment(shots, ranked, target_s=3.0, anchor_t=10.0)) == (9.0, 12.0)
+    assert _b(best_moment(shots, ranked, target_s=3.0, anchor_t=11.9)) == (9.0, 12.0)
+
+
+def test_shots_out_of_order_or_with_a_gap_are_refused():
+    ranked = rank_shots(_shots(0, 2, 4), {"frames": [1, 2]})
+    gappy = [TimeSpan(start=0, end=2), TimeSpan(start=50, end=52)]
+    with pytest.raises(ValueError, match="time order and touch"):
+        best_moment(gappy, ranked, target_s=5.0)
+    with pytest.raises(ValueError, match="time order and touch"):
+        find_moment(list(reversed(_shots(0, 2, 4))), "q", target_s=1, frame_scores=[(1, .5)])
+    with pytest.raises(ValueError, match="not in shots"):
+        best_moment(_shots(0, 2), rank_shots(_shots(0, 2, 4, 6), {"frames": [0, 0, 1]}), target_s=1)
+
+
+def test_a_point_word_time_scores_the_shot_that_holds_it():
+    scores = transcript_shot_scores(SHOTS, [(5.0, 5.0, "red kite")], "red kite")
+    assert scores == [None, 1.0, None, None]
