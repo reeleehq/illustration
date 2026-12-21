@@ -36,10 +36,11 @@
 - [illustration.schema](_autosummary/illustration.schema.html.md): The normalized result schema — the single source of truth (Pydantic v2).
 - [illustration.schema_export](_autosummary/illustration.schema_export.html.md): Export the Python SSOT as committed JSON for the TypeScript twin (ts/).
 - [illustration.sequence](_autosummary/illustration.sequence.html.md): Sequence-level selection — the M4 domain core (research report R2 §5).
+- [illustration.shots](_autosummary/illustration.shots.html.md): Cut a video into shots: the first step of moment retrieval (#84, part of #37).
 - [illustration.translation](_autosummary/illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](_autosummary/illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
 - [For AI agents](ai-agents.html.md): illustration ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 14:30 UTC from commit 8760599 on branch main, for illustr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 15:05 UTC from commit bac0a76 on branch main, for illustr...
 
 ## Optional
 

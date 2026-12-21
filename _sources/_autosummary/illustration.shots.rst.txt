@@ -1,0 +1,32 @@
+illustration.shots
+==================
+
+.. automodule:: illustration.shots
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ERROR_COSTS
+      DFLT_THRESHOLD
+      DFLT_RATIO
+      DFLT_MIN_SHOT_S
+      DFLT_CONTENT_THRESHOLD
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      detect_shots
+      frame_shots
+      histogram_distance
+      scenedetect_shots
+      spans_from_cuts
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      ShotDependencyError
+   

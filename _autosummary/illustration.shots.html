@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>illustration.shots - illustration</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="illustration.translation" href="illustration.translation.html" /><link rel="prev" title="illustration.sequence" href="illustration.sequence.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="illustration.shots"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="illustration.shots.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>illustration</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.curation.html">illustration.curation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.duplicates.html">illustration.duplicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.errors.html">illustration.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.expansion.html">illustration.expansion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.facade.html">illustration.facade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames.html">illustration.frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames_sources.html">illustration.frames_sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.internet_archive.html">illustration.providers.internet_archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.loc.html">illustration.providers.loc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.wikimedia.html">illustration.providers.wikimedia</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.registry.html">illustration.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.reranking.html">illustration.reranking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema.html">illustration.schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#illustration.shots.DFLT_CONTENT_THRESHOLD"><code class="docutils literal notranslate"><span class="pre">DFLT_CONTENT_THRESHOLD</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.DFLT_MIN_SHOT_S"><code class="docutils literal notranslate"><span class="pre">DFLT_MIN_SHOT_S</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.DFLT_RATIO"><code class="docutils literal notranslate"><span class="pre">DFLT_RATIO</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.DFLT_THRESHOLD"><code class="docutils literal notranslate"><span class="pre">DFLT_THRESHOLD</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.ERROR_COSTS"><code class="docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.ShotDependencyError"><code class="docutils literal notranslate"><span class="pre">ShotDependencyError</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.detect_shots"><code class="docutils literal notranslate"><span class="pre">detect_shots()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.frame_shots"><code class="docutils literal notranslate"><span class="pre">frame_shots()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.histogram_distance"><code class="docutils literal notranslate"><span class="pre">histogram_distance()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.scenedetect_shots"><code class="docutils literal notranslate"><span class="pre">scenedetect_shots()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.shots.spans_from_cuts"><code class="docutils literal notranslate"><span class="pre">spans_from_cuts()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">illustration.shots</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-illustration.shots">
+<span id="illustration-shots"></span><h1>illustration.shots<a class="headerlink" href="#module-illustration.shots" title="Link to this heading">#</a></h1>
+<p>Cut a video into shots: the first step of moment retrieval (#84, part of #37).</p>
+<p>Long footage is not one picture. To say <em>where</em> in a reel something is, the
+reel is first cut into shots (spans between hard cuts), each shot is scored, and
+the best span is chosen. This module is the first step: shots in, as
+<a class="reference internal" href="illustration.schema.html#illustration.schema.TimeSpan" title="illustration.schema.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a> objects that cover the clip with no gap.</p>
+<p>Two ways in, one result.</p>
+<ul class="simple">
+<li><p><strong>Frames in</strong> (<a class="reference internal" href="#illustration.shots.frame_shots" title="illustration.shots.frame_shots"><code class="xref py py-func docutils literal notranslate"><span class="pre">frame_shots()</span></code></a>): a pure detector over <code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">image)</span></code> pairs,
+with no dependency beyond numpy and Pillow. It works on frames the package
+already samples (<a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.frames</span></code></a>: storyboards, or frames cut from a
+file), so it needs no video file and is testable offline. It compares colour
+histograms of consecutive frames, and calls a cut where the distance is both
+large (<code class="docutils literal notranslate"><span class="pre">threshold</span></code>) and large against its recent neighbours (<code class="docutils literal notranslate"><span class="pre">ratio</span></code>, so a
+camera whip or a flicker that raises every distance is not a cut).
+The resolution is the sampling interval: a cut is placed at the first frame of
+the new shot, so sample about as often as the shortest shot you care about.</p></li>
+<li><p><strong>A file in</strong> (<a class="reference internal" href="#illustration.shots.scenedetect_shots" title="illustration.shots.scenedetect_shots"><code class="xref py py-func docutils literal notranslate"><span class="pre">scenedetect_shots()</span></code></a>): PySceneDetect’s <code class="docutils literal notranslate"><span class="pre">ContentDetector</span></code>
+on the file, exact to the frame (the <code class="docutils literal notranslate"><span class="pre">[shots]</span></code> extra, imported lazily).</p></li>
+</ul>
+<p><strong>What a wrong answer costs</strong> (<a class="reference internal" href="#illustration.shots.ERROR_COSTS" title="illustration.shots.ERROR_COSTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a>, data): a <em>missed</em> cut joins two shots
+into one span, and the best-span choice downstream can then return footage from the wrong
+scene; a <em>false</em> cut only splits a shot in two, which moment retrieval (#86) re-joins when
+neighbouring shots score alike. So a missed cut costs more, and the defaults lean towards
+cutting too much (a low <code class="docutils literal notranslate"><span class="pre">threshold</span></code> and <code class="docutils literal notranslate"><span class="pre">ratio</span></code>). The numbers are starting points, not
+benchmarked: a corpus with marked cuts would set them by expected cost.</p>
+<p><a class="reference internal" href="#illustration.shots.detect_shots" title="illustration.shots.detect_shots"><code class="xref py py-func docutils literal notranslate"><span class="pre">detect_shots()</span></code></a> picks by the kind of <code class="docutils literal notranslate"><span class="pre">source</span></code> (a path: the file route;
+anything else: frames), and takes <code class="docutils literal notranslate"><span class="pre">detector=</span></code> to swap in another (TransNetV2,
+a hosted service): a callable <code class="docutils literal notranslate"><span class="pre">source</span> <span class="pre">-&gt;</span> <span class="pre">list[TimeSpan]</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">dark</span><span class="p">,</span> <span class="n">light</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">200</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">frames</span> <span class="o">=</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="n">dark</span><span class="p">),</span> <span class="p">(</span><span class="mf">1.0</span><span class="p">,</span> <span class="n">dark</span><span class="p">),</span> <span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">light</span><span class="p">),</span> <span class="p">(</span><span class="mf">3.0</span><span class="p">,</span> <span class="n">light</span><span class="p">)]</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">s</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">detect_shots</span><span class="p">(</span><span class="n">frames</span><span class="p">,</span> <span class="n">duration</span><span class="o">=</span><span class="mf">4.0</span><span class="p">,</span> <span class="n">min_len_s</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)]</span>
+</span><span data-line="5"><span class="go">[(0.0, 2.0), (2.0, 4.0)]</span>
+</span></pre></div>
+</div>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.ERROR_COSTS" title="illustration.shots.ERROR_COSTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a></p></td>
+<td><p>What each kind of wrong answer costs, relative (see the module docstring).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.shots.DFLT_THRESHOLD" title="illustration.shots.DFLT_THRESHOLD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_THRESHOLD</span></code></a></p></td>
+<td><p>A cut needs a histogram distance (0 = same, 1 = disjoint) of at least this.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.DFLT_RATIO" title="illustration.shots.DFLT_RATIO"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_RATIO</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.shots.DFLT_MIN_SHOT_S" title="illustration.shots.DFLT_MIN_SHOT_S"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MIN_SHOT_S</span></code></a></p></td>
+<td><p>the stronger one stays.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.DFLT_CONTENT_THRESHOLD" title="illustration.shots.DFLT_CONTENT_THRESHOLD"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_CONTENT_THRESHOLD</span></code></a></p></td>
+<td><p>PySceneDetect's <code class="docutils literal notranslate"><span class="pre">ContentDetector</span></code> threshold (its own scale, 0-255 of colour change; its default).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.detect_shots" title="illustration.shots.detect_shots"><code class="xref py py-obj docutils literal notranslate"><span class="pre">detect_shots</span></code></a>(source, *[, detector])</p></td>
+<td><p>The shots of <code class="docutils literal notranslate"><span class="pre">source</span></code>, as ordered spans that touch.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.shots.frame_shots" title="illustration.shots.frame_shots"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_shots</span></code></a>(frames, *[, duration, ...])</p></td>
+<td><p>Shots of a clip from frames sampled over it, by histogram distance.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.histogram_distance" title="illustration.shots.histogram_distance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">histogram_distance</span></code></a>(a, b, *[, bins])</p></td>
+<td><p>How different two frames' colour histograms are: 0 identical, 1 disjoint.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.shots.scenedetect_shots" title="illustration.shots.scenedetect_shots"><code class="xref py py-obj docutils literal notranslate"><span class="pre">scenedetect_shots</span></code></a>(path, *[, ...])</p></td>
+<td><p>Shots of a video file by PySceneDetect's <code class="docutils literal notranslate"><span class="pre">ContentDetector</span></code> (the <code class="docutils literal notranslate"><span class="pre">[shots]</span></code> extra, 0.7+).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.spans_from_cuts" title="illustration.shots.spans_from_cuts"><code class="xref py py-obj docutils literal notranslate"><span class="pre">spans_from_cuts</span></code></a>(cuts, *[, start])</p></td>
+<td><p>Gap-free spans from <code class="docutils literal notranslate"><span class="pre">start</span></code> to <code class="docutils literal notranslate"><span class="pre">end</span></code> split at <code class="docutils literal notranslate"><span class="pre">cuts</span></code> (cuts outside, or at the ends, are dropped).</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.shots.ShotDependencyError" title="illustration.shots.ShotDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ShotDependencyError</span></code></a></p></td>
+<td><p>The optional extra the chosen detector needs is not installed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.shots.DFLT_CONTENT_THRESHOLD">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">DFLT_CONTENT_THRESHOLD</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">27.0</span></span><a class="headerlink" href="#illustration.shots.DFLT_CONTENT_THRESHOLD" title="Link to this definition">#</a></dt>
+<dd><p>PySceneDetect’s <code class="docutils literal notranslate"><span class="pre">ContentDetector</span></code> threshold (its own scale, 0-255 of colour change; its default).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.shots.DFLT_MIN_SHOT_S">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">DFLT_MIN_SHOT_S</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#illustration.shots.DFLT_MIN_SHOT_S" title="Link to this definition">#</a></dt>
+<dd><p>the stronger one stays.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Cuts closer than this (seconds) are one cut</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.shots.DFLT_RATIO">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">DFLT_RATIO</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2.5</span></span><a class="headerlink" href="#illustration.shots.DFLT_RATIO" title="Link to this definition">#</a></dt>
+<dd><p>… and at least this many times the mean of the last <code class="docutils literal notranslate"><span class="pre">window</span></code> distances that were not cuts.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.shots.DFLT_THRESHOLD">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">DFLT_THRESHOLD</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.3</span></span><a class="headerlink" href="#illustration.shots.DFLT_THRESHOLD" title="Link to this definition">#</a></dt>
+<dd><p>A cut needs a histogram distance (0 = same, 1 = disjoint) of at least this.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.shots.ERROR_COSTS">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">ERROR_COSTS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'false_cut':</span> <span class="pre">1.0,</span> <span class="pre">'missed_cut':</span> <span class="pre">3.0}</span></span><a class="headerlink" href="#illustration.shots.ERROR_COSTS" title="Link to this definition">#</a></dt>
+<dd><p>What each kind of wrong answer costs, relative (see the module docstring). A missed cut
+merges two shots; a false cut splits one, and is undone by neighbours that score alike.</p>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="illustration.shots.ShotDependencyError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">ShotDependencyError</span></span><a class="reference internal" href="../_modules/illustration/shots.html#ShotDependencyError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.ShotDependencyError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImportError</span></code></a></p>
+<p>The optional extra the chosen detector needs is not installed.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.shots.detect_shots">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">detect_shots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">detector</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">options</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/shots.html#detect_shots"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.detect_shots" title="Link to this definition">#</a></dt>
+<dd><p>The shots of <code class="docutils literal notranslate"><span class="pre">source</span></code>, as ordered spans that touch.</p>
+<p><code class="docutils literal notranslate"><span class="pre">source</span></code>: one file path (PySceneDetect) or <code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">image)</span></code> frames (the pure
+detector); <code class="docutils literal notranslate"><span class="pre">options</span></code> go to that detector (their names differ: <code class="docutils literal notranslate"><span class="pre">threshold</span></code> for
+frames, <code class="docutils literal notranslate"><span class="pre">content_threshold</span></code> for a file). <code class="docutils literal notranslate"><span class="pre">detector=</span></code>: any callable
+<code class="docutils literal notranslate"><span class="pre">(source,</span> <span class="pre">**options)</span> <span class="pre">-&gt;</span> <span class="pre">spans</span></code> replaces both (TransNetV2, a hosted service); its
+answer (<code class="docutils literal notranslate"><span class="pre">TimeSpan</span></code> objects or <code class="docutils literal notranslate"><span class="pre">(start,</span> <span class="pre">end)</span></code> pairs) is checked to touch. The built-in
+routes also start at the clip’s start and end at its end.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.TimeSpan" title="illustration.schema.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.shots.frame_shots">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">frame_shots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">duration</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ratio</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">window</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_len_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/shots.html#frame_shots"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.frame_shots" title="Link to this definition">#</a></dt>
+<dd><p>Shots of a clip from frames sampled over it, by histogram distance.</p>
+<p><code class="docutils literal notranslate"><span class="pre">frames</span></code>: <code class="docutils literal notranslate"><span class="pre">(t,</span> <span class="pre">image)</span></code> pairs in time order. <code class="docutils literal notranslate"><span class="pre">duration</span></code>: the clip’s
+length, the end of the last shot (default: the last frame’s time). A cut is
+placed at the first frame of the new shot. See the module docstring for
+<code class="docutils literal notranslate"><span class="pre">threshold</span></code> and <code class="docutils literal notranslate"><span class="pre">ratio</span></code>; <code class="docutils literal notranslate"><span class="pre">min_len_s</span></code> merges cuts closer than it.</p>
+<p>A single frame, or none, is one shot (or no shot). A cut closer than <code class="docutils literal notranslate"><span class="pre">min_len_s</span></code> to the
+start or the end of the clip is dropped: that is the shortest shot kept. Frames are sorted by time.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">s</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">frame_shots</span><span class="p">([(</span><span class="mi">0</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">a</span><span class="p">),</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">b</span><span class="p">),</span> <span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">b</span><span class="p">)],</span> <span class="n">duration</span><span class="o">=</span><span class="mi">4</span><span class="p">)]</span>
+</span><span data-line="4"><span class="go">[(0.0, 2.0), (2.0, 4.0)]</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">frame_shots</span><span class="p">([])</span>
+</span><span data-line="6"><span class="go">[]</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.TimeSpan" title="illustration.schema.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.shots.histogram_distance">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">histogram_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">a</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">bins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/shots.html#histogram_distance"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.histogram_distance" title="Link to this definition">#</a></dt>
+<dd><p>How different two frames’ colour histograms are: 0 identical, 1 disjoint.</p>
+<p>Half the L1 distance between the per-channel normalised histograms, so the
+scale does not depend on the frame size or the number of channels.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">black</span><span class="p">,</span> <span class="n">white</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">full</span><span class="p">((</span><span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="mi">255</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">uint8</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">histogram_distance</span><span class="p">(</span><span class="n">black</span><span class="p">,</span> <span class="n">black</span><span class="p">),</span> <span class="n">histogram_distance</span><span class="p">(</span><span class="n">black</span><span class="p">,</span> <span class="n">white</span><span class="p">)</span>
+</span><span data-line="4"><span class="go">(0.0, 1.0)</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.shots.scenedetect_shots">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">scenedetect_shots</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">content_threshold</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">27.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_len_s</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/shots.html#scenedetect_shots"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.scenedetect_shots" title="Link to this definition">#</a></dt>
+<dd><p>Shots of a video file by PySceneDetect’s <code class="docutils literal notranslate"><span class="pre">ContentDetector</span></code> (the <code class="docutils literal notranslate"><span class="pre">[shots]</span></code> extra, 0.7+).</p>
+<p>Exact to the frame. <code class="docutils literal notranslate"><span class="pre">content_threshold</span></code> is PySceneDetect’s own scale (0-255 of colour
+change), not <a class="reference internal" href="#illustration.shots.frame_shots" title="illustration.shots.frame_shots"><code class="xref py py-func docutils literal notranslate"><span class="pre">frame_shots()</span></code></a>’s <code class="docutils literal notranslate"><span class="pre">threshold</span></code> fraction. A clip with no cut is one shot.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.TimeSpan" title="illustration.schema.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.shots.spans_from_cuts">
+<span class="sig-prename descclassname"><span class="pre">illustration.shots.</span></span><span class="sig-name descname"><span class="pre">spans_from_cuts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cuts</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/shots.html#spans_from_cuts"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.shots.spans_from_cuts" title="Link to this definition">#</a></dt>
+<dd><p>Gap-free spans from <code class="docutils literal notranslate"><span class="pre">start</span></code> to <code class="docutils literal notranslate"><span class="pre">end</span></code> split at <code class="docutils literal notranslate"><span class="pre">cuts</span></code> (cuts outside, or at the ends, are dropped).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">s</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans_from_cuts</span><span class="p">([</span><span class="mf">2.0</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="mf">8.0</span><span class="p">)]</span>
+</span><span data-line="2"><span class="go">[(0.0, 2.0), (2.0, 5.0), (5.0, 8.0)]</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">s</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">s</span><span class="o">.</span><span class="n">end</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">spans_from_cuts</span><span class="p">([</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">9.0</span><span class="p">],</span> <span class="n">end</span><span class="o">=</span><span class="mf">8.0</span><span class="p">)]</span>
+</span><span data-line="4"><span class="go">[(0.0, 8.0)]</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.TimeSpan" title="illustration.schema.TimeSpan"><code class="xref py py-class docutils literal notranslate"><span class="pre">TimeSpan</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="illustration.sequence.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">illustration.sequence</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="illustration.translation.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">illustration.translation</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=78cc6f98"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

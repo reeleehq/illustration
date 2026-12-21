@@ -1666,5 +1666,6 @@ through). Bindings nest: an inner block overlays the outer.
 | [`schema`](illustration.schema.html.md#module-illustration.schema)                 | The normalized result schema — the single source of truth (Pydantic v2).                                          |
 | [`schema_export`](illustration.schema_export.html.md#module-illustration.schema_export)   | Export the Python SSOT as committed JSON for the TypeScript twin (`ts/`).                                         |
 | [`sequence`](illustration.sequence.html.md#module-illustration.sequence)             | Sequence-level selection — the M4 domain core (research report R2 §5).                                            |
+| [`shots`](illustration.shots.html.md#module-illustration.shots)                   | Cut a video into shots: the first step of moment retrieval (#84, part of #37).                                    |
 | [`translation`](illustration.translation.html.md#module-illustration.translation)       | Canonical → native parameter translation (the `denote` `param_map` idiom).                                        |
 | [`video`](illustration.video.html.md#module-illustration.video)                   | Narration → Ken-Burns video hook — the M4 integration seam.                                                       |

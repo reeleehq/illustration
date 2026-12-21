@@ -138,5 +138,6 @@
    schema
    schema_export
    sequence
+   shots
    translation
    video
