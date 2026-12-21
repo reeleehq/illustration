@@ -76,6 +76,13 @@ frames = [
     "pillow>=10",
     "numpy>=1.24",
 ]
+# Shot detection from a video file (illustration.shots, #84): PySceneDetect's content
+# detector, exact to the frame. The detector over sampled frames needs only numpy/pillow.
+shots = [
+    "scenedetect[opencv-headless]>=0.6.4",
+    "pillow>=10",
+    "numpy>=1.24",
+]
 # Layer 2 — M4 persistence hook. Persist curation/selection decisions as lacing
 # standoff annotations (PROV-O provenance + append-only director overrides). Add
 # lacing[otio] for export_otio().

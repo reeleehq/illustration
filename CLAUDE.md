@@ -65,6 +65,7 @@ storyboard.
 | `persistence` | selections as `lacing` standoff annotations, OTIO export | `[persist]` |
 | `video` | `render_sequence_video` (burns), `to_walkthru_document` | `[video]` |
 | `frames` | text-to-frame search over a video corpus: `index_video_frames` (YouTube storyboards via `yb`), `search_frames` → `FrameHit` (video, t, licence) | `[frames]` + `[rerank]` |
+| `shots` | cut a video into shots as `TimeSpan`s: `detect_shots` (frames: pure histogram detector; a file: PySceneDetect; `detector=` seam) (#84, #37) | `numpy`; `[shots]` for files |
 | `cli` / `__main__` | thin `cw` wrappers; no business logic | `cw` |
 | `_imageio` | the single image fetch/decode path (fail-soft) | `requests`/`Pillow` |
 
