@@ -95,7 +95,9 @@ def _as_array(image: Any):
     if array.ndim == 2:
         array = np.repeat(array[..., None], 3, axis=-1)
     if array.ndim != 3 or array.shape[-1] not in (3, 4) or array.size == 0:
-        raise ValueError(f"a frame must be a non-empty (h, w) or (h, w, 3|4) image, got shape {array.shape}")
+        raise ValueError(
+            f"a frame must be a non-empty (h, w) or (h, w, 3|4) image, got shape {array.shape}"
+        )
     array = array[..., :3]
     if array.dtype == np.uint8:
         return array
@@ -197,7 +199,9 @@ def frame_shots(
         return []
     histograms = [_histogram(image, bins) for _, image in sampled]
     cuts: list[tuple[float, float]] = []
-    quiet: list[float] = []  # distances that were not cuts: what "normal change" looks like here
+    quiet: list[
+        float
+    ] = []  # distances that were not cuts: what "normal change" looks like here
     for i in range(1, len(sampled)):
         d = _distance(histograms[i], histograms[i - 1])
         recent = quiet[-window:]
@@ -210,7 +214,11 @@ def frame_shots(
     end = float(duration) if duration is not None else float(sampled[-1][0])
     if end < start:
         raise ValueError(f"duration {duration} is before the first frame at {start}")
-    kept = [t for t in _keep_stronger(cuts, min_len_s=min_len_s) if start + min_len_s <= t <= end - min_len_s]
+    kept = [
+        t
+        for t in _keep_stronger(cuts, min_len_s=min_len_s)
+        if start + min_len_s <= t <= end - min_len_s
+    ]
     return spans_from_cuts(kept, start=start, end=end)
 
 
@@ -218,7 +226,11 @@ def _pairs(frames: Iterable[Frame]) -> list[Frame]:
     """``frames`` as ``(t, image)`` pairs in time order; anything else is refused by name."""
     out = []
     for item in frames:
-        if not (isinstance(item, tuple) and len(item) == 2 and isinstance(item[0], (int, float))):
+        if not (
+            isinstance(item, tuple)
+            and len(item) == 2
+            and isinstance(item[0], (int, float))
+        ):
             raise TypeError(
                 "frame detection takes (seconds, image) pairs; "
                 f"got {type(item).__name__}. For a video file pass one path, not a list"
@@ -254,7 +266,9 @@ def scenedetect_shots(
 
 def _checked(spans: Sequence[Any]) -> list[TimeSpan]:
     """A detector's answer as :class:`TimeSpan` objects (``(start, end)`` pairs are converted), refused unless they touch."""
-    out = [s if isinstance(s, TimeSpan) else TimeSpan(start=s[0], end=s[1]) for s in spans]
+    out = [
+        s if isinstance(s, TimeSpan) else TimeSpan(start=s[0], end=s[1]) for s in spans
+    ]
     for a, b in zip(out, out[1:]):
         if abs(b.start - a.end) > 1e-6:
             raise ValueError(
