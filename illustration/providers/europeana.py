@@ -23,6 +23,7 @@ from typing import Any, Iterable, Mapping
 from illustration.base import RetrievalSource, SourceInfo
 from illustration.credentials import check_requirements
 from illustration.licensing import (
+    CC_CODES,
     license_credit,
     license_from_url,
     normalize_license,
@@ -38,7 +39,6 @@ _RECORD_ID_RE = re.compile(r"/[\w-]+/[\w.-]+", re.A)
 #: What Europeana asks callers to keep: pause between calls (see ``rate_limit``).
 #: Fields of a search hit that carry the API key (``link`` is ``...json?wskey=KEY``).
 _KEYED_FIELDS = frozenset({"link", "apikey", "wskey"})
-_CC_CODES = {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 
 
 def _first(value: Any) -> "str | None":
@@ -118,7 +118,7 @@ class EuropeanaVideoSource(RetrievalSource):
             author=creator,
             # Only an open Creative Commons / public-domain licence may be downloaded;
             # a rights statement (in copyright, restricted, unknown) may not.
-            cacheable=normalize_license(license_ or rights) in _CC_CODES,
+            cacheable=normalize_license(license_ or rights) in CC_CODES,
             query=query,
             # `link` is the record's API url, with our `wskey` in it; `apikey` echoes it
             raw={k: v for k, v in item.items() if k not in _KEYED_FIELDS},
@@ -202,7 +202,7 @@ def _rights_fields(rights: str, result: MediaResult) -> dict:
     return {
         "license": license_ or rights,
         "license_url": rights,
-        "cacheable": normalize_license(license_ or rights) in _CC_CODES,
+        "cacheable": normalize_license(license_ or rights) in CC_CODES,
         "attribution": _attribution(
             result.author, result.title, _first(raw.get("dataProvider")), rights
         ),

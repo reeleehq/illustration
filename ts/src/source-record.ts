@@ -38,6 +38,8 @@ export interface ParamRecord {
 
 export interface SourceRecord {
   readonly name: string;
+  /** False for a source the Python package has and this one does not (no payload fixture, no provider). */
+  readonly ts_twin: boolean;
   readonly endpoint: string;
   readonly query_param: string;
   readonly page_param: string;

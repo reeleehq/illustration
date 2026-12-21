@@ -4,7 +4,13 @@
  * `schema/fixtures/{pexels_video,europeana_video,wikimedia_video}.expected.json`.
  */
 
-import { displayLicense, licenseFromUrl, licenseJurisdiction, normalizeLicense } from '../licensing';
+import {
+  CC_CODES,
+  displayLicense,
+  licenseFromUrl,
+  licenseJurisdiction,
+  normalizeLicense,
+} from '../licensing';
 import { type Json, type MediaResult, defineSource, makeVideoResult, required } from '../source';
 import type { VideoResult } from '../generated/video-result';
 import { mediaFields, queryShape } from './wikimedia';
@@ -109,7 +115,6 @@ const RECORD_ENDPOINT = 'https://api.europeana.eu/record/v2';
 const RECORD_ID_RE = /^\/[\w-]+\/[\w.-]+$/;
 /** Fields of a search hit that carry the API key (`link` is `...json?wskey=KEY`). */
 const KEYED_FIELDS = new Set(['link', 'apikey', 'wskey']);
-const CC_CODES = new Set(['by', 'by-sa', 'by-nc', 'by-nd', 'by-nc-sa', 'by-nc-nd', 'cc0', 'pdm']);
 
 /** Europeana wraps most fields in a list: its first non-empty string. */
 function first(value: unknown): string | null {

@@ -96,33 +96,15 @@ export function licenseAllowlist<T extends Pick<ImageResult, 'license'>>(
   return kept;
 }
 
-/** Display labels of the rights statements (rightsstatements.org), by lower-cased id. */
-const RIGHTS_STATEMENT_LABELS: Readonly<Record<string, string>> = {
-  inc: 'In Copyright',
-  'inc-edu': 'In Copyright - Educational Use Permitted',
-  'inc-nc': 'In Copyright - Non-Commercial Use Permitted',
-  'inc-ruu': 'In Copyright - Rights-holder(s) Unlocatable or Unidentifiable',
-  'inc-ow-eu': 'In Copyright - EU Orphan Work',
-  'noc-cr': 'No Copyright - Contractual Restrictions',
-  'noc-nc': 'No Copyright - Non-Commercial Use Only',
-  'noc-oklr': 'No Copyright - Other Known Legal Restrictions',
-  'noc-us': 'No Copyright - United States',
-  cne: 'Copyright Not Evaluated',
-  und: 'Copyright Undetermined',
-  nkc: 'No Known Copyright',
-};
+/** Display labels of the rights statements (rightsstatements.org), by lower-cased id: generated. */
+const RIGHTS_STATEMENT_LABELS: Readonly<Record<string, string>> = CONSTANTS.rights_statement_labels;
 
-/** Conventional human spelling of every canonical permission code `normalizeLicense` can produce. */
-const DISPLAY_NAMES: Readonly<Record<string, string>> = {
-  by: 'CC BY',
-  'by-sa': 'CC BY-SA',
-  'by-nc': 'CC BY-NC',
-  'by-nd': 'CC BY-ND',
-  'by-nc-sa': 'CC BY-NC-SA',
-  'by-nc-nd': 'CC BY-NC-ND',
-  cc0: 'CC0',
-  pdm: 'Public Domain Mark',
-};
+/** Conventional human spelling of every canonical permission code `normalizeLicense` can produce:
+ *  generated, so a code added on the Python side cannot drift here. */
+const DISPLAY_NAMES: Readonly<Record<string, string>> = CONSTANTS.license_display_names;
+
+/** The canonical codes of an open CC / public-domain licence (what a rights-statement source may cache). */
+export const CC_CODES: ReadonlySet<string> = new Set(CONSTANTS.cc_codes);
 
 const own = (table: Readonly<Record<string, string>>, key: string | null): string | undefined =>
   key !== null && Object.hasOwn(table, key) ? table[key] : undefined;

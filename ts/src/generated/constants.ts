@@ -259,6 +259,16 @@ export const CONSTANTS = {
     "color",
     "content_type"
   ],
+  "cc_codes": [
+    "by",
+    "by-nc",
+    "by-nc-nd",
+    "by-nc-sa",
+    "by-nd",
+    "by-sa",
+    "cc0",
+    "pdm"
+  ],
   "default_license_allowlist": [
     "by",
     "by-sa",
@@ -290,6 +300,17 @@ export const CONSTANTS = {
     "public-domain-mark": "pdm",
     "publicdomain": "pdm",
     "zero": "cc0"
+  },
+  "license_display_names": {
+    "by": "CC BY",
+    "by-nc": "CC BY-NC",
+    "by-nc-nd": "CC BY-NC-ND",
+    "by-nc-sa": "CC BY-NC-SA",
+    "by-nd": "CC BY-ND",
+    "by-sa": "CC BY-SA",
+    "cc0": "CC0",
+    "pd-usgov": "US Government work (public domain)",
+    "pdm": "Public Domain Mark"
   },
   "license_normalization_cases": [
     {
@@ -355,6 +376,10 @@ export const CONSTANTS = {
     {
       "input": "Pixabay License",
       "output": "pixabay-license"
+    },
+    {
+      "input": "PD-USGov",
+      "output": "pd-usgov"
     },
     {
       "input": "public domain",
@@ -532,6 +557,20 @@ export const CONSTANTS = {
       "jurisdiction": null,
       "license_from_url": "cc-by-4.0",
       "normalized": "by"
+    },
+    {
+      "display": "US Government work (public domain)",
+      "input": "PD-USGov",
+      "jurisdiction": null,
+      "license_from_url": null,
+      "normalized": "pd-usgov"
+    },
+    {
+      "display": "US Government work (public domain)",
+      "input": "pd-usgov",
+      "jurisdiction": null,
+      "license_from_url": null,
+      "normalized": "pd-usgov"
     },
     {
       "display": "In Copyright",
@@ -893,5 +932,19 @@ export const CONSTANTS = {
     "author",
     "author_url",
     "cacheable"
-  ]
+  ],
+  "rights_statement_labels": {
+    "cne": "Copyright Not Evaluated",
+    "inc": "In Copyright",
+    "inc-edu": "In Copyright - Educational Use Permitted",
+    "inc-nc": "In Copyright - Non-Commercial Use Permitted",
+    "inc-ow-eu": "In Copyright - EU Orphan Work",
+    "inc-ruu": "In Copyright - Rights-holder(s) Unlocatable or Unidentifiable",
+    "nkc": "No Known Copyright",
+    "noc-cr": "No Copyright - Contractual Restrictions",
+    "noc-nc": "No Copyright - Non-Commercial Use Only",
+    "noc-oklr": "No Copyright - Other Known Legal Restrictions",
+    "noc-us": "No Copyright - United States",
+    "und": "Copyright Undetermined"
+  }
 } as const;
