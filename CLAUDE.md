@@ -224,9 +224,14 @@ Three guards, one per hop, so drift fails CI on the side that changed:
 the parity suite (`schema/fixtures` → provider ports). **Changing `ImageResult`,
 a provider's declared attributes, the licence tables or a canned payload
 therefore means: `illustration export-schema`, then `cd ts && npm run codegen`,
-then commit both.** A new provider needs a canned payload before it can ship —
-`test_every_registered_source_has_a_payload_and_an_expected_fixture` refuses
-otherwise, because a provider with no fixture has no parity test.
+then commit both.** A new image provider needs a canned payload before it can
+ship — `test_every_registered_source_has_a_payload_and_an_expected_fixture`
+refuses otherwise, because a provider with no fixture has no parity test. A video
+source without one is Python-only: its record in `sources.json` carries
+`ts_twin: false` and the TS registry must not list it (callers listing
+`SOURCE_RECORDS` filter on `ts_twin`). `constants.json` also carries the licence
+display names, the rights-statement labels and `cc_codes`, which the TS twin reads
+instead of copying.
 
 Decisions of record (why inside this repo, the npm name, transport per provider,
 keys, rights and provenance) are in the federation's

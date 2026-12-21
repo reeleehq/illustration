@@ -402,7 +402,7 @@ def _resolve_out_dir(out_dir: "str | Path | None") -> Path:
 # --- records ------------------------------------------------------------------
 
 
-def _source_record(src: RetrievalSource, *, ts_twin: bool = True) -> dict:
+def _source_record(src: RetrievalSource, *, ts_twin: bool) -> dict:
     """Everything about a source that is declared rather than coded.
 
     ``ts_twin`` says the TS package has a provider for it: true exactly when a
@@ -491,7 +491,11 @@ def _constants() -> dict:
         "provider_env_vars": dict(PROVIDER_ENV_VARS),
         "provider_console_urls": dict(PROVIDER_CONSOLE_URLS),
         "license_normalization_cases": [
-            {"input": value, "output": normalize_license(value)}
+            {
+                "input": value,
+                "output": normalize_license(value),
+                "display": display_license(value),
+            }
             for value in LICENSE_CASES
         ],
         "attribution_cases": [_attribution_record(c) for c in ATTRIBUTION_CASES],

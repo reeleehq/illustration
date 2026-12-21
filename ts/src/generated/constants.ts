@@ -314,98 +314,122 @@ export const CONSTANTS = {
   },
   "license_normalization_cases": [
     {
+      "display": null,
       "input": null,
       "output": null
     },
     {
+      "display": null,
       "input": "",
       "output": null
     },
     {
+      "display": null,
       "input": "   ",
       "output": null
     },
     {
+      "display": "CC BY-SA",
       "input": "by-sa",
       "output": "by-sa"
     },
     {
+      "display": "CC BY",
       "input": "BY",
       "output": "by"
     },
     {
+      "display": "CC BY",
       "input": "  BY  ",
       "output": "by"
     },
     {
+      "display": "CC0",
       "input": "cc0",
       "output": "cc0"
     },
     {
+      "display": "CC0 1.0",
       "input": "CC0 1.0",
       "output": "cc0"
     },
     {
+      "display": "CC0",
       "input": "cc-0",
       "output": "cc0"
     },
     {
+      "display": "CC0",
       "input": "cc-zero",
       "output": "cc0"
     },
     {
+      "display": "CC BY-SA 4.0",
       "input": "cc-by-sa-4.0",
       "output": "by-sa"
     },
     {
+      "display": "CC BY-SA 4.0",
       "input": "CC BY-SA 4.0",
       "output": "by-sa"
     },
     {
+      "display": "CC BY-NC-ND 2.0",
       "input": "cc-by-nc-nd-2.0",
       "output": "by-nc-nd"
     },
     {
+      "display": "CC BY 3.0",
       "input": "cc_by_3.0",
       "output": "by"
     },
     {
+      "display": "Pexels License",
       "input": "Pexels License",
       "output": "pexels-license"
     },
     {
+      "display": "Pixabay License",
       "input": "Pixabay License",
       "output": "pixabay-license"
     },
     {
+      "display": "US Government work (public domain)",
       "input": "PD-USGov",
       "output": "pd-usgov"
     },
     {
+      "display": "Public Domain Mark",
       "input": "public domain",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "Public Domain Mark",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "pdm",
       "output": "pdm"
     },
     {
+      "display": "Public Domain Mark",
       "input": "cc-pdm",
       "output": "pdm"
     },
     {
+      "display": "sampling+",
       "input": "sampling+",
       "output": "sampling+"
     },
     {
+      "display": "CC BY-NC",
       "input": "by-nc",
       "output": "by-nc"
     },
     {
+      "display": "CC BY-SA 2.5",
       "input": "CC-BY-SA-v2.5",
       "output": "by-sa"
     }

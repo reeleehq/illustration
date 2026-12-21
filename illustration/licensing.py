@@ -206,7 +206,7 @@ def license_credit(value: "str | None") -> "str | None":
 
 #: Conventional human spelling for every canonical permission code
 #: :func:`normalize_license` can produce (the six CC by-family combinations,
-#: plus the two public-domain-flavoured codes). Deliberately does not cover
+#: plus the public-domain-flavoured codes: cc0, pdm and pd-usgov). Deliberately does not cover
 #: every key of :data:`LICENSE_ALIASES` by name — the *values* of that table
 #: are exactly this dict's keys, so it stays reachable the same way
 #: ``test_every_alias_key_is_reachable`` pins normalize_license's table.

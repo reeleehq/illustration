@@ -118,6 +118,7 @@ describe('credit lines', () => {
 describe('licence normalisation', () => {
   it.each(CONSTANTS.license_normalization_cases)('folds %o', (c) => {
     expect(normalizeLicense(c.input)).toBe(c.output);
+    expect(displayLicense(c.input)).toBe(c.display);
   });
 
   it('never drops a restriction token', () => {

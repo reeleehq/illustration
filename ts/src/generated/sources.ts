@@ -3,7 +3,7 @@
 
 import type { SourceRecord } from '../source-record';
 
-/** One record per source registered on the Python side, in registration order. */
+/** One record per source registered on the Python side, in registration order; those with `ts_twin: false` have no provider here (filter on it before listing). */
 export const SOURCE_RECORDS: readonly SourceRecord[] = [
   {
     "api_user_agent": false,
