@@ -59,7 +59,9 @@ __all__ = [
 #: The reciprocal-rank-fusion constant (``ir.fuse_hits``'s own default).
 DFLT_RRF_K: int = 60
 
-Segment = tuple[float, float, str]  # (start, end, words said), e.g. from an ASR transcript
+Segment = tuple[
+    float, float, str
+]  # (start, end, words said), e.g. from an ASR transcript
 FrameScore = tuple[float, float]  # (seconds, score)
 
 
@@ -136,13 +138,19 @@ def transcript_shot_scores(
         if end < start:
             raise ValueError(f"a segment cannot end before it starts: [{start}, {end}]")
         score = text_scorer(query, text)
-        if not _finite(score) or (min_text_score is not None and score <= min_text_score):
+        if not _finite(score) or (
+            min_text_score is not None and score <= min_text_score
+        ):
             continue
         if end == start:  # a point (one word's time): the shot that holds it
             hit = _shot_index(shots, start)
             touched = [] if hit is None else [hit]
         else:
-            touched = [i for i, shot in enumerate(shots) if start < shot.end and end > shot.start]
+            touched = [
+                i
+                for i, shot in enumerate(shots)
+                if start < shot.end and end > shot.start
+            ]
         for i in touched:
             if best[i] is None or score > best[i]:
                 best[i] = float(score)
@@ -151,11 +159,17 @@ def transcript_shot_scores(
 
 def _ranks(scores: Sequence[float | None]) -> dict[int, int]:
     """Shot index -> rank (from 1, best first) over the finite scores; equal scores share the best rank."""
-    scored = sorted(((i, float(v)) for i, v in enumerate(scores) if v is not None and _finite(v)),
-                    key=lambda iv: -iv[1])
+    scored = sorted(
+        ((i, float(v)) for i, v in enumerate(scores) if v is not None and _finite(v)),
+        key=lambda iv: -iv[1],
+    )
     ranks: dict[int, int] = {}
     for position, (i, v) in enumerate(scored, start=1):
-        ranks[i] = ranks[scored[position - 2][0]] if position > 1 and scored[position - 2][1] == v else position
+        ranks[i] = (
+            ranks[scored[position - 2][0]]
+            if position > 1 and scored[position - 2][1] == v
+            else position
+        )
     return ranks
 
 
@@ -177,18 +191,26 @@ def rank_shots(
     """
     for name, scores in signals.items():
         if len(scores) != len(shots):
-            raise ValueError(f"signal {name!r} has {len(scores)} scores for {len(shots)} shots")
+            raise ValueError(
+                f"signal {name!r} has {len(scores)} scores for {len(shots)} shots"
+            )
     unknown = set(weights or ()) - set(signals)
     if unknown:
-        raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are {sorted(signals)}")
+        raise ValueError(
+            f"weights name no signal: {sorted(unknown)}; the signals are {sorted(signals)}"
+        )
     if any(not _finite(w) or w <= 0 for w in (weights or {}).values()):
-        raise ValueError(f"weights must be finite and above 0 (leave a signal out to ignore it), got {dict(weights)}")
+        raise ValueError(
+            f"weights must be finite and above 0 (leave a signal out to ignore it), got {dict(weights)}"
+        )
     terms: dict[int, list[float]] = {}
     for name, scores in signals.items():
         weight = (weights or {}).get(name, 1.0)
         for i, rank in _ranks(scores).items():
             terms.setdefault(i, []).append(weight / (rrf_k + rank))
-    total = {i: math.fsum(t) for i, t in terms.items()}  # fsum: equal sums stay equal whatever the order
+    total = {
+        i: math.fsum(t) for i, t in terms.items()
+    }  # fsum: equal sums stay equal whatever the order
     order = sorted(total, key=lambda i: (-total[i], i))
     rest = [i for i in range(len(shots)) if i not in total]
     return [
@@ -196,7 +218,11 @@ def rank_shots(
             index=i,
             span=shots[i],
             score=total.get(i, 0.0),
-            signals={n: float(sc[i]) for n, sc in signals.items() if sc[i] is not None and _finite(sc[i])},
+            signals={
+                n: float(sc[i])
+                for n, sc in signals.items()
+                if sc[i] is not None and _finite(sc[i])
+            },
         )
         for i in [*order, *rest]
     ]
@@ -205,7 +231,9 @@ def rank_shots(
 def _check_shots(shots: Sequence[TimeSpan]) -> None:
     for shot in shots:
         if shot.end <= shot.start:
-            raise ValueError(f"a shot must have a length, got [{shot.start}, {shot.end}]")
+            raise ValueError(
+                f"a shot must have a length, got [{shot.start}, {shot.end}]"
+            )
     for a, b in zip(shots, shots[1:]):
         if abs(b.start - a.end) > 1e-6:
             raise ValueError(
@@ -241,7 +269,9 @@ def best_moment(
     rank_of = {r.index: k for k, r in enumerate(ranked)}
     best = ranked[0].index
     lo = hi = best
-    while shots[hi].end - shots[lo].start < target_s and (lo > 0 or hi < len(shots) - 1):
+    while shots[hi].end - shots[lo].start < target_s and (
+        lo > 0 or hi < len(shots) - 1
+    ):
         left = rank_of.get(lo - 1, len(ranked)) if lo > 0 else None
         right = rank_of.get(hi + 1, len(ranked)) if hi < len(shots) - 1 else None
         if right is None or (left is not None and left < right):
@@ -252,7 +282,11 @@ def best_moment(
     if end - start <= target_s:
         return TimeSpan(start=start, end=end)
     shot = shots[best]
-    focus = anchor_t if anchor_t is not None and shot.start <= anchor_t <= shot.end else (shot.start + shot.end) / 2
+    focus = (
+        anchor_t
+        if anchor_t is not None and shot.start <= anchor_t <= shot.end
+        else (shot.start + shot.end) / 2
+    )
     if target_s >= shot.end - shot.start:  # the window must hold the whole best shot
         low, high = max(start, shot.end - target_s), min(shot.start, end - target_s)
     else:  # the window sits inside the best shot
@@ -286,21 +320,37 @@ def find_moment(
         signals["frames"] = frame_shot_scores(shots, frame_scores)
     if segments is not None and len(segments):
         signals["transcript"] = transcript_shot_scores(
-            shots, segments, query, text_scorer=text_scorer, min_text_score=min_text_score
+            shots,
+            segments,
+            query,
+            text_scorer=text_scorer,
+            min_text_score=min_text_score,
         )
     if not signals:
         raise ValueError("find_moment needs frame_scores or segments (or both)")
     unknown = set(weights or ()) - {"frames", "transcript"}
     if unknown:
-        raise ValueError(f"weights name no signal: {sorted(unknown)}; the signals are ['frames', 'transcript']")
+        raise ValueError(
+            f"weights name no signal: {sorted(unknown)}; the signals are ['frames', 'transcript']"
+        )
     given = {k: v for k, v in (weights or {}).items() if k in signals}
     ranked = rank_shots(shots, signals, weights=given, rrf_k=rrf_k)
     if not ranked[0].signals:
-        raise ValueError("no signal scored any shot: the frames fall outside the shots and no speech matches the query")
+        raise ValueError(
+            "no signal scored any shot: the frames fall outside the shots and no speech matches the query"
+        )
     anchor = None
-    if frame_scores is not None and len(frame_scores):  # the best frame of the best shot, by the same boundary rule as the scoring
-        inside = [(s, t) for t, s in frame_scores if _finite(s) and _shot_index(shots, t) == ranked[0].index]
-        anchor = max(inside, key=lambda st: (st[0], -st[1]))[1] if inside else None  # ties: the earlier frame
+    if frame_scores is not None and len(
+        frame_scores
+    ):  # the best frame of the best shot, by the same boundary rule as the scoring
+        inside = [
+            (s, t)
+            for t, s in frame_scores
+            if _finite(s) and _shot_index(shots, t) == ranked[0].index
+        ]
+        anchor = (
+            max(inside, key=lambda st: (st[0], -st[1]))[1] if inside else None
+        )  # ties: the earlier frame
     return best_moment(shots, ranked, target_s=target_s, anchor_t=anchor)
 
 
