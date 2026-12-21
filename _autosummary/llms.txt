@@ -7,6 +7,7 @@
 - [illustration](illustration.html.md): illustration — find existing images to illustrate narrated video.
 - [illustration.base](illustration.base.html.md): The provider plugin contract: RetrievalSource.
 - [illustration.caching](illustration.caching.html.md): SHA-256 content-addressed caching of search results (the falaw recipe).
+- [illustration.cascade](illustration.cascade.html.md): Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, pa...
 - [illustration.cli](illustration.cli.html.md): Command-line surface (thin cw wrappers over the library functions).
 - [illustration.config](illustration.config.html.md): Configuration: XDG directories and package-wide defaults (the SSOT).
 - [illustration.credentials](illustration.credentials.html.md): API-key resolution (the aix credentials idiom + falaw BYO-key seam).
@@ -36,6 +37,7 @@
 - [illustration.schema_export](illustration.schema_export.html.md): Export the Python SSOT as committed JSON for the TypeScript twin (ts/).
 - [illustration.sequence](illustration.sequence.html.md): Sequence-level selection — the M4 domain core (research report R2 §5).
 - [illustration.shots](illustration.shots.html.md): Cut a video into shots: the first step of moment retrieval (#84, part of #37).
+- [illustration.text](illustration.text.html.md): Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).
 - [illustration.translation](illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
 

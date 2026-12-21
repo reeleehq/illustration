@@ -1,0 +1,12 @@
+illustration.text
+=================
+
+.. automodule:: illustration.text
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      word_overlap
+   

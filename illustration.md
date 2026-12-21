@@ -1,4 +1,4 @@
-> built 2026-12-21 15:23 UTC from 026cfc4 (main) · illustration 0.0.45. Details: build_info.json
+> built 2026-12-21 15:34 UTC from 5469d93 (main) · illustration 0.0.46. Details: build_info.json
 
 # index.html.md
 
@@ -2037,6 +2037,7 @@ through). Bindings nest: an inner block overlays the outer.
 | [`base`](_autosummary/illustration.base.html.md#module-illustration.base)                     | The provider plugin contract: [`RetrievalSource`](_autosummary/illustration.html.md#illustration.RetrievalSource).                   |
 |----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | [`caching`](_autosummary/illustration.caching.html.md#module-illustration.caching)               | SHA-256 content-addressed caching of search results (the `falaw` recipe).                                         |
+| [`cascade`](_autosummary/illustration.cascade.html.md#module-illustration.cascade)               | Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, part of #37).   |
 | [`cli`](_autosummary/illustration.cli.html.md#module-illustration.cli)                       | Command-line surface (thin `cw` wrappers over the library functions).                                             |
 | [`config`](_autosummary/illustration.config.html.md#module-illustration.config)                 | Configuration: XDG directories and package-wide defaults (the SSOT).                                              |
 | [`credentials`](_autosummary/illustration.credentials.html.md#module-illustration.credentials)       | API-key resolution (the `aix` credentials idiom + `falaw` BYO-key seam).                                          |
@@ -2058,6 +2059,7 @@ through). Bindings nest: an inner block overlays the outer.
 | [`schema_export`](_autosummary/illustration.schema_export.html.md#module-illustration.schema_export)   | Export the Python SSOT as committed JSON for the TypeScript twin (`ts/`).                                         |
 | [`sequence`](_autosummary/illustration.sequence.html.md#module-illustration.sequence)             | Sequence-level selection — the M4 domain core (research report R2 §5).                                            |
 | [`shots`](_autosummary/illustration.shots.html.md#module-illustration.shots)                   | Cut a video into shots: the first step of moment retrieval (#84, part of #37).                                    |
+| [`text`](_autosummary/illustration.text.html.md#module-illustration.text)                     | Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).                 |
 | [`translation`](_autosummary/illustration.translation.html.md#module-illustration.translation)       | Canonical → native parameter translation (the `denote` `param_map` idiom).                                        |
 | [`video`](_autosummary/illustration.video.html.md#module-illustration.video)                   | Narration → Ken-Burns video hook — the M4 integration seam.                                                       |
 
@@ -2299,6 +2301,162 @@ share a key.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+
+# _autosummary/illustration.cascade.html.md
+
+# illustration.cascade
+
+Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, part of #37).
+
+Whole-reel archives return many candidates, and the best judges (a vision model on keyframes, a VLM
+reading a span) cost more per candidate than the search itself. A cascade runs the scorers
+**cheapest first**, and each stage sees only the survivors of the one before:
+
+1. **metadata text** ([`metadata_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.metadata_stage)): the query’s words against the title, description and
+   tags the provider returned: free;
+2. **poster frame** ([`poster_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.poster_stage)): the SigLIP reranker’s scorer on `poster_url`: one image
+   (default: the package’s own scorer, the `[rerank]` extra, built on first use);
+3. **keyframes** ([`keyframe_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage)): a few frames per candidate, max-pooled (“any part matches”).
+   Which frames, and a scorer that reads them, are the caller’s (`frames_of=`, `scorer=`): the
+   samplers of [`illustration.frames`](_autosummary/illustration.frames.html.md#module-illustration.frames) or a smallest-rendition grab fit;
+4. **judge** ([`judge_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.judge_stage)): a VLM on the top-k only; the judge is the caller’s.
+
+Every stage is a [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage): a scorer with the package’s `(query, items) -> scores` shape, a
+`keep` (how many go on), an optional `min_score` floor and a `cost` per item. Each paid one is an
+injectable seam, so tests run offline and a missing one is simply a stage that is not there.
+[`run_cascade()`](_autosummary/illustration.cascade.html.md#illustration.cascade.run_cascade) stops before a stage the `budget` cannot pay for, and says so; a stage that
+raises ends the run with the survivors so far (`on_error="stop"`, the package’s fail-soft rule) or
+raises (`on_error="raise"`). Only outages are swallowed: a `TypeError`, `AttributeError`,
+`NameError` or `ImportError` always raises, as does a scorer that returns the wrong number of scores.
+
+**Which error costs more.** A relevant clip dropped by an early stage is gone for good; an irrelevant one
+kept costs a later stage’s price for one more item. So the early stages are generous (a low floor, a wide
+`keep`) and the narrow cut is left to the last, most accurate stage. The defaults in [`DFLT_KEEP`](_autosummary/illustration.cascade.html.md#illustration.cascade.DFLT_KEEP)
+lean that way; they are starting points, not benchmarked.
+
+```pycon
+>>> from illustration.schema import VideoResult
+>>> clips = [VideoResult(id=str(i), provider="p", url="https://e.org/v.webm", title=t)
+...          for i, t in enumerate(["a red kite", "a blue whale", "kite festival"])]
+>>> out = run_cascade("red kite", clips, [metadata_stage(keep=2)])
+>>> [(c.item.id, c.scores["metadata"]) for c in out.ranked]
+[('0', 1.0), ('2', 0.5)]
+```
+
+### Module Attributes
+
+| [`DFLT_KEEP`](_autosummary/illustration.cascade.html.md#illustration.cascade.DFLT_KEEP)         | wide early, narrow late (see the module docstring for why).                   |
+|--------------------------------------------------------------------|-------------------------------------------------------------------------------|
+| [`SIGLIP_UNSCORABLE`](_autosummary/illustration.cascade.html.md#illustration.cascade.SIGLIP_UNSCORABLE) | What the package's SigLIP scorer gives an image it could not fetch or decode. |
+
+### Functions
+
+| [`judge_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.judge_stage)(judge, \*[, keep, min_score, cost])    | A paid judge (a VLM reading the top windows) over the few that are left.                       |
+|-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| [`keyframe_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage)(frames_of, scorer, \*[, keep, ...]) | The best of a few keyframes per result (max-pool: "any part matches").                         |
+| [`metadata_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.metadata_stage)(\*[, keep, min_score, text_scorer]) | The query's words against a result's title, description and tags: free, and the widest cut.    |
+| [`poster_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.poster_stage)([scorer, keep, min_score, ...])       | `scorer` (the SigLIP reranker's `(query, results) -> scores`) over each result's poster frame. |
+| [`run_cascade`](_autosummary/illustration.cascade.html.md#illustration.cascade.run_cascade)(query, items, stages, \*[, ...])       | Run `stages` in order over `items`; each scores only what the previous kept.                   |
+
+### Classes
+
+| [`CascadeResult`](_autosummary/illustration.cascade.html.md#illustration.cascade.CascadeResult)(ranked, spent, counts[, ...])   | The survivors best first, what the stages did, and why the run ended.                    |
+|------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`Cascaded`](_autosummary/illustration.cascade.html.md#illustration.cascade.Cascaded)(item, scores, last_stage)            | A surviving item, with the score each stage gave it and the last stage it was scored in. |
+| [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)(name, score[, keep, min_score, cost])   | One scorer of the cascade.                                                               |
+
+### Exceptions
+
+| [`StageContractError`](_autosummary/illustration.cascade.html.md#illustration.cascade.StageContractError)   | A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed.   |
+|-----------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+
+### *class* illustration.cascade.CascadeResult`T`(ranked, spent, counts, stopped_by=None, error=None, ran=())
+
+Bases: [`Generic`](https://docs.python.org/3/library/typing.html#typing.Generic)[`T`]
+
+The survivors best first, what the stages did, and why the run ended.
+
+### *class* illustration.cascade.Cascaded`T`(item, scores, last_stage)
+
+Bases: [`Generic`](https://docs.python.org/3/library/typing.html#typing.Generic)[`T`]
+
+A surviving item, with the score each stage gave it and the last stage it was scored in.
+
+### illustration.cascade.DFLT_KEEP *: [Mapping](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [int](https://docs.python.org/3/builtins/functions.html#int)]* *= {'judge': 5, 'keyframes': 20, 'metadata': 200, 'poster': 60}*
+
+wide early, narrow late (see the
+module docstring for why).
+
+* **Type:**
+  How many candidates each stage lets through, by stage name
+
+### illustration.cascade.SIGLIP_UNSCORABLE *: [float](https://docs.python.org/3/builtins/functions.html#float)* *= -1.0*
+
+What the package’s SigLIP scorer gives an image it could not fetch or decode.
+
+### *class* illustration.cascade.Stage(name, score, keep=None, min_score=None, cost=0.0)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One scorer of the cascade.
+
+### *exception* illustration.cascade.StageContractError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed.
+
+### illustration.cascade.judge_stage(judge, `*`, keep=5, min_score=None, cost=20.0)
+
+A paid judge (a VLM reading the top windows) over the few that are left.
+
+* **Return type:**
+  [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
+
+### illustration.cascade.keyframe_stage(frames_of, scorer, `*`, keep=20, min_score=None, cost=5.0)
+
+The best of a few keyframes per result (max-pool: “any part matches”).
+
+`frames_of(result)`: the images to look at, as objects `scorer` reads (for instance copies of
+the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores `None` and drops. All
+frames of all results go to `scorer` in one call (the query is embedded once).
+
+* **Return type:**
+  [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
+
+### illustration.cascade.metadata_stage(\*, keep=200, min_score=None, text_scorer=<function word_overlap>)
+
+The query’s words against a result’s title, description and tags: free, and the widest cut.
+
+* **Return type:**
+  [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
+
+### illustration.cascade.poster_stage(scorer=None, `*`, keep=60, min_score=None, cost=1.0, unscorable=-1.0)
+
+`scorer` (the SigLIP reranker’s `(query, results) -> scores`) over each result’s poster frame.
+
+`scorer=None` is the package’s own ([`illustration.reranking.default_scorer()`](_autosummary/illustration.reranking.html.md#illustration.reranking.default_scorer), the `[rerank]`
+extra), built on first use. A result is shown to the scorer with its poster as the image it reads
+(`thumbnail_url`); one with no poster and no thumbnail is not shown at all and scores `None`
+(the scorer would otherwise fall back to the video file’s own URL). A score equal to
+`unscorable` (what SigLIP gives an image it could not fetch) also counts as `None`.
+
+* **Return type:**
+  [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
+
+### illustration.cascade.run_cascade(query, items, stages, `*`, budget=None, on_error='stop')
+
+Run `stages` in order over `items`; each scores only what the previous kept.
+
+The survivors come back in the order of the last stage that ran (best first, ties in the order the
+stage before gave). A stage whose cost for its survivors would take the run past `budget` is not
+run, nor any after it: the survivors of the stage before are returned and `stopped_by` names it. A
+stage that keeps nothing ends the run (`"empty:<stage>"`). A stage that raises ends it too
+(`"error:<stage>"`, with the message in `error`) unless `on_error="raise"`.
+
+* **Return type:**
+  [`CascadeResult`](_autosummary/illustration.cascade.html.md#illustration.cascade.CascadeResult)[`T`]
 
 
 # _autosummary/illustration.cli.html.md
@@ -7060,6 +7218,30 @@ Gap-free spans from `start` to `end` split at `cuts` (cuts outside, or at the en
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`TimeSpan`](_autosummary/illustration.schema.html.md#illustration.schema.TimeSpan)]
 
 
+# _autosummary/illustration.text.html.md
+
+# illustration.text
+
+Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).
+
+### Functions
+
+| [`word_overlap`](_autosummary/illustration.text.html.md#illustration.text.word_overlap)(query, text)   | The share of the query's words that `text` has, 0 to 1.   |
+|------------------------------------------------------------------------------|-----------------------------------------------------------|
+
+### illustration.text.word_overlap(query, text)
+
+The share of the query’s words that `text` has, 0 to 1.
+
+```pycon
+>>> word_overlap("red kite flying", "A red kite over the hill"), word_overlap("", "x")
+(0.6666666666666666, 0.0)
+```
+
+* **Return type:**
+  [`float`](https://docs.python.org/3/builtins/functions.html#float)
+
+
 # _autosummary/illustration.translation.html.md
 
 # illustration.translation
@@ -7246,7 +7428,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 15:23 UTC** from commit 026cfc4 on branch main, for **illustration 0.0.45** (from pyproject.toml).
+This documentation was built on **2026-12-21 15:34 UTC** from commit 5469d93 on branch main, for **illustration 0.0.46** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7255,7 +7437,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 026cfc4bea48456c6780b2069f99a4699373ae4c |
+| Commit              | 5469d9367e0ad204307a075e6b49284ebf8fb4bd |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7266,9 +7448,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50832833794                                                                   |
+| Run          | 50835122731                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 026cfc4bea48456c6780b2069f99a4699373ae4c (in the history of the built commit) |
+| Event commit | 5469d9367e0ad204307a075e6b49284ebf8fb4bd (in the history of the built commit) |
 
 ## Tools
 
@@ -7293,13 +7475,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.45, the same as the documented version.
+Latest release: 0.0.46, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 026cfc4bea48456c6780b2069f99a4699373ae4c
+git checkout 5469d9367e0ad204307a075e6b49284ebf8fb4bd
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

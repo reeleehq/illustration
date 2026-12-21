@@ -68,6 +68,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 current"><a class="current reference internal" href="#">illustration</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cascade.html">illustration.cascade</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
@@ -99,6 +100,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.shots.html">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.text.html">illustration.text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
 </ul>
@@ -2525,68 +2527,74 @@ through). Bindings nest: an inner block overlays the outer.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="illustration.caching.html#module-illustration.caching" title="illustration.caching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">caching</span></code></a></p></td>
 <td><p>SHA-256 content-addressed caching of search results (the <code class="docutils literal notranslate"><span class="pre">falaw</span></code> recipe).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.cli.html#module-illustration.cli" title="illustration.cli"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cli</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.cascade.html#module-illustration.cascade" title="illustration.cascade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cascade</span></code></a></p></td>
+<td><p>Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, part of #37).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.cli.html#module-illustration.cli" title="illustration.cli"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cli</span></code></a></p></td>
 <td><p>Command-line surface (thin <code class="docutils literal notranslate"><span class="pre">cw</span></code> wrappers over the library functions).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.config.html#module-illustration.config" title="illustration.config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.config.html#module-illustration.config" title="illustration.config"><code class="xref py py-obj docutils literal notranslate"><span class="pre">config</span></code></a></p></td>
 <td><p>Configuration: XDG directories and package-wide defaults (the SSOT).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.credentials.html#module-illustration.credentials" title="illustration.credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credentials</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.credentials.html#module-illustration.credentials" title="illustration.credentials"><code class="xref py py-obj docutils literal notranslate"><span class="pre">credentials</span></code></a></p></td>
 <td><p>API-key resolution (the <code class="docutils literal notranslate"><span class="pre">aix</span></code> credentials idiom + <code class="docutils literal notranslate"><span class="pre">falaw</span></code> BYO-key seam).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.curation.html#module-illustration.curation" title="illustration.curation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curation</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.curation.html#module-illustration.curation" title="illustration.curation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curation</span></code></a></p></td>
 <td><p>The bounded corrective-retrieval (CRAG) loop — Layer 2's heart (R2 §1).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.duplicates.html#module-illustration.duplicates" title="illustration.duplicates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duplicates</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.duplicates.html#module-illustration.duplicates" title="illustration.duplicates"><code class="xref py py-obj docutils literal notranslate"><span class="pre">duplicates</span></code></a></p></td>
 <td><p>Group images that are the same <strong>subject</strong>, and keep the best one of each group.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.errors.html#module-illustration.errors" title="illustration.errors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">errors</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.errors.html#module-illustration.errors" title="illustration.errors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">errors</span></code></a></p></td>
 <td><p>The package exception hierarchy.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.expansion.html#module-illustration.expansion" title="illustration.expansion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expansion</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.expansion.html#module-illustration.expansion" title="illustration.expansion"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expansion</span></code></a></p></td>
 <td><p>Query expansion &amp; refinement — the first node of the curation loop (R2 §1).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.facade.html#module-illustration.facade" title="illustration.facade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">facade</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.facade.html#module-illustration.facade" title="illustration.facade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">facade</span></code></a></p></td>
 <td><p>The façade: <a class="reference internal" href="#illustration.search" title="illustration.search"><code class="xref py py-func docutils literal notranslate"><span class="pre">search()</span></code></a> — one call over any registered provider(s).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frames</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frames</span></code></a></p></td>
 <td><p>Text-to-frame search over a video corpus: find <em>where</em> in a set of videos something is.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.frames_sources.html#module-illustration.frames_sources" title="illustration.frames_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frames_sources</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.frames_sources.html#module-illustration.frames_sources" title="illustration.frames_sources"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frames_sources</span></code></a></p></td>
 <td><p>More ways into the frame corpus: frames from a local file, and a video's captions (#59).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.inspection.html#module-illustration.inspection" title="illustration.inspection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inspection</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.inspection.html#module-illustration.inspection" title="illustration.inspection"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inspection</span></code></a></p></td>
 <td><p>Candidate inspection — classical-CV pre-filters + VLM caption/judge (R2 §2-3).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.licensing.html#module-illustration.licensing" title="illustration.licensing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licensing</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.licensing.html#module-illustration.licensing" title="illustration.licensing"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licensing</span></code></a></p></td>
 <td><p>Licence-code normalisation — one vocabulary for four provider vocabularies.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.moments.html#module-illustration.moments" title="illustration.moments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moments</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.moments.html#module-illustration.moments" title="illustration.moments"><code class="xref py py-obj docutils literal notranslate"><span class="pre">moments</span></code></a></p></td>
 <td><p>Moment retrieval in long footage: which span of a video answers a narration beat (#86, part of #37).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.persistence.html#module-illustration.persistence" title="illustration.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.persistence.html#module-illustration.persistence" title="illustration.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
 <td><p>Persist curation/selection decisions as <code class="docutils literal notranslate"><span class="pre">lacing</span></code> standoff annotations (R2 §6).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.providers.html#module-illustration.providers" title="illustration.providers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">providers</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.providers.html#module-illustration.providers" title="illustration.providers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">providers</span></code></a></p></td>
 <td><p>Built-in provider sources, registered on import.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.registry.html#module-illustration.registry" title="illustration.registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">registry</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.registry.html#module-illustration.registry" title="illustration.registry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">registry</span></code></a></p></td>
 <td><p>The open-closed source registry and the <code class="docutils literal notranslate"><span class="pre">sources</span></code> view.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.reranking.html#module-illustration.reranking" title="illustration.reranking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reranking</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.reranking.html#module-illustration.reranking" title="illustration.reranking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reranking</span></code></a></p></td>
 <td><p>Local cross-modal rerank — the precision stage (research report R1 §3).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.schema.html#module-illustration.schema" title="illustration.schema"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.schema.html#module-illustration.schema" title="illustration.schema"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema</span></code></a></p></td>
 <td><p>The normalized result schema — the single source of truth (Pydantic v2).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.schema_export.html#module-illustration.schema_export" title="illustration.schema_export"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_export</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.schema_export.html#module-illustration.schema_export" title="illustration.schema_export"><code class="xref py py-obj docutils literal notranslate"><span class="pre">schema_export</span></code></a></p></td>
 <td><p>Export the Python SSOT as committed JSON for the TypeScript twin (<code class="docutils literal notranslate"><span class="pre">ts/</span></code>).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="illustration.sequence.html#module-illustration.sequence" title="illustration.sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sequence</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.sequence.html#module-illustration.sequence" title="illustration.sequence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sequence</span></code></a></p></td>
 <td><p>Sequence-level selection — the M4 domain core (research report R2 §5).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="illustration.shots.html#module-illustration.shots" title="illustration.shots"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shots</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="illustration.shots.html#module-illustration.shots" title="illustration.shots"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shots</span></code></a></p></td>
 <td><p>Cut a video into shots: the first step of moment retrieval (#84, part of #37).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="illustration.text.html#module-illustration.text" title="illustration.text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">text</span></code></a></p></td>
+<td><p>Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="illustration.translation.html#module-illustration.translation" title="illustration.translation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">translation</span></code></a></p></td>
 <td><p>Canonical → native parameter translation (the <code class="docutils literal notranslate"><span class="pre">denote</span></code> <code class="docutils literal notranslate"><span class="pre">param_map</span></code> idiom).</p></td>
@@ -2639,7 +2647,7 @@ through). Bindings nest: an inner block overlays the outer.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+      <script src="../_static/documentation_options.js?v=eb4c61eb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

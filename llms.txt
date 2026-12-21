@@ -9,6 +9,7 @@
 - [illustration](_autosummary/illustration.html.md): illustration — find existing images to illustrate narrated video.
 - [illustration.base](_autosummary/illustration.base.html.md): The provider plugin contract: RetrievalSource.
 - [illustration.caching](_autosummary/illustration.caching.html.md): SHA-256 content-addressed caching of search results (the falaw recipe).
+- [illustration.cascade](_autosummary/illustration.cascade.html.md): Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, pa...
 - [illustration.cli](_autosummary/illustration.cli.html.md): Command-line surface (thin cw wrappers over the library functions).
 - [illustration.config](_autosummary/illustration.config.html.md): Configuration: XDG directories and package-wide defaults (the SSOT).
 - [illustration.credentials](_autosummary/illustration.credentials.html.md): API-key resolution (the aix credentials idiom + falaw BYO-key seam).
@@ -38,10 +39,11 @@
 - [illustration.schema_export](_autosummary/illustration.schema_export.html.md): Export the Python SSOT as committed JSON for the TypeScript twin (ts/).
 - [illustration.sequence](_autosummary/illustration.sequence.html.md): Sequence-level selection — the M4 domain core (research report R2 §5).
 - [illustration.shots](_autosummary/illustration.shots.html.md): Cut a video into shots: the first step of moment retrieval (#84, part of #37).
+- [illustration.text](_autosummary/illustration.text.html.md): Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).
 - [illustration.translation](_autosummary/illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](_autosummary/illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
 - [For AI agents](ai-agents.html.md): illustration ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 15:23 UTC from commit 026cfc4 on branch main, for illustr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 15:34 UTC from commit 5469d93 on branch main, for illustr...
 
 ## Optional
 

@@ -119,6 +119,7 @@
 
    base
    caching
+   cascade
    cli
    config
    credentials
@@ -140,5 +141,6 @@
    schema_export
    sequence
    shots
+   text
    translation
    video

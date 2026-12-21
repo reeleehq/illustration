@@ -68,6 +68,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cascade.html">illustration.cascade</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
@@ -99,6 +100,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.shots.html">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.text.html">illustration.text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
 </ul>
@@ -353,7 +355,7 @@ to let every finite score count.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="illustration.moments.word_overlap">
-<span class="sig-prename descclassname"><span class="pre">illustration.moments.</span></span><span class="sig-name descname"><span class="pre">word_overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/moments.html#word_overlap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.moments.word_overlap" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">illustration.moments.</span></span><span class="sig-name descname"><span class="pre">word_overlap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/text.html#word_overlap"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.moments.word_overlap" title="Link to this definition">#</a></dt>
 <dd><p>The share of the query’s words that <code class="docutils literal notranslate"><span class="pre">text</span></code> has, 0 to 1.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">word_overlap</span><span class="p">(</span><span class="s2">"red kite flying"</span><span class="p">,</span> <span class="s2">"A red kite over the hill"</span><span class="p">),</span> <span class="n">word_overlap</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">)</span>
 </span><span data-line="2"><span class="go">(0.6666666666666666, 0.0)</span>
@@ -408,7 +410,7 @@ to let every finite score count.</p>
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+      <script src="../_static/documentation_options.js?v=eb4c61eb"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

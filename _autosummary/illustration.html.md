@@ -1647,6 +1647,7 @@ through). Bindings nest: an inner block overlays the outer.
 | [`base`](illustration.base.html.md#module-illustration.base)                     | The provider plugin contract: [`RetrievalSource`](#illustration.RetrievalSource).                   |
 |----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
 | [`caching`](illustration.caching.html.md#module-illustration.caching)               | SHA-256 content-addressed caching of search results (the `falaw` recipe).                                         |
+| [`cascade`](illustration.cascade.html.md#module-illustration.cascade)               | Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, part of #37).   |
 | [`cli`](illustration.cli.html.md#module-illustration.cli)                       | Command-line surface (thin `cw` wrappers over the library functions).                                             |
 | [`config`](illustration.config.html.md#module-illustration.config)                 | Configuration: XDG directories and package-wide defaults (the SSOT).                                              |
 | [`credentials`](illustration.credentials.html.md#module-illustration.credentials)       | API-key resolution (the `aix` credentials idiom + `falaw` BYO-key seam).                                          |
@@ -1668,5 +1669,6 @@ through). Bindings nest: an inner block overlays the outer.
 | [`schema_export`](illustration.schema_export.html.md#module-illustration.schema_export)   | Export the Python SSOT as committed JSON for the TypeScript twin (`ts/`).                                         |
 | [`sequence`](illustration.sequence.html.md#module-illustration.sequence)             | Sequence-level selection — the M4 domain core (research report R2 §5).                                            |
 | [`shots`](illustration.shots.html.md#module-illustration.shots)                   | Cut a video into shots: the first step of moment retrieval (#84, part of #37).                                    |
+| [`text`](illustration.text.html.md#module-illustration.text)                     | Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).                 |
 | [`translation`](illustration.translation.html.md#module-illustration.translation)       | Canonical → native parameter translation (the `denote` `param_map` idiom).                                        |
 | [`video`](illustration.video.html.md#module-illustration.video)                   | Narration → Ken-Burns video hook — the M4 integration seam.                                                       |

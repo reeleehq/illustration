@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>illustration.cascade - illustration</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="illustration.cli" href="illustration.cli.html" /><link rel="prev" title="illustration.caching" href="illustration.caching.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="illustration.cascade"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="illustration.cascade.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>illustration</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">illustration.cascade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.curation.html">illustration.curation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.duplicates.html">illustration.duplicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.errors.html">illustration.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.expansion.html">illustration.expansion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.facade.html">illustration.facade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames.html">illustration.frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames_sources.html">illustration.frames_sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.moments.html">illustration.moments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.internet_archive.html">illustration.providers.internet_archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.loc.html">illustration.providers.loc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.wikimedia.html">illustration.providers.wikimedia</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.registry.html">illustration.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.reranking.html">illustration.reranking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema.html">illustration.schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.shots.html">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.text.html">illustration.text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#illustration.cascade.CascadeResult"><code class="docutils literal notranslate"><span class="pre">CascadeResult</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.Cascaded"><code class="docutils literal notranslate"><span class="pre">Cascaded</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.DFLT_KEEP"><code class="docutils literal notranslate"><span class="pre">DFLT_KEEP</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.SIGLIP_UNSCORABLE"><code class="docutils literal notranslate"><span class="pre">SIGLIP_UNSCORABLE</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.Stage"><code class="docutils literal notranslate"><span class="pre">Stage</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.StageContractError"><code class="docutils literal notranslate"><span class="pre">StageContractError</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.judge_stage"><code class="docutils literal notranslate"><span class="pre">judge_stage()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.keyframe_stage"><code class="docutils literal notranslate"><span class="pre">keyframe_stage()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.metadata_stage"><code class="docutils literal notranslate"><span class="pre">metadata_stage()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.poster_stage"><code class="docutils literal notranslate"><span class="pre">poster_stage()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.cascade.run_cascade"><code class="docutils literal notranslate"><span class="pre">run_cascade()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">illustration.cascade</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-illustration.cascade">
+<span id="illustration-cascade"></span><h1>illustration.cascade<a class="headerlink" href="#module-illustration.cascade" title="Link to this heading">#</a></h1>
+<p>Cheap-first relevance cascade: spend the expensive scorer only on what the cheap ones leave (#85, part of #37).</p>
+<p>Whole-reel archives return many candidates, and the best judges (a vision model on keyframes, a VLM
+reading a span) cost more per candidate than the search itself. A cascade runs the scorers
+<strong>cheapest first</strong>, and each stage sees only the survivors of the one before:</p>
+<ol class="arabic simple">
+<li><p><strong>metadata text</strong> (<a class="reference internal" href="#illustration.cascade.metadata_stage" title="illustration.cascade.metadata_stage"><code class="xref py py-func docutils literal notranslate"><span class="pre">metadata_stage()</span></code></a>): the query’s words against the title, description and
+tags the provider returned: free;</p></li>
+<li><p><strong>poster frame</strong> (<a class="reference internal" href="#illustration.cascade.poster_stage" title="illustration.cascade.poster_stage"><code class="xref py py-func docutils literal notranslate"><span class="pre">poster_stage()</span></code></a>): the SigLIP reranker’s scorer on <code class="docutils literal notranslate"><span class="pre">poster_url</span></code>: one image
+(default: the package’s own scorer, the <code class="docutils literal notranslate"><span class="pre">[rerank]</span></code> extra, built on first use);</p></li>
+<li><p><strong>keyframes</strong> (<a class="reference internal" href="#illustration.cascade.keyframe_stage" title="illustration.cascade.keyframe_stage"><code class="xref py py-func docutils literal notranslate"><span class="pre">keyframe_stage()</span></code></a>): a few frames per candidate, max-pooled (“any part matches”).
+Which frames, and a scorer that reads them, are the caller’s (<code class="docutils literal notranslate"><span class="pre">frames_of=</span></code>, <code class="docutils literal notranslate"><span class="pre">scorer=</span></code>): the
+samplers of <a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.frames</span></code></a> or a smallest-rendition grab fit;</p></li>
+<li><p><strong>judge</strong> (<a class="reference internal" href="#illustration.cascade.judge_stage" title="illustration.cascade.judge_stage"><code class="xref py py-func docutils literal notranslate"><span class="pre">judge_stage()</span></code></a>): a VLM on the top-k only; the judge is the caller’s.</p></li>
+</ol>
+<p>Every stage is a <a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stage</span></code></a>: a scorer with the package’s <code class="docutils literal notranslate"><span class="pre">(query,</span> <span class="pre">items)</span> <span class="pre">-&gt;</span> <span class="pre">scores</span></code> shape, a
+<code class="docutils literal notranslate"><span class="pre">keep</span></code> (how many go on), an optional <code class="docutils literal notranslate"><span class="pre">min_score</span></code> floor and a <code class="docutils literal notranslate"><span class="pre">cost</span></code> per item. Each paid one is an
+injectable seam, so tests run offline and a missing one is simply a stage that is not there.
+<a class="reference internal" href="#illustration.cascade.run_cascade" title="illustration.cascade.run_cascade"><code class="xref py py-func docutils literal notranslate"><span class="pre">run_cascade()</span></code></a> stops before a stage the <code class="docutils literal notranslate"><span class="pre">budget</span></code> cannot pay for, and says so; a stage that
+raises ends the run with the survivors so far (<code class="docutils literal notranslate"><span class="pre">on_error=&quot;stop&quot;</span></code>, the package’s fail-soft rule) or
+raises (<code class="docutils literal notranslate"><span class="pre">on_error=&quot;raise&quot;</span></code>). Only outages are swallowed: a <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>, <code class="docutils literal notranslate"><span class="pre">AttributeError</span></code>,
+<code class="docutils literal notranslate"><span class="pre">NameError</span></code> or <code class="docutils literal notranslate"><span class="pre">ImportError</span></code> always raises, as does a scorer that returns the wrong number of scores.</p>
+<p><strong>Which error costs more.</strong> A relevant clip dropped by an early stage is gone for good; an irrelevant one
+kept costs a later stage’s price for one more item. So the early stages are generous (a low floor, a wide
+<code class="docutils literal notranslate"><span class="pre">keep</span></code>) and the narrow cut is left to the last, most accurate stage. The defaults in <a class="reference internal" href="#illustration.cascade.DFLT_KEEP" title="illustration.cascade.DFLT_KEEP"><code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_KEEP</span></code></a>
+lean that way; they are starting points, not benchmarked.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.schema</span><span class="w"> </span><span class="kn">import</span> <span class="n">VideoResult</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">clips</span> <span class="o">=</span> <span class="p">[</span><span class="n">VideoResult</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">i</span><span class="p">),</span> <span class="n">provider</span><span class="o">=</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">url</span><span class="o">=</span><span class="s2">"https://e.org/v.webm"</span><span class="p">,</span> <span class="n">title</span><span class="o">=</span><span class="n">t</span><span class="p">)</span>
+</span><span data-line="3"><span class="gp">... </span>         <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">t</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">([</span><span class="s2">"a red kite"</span><span class="p">,</span> <span class="s2">"a blue whale"</span><span class="p">,</span> <span class="s2">"kite festival"</span><span class="p">])]</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">out</span> <span class="o">=</span> <span class="n">run_cascade</span><span class="p">(</span><span class="s2">"red kite"</span><span class="p">,</span> <span class="n">clips</span><span class="p">,</span> <span class="p">[</span><span class="n">metadata_stage</span><span class="p">(</span><span class="n">keep</span><span class="o">=</span><span class="mi">2</span><span class="p">)])</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="p">[(</span><span class="n">c</span><span class="o">.</span><span class="n">item</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">c</span><span class="o">.</span><span class="n">scores</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">out</span><span class="o">.</span><span class="n">ranked</span><span class="p">]</span>
+</span><span data-line="6"><span class="go">[('0', 1.0), ('2', 0.5)]</span>
+</span></pre></div>
+</div>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.DFLT_KEEP" title="illustration.cascade.DFLT_KEEP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_KEEP</span></code></a></p></td>
+<td><p>wide early, narrow late (see the module docstring for why).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.cascade.SIGLIP_UNSCORABLE" title="illustration.cascade.SIGLIP_UNSCORABLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SIGLIP_UNSCORABLE</span></code></a></p></td>
+<td><p>What the package's SigLIP scorer gives an image it could not fetch or decode.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.judge_stage" title="illustration.cascade.judge_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">judge_stage</span></code></a>(judge, *[, keep, min_score, cost])</p></td>
+<td><p>A paid judge (a VLM reading the top windows) over the few that are left.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.cascade.keyframe_stage" title="illustration.cascade.keyframe_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyframe_stage</span></code></a>(frames_of, scorer, *[, keep, ...])</p></td>
+<td><p>The best of a few keyframes per result (max-pool: &quot;any part matches&quot;).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.metadata_stage" title="illustration.cascade.metadata_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">metadata_stage</span></code></a>(*[, keep, min_score, text_scorer])</p></td>
+<td><p>The query's words against a result's title, description and tags: free, and the widest cut.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.cascade.poster_stage" title="illustration.cascade.poster_stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">poster_stage</span></code></a>([scorer, keep, min_score, ...])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">scorer</span></code> (the SigLIP reranker's <code class="docutils literal notranslate"><span class="pre">(query,</span> <span class="pre">results)</span> <span class="pre">-&gt;</span> <span class="pre">scores</span></code>) over each result's poster frame.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.run_cascade" title="illustration.cascade.run_cascade"><code class="xref py py-obj docutils literal notranslate"><span class="pre">run_cascade</span></code></a>(query, items, stages, *[, ...])</p></td>
+<td><p>Run <code class="docutils literal notranslate"><span class="pre">stages</span></code> in order over <code class="docutils literal notranslate"><span class="pre">items</span></code>; each scores only what the previous kept.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.CascadeResult" title="illustration.cascade.CascadeResult"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CascadeResult</span></code></a>(ranked, spent, counts[, ...])</p></td>
+<td><p>The survivors best first, what the stages did, and why the run ended.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.cascade.Cascaded" title="illustration.cascade.Cascaded"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Cascaded</span></code></a>(item, scores, last_stage)</p></td>
+<td><p>A surviving item, with the score each stage gave it and the last stage it was scored in.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Stage</span></code></a>(name, score[, keep, min_score, cost])</p></td>
+<td><p>One scorer of the cascade.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.cascade.StageContractError" title="illustration.cascade.StageContractError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">StageContractError</span></code></a></p></td>
+<td><p>A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.cascade.CascadeResult">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">CascadeResult</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ranked</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spent</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">counts</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stopped_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ran</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#CascadeResult"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.CascadeResult" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">T</span></code>]</p>
+<p>The survivors best first, what the stages did, and why the run ended.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.cascade.Cascaded">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">Cascaded</span></span><span class="sig-paren">[</span><em class="sig-param"><span class="n"><span class="pre">T</span></span></em><span class="sig-paren">]</span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scores</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_stage</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#Cascaded"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.Cascaded" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Generic" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Generic</span></code></a>[<code class="docutils literal notranslate"><span class="pre">T</span></code>]</p>
+<p>A surviving item, with the score each stage gave it and the last stage it was scored in.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.cascade.DFLT_KEEP">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">DFLT_KEEP</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><span class="pre">Mapping</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'judge':</span> <span class="pre">5,</span> <span class="pre">'keyframes':</span> <span class="pre">20,</span> <span class="pre">'metadata':</span> <span class="pre">200,</span> <span class="pre">'poster':</span> <span class="pre">60}</span></span><a class="headerlink" href="#illustration.cascade.DFLT_KEEP" title="Link to this definition">#</a></dt>
+<dd><p>wide early, narrow late (see the
+module docstring for why).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>How many candidates each stage lets through, by stage name</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.cascade.SIGLIP_UNSCORABLE">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">SIGLIP_UNSCORABLE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">-1.0</span></span><a class="headerlink" href="#illustration.cascade.SIGLIP_UNSCORABLE" title="Link to this definition">#</a></dt>
+<dd><p>What the package’s SigLIP scorer gives an image it could not fetch or decode.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.cascade.Stage">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">Stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">score</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_score</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#Stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.Stage" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One scorer of the cascade.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="illustration.cascade.StageContractError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">StageContractError</span></span><a class="reference internal" href="../_modules/illustration/cascade.html#StageContractError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.StageContractError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.cascade.judge_stage">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">judge_stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">judge</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_score</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#judge_stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.judge_stage" title="Link to this definition">#</a></dt>
+<dd><p>A paid judge (a VLM reading the top windows) over the few that are left.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stage</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.cascade.keyframe_stage">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">keyframe_stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">frames_of</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scorer</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_score</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#keyframe_stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.keyframe_stage" title="Link to this definition">#</a></dt>
+<dd><p>The best of a few keyframes per result (max-pool: “any part matches”).</p>
+<p><code class="docutils literal notranslate"><span class="pre">frames_of(result)</span></code>: the images to look at, as objects <code class="docutils literal notranslate"><span class="pre">scorer</span></code> reads (for instance copies of
+the result whose <code class="docutils literal notranslate"><span class="pre">thumbnail_url</span></code> is a frame); a result with none (or whose <code class="docutils literal notranslate"><span class="pre">frames_of</span></code> fails) scores <code class="docutils literal notranslate"><span class="pre">None</span></code> and drops. All
+frames of all results go to <code class="docutils literal notranslate"><span class="pre">scorer</span></code> in one call (the query is embedded once).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stage</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.cascade.metadata_stage">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">metadata_stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">200</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_score</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_scorer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">word_overlap&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#metadata_stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.metadata_stage" title="Link to this definition">#</a></dt>
+<dd><p>The query’s words against a result’s title, description and tags: free, and the widest cut.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stage</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.cascade.poster_stage">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">poster_stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scorer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_score</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unscorable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#poster_stage"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.poster_stage" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">scorer</span></code> (the SigLIP reranker’s <code class="docutils literal notranslate"><span class="pre">(query,</span> <span class="pre">results)</span> <span class="pre">-&gt;</span> <span class="pre">scores</span></code>) over each result’s poster frame.</p>
+<p><code class="docutils literal notranslate"><span class="pre">scorer=None</span></code> is the package’s own (<a class="reference internal" href="illustration.reranking.html#illustration.reranking.default_scorer" title="illustration.reranking.default_scorer"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.reranking.default_scorer()</span></code></a>, the <code class="docutils literal notranslate"><span class="pre">[rerank]</span></code>
+extra), built on first use. A result is shown to the scorer with its poster as the image it reads
+(<code class="docutils literal notranslate"><span class="pre">thumbnail_url</span></code>); one with no poster and no thumbnail is not shown at all and scores <code class="docutils literal notranslate"><span class="pre">None</span></code>
+(the scorer would otherwise fall back to the video file’s own URL). A score equal to
+<code class="docutils literal notranslate"><span class="pre">unscorable</span></code> (what SigLIP gives an image it could not fetch) also counts as <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.cascade.Stage" title="illustration.cascade.Stage"><code class="xref py py-class docutils literal notranslate"><span class="pre">Stage</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.cascade.run_cascade">
+<span class="sig-prename descclassname"><span class="pre">illustration.cascade.</span></span><span class="sig-name descname"><span class="pre">run_cascade</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">query</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">items</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stages</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">budget</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">on_error</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'stop'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/cascade.html#run_cascade"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.cascade.run_cascade" title="Link to this definition">#</a></dt>
+<dd><p>Run <code class="docutils literal notranslate"><span class="pre">stages</span></code> in order over <code class="docutils literal notranslate"><span class="pre">items</span></code>; each scores only what the previous kept.</p>
+<p>The survivors come back in the order of the last stage that ran (best first, ties in the order the
+stage before gave). A stage whose cost for its survivors would take the run past <code class="docutils literal notranslate"><span class="pre">budget</span></code> is not
+run, nor any after it: the survivors of the stage before are returned and <code class="docutils literal notranslate"><span class="pre">stopped_by</span></code> names it. A
+stage that keeps nothing ends the run (<code class="docutils literal notranslate"><span class="pre">&quot;empty:&lt;stage&gt;&quot;</span></code>). A stage that raises ends it too
+(<code class="docutils literal notranslate"><span class="pre">&quot;error:&lt;stage&gt;&quot;</span></code>, with the message in <code class="docutils literal notranslate"><span class="pre">error</span></code>) unless <code class="docutils literal notranslate"><span class="pre">on_error=&quot;raise&quot;</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.cascade.CascadeResult" title="illustration.cascade.CascadeResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">CascadeResult</span></code></a>[<code class="docutils literal notranslate"><span class="pre">T</span></code>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="illustration.caching.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">illustration.caching</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="illustration.cli.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">illustration.cli</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=eb4c61eb"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

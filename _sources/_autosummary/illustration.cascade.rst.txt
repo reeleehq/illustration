@@ -1,0 +1,37 @@
+illustration.cascade
+====================
+
+.. automodule:: illustration.cascade
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_KEEP
+      SIGLIP_UNSCORABLE
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      judge_stage
+      keyframe_stage
+      metadata_stage
+      poster_stage
+      run_cascade
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      CascadeResult
+      Cascaded
+      Stage
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      StageContractError
+   
