@@ -110,8 +110,9 @@ export function licenseConditions(value: string | null | undefined): string[] | 
 
 /** What a result asks once its licence `from` is found to be `to`: the new licence's conditions
  *  replace the old one's; what the source added of its own accord stays, and so does its "not
- *  known" (`conditions_after`). */
+ *  known". The same licence, however spelled, changes nothing (`conditions_after`). */
 export function conditionsAfter(conditions: readonly string[] | null | undefined, from: string | null | undefined, to: string | null | undefined): string[] | null {
+  if (normalizeLicense(from) === normalizeLicense(to)) return conditions ? [...conditions] : null;
   const before = licenseConditions(from);
   const after = licenseConditions(to);
   if (after === null || (conditions == null && before !== null)) return null;

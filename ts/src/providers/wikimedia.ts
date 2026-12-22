@@ -92,7 +92,7 @@ const COMMONS_RESTRICTIONS: Readonly<Record<string, string>> = CONSTANTS.commons
  *  when either is not known (`_conditions`). */
 export function commonsConditions(license: string | null, restrictions: unknown): string[] | null {
   const conditions = licenseConditions(license);
-  if (restrictions && typeof restrictions !== 'string') return null;
+  if (restrictions != null && typeof restrictions !== 'string') return null;
   const named = ((restrictions as string) || '').split('|').map((r) => r.trim().toLowerCase()).filter(Boolean);
   if (conditions === null || !named.every((r) => Object.hasOwn(COMMONS_RESTRICTIONS, r))) return null;
   return [...new Set([...conditions, ...named.map((r) => COMMONS_RESTRICTIONS[r]!)])];

@@ -486,6 +486,8 @@ _COMMONS_CASES = [
     ("pd", "constructor"),
     ("pd", ["insignia"]),
     ("pd", 5),
+    ("pd", 0),
+    ("pd", []),
     ("rs-inc-1.0", "insignia"),
     (None, None),
 ]
@@ -499,6 +501,8 @@ _CONDITIONS_AFTER_CASES = [
     (["no-implied-endorsement"], "by", "cc0"),
     (None, "pd", "pd"),
     (None, "pd", "cc0"),
+    (["no-official-insignia"], "PD-USGov", "PD-USGov"),
+    ([], "by", "cc-by-4.0"),
     (None, "rs-inc-1.0", "cc0"),
     (None, None, "by"),
 ]

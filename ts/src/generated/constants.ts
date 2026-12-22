@@ -320,6 +320,16 @@ export const CONSTANTS = {
     },
     {
       "conditions": null,
+      "input": 0,
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": [],
+      "license": "pd"
+    },
+    {
+      "conditions": null,
       "input": "insignia",
       "license": "rs-inc-1.0"
     },
@@ -389,6 +399,22 @@ export const CONSTANTS = {
       "conditions": null,
       "new": "cc0",
       "old": "pd"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-official-insignia"
+      ],
+      "new": "PD-USGov",
+      "old": "PD-USGov"
+    },
+    {
+      "before": [],
+      "conditions": [],
+      "new": "cc-by-4.0",
+      "old": "by"
     },
     {
       "before": null,

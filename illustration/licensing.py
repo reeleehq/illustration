@@ -294,7 +294,8 @@ def conditions_after(
     """What a result asks once its licence ``old`` is found to be ``new``.
 
     ``conditions`` is what it asked before. The new licence's conditions replace the old
-    one's; what the source added of its own accord stays, and so does its "not known".
+    one's; what the source added of its own accord stays, and so does its "not known" of a
+    licence whose conditions are known. The same licence, however spelled, changes nothing.
 
     >>> conditions_after([], "cc0", "by"), conditions_after([], "cc0", "rs-inc-1.0")
     (['no-implied-endorsement'], None)
@@ -303,6 +304,8 @@ def conditions_after(
     >>> conditions_after(None, "pd", "cc0") is None
     True
     """
+    if normalize_license(old) == normalize_license(new):
+        return conditions
     before, after = license_conditions(old), license_conditions(new)
     if after is None or (conditions is None and before is not None):
         return None

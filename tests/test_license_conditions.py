@@ -70,6 +70,8 @@ def test_a_copy_with_another_licence_gets_that_ones_conditions():
 @pytest.mark.parametrize("added", [["no-official-insignia"], None])
 def test_what_a_provider_said_outlives_a_licence_read_again(added):
     """`resolve()` may write the licence it reads whether or not it changed."""
+    nasa = _nasa()
+    assert nasa.model_copy(update={"license": nasa.license}).license_conditions == list(_NASA_CONDITIONS)
     marked = _hit("pd", license_conditions=added)
     assert marked.model_copy(update={"license": "pd"}).license_conditions == added
     assert marked.model_copy(update={"license": "cc0"}).license_conditions == added
