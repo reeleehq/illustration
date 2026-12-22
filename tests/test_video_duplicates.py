@@ -338,3 +338,45 @@ def test_search_results_are_read_where_the_times_are_known(monkeypatch):
         warnings.simplefilter("error")
         (group,) = vd.group_duplicate_videos([clip, hit(2)])
     assert len(group) == 2
+
+
+def test_a_recording_that_starts_one_frame_later_is_another_one():
+    long = film(1, 270, shot_s=3)
+    every = 30  # seconds between the frames read from each
+    at = {t: im for t, im in long}
+    films = {
+        "1": [(float(t), at[float(t)]) for t in range(0, 240, every)],
+        "2": [(float(t), at[float(t + every)]) for t in range(0, 240, every)],
+    }
+    assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1"], ["2"]]
+
+
+def test_one_hit_listed_twice_is_one_film_and_is_read_once():
+    read = []
+    groups = vd.group_duplicate_videos(
+        [hit(1), hit(1), hit(2)], frames_of=lambda r: read.append(r.id) or []
+    )
+    assert [[m.id for m in g.members] for g in groups] == [["1", "1"], ["2"]]
+    assert read == ["1", "2"]
+
+
+def test_one_film_read_at_slightly_other_times_is_still_one():
+    at = dict(film(1, 270, shot_s=10))
+    films = {
+        "1": [(float(t), at[float(t)]) for t in range(0, 240, 30)],
+        "2": [(float(t), at[float(t)]) for t in range(8, 248, 30)],  # a storyboard's
+    }
+    assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1", "2"]]
+
+
+def test_blank_frames_do_not_widen_the_allowed_start_offset():
+    from PIL import Image
+
+    at = dict(film(1, 270, shot_s=10))
+    black = Image.new("RGB", (160, 90))
+    read = lambda shift: [  # noqa: E731
+        (float(t), black if t in (60, 150) else at[float(t + shift)])
+        for t in range(0, 240, 30)
+    ]
+    films = {"1": read(0), "2": read(30)}
+    assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1"], ["2"]]

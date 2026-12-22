@@ -175,6 +175,13 @@ def _step(times) -> float:
     return max(float(np.percentile(np.diff(times), 90)), 1e-3)
 
 
+def _spacing(times) -> float:
+    """The closest two frames: the sampling interval, which dropped blank frames leave as it is."""
+    import numpy as np
+
+    return float(np.diff(times).min()) if len(times) > 1 else 0.0
+
+
 def _different_pictures(bits, max_distance: int) -> int:
     """How many of ``bits`` are further than ``max_distance`` from one another; stops at :data:`MIN_PICTURES`."""
     seen = 0
@@ -307,13 +314,20 @@ def group_duplicate_videos(
     package's). A film that cannot be read, or not all of it, is warned of, as a copy of it may be
     missed; when none could be read and a dependency is missing, that is raised.
     """
-    results = list(results)
-    for r in results:
+    listed = list(results)
+    for r in listed:
         if not isinstance(r, VideoResult):
             raise TypeError(
                 f"group_duplicate_videos expects VideoResults, got {type(r).__name__}: "
                 "illustration.group_duplicates groups images"
             )
+    # A hit listed twice needs no pictures to be one film: it is read once
+    copies: dict = {}
+    for r in listed:
+        moment = r.moment and (r.moment.start, r.moment.end)
+        copies.setdefault((r.provider, r.id, r.url, moment), []).append(r)
+    results = [same_hit[0] for same_hit in copies.values()]
+    repeats = list(copies.values())
     pairs = {
         (i, j)
         for j in range(len(results))
@@ -342,7 +356,9 @@ def group_duplicate_videos(
             min_coverage=min_coverage,
         )
         return found is not None and (
-            abs(found.offset) <= LENGTH_SLACK_S + _step(signatures[i][0])
+            abs(found.offset) <= max(
+            LENGTH_SLACK_S, _spacing(signatures[i][0]) / 2
+        )  # a storyboard and seeks read one film at times up to half a spacing apart
         )
 
     @functools.cache
@@ -358,7 +374,12 @@ def group_duplicate_videos(
             home.append(j)
     return [
         DuplicateGroup(
-            tuple(sorted((results[i] for i in g), key=quality, reverse=True)), "film"
+            tuple(
+                sorted(
+                    (r for i in g for r in repeats[i]), key=quality, reverse=True
+                )
+            ),
+            "film",
         )
         for g in groups
     ]
