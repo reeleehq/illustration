@@ -354,7 +354,7 @@ export const wikimediaVideo = defineSource('wikimedia_video', {
   paramMap: {},
   pageParams: (page, perPage) => ({ gsrlimit: perPage, gsroffset: (page - 1) * perPage }),
   queryParams: (query, page, perPage) => queryShape(query, page, perPage, 'video'),
-  isLastPage: (query, page, nItems, perPage) => isLastPage(query, page, nItems, perPage, 'video'),
+  isLastPage: (query, response, at) => isLastPage(query, response, at, 'video'),
   items(response) {
     const pages = ((response.query as Json | undefined)?.pages as Json[] | Record<string, Json> | undefined) ?? [];
     const items = Array.isArray(pages) ? pages : Object.values(pages);

@@ -183,35 +183,6 @@
       },
       "per_page": 10,
       "query": "File:Stormy Harbour.jpg|File:Dusk Pier.jpg"
-    },
-    {
-      "page": 1,
-      "params": {
-        "cursor": "*",
-        "query": "file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|",
-        "rows": 1
-      },
-      "per_page": 1,
-      "query": "file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|"
-    },
-    {
-      "page": 1,
-      "params": {
-        "cursor": "*",
-        "query": "File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg",
-        "rows": 2
-      },
-      "per_page": 2,
-      "query": "File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg"
-    },
-    {
-      "page": 2,
-      "params": {
-        "query": "File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg",
-        "rows": 2
-      },
-      "per_page": 2,
-      "query": "File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg"
     }
   ],
   "requests": [

@@ -11,17 +11,23 @@
 
 import { decodeHTML } from 'entities';
 
-import { type Json, defineSource, makeResult, required, sourceRecord } from '../source';
+import { type Json, type PagePosition, defineSource, makeResult, required, sourceRecord } from '../source';
 import { CONSTANTS } from '../generated/constants';
 import { attributionNamesLicense, licenseConditions } from '../licensing';
 
 const TAG_RE = /<[^>]+>/g;
 const HREF_RE = /href=["']([^"']+)["']/i;
 const CATEGORY_PREFIX = 'category:';
-const FILE_PREFIX = 'file:';
+
+// What Commons takes for a space in a title (MediaWiki's own list, and line breaks).
+const TITLE_SPACE = '[ _\\t\\r\\n\\u00a0\\u1680\\u180e\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]';
+const TITLE_SPACES_RE = new RegExp(`${TITLE_SPACE}+`, 'g');
+const FILE_QUERY_RE = new RegExp(`^${TITLE_SPACE}*file:`, 'i');
+// The namespace before a title, spelled any way Commons reads it (`Image:` is its old name).
+const FILE_NAMESPACE_RE = new RegExp(`^${TITLE_SPACE}*(?:file|image)${TITLE_SPACE}*:`, 'i');
 
 function isFileTitle(query: string): boolean {
-  return query.trim().toLowerCase().startsWith(FILE_PREFIX);
+  return FILE_QUERY_RE.test(query);
 }
 
 function isCategory(query: string): boolean {
@@ -32,20 +38,28 @@ function categoryTitle(query: string): string {
   return `Category:${query.trim().slice(CATEGORY_PREFIX.length).trim()}`;
 }
 
-/** The canonical `File:Name` title, as Commons writes it: an underscore is a space, a run of
- *  spaces is one, and the first letter is a capital (`_file_title`). */
-function fileTitle(title: string): string {
-  const trimmed = title.trim();
-  const bare = isFileTitle(trimmed) ? trimmed.slice(FILE_PREFIX.length) : trimmed;
-  const name = bare.replaceAll('_', ' ').split(/\s+/).filter(Boolean).join(' ');
-  const letter = [...name][0] ?? '';
+/** The name in a `File:` title, with its spaces as Commons writes them (`_file_name`). */
+function fileName(title: string): string {
+  return title.replace(FILE_NAMESPACE_RE, '').replace(TITLE_SPACES_RE, ' ').replace(/^ | $/g, '');
+}
+
+/** Two names with one key are one file: Commons capitalises the first letter. Only for telling
+ *  repeats apart, never sent: Commons leaves some letters as they are (`_same_file_key`). */
+function sameFileKey(name: string): string {
+  const composed = name.normalize('NFC');
+  const letter = [...composed][0] ?? '';
   const capital = letter.toUpperCase();
-  return `File:${[...capital].length === 1 ? capital + name.slice(letter.length) : name}`;
+  return [...capital].length === 1 ? capital + composed.slice(letter.length) : composed;
 }
 
 /** The distinct titles a `File:a|File:b` query names, in order (`_file_titles`). */
 function fileTitles(query: string): string[] {
-  return [...new Set(query.split('|').filter((part) => part.trim()).map(fileTitle))];
+  const names = new Map<string, string>();
+  for (const name of query.split('|').map(fileName)) {
+    const key = sameFileKey(name);
+    if (name && !names.has(key)) names.set(key, name);
+  }
+  return [...names.values()].map((name) => `File:${name}`);
 }
 
 /** How many titles a lookup sends: as many as a request can hold, whatever was asked for,
@@ -53,12 +67,18 @@ function fileTitles(query: string): string[] {
 const titlesPerPage = (mode: 'image' | 'video') =>
   sourceRecord(mode === 'video' ? 'wikimedia_video' : 'wikimedia').max_per_page;
 
-/** Whether `page` ends the results (`_is_last_page`): a page of titles is short when Commons
- *  merges two of them, and category members are asked for once. */
-export function isLastPage(query: string, page: number, nItems: number, perPage: number, mode: 'image' | 'video'): boolean {
-  if (isFileTitle(query)) return page * titlesPerPage(mode) >= fileTitles(query).length;
-  if (isCategory(query) && mode === 'image') return true;
-  return nItems < perPage;
+/** What the next page of a category needs: the response names it (`_next_page_params`). */
+function nextMembers(response: Json): Record<string, unknown> {
+  const following = (response.continue as Json | undefined)?.gcmcontinue;
+  return following ? { gcmcontinue: following } : {};
+}
+
+/** Whether this page ends the results (`_is_last_page`): a page of titles is short when Commons
+ *  merges two of them, and only the response says whether a category has more. */
+export function isLastPage(query: string, response: Json, at: PagePosition, mode: 'image' | 'video'): boolean {
+  if (isFileTitle(query)) return at.page * titlesPerPage(mode) >= fileTitles(query).length;
+  if (isCategory(query) && mode === 'image') return !('gcmcontinue' in nextMembers(response));
+  return at.nItems < at.perPage;
 }
 
 function stripHtml(value: string | null | undefined): string | null {
@@ -176,9 +196,13 @@ function pageItems(response: Json): Json[] {
 /** The query shape: a `File:` lookup, a `Category:` generator, or a text search. */
 export function queryShape(query: string, page: number, perPage: number, mode: 'image' | 'video') {
   if (isFileTitle(query)) {
+    const titles = fileTitles(query);
+    const size = titlesPerPage(mode);
+    const most = CONSTANTS.defaults.max_pages * size;
+    if (titles.length > most) throw new Error(`${titles.length} titles in one lookup: ask for at most ${most} at a time`);
     return {
       generator: null, // removed by the request builder; this is a direct lookup
-      titles: fileTitles(query).slice((page - 1) * titlesPerPage(mode), page * titlesPerPage(mode)).join('|'),
+      titles: titles.slice((page - 1) * size, page * size).join('|'),
     };
   }
   const paging = { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
@@ -202,7 +226,8 @@ export const wikimedia = defineSource('wikimedia', {
     return { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
   },
   queryParams: (query, page, perPage) => queryShape(query, page, perPage, 'image'),
-  isLastPage: (query, page, nItems, perPage) => isLastPage(query, page, nItems, perPage, 'image'),
+  nextPageParams: nextMembers,
+  isLastPage: (query, response, at) => isLastPage(query, response, at, 'image'),
   items: pageItems,
   normalize(item, query) {
     const info = ((item.imageinfo as Json[] | undefined) ?? [{}])[0] ?? {};

@@ -77,7 +77,7 @@ from illustration.licensing import (
     mentions_license,
     normalize_license,
 )
-from illustration.providers.wikimedia import COMMONS_RESTRICTIONS
+from illustration.providers.wikimedia import COMMONS_RESTRICTIONS, WikimediaSource
 from illustration.providers.wikimedia import _conditions as _commons_conditions
 from illustration.registry import get_source, list_sources
 from illustration.schema import (
@@ -90,6 +90,7 @@ __all__ = [
     "export_schema",
     "CANONICAL_REQUEST_CASES",
     "QUERY_CASES",
+    "COMMONS_QUERY_CASES",
     "LICENSE_CASES",
     "LICENSE_URL_CASES",
     "ATTRIBUTION_CASES",
@@ -127,7 +128,20 @@ QUERY_CASES: tuple[tuple[str, int, int], ...] = (
     ("stormy harbour", 3, 5),
     ("Category:Ships at dusk", 1, 20),
     ("File:Stormy Harbour.jpg|File:Dusk Pier.jpg", 1, 10),
+)
+
+#: The same for the Commons sources only: what a lookup by exact titles sends.
+COMMONS_QUERY_CASES: tuple[tuple[str, int, int], ...] = (
     ("file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|", 1, 1),
+    ("File:a.jpg|Image:b.jpg|file :c.jpg|File:A.jpg", 1, 5),
+    # Commons does not capitalise Georgian; "ß" has no one-letter capital.
+    ("File:\u10d0. \u10de.jpg|File:\u00dfa.jpg|File:SSa.jpg", 1, 5),
+    (
+        "File:Cafe\u0301.jpg|File:Caf\u00e9.jpg|File:a\u00a0b.jpg|File:a\u0085b.jpg",
+        1,
+        5,
+    ),
+    ("File:|||", 1, 5),
     ("|".join(f"File:Pier {k}.jpg" for k in range(60)), 1, 2),
     ("|".join(f"File:Pier {k}.jpg" for k in range(60)), 2, 2),
 )
@@ -596,7 +610,10 @@ def _fixture_record(src: RetrievalSource, payload: Mapping[str, Any]) -> dict:
                 "per_page": per_page,
                 "params": src._query_params(query, page=page, per_page=per_page),
             }
-            for query, page, per_page in QUERY_CASES
+            for query, page, per_page in (
+                *QUERY_CASES,
+                *(COMMONS_QUERY_CASES if isinstance(src, WikimediaSource) else ()),
+            )
         ],
         "per_page": [
             {"n": n, "per_page": per_page_for(src, n)} for n in PER_PAGE_CASES

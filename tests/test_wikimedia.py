@@ -432,19 +432,26 @@ def test_audio_only_webm_is_not_a_video(make_session):
 
 class _Commons:
     """Answers a lookup as Commons does: one page per distinct title, a missing one without
-    a pageid, and the members of a category from the first, whatever is asked."""
+    a pageid, and the members of a category from the first unless ``gcmcontinue`` says."""
 
     def __init__(self, *, missing=(), members=()):
         self.missing, self.members, self.asked = set(missing), list(members), []
 
     def get(self, url, params=None, headers=None, timeout=None):
         self.asked.append(params)
+        body = {}
         if "gcmtitle" in params:
-            names = self.members[: params["gcmlimit"]]
+            start = int(params.get("gcmcontinue", 0))
+            end = start + params["gcmlimit"]
+            names = self.members[start:end]
+            if end < len(self.members):
+                body["continue"] = {"gcmcontinue": str(end), "continue": "gcmcontinue||"}
         else:
             names = list(dict.fromkeys(t for t in params["titles"].split("|") if t))
-        pages = [self._page(n) for n in names]
-        return _Answer({"query": {"pages": pages}} if pages else {})
+        if names:
+            pages = {page["title"]: page for page in map(self._page, names)}
+            body["query"] = {"pages": list(pages.values())}
+        return _Answer(body)
 
     def _page(self, name):
         if name in self.missing:
@@ -509,10 +516,50 @@ def test_a_page_commons_made_shorter_is_not_the_last():
     assert titles[59] in [r.id for r in results]
 
 
-def test_a_category_is_asked_for_once():
-    """Its members cannot be paged through: a second request would repeat the first."""
-    members = ["File:Plan.pdf", *_titles(9)]
-    commons = _Commons(members=members)
+def test_a_category_is_paged_as_the_response_says():
+    """Without its ``gcmcontinue`` a second request would repeat the first page."""
+    plans = [f"File:Plan {k}.pdf" for k in range(10)]
+    commons = _Commons(members=[*plans, *_titles(13)])
     results = WikimediaSource(session=commons).search("Category:Piers", n=10)
-    assert [r.id for r in results] == members[1:]
+    assert [r.id for r in results] == _titles(10)
+    assert len(commons.asked) == 2
+    everything = _Commons(members=_titles(20))
+    results = WikimediaSource(session=everything).search("Category:Piers", n=30)
+    assert [r.id for r in results] == _titles(20)
+    full_page = _Commons(members=_titles(10))
+    results = WikimediaSource(session=full_page).search("Category:Piers", n=10)
+    assert len(results) == 10
+
+
+def test_the_last_full_page_of_a_category_is_not_asked_for_again():
+    commons = _Commons(members=["File:Plan.pdf", *_titles(9)])
+    results = WikimediaSource(session=commons).search("Category:Piers", n=10)
+    assert [r.id for r in results] == _titles(9)
     assert len(commons.asked) == 1
+
+
+def test_a_video_category_is_paged_by_offset():
+    films = _titles(60, "webm")
+
+    class Search(_Commons):
+        def get(self, url, params=None, headers=None, timeout=None):
+            self.asked.append(params)
+            start = params["gsroffset"]
+            names = films[start : start + params["gsrlimit"]]
+            return _Answer({"query": {"pages": [self._page(n) for n in names]}})
+
+    results = WikimediaVideoSource(session=Search()).search("Category:Piers", n=55)
+    assert [r.id for r in results] == films[:55]
+
+
+def test_a_title_is_sent_as_it_was_given():
+    """Commons capitalises by itself, and not every letter: it finds the Georgian file only
+    under the letter as written."""
+    commons = _Commons()
+    WikimediaSource(session=commons).search("File:\u10d0. \u10de.jpg|image:b_c.jpg", n=2)
+    assert commons.asked[0]["titles"] == "File:\u10d0. \u10de.jpg|File:b c.jpg"
+
+
+def test_more_titles_than_a_search_can_ask_for_are_refused():
+    with pytest.raises(ValueError, match="at most 1250"):
+        WikimediaSource(session=_Commons()).search("|".join(_titles(1251)), n=1)

@@ -340,10 +340,46 @@
       "page": 1,
       "params": {
         "generator": null,
-        "titles": "File:Stormy harbour.jpg|File:Dusk Pier.jpg|File:Stormy Harbour.jpg"
+        "titles": "File:stormy harbour.jpg|File:Dusk Pier.jpg|File:Stormy Harbour.jpg"
       },
       "per_page": 1,
       "query": "file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|"
+    },
+    {
+      "page": 1,
+      "params": {
+        "generator": null,
+        "titles": "File:a.jpg|File:b.jpg|File:c.jpg"
+      },
+      "per_page": 5,
+      "query": "File:a.jpg|Image:b.jpg|file :c.jpg|File:A.jpg"
+    },
+    {
+      "page": 1,
+      "params": {
+        "generator": null,
+        "titles": "File:ა. პ.jpg|File:ßa.jpg|File:SSa.jpg"
+      },
+      "per_page": 5,
+      "query": "File:ა. პ.jpg|File:ßa.jpg|File:SSa.jpg"
+    },
+    {
+      "page": 1,
+      "params": {
+        "generator": null,
+        "titles": "File:Café.jpg|File:a b.jpg|File:ab.jpg"
+      },
+      "per_page": 5,
+      "query": "File:Café.jpg|File:Café.jpg|File:a b.jpg|File:ab.jpg"
+    },
+    {
+      "page": 1,
+      "params": {
+        "generator": null,
+        "titles": ""
+      },
+      "per_page": 5,
+      "query": "File:|||"
     },
     {
       "page": 1,

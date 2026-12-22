@@ -194,7 +194,7 @@ class RetrievalSource(ABC):
                     if len(results) >= n:
                         break
             if self._is_last_page(
-                query, page=page, n_items=len(items), per_page=per_page
+                query, response, page=page, n_items=len(items), per_page=per_page
             ):
                 break
             next_params = self._next_page_params(response)
@@ -244,7 +244,13 @@ class RetrievalSource(ABC):
         return {self.page_param: page, self.per_page_param: per_page}
 
     def _is_last_page(
-        self, query: str, *, page: int, n_items: int, per_page: int
+        self,
+        query: str,
+        response: Mapping[str, Any],
+        *,
+        page: int,
+        n_items: int,
+        per_page: int,
     ) -> bool:
         """Whether ``page``, which held ``n_items``, ends the results. The default: it came
         back short. Override it for a query whose pages are not of ``per_page`` items."""

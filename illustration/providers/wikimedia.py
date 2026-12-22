@@ -33,6 +33,7 @@ import re
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
+from illustration.config import MAX_PAGES
 from illustration.licensing import license_conditions
 from illustration.schema import ImageResult, Rendition, VideoResult
 
@@ -109,7 +110,18 @@ def thumbnail_at_width(
 
 
 _CATEGORY_PREFIX = "category:"
-_FILE_PREFIX = "file:"
+
+
+#: What Commons takes for a space in a title (MediaWiki's own list, and line breaks).
+_TITLE_SPACE = (
+    r"[ _\t\r\n\u00a0\u1680\u180e\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]"
+)
+_TITLE_SPACES_RE = re.compile(_TITLE_SPACE + "+")
+_FILE_QUERY_RE = re.compile(f"^{_TITLE_SPACE}*file:", re.IGNORECASE | re.ASCII)
+#: The namespace before a title, spelled any way Commons reads it (``Image:`` is its old name).
+_FILE_NAMESPACE_RE = re.compile(
+    f"^{_TITLE_SPACE}*(?:file|image){_TITLE_SPACE}*:", re.IGNORECASE | re.ASCII
+)
 
 
 def _is_file_title(query: str) -> bool:
@@ -120,7 +132,7 @@ def _is_file_title(query: str) -> bool:
     >>> _is_file_title("Alexander Hamilton")
     False
     """
-    return query.strip().lower().startswith(_FILE_PREFIX)
+    return _FILE_QUERY_RE.match(query) is not None
 
 
 def _is_category(query: str) -> bool:
@@ -145,19 +157,29 @@ def _category_title(query: str) -> str:
     return "Category:" + query.strip()[len(_CATEGORY_PREFIX) :].strip()
 
 
-def _file_title(title: str) -> str:
-    """Normalise to the canonical ``File:Name`` title, as Commons does: an underscore is a
-    space, a run of spaces is one, and the first letter is a capital.
+def _file_name(title: str) -> str:
+    """The name in a ``File:`` title, with its spaces as Commons writes them.
 
-    >>> _file_title("file:  alexander_Hamilton.jpg "), _file_title("Alexander Hamilton.jpg")
-    ('File:Alexander Hamilton.jpg', 'File:Alexander Hamilton.jpg')
+    >>> _file_name("file:  alexander_Hamilton.jpg "), _file_name("Image:A  b.jpg")
+    ('alexander Hamilton.jpg', 'A b.jpg')
     """
-    title = title.strip()
-    if _is_file_title(title):
-        title = title[len(_FILE_PREFIX) :]
-    name = " ".join(title.replace("_", " ").split())
-    first = name[:1].upper()
-    return "File:" + (first + name[1:] if len(first) == 1 else name)
+    return _TITLE_SPACES_RE.sub(" ", _FILE_NAMESPACE_RE.sub("", title, count=1)).strip(
+        " "
+    )
+
+
+def _same_file_key(name: str) -> str:
+    """Two names with one key are one file: Commons capitalises the first letter.
+
+    Only for telling repeats apart, never sent: Commons leaves some letters as they are
+    (Georgian), and would not find the capital.
+
+    >>> _same_file_key("alexander.jpg") == _same_file_key("Alexander.jpg")
+    True
+    """
+    name = unicodedata.normalize("NFC", name)
+    capital = name[:1].upper()
+    return capital + name[1:] if len(capital) == 1 else name
 
 
 def _file_titles(query: str) -> list[str]:
@@ -166,9 +188,11 @@ def _file_titles(query: str) -> list[str]:
     >>> _file_titles("File:A b.jpg|File:C.jpg||file:a_b.jpg")
     ['File:A b.jpg', 'File:C.jpg']
     """
-    return list(
-        dict.fromkeys(_file_title(part) for part in query.split("|") if part.strip())
-    )
+    names: dict[str, str] = {}
+    for name in map(_file_name, query.split("|")):
+        if name:
+            names.setdefault(_same_file_key(name), name)
+    return [f"File:{name}" for name in names.values()]
 
 
 def _strip_html(value: "str | None") -> "str | None":
@@ -255,12 +279,15 @@ class WikimediaSource(RetrievalSource):
             # Multiple titles may be pipe-separated, as the MediaWiki API takes them; a
             # request holds as many as it can (`max_per_page`), whatever was asked for,
             # because any of them may be missing.
-            size = self.max_per_page
+            titles, size = _file_titles(query), self.max_per_page
+            if len(titles) > MAX_PAGES * size:
+                raise ValueError(
+                    f"{len(titles)} titles in one lookup: ask for at most "
+                    f"{MAX_PAGES * size} at a time"
+                )
             return {
                 "generator": None,  # dropped by _get; this is a direct lookup
-                "titles": "|".join(
-                    _file_titles(query)[(page - 1) * size : page * size]
-                ),
+                "titles": "|".join(titles[(page - 1) * size : page * size]),
             }
         if not _is_category(query):
             return super()._query_params(query, page=page, per_page=per_page)
@@ -268,20 +295,20 @@ class WikimediaSource(RetrievalSource):
             "generator": "categorymembers",
             "gcmtitle": _category_title(query),
             "gcmtype": "file",
-            # Category members have no relevance order to page through, and the
-            # 50-scaled-image cap already bounds a page; ask once and stop.
-            "gcmlimit": per_page,
+            "gcmlimit": per_page,  # the next page is named by the response, not a number
         }
 
-    def _is_last_page(
-        self, query: str, *, page: int, n_items: int, per_page: int
-    ) -> bool:
+    def _next_page_params(self, response: Mapping[str, Any]) -> dict:
+        following = (response.get("continue") or {}).get("gcmcontinue")
+        return {"gcmcontinue": following} if following else {}
+
+    def _is_last_page(self, query, response, *, page, n_items, per_page) -> bool:
         if _is_file_title(query):  # a page is short when Commons merges two titles
             return page * self.max_per_page >= len(_file_titles(query))
-        if _is_category(query):  # asked once: a second request would repeat the first
-            return True
+        if _is_category(query):  # without it, a second request would repeat the first
+            return not self._next_page_params(response)
         return super()._is_last_page(
-            query, page=page, n_items=n_items, per_page=per_page
+            query, response, page=page, n_items=n_items, per_page=per_page
         )
 
     def _items(self, response: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
@@ -410,13 +437,11 @@ class WikimediaVideoSource(WikimediaSource):
         media_type="video",
     )
 
-    def _is_last_page(
-        self, query: str, *, page: int, n_items: int, per_page: int
-    ) -> bool:
+    def _is_last_page(self, query, response, *, page, n_items, per_page) -> bool:
         if _is_category(query):  # searched inside, with offset paging (below)
             return n_items < per_page
         return super()._is_last_page(
-            query, page=page, n_items=n_items, per_page=per_page
+            query, response, page=page, n_items=n_items, per_page=per_page
         )
 
     def _query_params(self, query: str, *, page: int, per_page: int) -> dict:
