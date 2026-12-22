@@ -62,6 +62,10 @@ __all__ = [
 #: the one field set that cannot be reconstructed later: a dead URL, a
 #: re-keyed provider or a re-tagged aggregator all leave a stored selection
 #: unable to answer it.
+#:
+#: Adding a field here is not local: consumers keep their own copy of these names
+#: (braidio's ``still/v1`` and import manifest, walkthru's ``AssetRights``, among
+#: others). Search the fleet for them and update each with the same change.
 RIGHTS_FIELDS = (
     "license",
     "license_url",
