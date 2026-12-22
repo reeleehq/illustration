@@ -111,6 +111,12 @@ def test_a_match_needs_enough_different_pictures():
     assert vd.find_clip(burst, whole) is None
 
 
+def test_five_frames_of_eight_are_enough_when_nothing_else_looks_like_them():
+    whole, other = film(1, 32, every=4), film(2, 32, every=4)
+    assert vd.find_clip(whole[:5] + other[5:], whole).coverage == 0.625
+    assert vd.find_clip(whole[:4] + other[4:], whole) is None
+
+
 def talk(room, speaker):
     """A fixed camera: one room, and a small speaker who hardly moves."""
     picture = film(room, 1)[0][1]
@@ -120,6 +126,28 @@ def talk(room, speaker):
         frame.paste((40 * speaker, 90, 60), (70 + 3 * speaker + t % 2, 40, 80 + 3 * speaker, 60))
         frames.append((float(t), frame))
     return frames
+
+
+def walking_talk(seed, seconds=180):
+    """The same fixed camera; a large speaker who walks about, twice a second."""
+    rng = np.random.default_rng(seed)
+    room = np.random.default_rng(7).integers(0, 255, (5, 8), dtype="uint8")
+    room = Image.fromarray(room).resize((160, 90), Image.BICUBIC)
+    grey, x, frames = int(rng.integers(0, 255)), 80.0, []
+    for k in range(seconds * 2):
+        x = float(np.clip(x + rng.normal(0, 5), 20, 110))
+        frame = room.copy()
+        frame.paste(grey, (int(x), 30, int(x) + 30, 90))
+        frames.append((k / 2, frame))
+    return frames
+
+
+def test_a_piece_of_a_talk_is_not_placed_in_another_one_by_the_same_camera():
+    talks = {seed: walking_talk(seed) for seed in (3, 4, 5, 6)}
+    for i, one in talks.items():
+        for j, other in talks.items():
+            assert i == j or vd.find_clip(one, other) is None, (i, j)
+    assert vd.find_clip(talks[3], talks[3]).offset == 0  # it is not that nothing is ever found
 
 
 def test_two_talks_in_one_room_are_not_one_film():

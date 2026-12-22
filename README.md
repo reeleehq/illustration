@@ -140,7 +140,7 @@ from illustration.video_duplicates import dedupe_videos, find_clip
 clips = dedupe_videos(illustration.search("storm at sea", media="video", n=30))
 ```
 
-Only films of about the same length are read, a few seconds of each (`ffmpeg`, or a YouTube storyboard with the `[frames]` extra). Fixed-camera footage is mostly left alone: two talks in one room look the same. An excerpt is not a duplicate; `find_clip` says where one sits in a longer film, from frames you sample:
+Only films of about the same length are read, a few seconds of each (`ffmpeg`, or a YouTube storyboard with the `[frames]` extra). Fixed-camera footage is mostly left alone: two talks in one room look the same, and `find_clip` can now and then place a piece of one in the other. An excerpt is not a duplicate; `find_clip` says where one sits in a longer film, from frames you sample:
 
 ```python
 from illustration.frames_sources import file_sampler

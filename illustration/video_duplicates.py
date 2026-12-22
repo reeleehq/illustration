@@ -23,14 +23,15 @@ seeks) misses shots, and two samplings then name different ones.
 
 **What a wrong answer costs** (:data:`ERROR_COSTS`, data): a *false match* drops a film the caller never
 learns of; a *missed* one leaves two of the same in a list a person or a later step still sees. So a
-match needs :data:`MIN_PICTURES` different pictures, and a doubt is no match.
+match needs :data:`MIN_PICTURES` different pictures, and more frames lined up than chance would give: a
+frame that looks like the rest of the film too would line up anywhere.
 
 **Measured** on six Commons films of 21 to 69 s (two volcanoes and two waterfalls among them), each
 against a small, brighter, heavily compressed copy of itself and against the five others. Of 1.6 million
 pairs of frames from different films none was within :data:`DFLT_MAX_DISTANCE` bits; no film or excerpt was
 taken for another, nor one part of a film for another part. A copy read at the same moments
 (:data:`DFLT_FRAMES` frames) was always recognised; with every moment moved at random by up to 0.4 s, 88
-times in 100, by up to 1 s, 68. An excerpt of 8 s was found 67 times in 100 in a film sampled twice a second,
+times in 100, by up to 1 s, 64. An excerpt of 8 s was found 66 times in 100 in a film sampled twice a second,
 nearly always within 1 s of its place: the others show fewer than three different pictures.
 
 **What it does not see.** Fixed-camera footage, unless something in it changes enough. A mirrored or heavily
@@ -38,7 +39,10 @@ cropped copy. One whose start was cut: by 1 s, three of the six films above were
 storyboard against a file read by seeks: with a picture every five seconds two of the six, every ten one. A
 film whose host stops half way (Commons limits bursts of reads): that one is warned of.
 
-**What it may take for the same:** two edits that share most of their shots and are as long.
+**What it may take for the same:** two edits that share most of their shots and are as long. And
+:func:`find_clip` can place a piece of one talk in **another talk by the same camera in the same room**: in
+drawn talks with a speaker who fills a fifth of the width and walks about, 7 to 11 pieces of 100 up to three
+minutes long, fewer with a smaller speaker. Whole talks were never taken for one another.
 """
 
 from __future__ import annotations
@@ -139,7 +143,8 @@ def find_clip(
     taken close to the same moment (two a second do for most footage;
     :func:`illustration.frames_sources.file_sampler` samples a file), and evenly. The two need not be
     sampled alike. A clip that shows fewer than :data:`MIN_PICTURES` different pictures is not looked for.
-    Memory grows with both lengths: two hours sampled twice a second against itself takes a few GB.
+    Memory grows with both lengths: two hours sampled twice a second against itself takes a few GB, and
+    several times that where little moves.
 
     >>> from PIL import Image
     >>> import numpy as np
@@ -169,13 +174,11 @@ def _step(times) -> float:
 
 def _different_pictures(bits, max_distance: int) -> int:
     """How many of ``bits`` are further than ``max_distance`` from one another; stops at :data:`MIN_PICTURES`."""
-    seen: list[Any] = []
-    for row in bits:
-        if all((_BITS - row @ other) / 2 > max_distance for other in seen):
-            seen.append(row)
-            if len(seen) == MIN_PICTURES:
-                break
-    return len(seen)
+    seen = 0
+    while len(bits) and seen < MIN_PICTURES:
+        seen += 1
+        bits = bits[(_BITS - bits @ bits[0]) / 2 > max_distance]
+    return seen
 
 
 def _find(clip, film, *, max_distance: int, min_coverage: float) -> ClipMatch | None:
@@ -194,11 +197,12 @@ def _find(clip, film, *, max_distance: int, min_coverage: float) -> ClipMatch | 
     # of two steps, of those starting at every step, holds them all.
     window = np.floor((shifts - shifts.min()) / _step(film_t)).astype(int)
     order = np.argsort(window, kind="stable")
+    anywhere = np.bincount(mine, minlength=len(clip_t))
     mine, theirs, closeness = mine[order], theirs[order], closeness[order]
     shifts, window = shifts[order], window[order]
 
     def lined_up(first: int):
-        """``(how close, matches)``: each clip frame of the window at its closest pictures.
+        """``(how close, by chance, matches)``: each clip frame of the window at its closest pictures.
 
         All of them when several are as close, as in a held shot: together they are centred
         on the true shift.
@@ -207,16 +211,20 @@ def _find(clip, film, *, max_distance: int, min_coverage: float) -> ClipMatch | 
         closest = np.zeros(len(clip_t))
         np.maximum.at(closest, mine[lo:hi], closeness[lo:hi])
         kept = closeness[lo:hi] == closest[mine[lo:hi]]
-        return closest.sum(), lo + np.flatnonzero(kept)
+        # A frame that also looks like the rest of the film would have lined up anywhere.
+        elsewhere = anywhere - np.bincount(mine[lo:hi], minlength=len(clip_t))
+        by_chance = elsewhere.mean() / max(len(film_t) - 2, 1)
+        return closest.sum(), min(by_chance, 1.0), lo + np.flatnonzero(kept)
 
     # In a shot where little moves many windows hold enough: the one whose pictures are
     # closest is the place.
     windows = [lined_up(first) for first in np.unique(window)]
-    for _, placed in sorted(windows, key=lambda found: -found[0]):
+    for _, by_chance, placed in sorted(windows, key=lambda found: -found[0]):
         frames = np.unique(mine[placed])
         coverage = len(frames) / len(clip_t)
         if (
-            coverage < min_coverage
+            coverage - by_chance < min_coverage * (1 - by_chance)
+            or by_chance == 1
             or len(np.unique(theirs[placed])) < MIN_PICTURES
             or _different_pictures(clip_bits[frames], max_distance) < MIN_PICTURES
         ):
