@@ -23,10 +23,11 @@ cascade runs end to end on a search's results:
     >>> stages = [metadata_stage(), poster_stage(), keyframe_stage()]
     >>> run_cascade("storm at sea", clips, stages).ranked[0].item.url  # doctest: +SKIP
 
-**Time.** A read of the video is given up after :data:`READ_TIMEOUT` seconds, and a source starts no new
-one once it has spent as long on the clip. So a clip whose host hangs costs one read, and the slowest that
-still answers two (its previews likewise, when it has some, and a page-only hit its requests besides). The
-stage looks at :data:`WORKERS` clips at once: its default 60 on a dead host take about two minutes.
+**Time.** A read of the video is given up after :data:`READ_TIMEOUT` seconds, and a preview when nothing
+has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
+never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
+a storyboard takes the time ``yb`` takes. The stage looks at :data:`WORKERS` clips at once: its default 60,
+on a host that never answers, take two to four minutes.
 
 **Seams.** ``sources=`` is the list tried in order, each ``(result, n) -> [Keyframe]``: add one, drop one,
 or bind another ``grab`` or ``sampler`` with ``functools.partial``. The frames are looked at and thrown
@@ -35,7 +36,9 @@ away, never stored, so nothing here depends on a clip's ``cacheable``.
 
 from __future__ import annotations
 
+import functools
 import io
+import mimetypes
 import shutil
 import subprocess
 import time
@@ -70,6 +73,8 @@ MIN_SIDE: int = 224
 #: Above this short side, an encoding of unstated size is tried first: providers list the best one first,
 #: so what follows a full-size original is smaller.
 LARGE_SIDE: int = 720
+#: A file of unstated picture size and fewer bytes than this is passed over too: a stub, not a film.
+MIN_BYTES: int = 100_000
 #: Seconds one read of a video may take, and after which a source starts no other on the same clip.
 READ_TIMEOUT: float = 15.0
 #: Clips :func:`illustration.cascade.keyframe_stage` looks at at the same time.
@@ -78,6 +83,19 @@ WORKERS: int = 8
 FRAME_WIDTH: int = 448
 #: ffmpeg may open these and nothing else: a URL (or a playlist behind it) cannot name a local file.
 _PROTOCOLS = "http,https,tls,tcp,httpproxy"
+#: How the address of a video file ends.
+_FILE_ENDINGS = (
+    ".mp4",
+    ".m4v",
+    ".mov",
+    ".webm",
+    ".ogv",
+    ".ogg",
+    ".mkv",
+    ".avi",
+    ".mpg",
+    ".mpeg",
+)
 
 
 class KeyframeDependencyError(ImportError):
@@ -112,9 +130,8 @@ def _spread(items: Sequence[Any], n: int) -> list[Any]:
     return [items[int(t)] for t in frame_times(len(items), n)]
 
 
-def _in_time(items: Iterable[Any], budget: float = READ_TIMEOUT) -> Iterator[Any]:
-    """``items``, until ``budget`` seconds have passed since the first was asked for."""
-    until = time.monotonic() + budget
+def _in_time(items: Iterable[Any], *, until: float) -> Iterator[Any]:
+    """``items``, until the clock (``time.monotonic``) reads ``until``: the first is always given."""
     for item in items:
         yield item
         if time.monotonic() >= until:
@@ -131,8 +148,12 @@ def preview_images(
     if result.moment is not None:
         return []
     if fetch is None:
-        from illustration._imageio import fetch_image as fetch
-    images = (fetch(url) for url in _in_time(_spread(result.preview_frames, n)))
+        from illustration._imageio import fetch_image
+
+        fetch = functools.partial(fetch_image, timeout=READ_TIMEOUT)
+    until = time.monotonic() + READ_TIMEOUT
+    urls = _in_time(_spread(result.preview_frames, n), until=until)
+    images = (fetch(url) for url in urls)
     return [Keyframe(image) for image in images if image is not None]
 
 
@@ -161,12 +182,18 @@ def _is_web(url: str | None) -> bool:
         return False
 
 
+def _kind(rendition: Rendition) -> str:
+    """The rendition's MIME type as stated, else as its address ends, else taken for a video's."""
+    path = urlsplit(rendition.url).path
+    return rendition.mime_type or mimetypes.guess_type(path)[0] or "video/"
+
+
 def smallest_rendition(result: VideoResult, *, min_side: int = MIN_SIDE) -> str | None:
     """The URL of the smallest encoding whose short side is at least ``min_side``; ``None`` when there is no file.
 
-    When all are smaller, the biggest. Encodings that do not say their size are taken to be listed best
-    first, as providers do: the last of them is chosen over one known to be larger than
-    :data:`LARGE_SIDE`. ``result.url`` is used when there is no other, unless it is only the clip's page.
+    When all are smaller, the biggest. Among encodings that do not say it, the one of fewest bytes, else
+    the last listed, since most providers list the best first; either is chosen over one known to be
+    larger than :data:`LARGE_SIDE`. ``result.url`` is used when there is no other, unless it is only the clip's page.
 
     >>> heights = [1080, 120, 360]
     >>> clip = VideoResult(id="1", provider="p", url="https://e.org/full.webm",
@@ -179,16 +206,15 @@ def smallest_rendition(result: VideoResult, *, min_side: int = MIN_SIDE) -> str 
         place, r = listed
         sides = [side for side in (r.width, r.height) if side]
         if not r.height:
-            return (1, -place)
+            size = r.size_bytes or float("inf")
+            return (1 if size >= MIN_BYTES else 4, size, -place)
         side = min(sides)
         if side < min_side:
             return (3, -side)
         return (0 if side <= LARGE_SIDE else 2, side)
 
     playable = [
-        r
-        for r in result.renditions
-        if _is_web(r.url) and (r.mime_type or "video/").startswith("video/")
+        r for r in result.renditions if _is_web(r.url) and _kind(r).startswith("video/")
     ]
     if playable:
         return min(enumerate(playable), key=rank)[1].url
@@ -250,6 +276,11 @@ def _probed_duration(url: str, *, timeout: float = READ_TIMEOUT) -> float | None
         return None
 
 
+def _is_file(url: str) -> bool:
+    """Whether ``url`` looks like a media file rather than a page that plays one."""
+    return urlsplit(url).path.lower().endswith(_FILE_ENDINGS)
+
+
 def _completed(result: VideoResult) -> VideoResult:
     """``result`` with its files, from its own provider when that is one of the package's."""
     from illustration import resolve, sources
@@ -267,23 +298,33 @@ def rendition_frames(
 ) -> list[Keyframe]:
     """``n`` frames read out of the smallest rendition, one seek each.
 
-    ``grab(url, t)`` returns the picture at ``t`` or ``None``. A result with no file is given to
-    ``complete`` first, which looks its files up. A clip whose result has no ``duration_s``
-    is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
+    ``grab(url, t)`` returns the picture at ``t`` or ``None``. A result with no file, or with one address
+    that may be a player's page, is given to ``complete`` first, which looks its files up. A clip whose
+    result has no ``duration_s`` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
     with the frames it already gave.
     """
-    if smallest_rendition(result) is None:
-        result = complete(result)
     url = smallest_rendition(result)
+    if url is None or (not result.renditions and not _is_file(url)):
+        try:
+            result = complete(result)
+        except (TypeError, AttributeError, NameError):
+            raise
+        except (
+            Exception
+        ):  # it could not be looked up: the address we have may still play
+            if url is None:
+                raise
+        url = smallest_rendition(result)
     if url is None:
         return []
+    until = time.monotonic() + READ_TIMEOUT
     if result.moment is not None:
         start, duration = result.moment.start, result.moment.end - result.moment.start
     else:
         start, duration = 0.0, result.duration_s or probe(url)
     times = frame_times(duration, n, start=start) if duration else [start]
     frames: list[Keyframe] = []
-    for t in _in_time(times):
+    for t in _in_time(times, until=until):
         try:
             image = grab(url, t)
         except (OSError, subprocess.SubprocessError):

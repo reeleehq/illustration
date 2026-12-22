@@ -7,6 +7,8 @@ import re
 import shutil
 import subprocess
 import threading
+import time
+from contextvars import ContextVar
 from functools import partial
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -122,6 +124,10 @@ def test_a_storyboard_is_read_for_a_youtube_video_only():
         ([dict(height=1080, width=1920), dict(), dict()], "https://e.org/2"),
         # portrait: the short side is what the embedder is given
         ([dict(width=360, height=640), dict(width=135, height=240)], "https://e.org/0"),
+        # the Internet Archive may put the original last; no picture size, but the bytes are known
+        ([dict(size_bytes=30_000_000), dict(size_bytes=4_000_000_000)], "https://e.org/0"),
+        ([dict(size_bytes=900), dict(height=1080)], "https://e.org/1"),  # a stub
+        ([dict(url="https://e.org/words.srt"), dict(height=1080)], "https://e.org/1"),
         ([dict(height=300, url="http://[bad"), dict(height=720)], "https://e.org/1"),
         ([dict(height=300, mime_type="application/x-mpegURL"), dict(height=720)], "https://e.org/1"),
         ([dict(height=300, url="file:///etc/passwd")], "https://e.org/full.webm"),
@@ -158,11 +164,69 @@ def test_a_provider_s_own_hit_is_completed_by_that_provider(monkeypatch):
     assert kf.rendition_frames(hit, 2) == [] and asked == ["nasa_video"]
 
 
+def test_an_address_that_may_be_a_player_s_page_is_looked_up_and_kept_when_that_fails():
+    def complete(result):
+        return result.model_copy(update={"url": "https://e.org/film.mp4"})
+
+    def down(result):
+        raise OSError("503")
+
+    grab = lambda url, t: url  # noqa: E731
+    read = lambda url, complete: kf.rendition_frames(  # noqa: E731
+        _clip(url=url, duration_s=2), 1, grab=grab, complete=complete
+    )[0].image
+    assert read("https://e.org/player?id=1", complete) == "https://e.org/film.mp4"
+    assert read("https://e.org/player?id=1", down) == "https://e.org/player?id=1"
+    assert read("https://e.org/own.WEBM?x=1", complete) == "https://e.org/own.WEBM?x=1"  # a file: not looked up
+
+
+def test_a_lookup_that_fails_is_said_when_there_is_no_address_and_a_bug_always():
+    page = "https://e.org/clip"
+
+    def down(result):
+        raise OSError("503")
+
+    def bug(result):
+        raise TypeError("a coding error")
+
+    with pytest.raises(OSError, match="503"):
+        kf.rendition_frames(_clip(url=page, source_page_url=page), 1, complete=down)
+    with pytest.raises(TypeError, match="coding"):
+        kf.rendition_frames(_clip(url="https://e.org/player?id=1"), 1, complete=bug)
+
+
+class Clock:
+    """``time.monotonic`` that moves only when a read takes ``took`` seconds."""
+
+    def __init__(self, monkeypatch):
+        self.now = 0.0
+        monkeypatch.setattr(kf.time, "monotonic", lambda: self.now)
+
+    def spending(self, took, answer):
+        def read(*args):
+            self.now += took
+            return answer
+
+        return read
+
+
 def test_a_slow_clip_starts_no_read_after_its_time(monkeypatch):
-    now = iter([0.0, 6.0, 16.0, 99.0])  # the clock at the start, then after each read
-    monkeypatch.setattr(kf.time, "monotonic", lambda: next(now))
-    grab = lambda url, t: _picture()  # noqa: E731
-    assert len(kf.rendition_frames(_clip(duration_s=8), 4, grab=grab)) == 2
+    clock = Clock(monkeypatch)
+    slow = clock.spending(0.6 * kf.READ_TIMEOUT, _picture())
+    assert len(kf.rendition_frames(_clip(duration_s=8), 4, grab=slow)) == 2
+    assert len(kf.preview_images(_clip(preview_frames=list("abcd")), 4, fetch=slow)) == 2
+    # looking for how long the clip is counts too
+    probe = clock.spending(0.9 * kf.READ_TIMEOUT, 8.0)
+    assert len(kf.rendition_frames(_clip(), 4, grab=slow, probe=probe)) == 1
+
+
+def test_a_preview_is_not_waited_for_longer_than_a_read(monkeypatch):
+    from illustration import _imageio
+
+    waits = []
+    monkeypatch.setattr(_imageio, "fetch_image", lambda url, timeout: waits.append(timeout))
+    assert kf.preview_images(_clip(preview_frames=["https://e.org/1.jpg"]), 1) == []
+    assert waits == [kf.READ_TIMEOUT]
 
 
 def test_how_ffmpeg_is_asked(monkeypatch):
@@ -179,7 +243,7 @@ def test_how_ffmpeg_is_asked(monkeypatch):
     after = lambda flag: argv[argv.index(flag) + 1]  # noqa: E731
     assert argv.index("-ss") < argv.index("-i")  # a seek in the file, not a decode up to there
     assert after("-ss") == "12.5" and after("-i") == "https://e.org/v.mp4"
-    assert "file" not in after("-protocol_whitelist").split(",")
+    assert after("-protocol_whitelist") == "http,https,tls,tcp,httpproxy"  # and no local file
     assert after("-user_agent") == kf.user_agent() and after("-rw_timeout") == "15000000"
     assert str(kf.FRAME_WIDTH) in after("-vf")
     assert asked["timeout"] == kf.READ_TIMEOUT and asked["stdin"] == subprocess.DEVNULL
@@ -212,6 +276,62 @@ def test_clips_are_looked_at_several_at_a_time_and_stay_in_order():
     clips = [_clip(i) for i in range(3)]
     stage = keyframe_stage(frames_of, lambda q, frames: [int(f.id) for f in frames], workers=3)
     assert [c.item.id for c in run_cascade("q", clips, [stage]).ranked] == ["2", "1", "0"]
+
+
+def test_your_own_frames_are_asked_for_one_at_a_time_in_your_thread():
+    threads = []
+
+    def frames_of(clip):
+        threads.append(threading.current_thread())
+        return [clip]
+
+    run_cascade("q", [_clip(1), _clip(2)], [keyframe_stage(frames_of, lambda q, frames: [1.0, 1.0])])
+    assert threads == [threading.current_thread()] * 2
+
+
+def test_a_bug_ends_the_run_without_looking_at_every_clip():
+    looked = []
+
+    def frames_of(clip):
+        looked.append(clip.id)
+        time.sleep(0.02)
+        raise TypeError("a coding error")
+
+    stage = keyframe_stage(frames_of, lambda q, frames: [], workers=2)
+    with pytest.raises(TypeError, match="coding"):
+        run_cascade("q", [_clip(i) for i in range(40)], [stage])
+    assert len(looked) < 20
+
+
+def test_the_package_s_frames_are_read_in_threads_that_see_the_bound_credentials(monkeypatch):
+    bound = ContextVar("bound", default=None)
+    seen = []
+
+    def frames_of(clip):
+        seen.append((threading.current_thread() is threading.main_thread(), bound.get()))
+        return [clip]
+
+    monkeypatch.setattr(kf, "keyframes_of", frames_of)
+    bound.set("a key")
+    run_cascade("q", [_clip(1), _clip(2)], [keyframe_stage(scorer=lambda q, frames: [1.0, 1.0])])
+    assert seen == [(False, "a key")] * 2
+
+
+def test_a_missing_extra_costs_the_clips_that_need_it_unless_none_can_be_read(monkeypatch):
+    def frames_of(clip):
+        if clip.id == "1":
+            raise ImportError("install yb")
+        return [clip]
+
+    count = lambda q, frames: [1.0] * len(frames)  # noqa: E731
+    with pytest.raises(ImportError, match="yb"):  # yours: a mistake to be told of
+        run_cascade("q", [_clip(1), _clip(2)], [keyframe_stage(frames_of, count)])
+    monkeypatch.setattr(kf, "keyframes_of", frames_of)
+    with pytest.warns(UserWarning, match="1 of 2 .* yb"):
+        out = run_cascade("q", [_clip(1), _clip(2)], [keyframe_stage(scorer=count)])
+    assert [c.item.id for c in out.ranked] == ["2"]
+    with pytest.raises(ImportError, match="yb"):
+        run_cascade("q", [_clip(1)], [keyframe_stage(scorer=count)])
 
 
 def test_the_frames_of_a_rendition_are_the_middles_of_equal_parts():

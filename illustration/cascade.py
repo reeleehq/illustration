@@ -39,6 +39,7 @@ from __future__ import annotations
 import warnings
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
@@ -329,9 +330,14 @@ def keyframe_stage(
     :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before
     a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked
     at at once: by default one for your ``frames_of``, which may not be thread-safe, and
-    :data:`illustration.keyframes.WORKERS` for the package's.
+    :data:`illustration.keyframes.WORKERS` for the package's (more than one runs them in threads, each
+    with the caller's context, so bound credentials hold). An ``ImportError`` in your ``frames_of`` ends
+    the run; for the package's, a missing package or program does so only when no result had a frame:
+    otherwise it is warned of, and costs the results that needed it. (A ``partial`` of
+    ``keyframes_of``, to change its ``n`` or ``sources``, counts as yours: give it its ``workers``.)
     """
     ready = None
+    several_sources = frames_of is None  # some of which may need nothing extra
     if frames_of is None:
         from illustration.keyframes import WORKERS, keyframes_of
 
@@ -345,9 +351,34 @@ def keyframe_stage(
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
         if ready is not None:
             ready()
-        with ThreadPoolExecutor(max_workers=workers or 1) as pool:
-            per_result = list(pool.map(lambda r: _frames(frames_of, r), items))
+        missing: list[ImportError] = []
+
+        def look(result: Any) -> list[Any]:
+            try:
+                return _frames(frames_of, result)
+            except ImportError as error:
+                if not several_sources:
+                    raise
+                missing.append(error)
+                return []
+
+        if (workers or 1) == 1:
+            per_result = [look(r) for r in items]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                contexts = [copy_context() for _ in items]
+                # `map`, not `submit`: an error cancels the clips not yet looked at
+                per_result = list(
+                    pool.map(lambda context, r: context.run(look, r), contexts, items)
+                )
         flat = [f for frames in per_result for f in frames]
+        if missing and not flat:
+            raise missing[0]
+        if missing:
+            warnings.warn(
+                f"{len(missing)} of {len(items)} results had no frames for want of a dependency: {missing[0]}",
+                stacklevel=2,
+            )
         got = list(scorer(query, flat)) if flat else []
         if len(got) != len(flat):
             raise StageContractError(
