@@ -234,12 +234,13 @@ class WikimediaSource(RetrievalSource):
             # in the top hits for "Alexander Hamilton", because thousands of
             # files match that phrase better than one plainly-named one does.
             # A caller who already knows the file should not have to hope.
-            # Multiple titles may be pipe-separated, as the MediaWiki API takes them.
+            # Multiple titles may be pipe-separated, as the MediaWiki API takes them; it
+            # answers every one it is sent, so a page of the lookup is a page of titles.
+            titles = [_file_title(part) for part in query.split("|") if part.strip()]
+            start = (page - 1) * per_page
             return {
                 "generator": None,  # dropped by _get; this is a direct lookup
-                "titles": "|".join(
-                    _file_title(part) for part in query.split("|") if part.strip()
-                ),
+                "titles": "|".join(titles[start : start + per_page]),
             }
         if not _is_category(query):
             return super()._query_params(query, page=page, per_page=per_page)

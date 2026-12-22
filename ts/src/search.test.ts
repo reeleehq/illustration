@@ -96,6 +96,20 @@ describe('search: media "video"', () => {
     expect(calls[0]!.url.searchParams.get('gsrsearch')).toBe('harbour filetype:video');
   });
 
+  it('looks many File: titles up a page at a time, each once', async () => {
+    const names = Array.from({ length: 60 }, (_, i) => `File:${i}.webm`);
+    const calls: string[][] = [];
+    const answer = async (input: unknown) => {
+      const titles = new URL(String(input)).searchParams.get('titles')!.split('|').filter(Boolean);
+      calls.push(titles);
+      const pages = titles.map((title) => ({ title, pageid: 1 + names.indexOf(title), imageinfo: [{ mediatype: 'VIDEO', url: title, extmetadata: {} }] }));
+      return new Response(JSON.stringify({ query: { pages } }), { status: 200 });
+    };
+    const hits = await search(names.join('|'), { source: 'wikimedia_video', media: 'video', n: 100, fetch: answer as typeof fetch });
+    expect(hits.map((h) => h.url)).toEqual(names);
+    expect(calls.map((c) => c.length)).toEqual([49, 11]);
+  });
+
   it('reads has_audio from the tracks of the uploaded file, or leaves it unknown', () => {
     const entries = (o: Record<string, unknown>) => Object.entries(o).map(([name, value]) => ({ name, value }));
     const ogg = (...types: unknown[]) =>
@@ -105,7 +119,8 @@ describe('search: media "video"', () => {
       [entries({ ...picture, audio: entries({ channels: 2 }) }), true],
       [entries(picture), false],
       [entries({ ...picture, audio: [] }), false],
-      [ogg('Theora', 'Opus'), true],
+      [ogg('Theora'), false],
+      [ogg('Skeleton', 'Theora'), null], // a stream the reader never names
       [[...entries({ fileformat: 'webm', video: entries({ dataformat: 'vp9' }), error: entries({ e: 'broke off' }) })], null],
       [entries({ fileformat: 'webm', video: [], warning: [{ name: 0, value: 'Missing mandatory TrackUID for audio track' }] }), null],
       [entries({ fileformat: 'matroska', video: [], warning: [{ name: 0, value: 'Unhandled seekhead element' }] }), false],

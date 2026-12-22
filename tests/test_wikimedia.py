@@ -353,6 +353,7 @@ _WEBM_PICTURE = dict(fileformat="webm", video=_entries(dataformat="vp9"))
         (_ogg("Theora", "Speex"), True),
         (_ogg("FLAC", "Theora"), True),
         (_ogg("Theora"), False),
+        (_ogg("Skeleton", "Theora"), None),  # one the reader never names
         (_ogg("Theora", "Dirac"), None),  # a stream nobody named here
         (_ogg(), None),
         (_entries(fileformat="webm"), None),  # no track was read at all
@@ -390,6 +391,24 @@ def test_a_video_page_is_one_short_of_the_scaled_image_limit(make_session):
     WikimediaVideoSource(session=sess).search("storm", n=200)
     assert sess.calls[0]["params"]["gsrlimit"] == 49
     assert WikimediaSource.max_per_page == 50
+
+
+def test_many_file_titles_are_looked_up_a_page_at_a_time_each_once(make_session):
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    names = [f"File:{i}.webm" for i in range(60)]
+    asked = []
+
+    class Commons:
+        def get(self, url, *, params, **kw):
+            titles = [t for t in params["titles"].split("|") if t]
+            asked.append(len(titles))
+            pages = [{**_VIDEO_PAGE, "pageid": names.index(t), "title": t} for t in titles]
+            return make_session({1: {"query": {"pages": pages}}}).get(url, params=params, **kw)
+
+    found = WikimediaVideoSource(session=Commons()).search("|".join(names), n=100)
+    assert [f"File:{r.title}" for r in found] == names
+    assert asked == [49, 11]
 
 
 def test_a_response_without_metadata_leaves_has_audio_unknown(make_session):
