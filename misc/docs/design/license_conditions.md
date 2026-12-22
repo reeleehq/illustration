@@ -41,9 +41,9 @@ A table by canonical code (`licensing.license_conditions`) fills the field when 
 - **The credits and any review sheet**: `LICENSE_CONDITIONS[code]` is a sentence to show beside the credit. `attribution` is left alone: a credit line names the author and the licence, and is rendered verbatim.
 - **Storage**: a persisted selection keeps the list, so the terms a picture was chosen under survive the source. The field is optional, so older bodies still load and no migration is needed. Keep its nulls when you store a result: a key left out is read as "fill it from the licence".
 
-## Why it is not in `RIGHTS_FIELDS`
+## Where the field is listed
 
-`RIGHTS_FIELDS` is projected wholesale onto `walkthru.AssetRights`, which refuses a field it does not declare, so adding a name there would break every render with a released walkthru. The field sits beside it, in `LICENSE_CONDITION_FIELDS`, and `MEDIA_RIGHTS_FIELDS` (what is stored) includes both. Once `AssetRights` declares it, moving it into `RIGHTS_FIELDS` is one line here and in the pins.
+It is in `RIGHTS_FIELDS`, so it reaches `walkthru.AssetRights` with the rest of the rights record (walkthru 0.0.41 or later; an older one refuses a field it does not declare). `LICENSE_CONDITION_FIELDS` names it on its own.
 
 ## Rejected
 

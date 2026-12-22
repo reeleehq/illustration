@@ -14,7 +14,7 @@
  * ```
  *
  * Every hit carries `license`, `license_url`, `attribution`, `source_page_url`,
- * `author`, `author_url` and `cacheable` (`RIGHTS_FIELDS`). Whether a hit may be
+ * `author`, `author_url`, `cacheable` and `license_conditions` (`RIGHTS_FIELDS`). Whether a hit may be
  * used, and whom to credit, is answered from those; the facade never stores bytes.
  */
 

@@ -174,6 +174,19 @@ class TestToWalkthruDocument:
         for field in RIGHTS_FIELDS:
             assert getattr(rights, field) == getattr(source, field), field
 
+    def test_walkthru_document_lists_what_a_pixabay_licence_asks(self):
+        pytest.importorskip("walkthru")
+        from illustration.video import to_walkthru_document
+
+        source = ImageResult(
+            provider="pixabay", id="1", url="u", license="Pixabay License"
+        )
+        doc = to_walkthru_document(
+            SequenceSelection(selections=[BeatSelection(beat_index=0, chosen=source)])
+        )
+        rights = doc.sections[0].steps[0].poster.rights
+        assert "no-standalone-resale" in rights.license_conditions
+
 
 class TestVideoNotAcceptedAsImage:
     def test_a_video_cannot_be_passed_where_the_render_hook_expects_an_image(self):

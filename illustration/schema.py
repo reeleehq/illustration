@@ -70,6 +70,7 @@ RIGHTS_FIELDS = (
     "author",
     "author_url",
     "cacheable",
+    "license_conditions",
 )
 
 
@@ -87,14 +88,13 @@ VIDEO_RIGHTS_FIELDS = (
     "audio_policy",
 )
 
-#: What the licence asks beyond its name, on every result. Beside :data:`RIGHTS_FIELDS`
-#: and not in it, because that tuple is projected wholesale onto ``walkthru.AssetRights``,
-#: which refuses a field it does not declare (``misc/docs/design/license_conditions.md``).
+#: The part of :data:`RIGHTS_FIELDS` that says what the licence asks beyond its name
+#: (``misc/docs/design/license_conditions.md``).
 LICENSE_CONDITION_FIELDS = ("license_conditions",)
 
 #: Everything that answers "may we ship this?" for *any* media type — what
 #: persistence stores. For an image the last four are simply never recorded.
-MEDIA_RIGHTS_FIELDS = RIGHTS_FIELDS + LICENSE_CONDITION_FIELDS + VIDEO_RIGHTS_FIELDS
+MEDIA_RIGHTS_FIELDS = RIGHTS_FIELDS + VIDEO_RIGHTS_FIELDS
 
 #: The values of the ``media_type`` tag, in union order.
 MEDIA_TYPES = ("image", "video")
