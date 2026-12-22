@@ -41,6 +41,7 @@
 - [illustration.text](illustration.text.html.md): Small text helpers shared by the video-retrieval modules (words of a text, overlap with a query).
 - [illustration.translation](illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
+- [illustration.video_duplicates](illustration.video_duplicates.html.md): Tell when two video hits are the same film, and where a clip sits in a longer one (#87, part of #37)...
 
 ## Optional
 

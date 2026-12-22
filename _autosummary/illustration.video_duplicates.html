@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>illustration.video_duplicates - illustration</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="For AI agents" href="../ai-agents.html" /><link rel="prev" title="illustration.video" href="illustration.video.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="illustration.video_duplicates"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="illustration.video_duplicates.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>illustration</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cascade.html">illustration.cascade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.curation.html">illustration.curation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.duplicates.html">illustration.duplicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.errors.html">illustration.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.expansion.html">illustration.expansion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.facade.html">illustration.facade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames.html">illustration.frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames_sources.html">illustration.frames_sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.keyframes.html">illustration.keyframes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.moments.html">illustration.moments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.internet_archive.html">illustration.providers.internet_archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.loc.html">illustration.providers.loc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.wikimedia.html">illustration.providers.wikimedia</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.registry.html">illustration.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.reranking.html">illustration.reranking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema.html">illustration.schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.shots.html">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.text.html">illustration.text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">illustration.video_duplicates</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#illustration.video_duplicates.ClipMatch"><code class="docutils literal notranslate"><span class="pre">ClipMatch</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.DFLT_FRAMES"><code class="docutils literal notranslate"><span class="pre">DFLT_FRAMES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.DFLT_MAX_DISTANCE"><code class="docutils literal notranslate"><span class="pre">DFLT_MAX_DISTANCE</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.DFLT_MIN_COVERAGE"><code class="docutils literal notranslate"><span class="pre">DFLT_MIN_COVERAGE</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.ERROR_COSTS"><code class="docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.MIN_PICTURES"><code class="docutils literal notranslate"><span class="pre">MIN_PICTURES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.dedupe_videos"><code class="docutils literal notranslate"><span class="pre">dedupe_videos()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.find_clip"><code class="docutils literal notranslate"><span class="pre">find_clip()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.group_duplicate_videos"><code class="docutils literal notranslate"><span class="pre">group_duplicate_videos()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.video_duplicates.timed_frames"><code class="docutils literal notranslate"><span class="pre">timed_frames()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">illustration.video_duplicates</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-illustration.video_duplicates">
+<span id="illustration-video-duplicates"></span><h1>illustration.video_duplicates<a class="headerlink" href="#module-illustration.video_duplicates" title="Link to this heading">#</a></h1>
+<p>Tell when two video hits are the same film, and where a clip sits in a longer one (#87, part of #37).</p>
+<p>Image duplicates (<a class="reference internal" href="illustration.duplicates.html#module-illustration.duplicates" title="illustration.duplicates"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.duplicates</span></code></a>) compare one picture with one picture. Two uploads of
+a film share no single picture to compare: they differ in size, encoding, frame rate and length. What
+they share is most of their pictures, <strong>at the same distance from each other in time</strong>. So:</p>
+<ol class="arabic simple">
+<li><p>each film is a few sampled frames, each with its time and its perceptual hash
+(<a class="reference internal" href="illustration.sequence.html#illustration.sequence.phash" title="illustration.sequence.phash"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.sequence.phash()</span></code></a>);</p></li>
+<li><p>two frames match when their hashes are close, and <a class="reference internal" href="#illustration.video_duplicates.find_clip" title="illustration.video_duplicates.find_clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_clip()</span></code></a> looks for the one shift in time
+that lines up the most of them;</p></li>
+<li><p>a clip is in a film when enough of its frames line up, and they show several different pictures.
+Two films are the same when each is in the other, from the start.</p></li>
+</ol>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.video_duplicates</span><span class="w"> </span><span class="kn">import</span> <span class="n">dedupe_videos</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">illustration</span><span class="w"> </span><span class="kn">import</span> <span class="n">search</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">clips</span> <span class="o">=</span> <span class="n">dedupe_videos</span><span class="p">(</span><span class="n">search</span><span class="p">(</span><span class="s2">"storm at sea"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
+</span></pre></div>
+</div>
+<p><strong>Why not vPDQ.</strong> This is its method (hash sampled frames, count how many of one video’s are in the
+other), with two changes: the package’s own hash, so there is no compiled dependency, and the times,
+which vPDQ leaves out: they tell a film from another that merely shows the same things, and say <em>where</em>
+the clip is. Hashing one picture per shot was the other candidate; a coarse sampling (a storyboard, a few
+seeks) misses shots, and two samplings then name different ones.</p>
+<p><strong>What a wrong answer costs</strong> (<a class="reference internal" href="#illustration.video_duplicates.ERROR_COSTS" title="illustration.video_duplicates.ERROR_COSTS"><code class="xref py py-data docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a>, data): a <em>false match</em> drops a film the caller never
+learns of; a <em>missed</em> one leaves two of the same in a list a person or a later step still sees. So a
+match needs <a class="reference internal" href="#illustration.video_duplicates.MIN_PICTURES" title="illustration.video_duplicates.MIN_PICTURES"><code class="xref py py-data docutils literal notranslate"><span class="pre">MIN_PICTURES</span></code></a> different pictures, and more frames lined up than chance would give: a
+frame that looks like the rest of the film too would line up anywhere.</p>
+<p><strong>Measured</strong> on six Commons films of 21 to 69 s (two volcanoes and two waterfalls among them), each
+against a small, brighter, heavily compressed copy of itself and against the five others. Of 1.6 million
+pairs of frames from different films none was within <a class="reference internal" href="#illustration.video_duplicates.DFLT_MAX_DISTANCE" title="illustration.video_duplicates.DFLT_MAX_DISTANCE"><code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_MAX_DISTANCE</span></code></a> bits; no film or excerpt was
+taken for another, nor one part of a film for another part. A copy read at the same moments
+(<a class="reference internal" href="#illustration.video_duplicates.DFLT_FRAMES" title="illustration.video_duplicates.DFLT_FRAMES"><code class="xref py py-data docutils literal notranslate"><span class="pre">DFLT_FRAMES</span></code></a> frames) was always recognised; with every moment moved at random by up to 0.4 s, 88
+times in 100, by up to 1 s, 64. An excerpt of 8 s was found 66 times in 100 in a film sampled twice a second,
+nearly always within 1 s of its place: nearly all the others show fewer than three different pictures.</p>
+<p><strong>What it does not see.</strong> Fixed-camera footage, unless something in it changes enough. A mirrored or heavily
+cropped copy. One whose start was cut: by 1 s, three of the six films above were still recognised. A YouTube
+storyboard against a file read by seeks: with a picture every five seconds two of the six, every ten one. A
+film whose host stops half way (Commons limits bursts of reads): that one is warned of.</p>
+<p><strong>What it may take for the same:</strong> two edits that share most of their shots and are as long. And
+<a class="reference internal" href="#illustration.video_duplicates.find_clip" title="illustration.video_duplicates.find_clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_clip()</span></code></a> can place a piece of one talk in <strong>another talk by the same camera in the same room</strong>: in
+drawn talks with a speaker who fills a fifth of the width and walks about, 12 to 21 pieces of 100 up to
+three minutes long, up to a third for some talks, fewer with a smaller speaker. Whole talks were never
+taken for one another.</p>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.ERROR_COSTS" title="illustration.video_duplicates.ERROR_COSTS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ERROR_COSTS</span></code></a></p></td>
+<td><p>What each kind of wrong answer costs, relative (see the module docstring).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.video_duplicates.DFLT_MAX_DISTANCE" title="illustration.video_duplicates.DFLT_MAX_DISTANCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MAX_DISTANCE</span></code></a></p></td>
+<td><p>Hashes at most this many bits apart (of 64) are one picture.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.DFLT_MIN_COVERAGE" title="illustration.video_duplicates.DFLT_MIN_COVERAGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_MIN_COVERAGE</span></code></a></p></td>
+<td><p>The share of a clip's frames that must line up in the film.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.video_duplicates.MIN_PICTURES" title="illustration.video_duplicates.MIN_PICTURES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_PICTURES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.DFLT_FRAMES" title="illustration.video_duplicates.DFLT_FRAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_FRAMES</span></code></a></p></td>
+<td><p>Frames read per search result.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.dedupe_videos" title="illustration.video_duplicates.dedupe_videos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dedupe_videos</span></code></a>(results, *[, strategy])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">results</span></code> with copies of a film collapsed, order kept: <a class="reference internal" href="illustration.html#illustration.dedupe" title="illustration.dedupe"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.dedupe()</span></code></a> for video.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.video_duplicates.find_clip" title="illustration.video_duplicates.find_clip"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_clip</span></code></a>(clip, film, *[, max_distance, ...])</p></td>
+<td><p>Where <code class="docutils literal notranslate"><span class="pre">clip</span></code> is in <code class="docutils literal notranslate"><span class="pre">film</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code>: both as <code class="docutils literal notranslate"><span class="pre">(seconds,</span> <span class="pre">picture)</span></code> pairs.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.group_duplicate_videos" title="illustration.video_duplicates.group_duplicate_videos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">group_duplicate_videos</span></code></a>(results, *[, ...])</p></td>
+<td><p>Partition <code class="docutils literal notranslate"><span class="pre">results</span></code> into groups of the same film, as <a class="reference internal" href="illustration.html#illustration.group_duplicates" title="illustration.group_duplicates"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.group_duplicates()</span></code></a> does.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.video_duplicates.timed_frames" title="illustration.video_duplicates.timed_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">timed_frames</span></code></a>(result, *[, n])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames of a search result with their times, read without downloading the film.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.video_duplicates.ClipMatch" title="illustration.video_duplicates.ClipMatch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ClipMatch</span></code></a>(span, offset, coverage)</p></td>
+<td><p>Where a clip was found in a film.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.video_duplicates.ClipMatch">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">ClipMatch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">span</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coverage</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/video_duplicates.html#ClipMatch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.video_duplicates.ClipMatch" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>Where a clip was found in a film.</p>
+<p><code class="docutils literal notranslate"><span class="pre">span</span></code> is the part of the film it covers, from the first frame that matched to the last;
+<code class="docutils literal notranslate"><span class="pre">offset</span></code> is what to add to a time in the clip to have it in the film; <code class="docutils literal notranslate"><span class="pre">coverage</span></code> is the share of
+the clip’s frames that lined up.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.video_duplicates.DFLT_FRAMES">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">DFLT_FRAMES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">8</span></span><a class="headerlink" href="#illustration.video_duplicates.DFLT_FRAMES" title="Link to this definition">#</a></dt>
+<dd><p>Frames read per search result.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.video_duplicates.DFLT_MAX_DISTANCE">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">DFLT_MAX_DISTANCE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10</span></span><a class="headerlink" href="#illustration.video_duplicates.DFLT_MAX_DISTANCE" title="Link to this definition">#</a></dt>
+<dd><p>Hashes at most this many bits apart (of 64) are one picture. Wider than for stills
+(<a class="reference internal" href="illustration.sequence.html#illustration.sequence.DFLT_PHASH_THRESHOLD" title="illustration.sequence.DFLT_PHASH_THRESHOLD"><code class="xref py py-data docutils literal notranslate"><span class="pre">illustration.sequence.DFLT_PHASH_THRESHOLD</span></code></a>): two samplings of a film are a moment apart.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.video_duplicates.DFLT_MIN_COVERAGE">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">DFLT_MIN_COVERAGE</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.6</span></span><a class="headerlink" href="#illustration.video_duplicates.DFLT_MIN_COVERAGE" title="Link to this definition">#</a></dt>
+<dd><p>The share of a clip’s frames that must line up in the film.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.video_duplicates.ERROR_COSTS">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">ERROR_COSTS</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><span class="pre">float</span></a><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'false_match':</span> <span class="pre">5.0,</span> <span class="pre">'missed_match':</span> <span class="pre">1.0}</span></span><a class="headerlink" href="#illustration.video_duplicates.ERROR_COSTS" title="Link to this definition">#</a></dt>
+<dd><p>What each kind of wrong answer costs, relative (see the module docstring).</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.video_duplicates.MIN_PICTURES">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">MIN_PICTURES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></span><a class="headerlink" href="#illustration.video_duplicates.MIN_PICTURES" title="Link to this definition">#</a></dt>
+<dd><p>… and they must show at least this many different pictures. One view held for the whole film is no
+evidence: another talk in the same room, or the next minute of the same one, lines up as well.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.video_duplicates.dedupe_videos">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">dedupe_videos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">strategy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'best'</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">grouping</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/video_duplicates.html#dedupe_videos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.video_duplicates.dedupe_videos" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">results</span></code> with copies of a film collapsed, order kept: <a class="reference internal" href="illustration.html#illustration.dedupe" title="illustration.dedupe"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.dedupe()</span></code></a> for video.</p>
+<p><code class="docutils literal notranslate"><span class="pre">strategy</span></code> is one of <a class="reference internal" href="illustration.duplicates.html#illustration.duplicates.DUPLICATE_STRATEGIES" title="illustration.duplicates.DUPLICATE_STRATEGIES"><code class="xref py py-data docutils literal notranslate"><span class="pre">illustration.duplicates.DUPLICATE_STRATEGIES</span></code></a> (<code class="docutils literal notranslate"><span class="pre">&quot;best&quot;</span></code> keeps the
+largest picture) or a callable; the rest goes to <a class="reference internal" href="#illustration.video_duplicates.group_duplicate_videos" title="illustration.video_duplicates.group_duplicate_videos"><code class="xref py py-func docutils literal notranslate"><span class="pre">group_duplicate_videos()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.schema.html#illustration.schema.VideoResult" title="illustration.schema.VideoResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">VideoResult</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.video_duplicates.find_clip">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">find_clip</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">clip</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">film</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coverage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/video_duplicates.html#find_clip"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.video_duplicates.find_clip" title="Link to this definition">#</a></dt>
+<dd><p>Where <code class="docutils literal notranslate"><span class="pre">clip</span></code> is in <code class="docutils literal notranslate"><span class="pre">film</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code>: both as <code class="docutils literal notranslate"><span class="pre">(seconds,</span> <span class="pre">picture)</span></code> pairs.</p>
+<p>Sample <code class="docutils literal notranslate"><span class="pre">film</span></code> densely enough for what moves in it: a frame of the clip can only match a picture
+taken close to the same moment (two a second do for most footage;
+<a class="reference internal" href="illustration.frames_sources.html#illustration.frames_sources.file_sampler" title="illustration.frames_sources.file_sampler"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.frames_sources.file_sampler()</span></code></a> samples a file), and evenly. The two need not be
+sampled alike. A clip that shows fewer than <a class="reference internal" href="#illustration.video_duplicates.MIN_PICTURES" title="illustration.video_duplicates.MIN_PICTURES"><code class="xref py py-data docutils literal notranslate"><span class="pre">MIN_PICTURES</span></code></a> different pictures is not looked for.
+<code class="docutils literal notranslate"><span class="pre">min_coverage</span></code> is the share of its frames that must line up: more when they also look like the rest
+of the film.
+Memory grows with both lengths: two hours sampled twice a second against itself takes a few GB, and
+several times that where little moves.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">noise</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">integers</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">255</span><span class="p">,</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="s2">"uint8"</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">film</span> <span class="o">=</span> <span class="p">[(</span><span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="n">Image</span><span class="o">.</span><span class="n">fromarray</span><span class="p">(</span><span class="n">n</span><span class="p">)</span><span class="o">.</span><span class="n">resize</span><span class="p">((</span><span class="mi">64</span><span class="p">,</span> <span class="mi">64</span><span class="p">)))</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">noise</span><span class="p">)]</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">clip</span> <span class="o">=</span> <span class="p">[(</span><span class="n">t</span> <span class="o">-</span> <span class="mf">7.0</span><span class="p">,</span> <span class="n">image</span><span class="p">)</span> <span class="k">for</span> <span class="n">t</span><span class="p">,</span> <span class="n">image</span> <span class="ow">in</span> <span class="n">film</span><span class="p">[</span><span class="mi">7</span><span class="p">:</span><span class="mi">12</span><span class="p">]]</span>
+</span><span data-line="6"><span class="gp">&gt;&gt;&gt; </span><span class="n">found</span> <span class="o">=</span> <span class="n">find_clip</span><span class="p">(</span><span class="n">clip</span><span class="p">,</span> <span class="n">film</span><span class="p">)</span>
+</span><span data-line="7"><span class="gp">&gt;&gt;&gt; </span><span class="n">found</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span> <span class="p">(</span><span class="n">found</span><span class="o">.</span><span class="n">span</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">found</span><span class="o">.</span><span class="n">span</span><span class="o">.</span><span class="n">end</span><span class="p">),</span> <span class="n">found</span><span class="o">.</span><span class="n">coverage</span>
+</span><span data-line="8"><span class="go">(7.0, (7.0, 11.0), 1.0)</span>
+</span><span data-line="9"><span class="gp">&gt;&gt;&gt; </span><span class="n">find_clip</span><span class="p">(</span><span class="n">film</span><span class="p">,</span> <span class="n">clip</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># the film is not in the clip</span>
+</span><span data-line="10"><span class="go">True</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference internal" href="#illustration.video_duplicates.ClipMatch" title="illustration.video_duplicates.ClipMatch"><code class="xref py py-class docutils literal notranslate"><span class="pre">ClipMatch</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.video_duplicates.group_duplicate_videos">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">group_duplicate_videos</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames_of</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_distance</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_coverage</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.6</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quality</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_film_quality&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">workers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/video_duplicates.html#group_duplicate_videos"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.video_duplicates.group_duplicate_videos" title="Link to this definition">#</a></dt>
+<dd><p>Partition <code class="docutils literal notranslate"><span class="pre">results</span></code> into groups of the same film, as <a class="reference internal" href="illustration.html#illustration.group_duplicates" title="illustration.group_duplicates"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.group_duplicates()</span></code></a> does.</p>
+<p>Groups come in the order their first member appears, members best first by <code class="docutils literal notranslate"><span class="pre">quality</span></code> (the larger
+picture; a hit that states no size counts as the smallest). Every member matches every other. **Only
+films of about the same length are compared**, and only those are read, so a list with no two alike
+costs nothing. An excerpt is not the same film as the reel it is from (<a class="reference internal" href="#illustration.video_duplicates.find_clip" title="illustration.video_duplicates.find_clip"><code class="xref py py-func docutils literal notranslate"><span class="pre">find_clip()</span></code></a> finds those),
+nor are two <code class="docutils literal notranslate"><span class="pre">moment</span></code>s of one film.</p>
+<p><code class="docutils literal notranslate"><span class="pre">frames_of(result)</span></code> gives <code class="docutils literal notranslate"><span class="pre">(seconds,</span> <span class="pre">picture)</span></code> pairs (default: <a class="reference internal" href="#illustration.video_duplicates.timed_frames" title="illustration.video_duplicates.timed_frames"><code class="xref py py-func docutils literal notranslate"><span class="pre">timed_frames()</span></code></a>), for
+<code class="docutils literal notranslate"><span class="pre">workers</span></code> results at once (default: one for your own, <code class="xref py py-data docutils literal notranslate"><span class="pre">illustration.keyframes.WORKERS</span></code> for the
+package’s). A film that cannot be read, or not all of it, is warned of, as a copy of it may be
+missed; when none could be read and a dependency is missing, that is raised.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="illustration.duplicates.html#illustration.duplicates.DuplicateGroup" title="illustration.duplicates.DuplicateGroup"><code class="xref py py-class docutils literal notranslate"><span class="pre">DuplicateGroup</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.video_duplicates.timed_frames">
+<span class="sig-prename descclassname"><span class="pre">illustration.video_duplicates.</span></span><span class="sig-name descname"><span class="pre">timed_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">8</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/video_duplicates.html#timed_frames"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.video_duplicates.timed_frames" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames of a search result with their times, read without downloading the film.</p>
+<p>From a YouTube storyboard, or <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> seeks into the smallest rendition
+(<a class="reference internal" href="illustration.keyframes.html#module-illustration.keyframes" title="illustration.keyframes"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.keyframes</span></code></a>): not from a provider’s previews, which do not say when they are.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="illustration.video.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">illustration.video</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../ai-agents.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">For AI agents</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=440a2162"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

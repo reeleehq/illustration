@@ -104,6 +104,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/illustration.text.html">illustration.text</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/illustration.translation.html">illustration.translation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/illustration.video.html">illustration.video</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/illustration.video_duplicates.html">illustration.video_duplicates</a></li>
 </ul>
 </li>
 </ul>
@@ -130,6 +131,7 @@ data-aria-dark="Switch to auto color mode">
 <li><a class="reference internal" href="#the-result-schema">The result schema</a></li>
 <li><a class="reference internal" href="#same-subject-duplicates">Same-subject duplicates</a><ul>
 <li><a class="reference internal" href="#files-on-disk">Files on disk</a></li>
+<li><a class="reference internal" href="#the-same-film-twice">The same film twice</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#browsing-a-wikimedia-category">Browsing a Wikimedia category</a></li>
@@ -387,6 +389,22 @@ data-aria-dark="Switch to auto color mode">
 </div>
 <p>Same <code class="docutils literal notranslate"><span class="pre">strategy=</span></code>/<code class="docutils literal notranslate"><span class="pre">quality=</span></code>/<code class="docutils literal notranslate"><span class="pre">threshold=</span></code> vocabulary, and <code class="docutils literal notranslate"><span class="pre">dedupe_paths</span></code> hands back <code class="docutils literal notranslate"><span class="pre">Path</span></code> objects rather than wrappers. Nothing is fetched: <code class="docutils literal notranslate"><span class="pre">local_signature</span></code> points the chosen tier’s image loader at the file instead of at a URL, so a local pass touches no network at all. Pin the cheap tier with <code class="docutils literal notranslate"><span class="pre">signature=local_signature(illustration.phash_signature)</span></code> when you only want “same raster” and don’t want the torch download.</p>
 <p>Telling subjects apart needs the pixels, so <code class="docutils literal notranslate"><span class="pre">search()</span></code> defaults to <code class="docutils literal notranslate"><span class="pre">dedupe=&quot;auto&quot;</span></code>: it dedupes when the call already fetches images (i.e. when reranking) and leaves a bare metadata search offline. Pass <code class="docutils literal notranslate"><span class="pre">dedupe=True</span></code> to force it. <code class="docutils literal notranslate"><span class="pre">select_sequence(signature=...)</span></code> applies the same test across beats, so one subject cannot win four of them.</p>
+</section>
+<section id="the-same-film-twice">
+<h3>The same film twice<a class="headerlink" href="#the-same-film-twice" title="Link to this heading">#</a></h3>
+<p>Two uploads of one film differ in size, encoding and frame rate. <code class="docutils literal notranslate"><span class="pre">dedupe_videos</span></code> looks at a few frames of each and keeps the best copy:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.video_duplicates</span><span class="w"> </span><span class="kn">import</span> <span class="n">dedupe_videos</span><span class="p">,</span> <span class="n">find_clip</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">clips</span> <span class="o">=</span> <span class="n">dedupe_videos</span><span class="p">(</span><span class="n">illustration</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"storm at sea"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">30</span><span class="p">))</span>
+</span></pre></div>
+</div>
+<p>Only films of about the same length are read, a few seconds of each (<code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code>, or a YouTube storyboard with the <code class="docutils literal notranslate"><span class="pre">[frames]</span></code> extra). Fixed-camera footage is mostly left alone: two talks in one room look the same, and <code class="docutils literal notranslate"><span class="pre">find_clip</span></code> sometimes places a piece of one in the other. An excerpt is not a duplicate; <code class="docutils literal notranslate"><span class="pre">find_clip</span></code> says where one sits in a longer film, from frames you sample:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.frames_sources</span><span class="w"> </span><span class="kn">import</span> <span class="n">file_sampler</span>
+</span><span data-line="2">
+</span><span data-line="3"><span class="n">found</span> <span class="o">=</span> <span class="n">find_clip</span><span class="p">(</span><span class="n">file_sampler</span><span class="p">(</span><span class="s2">"clip.mp4"</span><span class="p">,</span> <span class="n">every_s</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">frames</span><span class="p">(),</span> <span class="n">file_sampler</span><span class="p">(</span><span class="s2">"reel.mp4"</span><span class="p">,</span> <span class="n">every_s</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span><span class="o">.</span><span class="n">frames</span><span class="p">())</span>
+</span><span data-line="4"><span class="n">found</span><span class="o">.</span><span class="n">span</span>  <span class="c1"># the part of the reel it covers, or found is None</span>
+</span></pre></div>
+</div>
 </section>
 </section>
 <section id="browsing-a-wikimedia-category">
@@ -652,7 +670,7 @@ data-aria-dark="Switch to auto color mode">
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 05:09 UTC from <a href="https://github.com/reeleehq/illustration/commit/33cebd720409a3be2760889b8aa58c333a01a558">33cebd7</a> (main) · illustration 0.0.50 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 05:46 UTC from <a href="https://github.com/reeleehq/illustration/commit/7b4e743e8fc67296e06d6fc23cb4d09b386fcd06">7b4e743</a> (main) · illustration 0.0.51 · <a href="about-this-build.html">about this build</a></p>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
     <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
@@ -687,7 +705,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="_static/documentation_options.js?v=e072a57b"></script>
+      <script src="_static/documentation_options.js?v=440a2162"></script>
       <script src="_static/doctools.js?v=fd6eb6e6"></script>
       <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="_static/clipboard.min.js?v=a7894cd8"></script>

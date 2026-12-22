@@ -127,6 +127,25 @@ Same `strategy=`/`quality=`/`threshold=` vocabulary, and `dedupe_paths` hands ba
 
 Telling subjects apart needs the pixels, so `search()` defaults to `dedupe="auto"`: it dedupes when the call already fetches images (i.e. when reranking) and leaves a bare metadata search offline. Pass `dedupe=True` to force it. `select_sequence(signature=...)` applies the same test across beats, so one subject cannot win four of them.
 
+### The same film twice
+
+Two uploads of one film differ in size, encoding and frame rate. `dedupe_videos` looks at a few frames of each and keeps the best copy:
+
+```python
+from illustration.video_duplicates import dedupe_videos, find_clip
+
+clips = dedupe_videos(illustration.search("storm at sea", media="video", n=30))
+```
+
+Only films of about the same length are read, a few seconds of each (`ffmpeg`, or a YouTube storyboard with the `[frames]` extra). Fixed-camera footage is mostly left alone: two talks in one room look the same, and `find_clip` sometimes places a piece of one in the other. An excerpt is not a duplicate; `find_clip` says where one sits in a longer film, from frames you sample:
+
+```python
+from illustration.frames_sources import file_sampler
+
+found = find_clip(file_sampler("clip.mp4", every_s=1).frames(), file_sampler("reel.mp4", every_s=0.5).frames())
+found.span  # the part of the reel it covers, or found is None
+```
+
 ## Browsing a Wikimedia category
 
 A Commons **category** is a curated list; free-text search is a guess at the filename. Searching `"Hamilton Grange"` returns a branch library of that name — `"Category:Hamilton Grange National Memorial"` returns the house.

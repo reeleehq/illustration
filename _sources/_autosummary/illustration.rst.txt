@@ -146,3 +146,4 @@
    text
    translation
    video
+   video_duplicates

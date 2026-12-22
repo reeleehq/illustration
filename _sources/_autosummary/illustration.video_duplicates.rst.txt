@@ -1,0 +1,31 @@
+illustration.video\_duplicates
+==============================
+
+.. automodule:: illustration.video_duplicates
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      ERROR_COSTS
+      DFLT_MAX_DISTANCE
+      DFLT_MIN_COVERAGE
+      MIN_PICTURES
+      DFLT_FRAMES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      dedupe_videos
+      find_clip
+      group_duplicate_videos
+      timed_frames
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ClipMatch
+   
