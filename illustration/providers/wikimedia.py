@@ -320,6 +320,7 @@ class WikimediaVideoSource(WikimediaSource):
     Commons serves WebM/Ogg only (no H.264), so each rendition records its
     ``mime_type`` and codecs and a consumer is expected to transcode. ``url`` is the
     original upload (the best quality); ``renditions`` lists the derivatives.
+    ``has_audio`` is read from the original's own tracks (:func:`_has_audio`).
     """
 
     name = "wikimedia_video"
@@ -327,7 +328,9 @@ class WikimediaVideoSource(WikimediaSource):
         **WikimediaSource.fixed_params,
         "prop": "imageinfo|videoinfo",
         "iiprop": "url|extmetadata|size|mime|user|mediatype",  # `size` carries duration
-        "viprop": "derivatives",
+        # `metadata` is what the uploaded file holds, track by track: about 6 KB more
+        # over the wire for a page of 30 files (75 KB unpacked), and no extra request.
+        "viprop": "derivatives|metadata",
     }
     info = SourceInfo(
         name="wikimedia_video",
@@ -366,11 +369,13 @@ class WikimediaVideoSource(WikimediaSource):
             is_video = str(info.get("mime", "")).startswith("video/")
         if not is_video:
             raise ValueError("not a video file")  # dropped by _safe_normalize
-        derivatives = ((item.get("videoinfo") or [{}])[0]).get("derivatives") or []
+        video = (item.get("videoinfo") or [{}])[0]
+        derivatives = video.get("derivatives") or []
         duration = info.get("duration")
         return VideoResult(
             **self._media_fields(item, query=query),
             duration_s=float(duration) if duration is not None else None,
+            has_audio=_has_audio(video.get("metadata")),
             poster_url=info.get("thumburl"),
             renditions=[
                 _rendition(d)
@@ -381,6 +386,52 @@ class WikimediaVideoSource(WikimediaSource):
                 and str(d.get("type") or "").startswith("video/")
             ],
         )
+
+
+#: The Ogg stream types Commons' reader names, by whether they are sound. A type in
+#: neither set could be either, so it leaves the answer unknown.
+_OGG_SOUND = frozenset({"Vorbis", "Opus", "Speex", "FLAC"})
+_OGG_SILENT = frozenset({"Theora", "Skeleton", "Kate", "CMML"})
+
+#: The containers whose track list the reader takes whole, so that no ``audio`` entry
+#: means no audio track. Of any other, only a found track is believed.
+_WHOLE_TRACK_LIST = frozenset({"webm", "matroska"})
+
+
+def _has_audio(metadata: Any) -> "bool | None":
+    """Whether the uploaded file has an audio track; ``None`` when its metadata cannot say.
+
+    ``metadata`` is a ``viprop=metadata`` list. Commons writes one ``audio`` entry for a
+    WebM that has a sound track and none for one that has not, and lists the streams of
+    an Ogg. The derivatives' ``codecs`` say nothing about it: that string belongs to the
+    transcoding profile, and reads "vp9, opus" for a silent film too (#88).
+
+    >>> _has_audio([{"name": "fileformat", "value": "webm"}, {"name": "video", "value": []}])
+    False
+    >>> _has_audio(None) is None
+    True
+    """
+    file = _named(metadata)
+    if file.get("audio"):
+        return True
+    if "streams" in file:
+        kinds = {_named(s).get("type") for s in _named(file["streams"]).values()}
+        if kinds & _OGG_SOUND:
+            return True
+        return False if kinds and kinds <= _OGG_SILENT else None
+    whole = file.get("fileformat") in _WHOLE_TRACK_LIST and "video" in file
+    return False if whole else None
+
+
+def _named(entries: Any) -> dict:
+    """MediaWiki's ``[{"name": k, "value": v}, ...]`` as a dict; anything else is empty."""
+    if not isinstance(entries, list):
+        return {}
+    return {
+        e["name"]: e.get("value")
+        for e in entries
+        if isinstance(e, Mapping) and isinstance(e.get("name"), (str, int))
+    }
 
 
 _VIDEO_FILTER = "filetype:video"
