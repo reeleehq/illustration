@@ -38,7 +38,6 @@ from __future__ import annotations
 
 import functools
 import io
-import mimetypes
 import shutil
 import subprocess
 import time
@@ -83,6 +82,13 @@ WORKERS: int = 8
 FRAME_WIDTH: int = 448
 #: ffmpeg may open these and nothing else: a URL (or a playlist behind it) cannot name a local file.
 _PROTOCOLS = "http,https,tls,tcp,httpproxy"
+#: How the address of what comes beside a video ends: words, pictures, sound. A list of our own, as
+#: `mimetypes` answers by the machine it runs on.
+_OTHER_ENDINGS = (
+    *(".srt", ".vtt", ".ass", ".ttml", ".txt", ".json", ".xml", ".pdf"),
+    *(".jpg", ".jpeg", ".png", ".gif", ".webp"),
+    *(".mp3", ".m4a", ".wav", ".flac", ".oga", ".opus"),
+)
 #: How the address of a video file ends.
 _FILE_ENDINGS = (
     ".mp4",
@@ -182,10 +188,11 @@ def _is_web(url: str | None) -> bool:
         return False
 
 
-def _kind(rendition: Rendition) -> str:
-    """The rendition's MIME type as stated, else as its address ends, else taken for a video's."""
-    path = urlsplit(rendition.url).path
-    return rendition.mime_type or mimetypes.guess_type(path)[0] or "video/"
+def _may_be_video(rendition: Rendition) -> bool:
+    """False when its stated type, or failing that its address, is another kind of file's."""
+    if rendition.mime_type:
+        return rendition.mime_type.startswith("video/")
+    return not urlsplit(rendition.url).path.lower().endswith(_OTHER_ENDINGS)
 
 
 def smallest_rendition(result: VideoResult, *, min_side: int = MIN_SIDE) -> str | None:
@@ -213,9 +220,7 @@ def smallest_rendition(result: VideoResult, *, min_side: int = MIN_SIDE) -> str 
             return (3, -side)
         return (0 if side <= LARGE_SIDE else 2, side)
 
-    playable = [
-        r for r in result.renditions if _is_web(r.url) and _kind(r).startswith("video/")
-    ]
+    playable = [r for r in result.renditions if _is_web(r.url) and _may_be_video(r)]
     if playable:
         return min(enumerate(playable), key=rank)[1].url
     if _is_web(result.url) and result.url != result.source_page_url:
