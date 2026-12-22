@@ -152,10 +152,10 @@ EXPECTED_RIGHTS_FIELDS = {
     "author",
     "author_url",
     "cacheable",
+    "license_conditions",
 }
 
-#: Beside the rights record, on every result: `walkthru.AssetRights` does not declare it
-#: and refuses unknown fields (misc/docs/design/license_conditions.md).
+#: The part of the rights record that says what the licence asks beyond its name.
 EXPECTED_CONDITION_FIELDS = {"license_conditions"}
 
 #: Every field :class:`ImageResult` declares, pinned for the same reason from

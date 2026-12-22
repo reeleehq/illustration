@@ -103,7 +103,7 @@ its defining constraint, not a footnote.
   that way were dropped by the default gate) — `test_every_alias_key_is_reachable`
   pins that, because the failure direction is invisible (fewer hits, no error).
 - **The rights record survives persistence.** `RIGHTS_FIELDS` (in `schema`) is
-  the SSOT for the seven fields that answer "may we ship this, and whom must we
+  the SSOT for the fields that answer "may we ship this, and whom must we
   credit?", and `persistence._CandidateRef` declares every one of them under the
   *same names* so no consumer needs a rename table. They are optional with
   defaults, which is what makes the addition additive (no lacing migration);
@@ -126,15 +126,14 @@ its defining constraint, not a footnote.
   when a result is built, set by the provider when its source asks more (NASA, Commons' `Restrictions`). Change a
   result's licence with `model_copy`, which brings the new one's conditions. `None` = not
   known, never "none", and the opt-in gate (`license_refuse=`, `without_conditions`) drops it.
-  It is stored (`MEDIA_RIGHTS_FIELDS`) but stays out of `RIGHTS_FIELDS`, because
-  `walkthru.AssetRights` refuses a field it does not declare. A provider with a licence of its
+  It is one of `RIGHTS_FIELDS` (`LICENSE_CONDITION_FIELDS` names it alone). A provider with a licence of its
   own adds a row to `licensing._CONDITIONS_OF`. Design: `misc/docs/design/license_conditions.md`.
 
 ## Video results
 
 `VideoResult` is a sibling of `ImageResult` under a shared `MediaResult` base, **not** a subclass: anything typed on images (the `burns` hook in `video`, `sequence`'s pHash) must not silently accept a video, and `schema.require_image` / `video._checked` make that loud. The tag is `media_type`; it is a serialized field on `VideoResult` only, and `ImageResult` exposes `"image"` through a read-only property, so the image contract (dumps, JSON Schema, parity fixtures, stored selections) did not change. `parse_media_result` is the callable-discriminator union: a payload without the tag is an image. `schema/media-result.schema.json` carries `oneOf` + the discriminator mapping; the TS twin still generates from `image-result.schema.json` alone.
 
-The four video rights flags (`editorial_only`, `has_model_release`, `has_property_release`, `audio_policy`) are `VIDEO_RIGHTS_FIELDS`, **beside** `RIGHTS_FIELDS`, not inside it: `RIGHTS_FIELDS` is what every image has and is projected wholesale onto `walkthru.AssetRights`. Persistence stores `MEDIA_RIGHTS_FIELDS` (both, and `license_conditions`), `_CandidateRef` declares all twelve plus `media_type`, `None` = not recorded. The same literal pins guard it in `tests/test_persistence.py`.
+The four video rights flags (`editorial_only`, `has_model_release`, `has_property_release`, `audio_policy`) are `VIDEO_RIGHTS_FIELDS`, **beside** `RIGHTS_FIELDS`, not inside it: `RIGHTS_FIELDS` is what every image has and is projected wholesale onto `walkthru.AssetRights`. Persistence stores `MEDIA_RIGHTS_FIELDS` (both), `_CandidateRef` declares all twelve plus `media_type`, `None` = not recorded. The same literal pins guard it in `tests/test_persistence.py`.
 
 ## Adding a provider (open-closed)
 

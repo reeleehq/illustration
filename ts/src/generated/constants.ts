@@ -1216,7 +1216,8 @@ export const CONSTANTS = {
     "source_page_url",
     "author",
     "author_url",
-    "cacheable"
+    "cacheable",
+    "license_conditions"
   ],
   "rights_statement_labels": {
     "cne": "Copyright Not Evaluated",

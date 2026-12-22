@@ -208,7 +208,8 @@ def test_video_rights_fields_join_the_media_rights_record():
         "has_property_release",
         "audio_policy",
     )
-    assert MEDIA_RIGHTS_FIELDS == RIGHTS_FIELDS + LICENSE_CONDITION_FIELDS + VIDEO_RIGHTS_FIELDS
+    assert MEDIA_RIGHTS_FIELDS == RIGHTS_FIELDS + VIDEO_RIGHTS_FIELDS
+    assert set(LICENSE_CONDITION_FIELDS) <= set(RIGHTS_FIELDS)
     assert set(VIDEO_RIGHTS_FIELDS) <= set(VideoResult.model_fields)
     # none of them is claimed for images
     assert not set(VIDEO_RIGHTS_FIELDS) & set(ImageResult.model_fields)
