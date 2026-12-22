@@ -381,10 +381,14 @@ The gate normalizes both sides with `illustration.normalize_license` before comp
 Passing that gate is not the end of it: Pixabay's and Pexels' licences allow commercial use but not, for instance, selling the picture unaltered. Each result carries `license_conditions`, what its licence asks beyond its name (`[]` = nothing more, `None` = not known). Say which ones you cannot meet, and the hits that carry them, or whose conditions are not known, are dropped:
 
 ```python
-illustration.search("harbour", source="pixabay", license_refuse={"no-standalone-resale"})  # selling prints
+illustration.search(
+    "harbour", source="pixabay", license_refuse={"no-standalone-resale"}
+)  # selling prints
 
 hit.license_conditions  # ['no-standalone-resale', 'no-trademark-use', ...]
-[illustration.LICENSE_CONDITIONS[c] for c in hit.license_conditions or ()]  # as sentences
+[
+    illustration.LICENSE_CONDITIONS[c] for c in hit.license_conditions or ()
+]  # as sentences
 ```
 
 `illustration.LICENSE_CONDITIONS` lists the codes, and `misc/docs/design/license_conditions.md` says which licence asks what. It is a reading aid, not legal advice: the text at `license_url` binds.
