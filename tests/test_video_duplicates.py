@@ -60,24 +60,71 @@ def test_the_same_pictures_at_other_times_are_not_the_clip():
     assert vd.find_clip(recut, frames) is None
 
 
-def test_the_place_in_a_shot_where_little_moves_is_where_the_pictures_are_closest():
-    base = np.random.default_rng(3).integers(60, 190, (9, 9)).astype(float)
-    drift = np.random.default_rng(4).normal(0, 1, (9, 9))
+def shaky(frames, amount, seed=9):
+    """The same shots taken again: nearly the same pictures."""
+    rng = np.random.default_rng(seed)
+    out = []
+    for t, im in frames:
+        noise = np.asarray(Image.fromarray(rng.integers(0, 255, (9, 9), dtype="uint8")).resize(im.size))
+        mixed = np.asarray(im.convert("L")) * (1 - amount) + noise * amount
+        out.append((t, Image.fromarray(mixed.astype("uint8"))))
+    return out
 
-    def at(t):
-        return Image.fromarray((base + 3.0 * t * drift).clip(0, 255).astype("uint8")).resize((90, 90))
 
-    still = [(float(t), at(t)) for t in range(16)]
-    found = vd.find_clip([(t - 9, im) for t, im in still[9:14]], still, max_distance=30)
-    assert found.offset == 9.0 and (found.span.start, found.span.end) == (9.0, 13.0)
+def test_of_two_places_that_look_alike_the_closest_is_the_one():
+    shots = film(1, 10)
+    first, second = shaky(shots, 0.12), [(t + 10, im) for t, im in shots]
+    distance = [vd._signature([a])[1] @ vd._signature([b])[1].T for a, b in zip(first, second)]
+    assert any(0 < (64 - d.item()) / 2 <= vd.DFLT_MAX_DISTANCE for d in distance)
+    found = vd.find_clip(shots, first + second)
+    assert found.offset == pytest.approx(10.0, abs=0.01) and found.coverage == 1.0
+    assert vd.find_clip(shots, first).coverage >= 0.6  # the other place would have done
 
 
-def test_a_match_needs_enough_moments_of_both():
+def test_a_copy_that_differs_by_a_few_bits_is_the_film():
     whole = film(1)
+    copy = shaky(whole, 0.12)
+    assert vd.find_clip(copy, whole) is not None
+    assert vd.find_clip(copy, whole, max_distance=0) is None
+
+
+def test_frames_that_fall_on_both_sides_of_a_step_still_line_up():
+    whole = film(1, 30, shot_s=1)
+    times = [10.0, 11.9, 12.4, 13.9, 14.1, 15.9, 16.1, 17.9]
+    clip = [(t - 10, whole[int(t)][1]) for t in times]
+    whole[2] = (2.0, whole[12][1])  # seen before: where the steps are counted from
+    assert vd.find_clip(clip, whole).coverage == 1.0
+
+
+def test_a_film_sampled_unevenly_is_searched_with_its_longer_steps():
+    pictures = dict(film(1, 60, every=0.25, shot_s=2))
+    whole = [(t, im) for t, im in pictures.items() if t % 2 < 0.75]  # bursts of three
+    clip = [(t - 21.5, pictures[t]) for t in np.arange(21.5, 33.5, 1.0)]
+    assert vd.find_clip(clip, whole).offset == pytest.approx(21.5, abs=1.5)
+
+
+def test_a_match_needs_enough_different_pictures():
+    whole = film(1, shot_s=1)
     assert vd.find_clip(whole[:2], whole) is None  # too short to tell
-    assert vd.find_clip(whole[:3], whole) is not None
+    assert vd.find_clip(whole[:3], whole).coverage == 1.0
     burst = [(k / 10, whole[0][1]) for k in range(9)]  # nine frames of one moment
-    assert vd.find_clip(burst, [whole[0], *film(2)[1:]]) is None
+    assert vd.find_clip(burst, whole) is None
+
+
+def talk(room, speaker):
+    """A fixed camera: one room, and a small speaker who hardly moves."""
+    picture = film(room, 1)[0][1]
+    frames = []
+    for t in range(24):
+        frame = picture.copy()
+        frame.paste((40 * speaker, 90, 60), (70 + 3 * speaker + t % 2, 40, 80 + 3 * speaker, 60))
+        frames.append((float(t), frame))
+    return frames
+
+
+def test_two_talks_in_one_room_are_not_one_film():
+    films = {"1": talk(5, 1), "2": talk(5, 2), "3": talk(5, 3)}
+    assert groups_of(films, [hit(1), hit(2), hit(3)]) == [["1"], ["2"], ["3"]]
 
 
 def test_blank_frames_say_nothing():
@@ -107,7 +154,7 @@ def test_uploads_of_one_film_are_one_group_best_first():
 
 def test_only_films_of_about_one_length_are_read():
     read = []
-    results = [hit(1, 24), hit(2, 60), hit(3, 24.9), hit(4, 300), hit(5, 305)]
+    results = [hit(1, 24), hit(2, 60), hit(3, 24.9), hit(4, 300), hit(5, 301), hit(6, 305)]
     frames_of = lambda r: read.append(r.id) or film(int(r.id))  # noqa: E731
     vd.group_duplicate_videos(results, frames_of=frames_of)
     assert read == ["1", "3", "4", "5"]
@@ -124,11 +171,80 @@ def test_an_excerpt_is_not_the_film():
     assert groups_of(films, [hit(1, None), hit(2, None)]) == [["1"], ["2"]]
 
 
+def test_two_moments_of_one_film_stay_two_even_when_they_overlap():
+    whole = film(1, 60)
+    results = [hit("a", 60, moment=TimeSpan(start=s, end=s + 20)) for s in (0, 1, 6)]
+    frames_of = lambda r: [f for f in whole if r.moment.start <= f[0] < r.moment.end]  # noqa: E731
+    assert len(vd.group_duplicate_videos(results, frames_of=frames_of)) == 3
+    copies = [results[0], hit("b", 60, moment=TimeSpan(start=6, end=26))]
+    assert len(vd.group_duplicate_videos(copies, frames_of=frames_of)) == 2
+
+
+def test_the_same_moment_of_two_uploads_is_one_wherever_it_is_in_each():
+    whole = film(1, 60)
+    results = [hit("a", 60, moment=TimeSpan(start=10, end=30)), hit("b", 90, moment=TimeSpan(start=40, end=60))]
+    late = [(t + 30, im) for t, im in whole]
+    frames_of = lambda r: [f for f in (whole if r.id == "a" else late)  # noqa: E731
+                           if r.moment.start <= f[0] < r.moment.end]
+    assert len(vd.group_duplicate_videos(results, frames_of=frames_of)) == 1
+
+
+def test_a_moment_is_compared_by_its_own_length():
+    read = []
+    results = [hit(1, 60, moment=TimeSpan(start=0, end=20)), hit(2, 60, moment=TimeSpan(start=0, end=50))]
+    vd.group_duplicate_videos(results, frames_of=lambda r: read.append(r.id) or [])
+    assert read == []
+
+
+def test_every_member_of_a_group_matches_every_other():
+    a, b, c = film(1, 24), film(2, 24), film(3, 24)
+    half = a[:8] + b[8:]  # each shares two thirds of its shots with the next
+    films = {"1": a[:16] + c[16:], "2": a[:8] + a[8:16] + b[16:], "3": half}
+    results = [hit(1), hit(2), hit(3)]
+    assert vd.find_clip(films["1"], films["3"]) is None
+    assert groups_of(films, results) == [["1", "2"], ["3"]]
+
+
 def test_two_moments_of_one_film_stay_two():
     whole = film(1, 60)
     results = [hit("a", 60, moment=TimeSpan(start=0, end=20)), hit("b", 60, moment=TimeSpan(start=30, end=50))]
     frames_of = lambda r: [f for f in whole if r.moment.start <= f[0] < r.moment.end]  # noqa: E731
     assert len(vd.group_duplicate_videos(results, frames_of=frames_of)) == 2
+
+
+def test_a_film_read_half_way_is_said():
+    films = {"1": film(1), "2": film(1)[:2]}
+    with pytest.warns(UserWarning, match="1 of 2 films could not be read, or gave too few"):
+        assert groups_of(films, [hit(1), hit(2)]) == [["1"], ["2"]]
+
+
+def test_a_search_result_that_gives_fewer_frames_than_asked_is_said(monkeypatch):
+    monkeypatch.setattr(vd, "timed_frames", lambda r: film(1, 24, every=3)[: 8 if r.id == "1" else 4])
+    with pytest.warns(UserWarning, match="8 frames were asked"):
+        vd.group_duplicate_videos([hit(1), hit(2)])
+
+
+def test_the_size_is_the_largest_rendition_s_when_the_hit_states_none():
+    from illustration.schema import Rendition
+
+    large = hit(2, renditions=[Rendition(url="u", width=w, height=w // 2) for w in (320, 1920)])
+    films = {"1": film(1), "2": film(1)}
+    assert groups_of(films, [hit(1, width=640, height=360), large]) == [["2", "1"]]
+
+
+def test_results_may_be_an_iterator():
+    films = {"1": film(1), "2": film(1)}
+    assert groups_of(films, (hit(i) for i in (1, 2))) == [["1", "2"]]
+
+
+def test_the_caller_s_context_holds_in_the_threads():
+    from contextvars import ContextVar
+
+    key = ContextVar("key")
+    key.set("mine")
+    seen = []
+    vd.group_duplicate_videos([hit(1), hit(2)], frames_of=lambda r: seen.append(key.get()) or film(1), workers=2)
+    assert seen == ["mine", "mine"]
 
 
 def test_a_film_that_cannot_be_read_is_left_alone_and_said():
@@ -137,7 +253,7 @@ def test_a_film_that_cannot_be_read_is_left_alone_and_said():
             raise OSError("429 Too Many Requests")
         return film(1)
 
-    with pytest.warns(UserWarning, match="1 of 3 films could not be read.*429"):
+    with pytest.warns(UserWarning, match="1 of 3 films could not be read.*429 Too"):
         groups = vd.group_duplicate_videos([hit(1), hit(2), hit(3)], frames_of=frames_of)
     assert [len(g) for g in groups] == [2, 1]
 
@@ -149,6 +265,14 @@ def test_a_missing_dependency_is_raised_when_no_film_could_be_read(workers):
 
     with pytest.raises(ImportError, match="ffmpeg"):
         vd.group_duplicate_videos([hit(1), hit(2)], frames_of=frames_of, workers=workers)
+
+
+def test_an_outage_beside_it_does_not_hide_a_missing_dependency():
+    def frames_of(r):
+        raise OSError("503") if r.id == "1" else ImportError("install ffmpeg")
+
+    with pytest.raises(ImportError, match="ffmpeg"):
+        vd.group_duplicate_videos([hit(1), hit(2)], frames_of=frames_of)
 
 
 def test_a_bug_in_the_frame_reader_is_not_an_outage():

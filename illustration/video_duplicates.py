@@ -8,8 +8,8 @@ they share is most of their pictures, **at the same distance from each other in 
    (:func:`illustration.sequence.phash`);
 2. two frames match when their hashes are close, and :func:`find_clip` looks for the one shift in time
    that lines up the most of them;
-3. a clip is in a film when enough of its frames line up. Two films are the same when each is in the
-   other.
+3. a clip is in a film when enough of its frames line up, and they show several different pictures.
+   Two films are the same when each is in the other, from the start.
 
 >>> from illustration.video_duplicates import dedupe_videos
 >>> from illustration import search  # doctest: +SKIP
@@ -23,22 +23,27 @@ seeks) misses shots, and two samplings then name different ones.
 
 **What a wrong answer costs** (:data:`ERROR_COSTS`, data): a *false match* drops a film the caller never
 learns of; a *missed* one leaves two of the same in a list a person or a later step still sees. So a
-match needs :data:`MIN_FRAMES` different moments of both films, and a doubt is no match.
+match needs :data:`MIN_PICTURES` different pictures, and a doubt is no match.
 
 **Measured** on six Commons films of 21 to 69 s (two volcanoes and two waterfalls among them), each
 against a small, brighter, heavily compressed copy of itself and against the five others. Of 1.6 million
-pairs of frames from different films none was within :data:`DFLT_MAX_DISTANCE`, and no film or excerpt was
-taken for another. A copy was recognised from :data:`DFLT_FRAMES` frames 98 times in 100 when the two
-samplings were up to 0.4 s off, and 72 when up to 1 s. An excerpt of 8 s was found 99 times in 100, and placed right 94,
-in a film sampled twice a second (96 and 86 at once a second).
+pairs of frames from different films none was within :data:`DFLT_MAX_DISTANCE` bits; no film or excerpt was
+taken for another, nor one part of a film for another part. A copy read at the same moments
+(:data:`DFLT_FRAMES` frames) was always recognised; with every moment moved at random by up to 0.4 s, 88
+times in 100, by up to 1 s, 68. An excerpt of 8 s was found 67 times in 100 in a film sampled twice a second,
+nearly always within 1 s of its place: the others show fewer than three different pictures.
 
-**What it does not see:** a mirrored or heavily cropped copy; a film whose sampled frames are all blank;
-a few-second clip against a storyboard with a picture every ten. A host that limits how often it is read
-(Commons does) may give too few frames: that film is then left alone, with a warning.
+**What it does not see.** Fixed-camera footage, unless something in it changes enough. A mirrored or heavily
+cropped copy. One whose start was cut: by 1 s, three of the six films above were still recognised. A YouTube
+storyboard against a file read by seeks: with a picture every five seconds two of the six, every ten one. A
+film whose host stops half way (Commons limits bursts of reads): that one is warned of.
+
+**What it may take for the same:** two edits that share most of their shots and are as long.
 """
 
 from __future__ import annotations
 
+import functools
 import warnings
 from collections.abc import Callable, Iterable, Sequence
 from concurrent.futures import ThreadPoolExecutor
@@ -50,7 +55,6 @@ from illustration.duplicates import (
     DFLT_STRATEGY,
     DUPLICATE_STRATEGIES,
     DuplicateGroup,
-    _union_find,
     quality_key,
 )
 from illustration.schema import TimeSpan, VideoResult
@@ -60,7 +64,7 @@ __all__ = [
     "DFLT_MAX_DISTANCE",
     "DFLT_MIN_COVERAGE",
     "ERROR_COSTS",
-    "MIN_FRAMES",
+    "MIN_PICTURES",
     "ClipMatch",
     "dedupe_videos",
     "find_clip",
@@ -75,16 +79,17 @@ ERROR_COSTS: dict[str, float] = {"false_match": 5.0, "missed_match": 1.0}
 DFLT_MAX_DISTANCE: int = 10
 #: The share of a clip's frames that must line up in the film.
 DFLT_MIN_COVERAGE: float = 0.6
-#: ... and at least this many, at as many different moments of the film. Fewer is a coincidence.
-MIN_FRAMES: int = 3
+#: ... and they must show at least this many different pictures. One view held for the whole film is no
+#: evidence: another talk in the same room, or the next minute of the same one, lines up as well.
+MIN_PICTURES: int = 3
 #: A frame whose brightness varies less than this (standard deviation, of 255) is blank: a fade, a title's
 #: background. Its hash is noise, so it is left out.
 BLANK: float = 4.0
 #: Frames read per search result.
 DFLT_FRAMES: int = 8
-#: Two uploads of a film may differ in length by this many seconds, or this share of it.
-LENGTH_SLACK_S: float = 1.0
-LENGTH_SLACK: float = 0.02
+#: Two uploads of a film may differ in length by this many seconds. With more, the frames read from each
+#: are too far apart to be alike.
+LENGTH_SLACK_S: float = 2.0
 
 _BITS = 64
 
@@ -132,7 +137,9 @@ def find_clip(
 
     Sample ``film`` densely enough for what moves in it: a frame of the clip can only match a picture
     taken close to the same moment (two a second do for most footage;
-    :func:`illustration.frames_sources.file_sampler` samples a file). The two need not be sampled alike.
+    :func:`illustration.frames_sources.file_sampler` samples a file), and evenly. The two need not be
+    sampled alike. A clip that shows fewer than :data:`MIN_PICTURES` different pictures is not looked for.
+    Memory grows with both lengths: two hours sampled twice a second against itself takes a few GB.
 
     >>> from PIL import Image
     >>> import numpy as np
@@ -153,49 +160,75 @@ def find_clip(
     )
 
 
+def _step(times) -> float:
+    """The time between two frames, taking the longer ones when they are not evenly spaced."""
+    import numpy as np
+
+    return max(float(np.percentile(np.diff(times), 90)), 1e-3)
+
+
+def _different_pictures(bits, max_distance: int) -> int:
+    """How many of ``bits`` are further than ``max_distance`` from one another; stops at :data:`MIN_PICTURES`."""
+    seen: list[Any] = []
+    for row in bits:
+        if all((_BITS - row @ other) / 2 > max_distance for other in seen):
+            seen.append(row)
+            if len(seen) == MIN_PICTURES:
+                break
+    return len(seen)
+
+
 def _find(clip, film, *, max_distance: int, min_coverage: float) -> ClipMatch | None:
     import numpy as np
 
     (clip_t, clip_bits), (film_t, film_bits) = clip, film
-    if min(len(clip_t), len(film_t)) < MIN_FRAMES:
+    if min(len(clip_t), len(film_t)) < MIN_PICTURES:
         return None
     apart = (_BITS - clip_bits @ film_bits.T) / 2
     mine, theirs = np.nonzero(apart <= max_distance)
-    if not len(mine):
+    if _different_pictures(clip_bits[np.unique(mine)], max_distance) < MIN_PICTURES:
         return None
     closeness = max_distance + 1 - apart[mine, theirs]
     shifts = film_t[theirs] - clip_t[mine]
     # Frames that line up have shifts within one sampling step of the film, so some window
-    # of two steps, of those starting at every step, holds them all. In a shot where little
-    # moves many windows do: the one whose pictures are closest is the place.
-    step = max(float(np.median(np.diff(film_t))), 1e-3)
-    window = np.floor((shifts - shifts.min()) / step).astype(int)
-    best, best_score = None, 0.0
-    for first in np.unique(window):
-        inside = (window == first) | (window == first + 1)
+    # of two steps, of those starting at every step, holds them all.
+    window = np.floor((shifts - shifts.min()) / _step(film_t)).astype(int)
+    order = np.argsort(window, kind="stable")
+    mine, theirs, closeness = mine[order], theirs[order], closeness[order]
+    shifts, window = shifts[order], window[order]
+
+    def lined_up(first: int):
+        """``(how close, matches)``: each clip frame of the window at its closest pictures.
+
+        All of them when several are as close, as in a held shot: together they are centred
+        on the true shift.
+        """
+        lo, hi = np.searchsorted(window, [first, first + 2])
         closest = np.zeros(len(clip_t))
-        np.maximum.at(closest, mine[inside], closeness[inside])
-        if closest.sum() > best_score:
-            best, best_score = inside, closest.sum()
-    lined_up = len(np.unique(mine[best]))
-    coverage = lined_up / len(clip_t)
-    if min(lined_up, len(np.unique(theirs[best]))) < MIN_FRAMES:
-        return None
-    if coverage < min_coverage:
-        return None
-    # Each frame of the clip sits at its closest picture.
-    order = np.flatnonzero(best)[np.argsort(-closeness[best], kind="stable")]
-    _, firsts = np.unique(mine[order], return_index=True)
-    placed = order[firsts]
-    offset = float(np.median(shifts[placed]))
-    start, end = np.clip(
-        clip_t[mine[placed]][[0, -1]] + offset, film_t[0], film_t[-1]
-    )
-    return ClipMatch(
-        span=TimeSpan(start=round(float(start), 3), end=round(float(end), 3)),
-        offset=round(offset, 3),
-        coverage=round(coverage, 3),
-    )
+        np.maximum.at(closest, mine[lo:hi], closeness[lo:hi])
+        kept = closeness[lo:hi] == closest[mine[lo:hi]]
+        return closest.sum(), lo + np.flatnonzero(kept)
+
+    # In a shot where little moves many windows hold enough: the one whose pictures are
+    # closest is the place.
+    windows = [lined_up(first) for first in np.unique(window)]
+    for _, placed in sorted(windows, key=lambda found: -found[0]):
+        frames = np.unique(mine[placed])
+        coverage = len(frames) / len(clip_t)
+        if (
+            coverage < min_coverage
+            or len(np.unique(theirs[placed])) < MIN_PICTURES
+            or _different_pictures(clip_bits[frames], max_distance) < MIN_PICTURES
+        ):
+            continue
+        offset = float(np.median(shifts[placed]))
+        start, end = np.clip(clip_t[frames[[0, -1]]] + offset, film_t[0], film_t[-1])
+        return ClipMatch(
+            span=TimeSpan(start=round(float(start), 3), end=round(float(end), 3)),
+            offset=round(offset, 3),
+            coverage=round(coverage, 3),
+        )
+    return None
 
 
 def timed_frames(result: VideoResult, *, n: int = DFLT_FRAMES) -> list[Frame]:
@@ -221,11 +254,24 @@ def _length(result: VideoResult) -> float | None:
 
 
 def _may_be_same(a: VideoResult, b: VideoResult) -> bool:
-    """False when their lengths rule it out; a length nobody stated rules out nothing."""
+    """False when two hits are two moments of one film, or their lengths rule it out.
+
+    A length nobody stated rules out nothing.
+    """
+    if (a.provider, a.id) == (b.provider, b.id) and a.moment != b.moment:
+        return False
     x, y = _length(a), _length(b)
-    if not x or not y:
-        return True
-    return abs(x - y) <= max(LENGTH_SLACK_S, LENGTH_SLACK * max(x, y))
+    return not x or not y or abs(x - y) <= LENGTH_SLACK_S
+
+
+def _film_quality(result: VideoResult) -> Any:
+    """:func:`~illustration.duplicates.quality_key`, by the largest rendition when the hit states no size."""
+    if not (result.width and result.height):
+        sizes = [(r.width, r.height) for r in result.renditions if r.width and r.height]
+        if sizes:
+            width, height = max(sizes, key=lambda size: size[0] * size[1])
+            result = result.model_copy(update={"width": width, "height": height})
+    return quality_key(result)
 
 
 def group_duplicate_videos(
@@ -234,80 +280,101 @@ def group_duplicate_videos(
     frames_of: Callable[[VideoResult], Iterable[Frame]] | None = None,
     max_distance: int = DFLT_MAX_DISTANCE,
     min_coverage: float = DFLT_MIN_COVERAGE,
-    quality: Callable[[Any], Any] = quality_key,
+    quality: Callable[[Any], Any] = _film_quality,
     workers: int | None = None,
 ) -> list[DuplicateGroup]:
     """Partition ``results`` into groups of the same film, as :func:`illustration.group_duplicates` does.
 
-    Groups come in the order their first member appears, members best first by ``quality``. **Only films
-    of about the same length are compared**, and only those are read, so a list with no two alike costs
-    nothing. An excerpt is not the same film as the reel it is from (:func:`find_clip` finds those), nor
-    are two ``moment``\\ s of one film.
+    Groups come in the order their first member appears, members best first by ``quality`` (the larger
+    picture; a hit that states no size counts as the smallest). Every member matches every other. **Only
+    films of about the same length are compared**, and only those are read, so a list with no two alike
+    costs nothing. An excerpt is not the same film as the reel it is from (:func:`find_clip` finds those),
+    nor are two ``moment``\\ s of one film.
 
     ``frames_of(result)`` gives ``(seconds, picture)`` pairs (default: :func:`timed_frames`), for
     ``workers`` results at once (default: one for your own, :data:`illustration.keyframes.WORKERS` for the
-    package's). A film that cannot be read is in no one else's group, and is warned of; a missing
-    dependency is raised when no film could be read for want of it.
+    package's). A film that cannot be read, or not all of it, is warned of, as a copy of it may be
+    missed; when none could be read and a dependency is missing, that is raised.
     """
+    results = list(results)
     for r in results:
         if not isinstance(r, VideoResult):
             raise TypeError(
                 f"group_duplicate_videos expects VideoResults, got {type(r).__name__}: "
                 "illustration.group_duplicates groups images"
             )
-    pairs = [
+    pairs = {
         (i, j)
         for j in range(len(results))
         for i in range(j)
         if _may_be_same(results[i], results[j])
-    ]
+    }
+    asked = MIN_PICTURES
     if frames_of is None:
         from illustration.keyframes import WORKERS
 
-        frames_of, workers = timed_frames, workers or WORKERS
+        frames_of, workers, asked = timed_frames, workers or WORKERS, DFLT_FRAMES
     wanted = sorted({k for pair in pairs for k in pair})
     signatures = dict(
-        zip(wanted, _read([results[k] for k in wanted], frames_of, workers or 1))
+        zip(
+            wanted,
+            _read([results[k] for k in wanted], frames_of, workers or 1, asked=asked),
+        )
     )
 
-    def contains(i: int, j: int) -> bool:
-        return (
-            _find(
-                signatures[j],
-                signatures[i],
-                max_distance=max_distance,
-                min_coverage=min_coverage,
-            )
-            is not None
+    def starts_with(i: int, j: int) -> bool:
+        """Whether film ``j`` is in film ``i``, from its start."""
+        found = _find(
+            signatures[j],
+            signatures[i],
+            max_distance=max_distance,
+            min_coverage=min_coverage,
+        )
+        return found is not None and (
+            abs(found.offset) <= LENGTH_SLACK_S + _step(signatures[i][0])
         )
 
-    find, union = _union_find(len(results))
-    for i, j in pairs:
-        if find(i) != find(j) and contains(i, j) and contains(j, i):
-            union(i, j)
-    groups: dict[int, list[VideoResult]] = {}
-    for i, result in enumerate(results):
-        groups.setdefault(find(i), []).append(result)
+    @functools.cache
+    def same(i: int, j: int) -> bool:
+        return (i, j) in pairs and starts_with(i, j) and starts_with(j, i)
+
+    groups: list[list[int]] = []
+    for j in range(len(results)):
+        home = next((g for g in groups if all(same(i, j) for i in g)), None)
+        if home is None:
+            groups.append([j])
+        else:
+            home.append(j)
     return [
-        DuplicateGroup(tuple(sorted(members, key=quality, reverse=True)), "film")
-        for members in groups.values()
+        DuplicateGroup(
+            tuple(sorted((results[i] for i in g), key=quality, reverse=True)), "film"
+        )
+        for g in groups
     ]
 
 
-def _read(results: Sequence[VideoResult], frames_of, workers: int) -> list[Any]:
-    """The signature of each film; one that cannot be read has an empty one."""
+def _read(
+    results: Sequence[VideoResult], frames_of, workers: int, *, asked: int
+) -> list[Any]:
+    """The signature of each film, its times counted from its start; an empty one when it cannot be read."""
     failures: list[Exception] = []
+    short: list[VideoResult] = []  # a host that stops half way gives what it gave
 
     def read(result: VideoResult):
+        frames: list[Frame] = []
         try:
-            return _signature(frames_of(result))
+            frames = list(frames_of(result))
         except (TypeError, AttributeError, NameError):  # a bug, not an outage
             raise
         except (
             Exception
         ) as error:  # it costs this film its group, not the others theirs
             failures.append(error)
-        return _signature([])
+        else:
+            if len(frames) < asked:
+                short.append(result)
+        times, bits = _signature(frames)
+        return times - (result.moment.start if result.moment else 0.0), bits
 
     if workers == 1:
         signatures = [read(r) for r in results]
@@ -317,13 +384,14 @@ def _read(results: Sequence[VideoResult], frames_of, workers: int) -> list[Any]:
             signatures = list(
                 pool.map(lambda context, r: context.run(read, r), contexts, results)
             )
-    if failures:
-        missing = [error for error in failures if isinstance(error, ImportError)]
-        if len(missing) == len(results):
-            raise missing[0]
+    missing = [error for error in failures if isinstance(error, ImportError)]
+    if missing and len(failures) == len(results):
+        raise missing[0]
+    if failures or short:
+        why = [*missing, *failures, f"{asked} frames were asked of each"][0]
         warnings.warn(
-            f"{len(failures)} of {len(results)} films could not be read, so were not "
-            f"compared: {[*missing, *failures][0]}",
+            f"{len(failures) + len(short)} of {len(results)} films could not be read, or gave "
+            f"too few frames, so a copy of one may be missed: {why}",
             stacklevel=3,
         )
     return signatures
