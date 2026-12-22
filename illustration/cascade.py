@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
@@ -316,6 +317,7 @@ def keyframe_stage(
     keep: int | None = DFLT_KEEP["keyframes"],
     min_score: float | None = None,
     cost: float = 5.0,
+    workers: int | None = None,
 ) -> Stage:
     """The best of a few keyframes per result (max-pool: "any part matches").
 
@@ -324,17 +326,27 @@ def keyframe_stage(
     frames of all results go to ``scorer`` in one call (the query is embedded once).
 
     Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer
-    :func:`illustration.keyframes.frame_scorer`, which reads those: pass your own scorer with your own
-    ``frames_of``.
+    :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before
+    a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked
+    at at once: by default one for your ``frames_of``, which may not be thread-safe, and
+    :data:`illustration.keyframes.WORKERS` for the package's.
     """
-    if frames_of is None or scorer is None:
-        from illustration.keyframes import frame_scorer, keyframes_of
+    ready = None
+    if frames_of is None:
+        from illustration.keyframes import WORKERS, keyframes_of
 
-        frames_of = frames_of or keyframes_of
-        scorer = scorer or frame_scorer()
+        frames_of, workers = keyframes_of, workers or WORKERS
+    if scorer is None:
+        from illustration.keyframes import frame_scorer
+        from illustration.reranking import check_rerank_requirements
+
+        scorer, ready = frame_scorer(), check_rerank_requirements
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
-        per_result = [_frames(frames_of, r) for r in items]
+        if ready is not None:
+            ready()
+        with ThreadPoolExecutor(max_workers=workers or 1) as pool:
+            per_result = list(pool.map(lambda r: _frames(frames_of, r), items))
         flat = [f for frames in per_result for f in frames]
         got = list(scorer(query, flat)) if flat else []
         if len(got) != len(flat):

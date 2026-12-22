@@ -63,6 +63,23 @@ def test_a_source_that_fails_gives_way_and_the_last_failure_is_raised_when_nothi
     assert kf.keyframes_of(_clip(), sources=[]) == []
 
 
+def test_a_missing_extra_costs_a_clip_nothing_when_another_source_has_frames():
+    def needs_yb(result, n):
+        raise ImportError("install yb")
+
+    def down(result, n):
+        raise OSError("503")
+
+    one = [kf.Keyframe(_picture())]
+    assert kf.keyframes_of(_clip(), sources=[needs_yb, lambda r, n: one]) == one
+    with pytest.raises(ImportError, match="yb"):  # the failure to act on, not the last one
+        kf.keyframes_of(_clip(), sources=[needs_yb, down])
+
+
+def test_the_sources_go_from_cheap_to_dear():
+    assert kf.DFLT_SOURCES == (kf.preview_images, kf.storyboard_frames, kf.rendition_frames)
+
+
 @pytest.mark.parametrize("n", [0, -1, 2.0, True])
 def test_the_number_of_frames_is_checked(n):
     with pytest.raises(ValueError, match="whole number"):
@@ -76,6 +93,8 @@ def test_previews_are_spread_over_the_ones_the_provider_gave():
     got = kf.preview_images(_clip(preview_frames=urls), 3, fetch=fetch)
     assert [u.split("/")[-1] for u in fetched] == ["p2.jpg", "p7.jpg", "p12.jpg"] and len(got) == 3
     assert len(kf.preview_images(_clip(preview_frames=urls[5:7]), 3, fetch=fetch)) == 1  # one is gone
+    inside = _clip(preview_frames=urls, moment=TimeSpan(start=1, end=2))
+    assert kf.preview_images(inside, 3, fetch=fetch) == []  # a preview does not say when it is
 
 
 def test_a_storyboard_is_read_for_a_youtube_video_only():
@@ -87,6 +106,8 @@ def test_a_storyboard_is_read_for_a_youtube_video_only():
     page = "https://www.youtube.com/watch?v=abcdefghijk"
     assert [f.t for f in frames(_clip(source_page_url=page), 2)] == [2.0, 7.0]
     assert [f.t for f in frames(_clip(url=page, moment=TimeSpan(start=6, end=8)), 5)] == [6.0, 7.0, 8.0]
+    between = _clip(url=page, moment=TimeSpan(start=6.2, end=6.8))
+    assert [f.t for f in frames(between, 5)] in ([6.0], [7.0])  # the nearest, not the whole video
     assert frames(_clip(), 2) == []
 
 
@@ -95,7 +116,13 @@ def test_a_storyboard_is_read_for_a_youtube_video_only():
     [
         ([dict(height=720), dict(height=360), dict(height=144)], "https://e.org/1"),
         ([dict(height=100), dict(height=200)], "https://e.org/1"),  # all small: the tallest
-        ([dict(), dict(height=100)], "https://e.org/1"),  # a size nobody said comes last
+        ([dict(height=100), dict()], "https://e.org/1"),  # unsaid, and one that is too small
+        ([dict(height=360), dict()], "https://e.org/0"),
+        # NASA: only the original says its size, and the rest are listed best first
+        ([dict(height=1080, width=1920), dict(), dict()], "https://e.org/2"),
+        # portrait: the short side is what the embedder is given
+        ([dict(width=360, height=640), dict(width=135, height=240)], "https://e.org/0"),
+        ([dict(height=300, url="http://[bad"), dict(height=720)], "https://e.org/1"),
         ([dict(height=300, mime_type="application/x-mpegURL"), dict(height=720)], "https://e.org/1"),
         ([dict(height=300, url="file:///etc/passwd")], "https://e.org/full.webm"),
         ([], "https://e.org/full.webm"),
@@ -106,10 +133,85 @@ def test_the_smallest_rendition_that_can_be_read(renditions, url):
     assert kf.smallest_rendition(_clip(url="https://e.org/full.webm", renditions=found)) == url
 
 
-def test_a_clip_known_only_by_its_page_has_no_frames():
+def test_a_clip_known_only_by_its_page_is_completed_first():
     page = "https://e.org/clip"
     clip = _clip(url=page, source_page_url=page)
-    assert kf.smallest_rendition(clip) is None and kf.rendition_frames(clip, 3) == []
+    assert kf.smallest_rendition(clip) is None
+    assert kf.rendition_frames(clip, 3) == []  # and nobody knows its provider
+
+    def complete(result):
+        return result.model_copy(update={"url": "https://e.org/1.mp4", "duration_s": 4.0})
+
+    grab = lambda url, t: (url, t)  # noqa: E731
+    got = kf.rendition_frames(clip, 2, grab=grab, complete=complete)
+    assert [f.image for f in got] == [("https://e.org/1.mp4", 1.0), ("https://e.org/1.mp4", 3.0)]
+
+
+def test_a_provider_s_own_hit_is_completed_by_that_provider(monkeypatch):
+    import illustration
+
+    asked = []
+    monkeypatch.setattr(illustration, "resolve", lambda r: asked.append(r.provider) or r)
+    page = "https://images.nasa.gov/details/x"
+    hit = VideoResult(id="x", provider="nasa_video", url=page, source_page_url=page)
+    assert hit.provider in illustration.sources
+    assert kf.rendition_frames(hit, 2) == [] and asked == ["nasa_video"]
+
+
+def test_a_slow_clip_starts_no_read_after_its_time(monkeypatch):
+    now = iter([0.0, 6.0, 16.0, 99.0])  # the clock at the start, then after each read
+    monkeypatch.setattr(kf.time, "monotonic", lambda: next(now))
+    grab = lambda url, t: _picture()  # noqa: E731
+    assert len(kf.rendition_frames(_clip(duration_s=8), 4, grab=grab)) == 2
+
+
+def test_how_ffmpeg_is_asked(monkeypatch):
+    asked = {}
+
+    def run(argv, **kw):
+        asked.update(argv=argv, **kw)
+        return subprocess.CompletedProcess(argv, 0, b"", b"")
+
+    monkeypatch.setattr(kf.shutil, "which", lambda tool: tool)
+    monkeypatch.setattr(kf.subprocess, "run", run)
+    assert kf.ffmpeg_frame("https://e.org/v.mp4", 12.5) is None
+    argv = asked["argv"]
+    after = lambda flag: argv[argv.index(flag) + 1]  # noqa: E731
+    assert argv.index("-ss") < argv.index("-i")  # a seek in the file, not a decode up to there
+    assert after("-ss") == "12.5" and after("-i") == "https://e.org/v.mp4"
+    assert "file" not in after("-protocol_whitelist").split(",")
+    assert after("-user_agent") == kf.user_agent() and after("-rw_timeout") == "15000000"
+    assert str(kf.FRAME_WIDTH) in after("-vf")
+    assert asked["timeout"] == kf.READ_TIMEOUT and asked["stdin"] == subprocess.DEVNULL
+
+
+def test_the_default_scorer_is_the_package_s_and_is_checked_before_a_frame_is_fetched(monkeypatch):
+    from illustration import reranking
+
+    monkeypatch.setattr(reranking, "default_scorer", RedAndBlue)
+    frames = [kf.Keyframe(_picture(RED)), kf.Keyframe(_picture(BLUE))]
+    assert kf.frame_scorer()("red", frames) == [pytest.approx(200 / 255), 0.0]
+
+    def missing():
+        raise ImportError("install [rerank]")
+
+    fetched = []
+    monkeypatch.setattr(reranking, "check_rerank_requirements", missing)
+    with pytest.raises(ImportError, match="rerank"):
+        run_cascade("red", [_clip()], [keyframe_stage(fetched.append)])
+    assert fetched == []
+
+
+def test_clips_are_looked_at_several_at_a_time_and_stay_in_order():
+    together = threading.Barrier(3, timeout=20)  # breaks unless three calls are in flight at once
+
+    def frames_of(clip):
+        together.wait()
+        return [clip]
+
+    clips = [_clip(i) for i in range(3)]
+    stage = keyframe_stage(frames_of, lambda q, frames: [int(f.id) for f in frames], workers=3)
+    assert [c.item.id for c in run_cascade("q", clips, [stage]).ranked] == ["2", "1", "0"]
 
 
 def test_the_frames_of_a_rendition_are_the_middles_of_equal_parts():
