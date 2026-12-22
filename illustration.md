@@ -1,4 +1,4 @@
-> built 2026-12-22 05:00 UTC from 6428409 (main) · illustration 0.0.49. Details: build_info.json
+> built 2026-12-22 05:09 UTC from 33cebd7 (main) · illustration 0.0.50. Details: build_info.json
 
 # index.html.md
 
@@ -376,10 +376,14 @@ The gate normalizes both sides with `illustration.normalize_license` before comp
 Passing that gate is not the end of it: Pixabay’s and Pexels’ licences allow commercial use but not, for instance, selling the picture unaltered. Each result carries `license_conditions`, what its licence asks beyond its name (`[]` = nothing more, `None` = not known). Say which ones you cannot meet, and the hits that carry them, or whose conditions are not known, are dropped:
 
 ```python
-illustration.search("harbour", source="pixabay", license_refuse={"no-standalone-resale"})  # selling prints
+illustration.search(
+    "harbour", source="pixabay", license_refuse={"no-standalone-resale"}
+)  # selling prints
 
 hit.license_conditions  # ['no-standalone-resale', 'no-trademark-use', ...]
-[illustration.LICENSE_CONDITIONS[c] for c in hit.license_conditions or ()]  # as sentences
+[
+    illustration.LICENSE_CONDITIONS[c] for c in hit.license_conditions or ()
+]  # as sentences
 ```
 
 `illustration.LICENSE_CONDITIONS` lists the codes, and `misc/docs/design/license_conditions.md` says which licence asks what. It is a reading aid, not legal advice: the text at `license_url` binds.
@@ -2708,12 +2712,13 @@ unbounded `n` (or a misbehaving provider) can never loop forever.
 
 Where this project lives; the contact URL in the default User-Agent.
 
-### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v4'*
+### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v5'*
 
 Version token folded into every cache key, so a result-schema change
 invalidates the cache *structurally* (a new key) rather than by deletion.
 v2: Wikimedia credits name the licence (#48). v3: Commons video says `has_audio` (#88).
-v4: results say what the licence asks (#77).
+v4: results say what the licence asks (#77). v5: Commons titles and categories come back
+once each, with their renditions (#95).
 
 ### illustration.config.WIKIMEDIA_FETCH_WIDTH *= 1280*
 
@@ -7115,6 +7120,7 @@ True
 |--------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [`CANONICAL_REQUEST_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.CANONICAL_REQUEST_CASES) | Filter combinations every source translates in its fixture.                                                                                                                                                                                                                                                    |
 | [`QUERY_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.QUERY_CASES)             | `(query, page, per_page)` triples every source builds query params for.                                                                                                                                                                                                                                        |
+| [`COMMONS_QUERY_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.COMMONS_QUERY_CASES)     | what a lookup by exact titles sends.                                                                                                                                                                                                                                                                           |
 | [`LICENSE_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.LICENSE_CASES)           | Licence spellings the TS `normalizeLicense` must fold identically.                                                                                                                                                                                                                                             |
 | [`LICENSE_URL_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.LICENSE_URL_CASES)       | Licence and rights-statement URIs the TS `licenseFromUrl`, `normalizeLicense` and `displayLicense` must read identically: every spelling a deed or a record uses, each rights statement, and the look-alikes and hidden restrictions that must never fold onto an open code.                                   |
 | [`ATTRIBUTION_CASES`](_autosummary/illustration.schema_export.html.md#illustration.schema_export.ATTRIBUTION_CASES)       | `(raw credit, author, licence short name, licence, licence url)` for the Commons credit composer and the licence-naming rules the TS twin must read identically: the uploader's wording kept or extended, a bare author, "via Wikimedia Commons", non-ASCII neighbours of a CC code, case-folding, the long s. |
@@ -7136,6 +7142,13 @@ non-ASCII neighbours of a CC code, case-folding, the long s.
 Filter combinations every source translates in its fixture. Chosen to hit
 every canonical parameter, every `choices` guard (a valid and an invalid
 value), a boolean coercion in both states, and the empty case.
+
+### illustration.schema_export.COMMONS_QUERY_CASES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [int](https://docs.python.org/3/builtins/functions.html#int), [int](https://docs.python.org/3/builtins/functions.html#int)], ...]* *= (('file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|', 1, 1), ('File:a.jpg|Image:b.jpg|file :c.jpg|File:A.jpg', 1, 5), ('File:ა. პ.jpg|File:ßa.jpg|File:SSa.jpg', 1, 5), ('File:Café.jpg|File:Café.jpg|File:a\\xa0b.jpg|File:a\\x85b.jpg', 1, 5), ('File:|||', 1, 5), ('File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg', 1, 2), ('File:Pier 0.jpg|File:Pier 1.jpg|File:Pier 2.jpg|File:Pier 3.jpg|File:Pier 4.jpg|File:Pier 5.jpg|File:Pier 6.jpg|File:Pier 7.jpg|File:Pier 8.jpg|File:Pier 9.jpg|File:Pier 10.jpg|File:Pier 11.jpg|File:Pier 12.jpg|File:Pier 13.jpg|File:Pier 14.jpg|File:Pier 15.jpg|File:Pier 16.jpg|File:Pier 17.jpg|File:Pier 18.jpg|File:Pier 19.jpg|File:Pier 20.jpg|File:Pier 21.jpg|File:Pier 22.jpg|File:Pier 23.jpg|File:Pier 24.jpg|File:Pier 25.jpg|File:Pier 26.jpg|File:Pier 27.jpg|File:Pier 28.jpg|File:Pier 29.jpg|File:Pier 30.jpg|File:Pier 31.jpg|File:Pier 32.jpg|File:Pier 33.jpg|File:Pier 34.jpg|File:Pier 35.jpg|File:Pier 36.jpg|File:Pier 37.jpg|File:Pier 38.jpg|File:Pier 39.jpg|File:Pier 40.jpg|File:Pier 41.jpg|File:Pier 42.jpg|File:Pier 43.jpg|File:Pier 44.jpg|File:Pier 45.jpg|File:Pier 46.jpg|File:Pier 47.jpg|File:Pier 48.jpg|File:Pier 49.jpg|File:Pier 50.jpg|File:Pier 51.jpg|File:Pier 52.jpg|File:Pier 53.jpg|File:Pier 54.jpg|File:Pier 55.jpg|File:Pier 56.jpg|File:Pier 57.jpg|File:Pier 58.jpg|File:Pier 59.jpg', 2, 2))*
+
+what a lookup by exact titles sends.
+
+* **Type:**
+  The same for the Commons sources only
 
 ### illustration.schema_export.FIXTURE_QUERY *= 'stormy harbour'*
 
@@ -7758,7 +7771,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 05:00 UTC** from commit 6428409 on branch main, for **illustration 0.0.49** (from pyproject.toml).
+This documentation was built on **2026-12-22 05:09 UTC** from commit 33cebd7 on branch main, for **illustration 0.0.50** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7767,7 +7780,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6 |
+| Commit              | 33cebd720409a3be2760889b8aa58c333a01a558 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7778,9 +7791,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50976728665                                                                   |
+| Run          | 50978000524                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6 (in the history of the built commit) |
+| Event commit | 33cebd720409a3be2760889b8aa58c333a01a558 (in the history of the built commit) |
 
 ## Tools
 
@@ -7805,13 +7818,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.49, the same as the documented version.
+Latest release: 0.0.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6
+git checkout 33cebd720409a3be2760889b8aa58c333a01a558
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
