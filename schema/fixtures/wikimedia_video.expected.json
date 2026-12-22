@@ -284,11 +284,11 @@
     },
     {
       "n": 50,
-      "per_page": 50
+      "per_page": 49
     },
     {
       "n": 500,
-      "per_page": 50
+      "per_page": 49
     }
   ],
   "query": "stormy harbour",

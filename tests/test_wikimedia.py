@@ -333,6 +333,8 @@ def _ogg(*types):
     return _entries(version=2, streams=streams, length=22.0)
 
 
+_TRACK_DROPPED = [{"name": 0, "value": "Missing mandatory TrackUID for audio track"}]
+_ORDINARY_WARNING = [{"name": 0, "value": "Unhandled seekhead element at 71"}]
 _WEBM_PICTURE = dict(fileformat="webm", video=_entries(dataformat="vp9"))
 
 
@@ -342,9 +344,15 @@ _WEBM_PICTURE = dict(fileformat="webm", video=_entries(dataformat="vp9"))
         (_entries(**_WEBM_PICTURE, audio=_entries(dataformat="opus", channels=2)), True),
         (_entries(**_WEBM_PICTURE), False),  # a silent film
         (_entries(**_WEBM_PICTURE, audio=[]), False),
+        (_entries(**{**_WEBM_PICTURE, "fileformat": "matroska"}), False),
+        (_entries(**_WEBM_PICTURE, error=_entries(e="broke off")), None),
+        (_entries(**_WEBM_PICTURE, warning=_TRACK_DROPPED), None),
+        (_entries(**_WEBM_PICTURE, warning=_ORDINARY_WARNING), False),
         (_ogg("Theora", "Vorbis"), True),
+        (_ogg("Theora", "Opus"), True),
+        (_ogg("Theora", "Speex"), True),
+        (_ogg("FLAC", "Theora"), True),
         (_ogg("Theora"), False),
-        (_ogg("Skeleton", "Theora"), False),
         (_ogg("Theora", "Dirac"), None),  # a stream nobody named here
         (_ogg(), None),
         (_entries(fileformat="webm"), None),  # no track was read at all
@@ -372,6 +380,16 @@ def test_video_source_reads_has_audio_from_the_files_own_tracks(
     (result,) = WikimediaVideoSource(session=sess).search("storm", n=1)
     assert result.has_audio is has_audio
     assert len(result.renditions) == 2
+
+
+def test_a_video_page_is_one_short_of_the_scaled_image_limit(make_session):
+    """At 50 the thumbnails use up the limit and no file gets its ``videoinfo``."""
+    from illustration.providers.wikimedia import WikimediaVideoSource
+
+    sess = make_session({1: {"query": {"pages": []}}})
+    WikimediaVideoSource(session=sess).search("storm", n=200)
+    assert sess.calls[0]["params"]["gsrlimit"] == 49
+    assert WikimediaSource.max_per_page == 50
 
 
 def test_a_response_without_metadata_leaves_has_audio_unknown(make_session):

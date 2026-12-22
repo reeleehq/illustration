@@ -324,6 +324,10 @@ class WikimediaVideoSource(WikimediaSource):
     """
 
     name = "wikimedia_video"
+    # `videoinfo` counts against the same 50 scaled images as `imageinfo`: a page of 50
+    # spends them all on thumbnails and comes back with no `videoinfo` at all, so with no
+    # renditions and no `has_audio`. One short of it, every file has both.
+    max_per_page = _SCALED_IMAGE_LIMIT - 1
     fixed_params = {
         **WikimediaSource.fixed_params,
         "prop": "imageinfo|videoinfo",
@@ -388,14 +392,18 @@ class WikimediaVideoSource(WikimediaSource):
         )
 
 
-#: The Ogg stream types Commons' reader names, by whether they are sound. A type in
-#: neither set could be either, so it leaves the answer unknown.
+#: The Ogg streams Commons' reader names, by whether they are sound. It leaves out a
+#: stream it does not know, so a film whose sound is in an odd codec reads as silent.
 _OGG_SOUND = frozenset({"Vorbis", "Opus", "Speex", "FLAC"})
-_OGG_SILENT = frozenset({"Theora", "Skeleton", "Kate", "CMML"})
+_OGG_SILENT = frozenset({"Theora"})
 
 #: The containers whose track list the reader takes whole, so that no ``audio`` entry
 #: means no audio track. Of any other, only a found track is believed.
 _WHOLE_TRACK_LIST = frozenset({"webm", "matroska"})
+
+
+#: In the reader's warnings when it leaves a Matroska track out of its list.
+_DROPPED_TRACK = "Missing mandatory TrackUID"
 
 
 def _has_audio(metadata: Any) -> "bool | None":
@@ -403,7 +411,8 @@ def _has_audio(metadata: Any) -> "bool | None":
 
     ``metadata`` is a ``viprop=metadata`` list. Commons writes one ``audio`` entry for a
     WebM that has a sound track and none for one that has not, and lists the streams of
-    an Ogg. The derivatives' ``codecs`` say nothing about it: that string belongs to the
+    an Ogg. A file it could not read to the end, or a track it dropped, is never called
+    silent. The derivatives' ``codecs`` say nothing about it: that string belongs to the
     transcoding profile, and reads "vp9, opus" for a silent film too (#88).
 
     >>> _has_audio([{"name": "fileformat", "value": "webm"}, {"name": "video", "value": []}])
@@ -419,7 +428,12 @@ def _has_audio(metadata: Any) -> "bool | None":
         if kinds & _OGG_SOUND:
             return True
         return False if kinds and kinds <= _OGG_SILENT else None
-    whole = str(file.get("fileformat")) in _WHOLE_TRACK_LIST and "video" in file
+    whole = (
+        str(file.get("fileformat")) in _WHOLE_TRACK_LIST
+        and "video" in file
+        and not file.get("error")
+        and _DROPPED_TRACK not in str(file.get("warning"))
+    )
     return False if whole else None
 
 

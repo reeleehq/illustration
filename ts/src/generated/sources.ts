@@ -615,7 +615,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
         "no-key"
       ]
     },
-    "max_per_page": 50,
+    "max_per_page": 49,
     "min_per_page": 1,
     "name": "wikimedia_video",
     "page_param": "page",

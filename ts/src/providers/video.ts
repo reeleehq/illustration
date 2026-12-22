@@ -313,8 +313,11 @@ function wikimediaRendition(d: Json): Rendition {
 }
 
 const OGG_SOUND = new Set<unknown>(['Vorbis', 'Opus', 'Speex', 'FLAC']);
-const OGG_SILENT = new Set<unknown>(['Theora', 'Skeleton', 'Kate', 'CMML']);
+const OGG_SILENT = new Set<unknown>(['Theora']);
 const WHOLE_TRACK_LIST = new Set<unknown>(['webm', 'matroska']);
+
+/** In the reader's warnings when it leaves a Matroska track out of its list. */
+const DROPPED_TRACK = 'Missing mandatory TrackUID';
 
 /** MediaWiki's `[{name, value}, ...]` as a map; anything else is empty. */
 function named(entries: unknown): Map<string | number, unknown> {
@@ -334,7 +337,8 @@ function pyTruthy(v: unknown): boolean {
   return Boolean(v);
 }
 
-/** Whether the uploaded file has an audio track; null when its metadata cannot say. The
+/** Whether the uploaded file has an audio track; null when its metadata cannot say (a file not
+ *  read to the end, or a dropped track, is never called silent). The
  *  derivatives' codecs say nothing about it: a silent film's read "vp9, opus" too. */
 function hasAudio(metadata: unknown): boolean | null {
   const file = named(metadata);
@@ -344,7 +348,12 @@ function hasAudio(metadata: unknown): boolean | null {
     if (kinds.some((k) => OGG_SOUND.has(k))) return true;
     return kinds.length > 0 && kinds.every((k) => OGG_SILENT.has(k)) ? false : null;
   }
-  return WHOLE_TRACK_LIST.has(file.get('fileformat')) && file.has('video') ? false : null;
+  const whole =
+    WHOLE_TRACK_LIST.has(file.get('fileformat')) &&
+    file.has('video') &&
+    !pyTruthy(file.get('error')) &&
+    !JSON.stringify(file.get('warning') ?? null).includes(DROPPED_TRACK);
+  return whole ? false : null;
 }
 
 export const wikimediaVideo = defineSource('wikimedia_video', {
