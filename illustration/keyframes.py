@@ -26,8 +26,10 @@ cascade runs end to end on a search's results:
 **Time.** A read of the video is given up after :data:`READ_TIMEOUT` seconds, and a preview when nothing
 has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
 never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
-a storyboard takes the time ``yb`` takes. The stage looks at :data:`WORKERS` clips at once: its default 60,
-on a host that never answers, take two to four minutes.
+a storyboard takes the time ``yb`` takes. Video files are read :data:`HOST_CLIPS` clips per host at a time,
+and a read the host refuses is asked again after :data:`BACKOFF_S`, at most :data:`MAX_WAIT_S` of waiting
+per clip. So 60 clips of one host that never answers take about eight minutes, and clips waiting for that
+host hold up the :data:`WORKERS` that would read others.
 
 **Seams.** ``sources=`` is the list tried in order, each ``(result, n) -> [Keyframe]``: add one, drop one,
 or bind another ``grab`` or ``sampler`` with ``functools.partial``. The frames are looked at and thrown
@@ -38,8 +40,10 @@ from __future__ import annotations
 
 import functools
 import io
+import os
 import shutil
 import subprocess
+import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -78,6 +82,12 @@ MIN_BYTES: int = 100_000
 READ_TIMEOUT: float = 15.0
 #: Clips :func:`illustration.cascade.keyframe_stage` looks at at the same time.
 WORKERS: int = 8
+#: Films read from one host at a time: Commons answers 429 to a burst, and each frame is several requests.
+HOST_CLIPS: int = 2
+#: Seconds to wait before asking a host again after it refused a read, once per entry.
+BACKOFF_S: tuple[float, ...] = (2.0, 5.0)
+#: Most seconds one clip spends on such waits, all its reads together.
+MAX_WAIT_S: float = 14.0
 #: Frames are scaled down to this width as they are read (never up).
 FRAME_WIDTH: int = 448
 #: ffmpeg may open these and nothing else: a URL (or a playlist behind it) cannot name a local file.
@@ -290,6 +300,29 @@ def _run(tool: str, *args: str, timeout: float) -> bytes:
     return done.stdout
 
 
+_host_gates: dict[str, threading.BoundedSemaphore] = {}
+_host_gates_lock = threading.Lock()
+
+
+def _forget_gates() -> None:
+    """In a forked child: the turns taken in the parent are nobody's here."""
+    global _host_gates_lock
+    _host_gates_lock = threading.Lock()
+    _host_gates.clear()
+
+
+if hasattr(os, "register_at_fork"):
+    os.register_at_fork(after_in_child=_forget_gates)
+
+
+def _host_gate(url: str) -> threading.BoundedSemaphore:
+    """What lets :data:`HOST_CLIPS` films of ``url``'s host be read at once, in this process."""
+    with _host_gates_lock:
+        return _host_gates.setdefault(
+            urlsplit(url).netloc.lower(), threading.BoundedSemaphore(HOST_CLIPS)
+        )
+
+
 def ffmpeg_frame(url: str, t: float, *, timeout: float = READ_TIMEOUT) -> Any:
     """The picture ``t`` seconds into the video at ``url``, or ``None`` when it ends before that."""
     from PIL import Image
@@ -358,7 +391,24 @@ def rendition_frames(
         url = smallest_rendition(result)
     if url is None:
         return []
-    until = time.monotonic() + READ_TIMEOUT
+    until, waited = 0.0, 0.0  # set when this clip's turn comes
+
+    def patiently(read: Callable[[], Any]) -> Any:
+        """``read()``, asked again after a wait while the host refuses it.
+
+        The waits are not counted as reading, up to :data:`MAX_WAIT_S` for the clip.
+        """
+        nonlocal until, waited
+        for wait in BACKOFF_S:
+            try:
+                return read()
+            except ReadError as e:
+                spent = time.monotonic() >= until
+                if not e.host_refuses or spent or waited + wait > MAX_WAIT_S:
+                    raise
+            time.sleep(wait)
+            waited, until = waited + wait, until + wait
+        return read()
 
     def frames_at(url: str) -> list[Keyframe]:
         if result.moment is not None:
@@ -367,31 +417,35 @@ def rendition_frames(
                 result.moment.end - result.moment.start,
             )
         else:
-            start, duration = 0.0, result.duration_s or probe(url)
+            start, duration = 0.0, result.duration_s or patiently(lambda: probe(url))
         times = frame_times(duration, n, start=start) if duration else [start]
         frames: list[Keyframe] = []
-        for t in _in_time(times, until=until):
+        for t in times:
             try:
-                image = grab(url, t)
+                image = patiently(lambda: grab(url, t))
             except (OSError, subprocess.SubprocessError):
                 if not frames:
                     raise
                 break
             if image is not None:
                 frames.append(Keyframe(image, t))
+            if time.monotonic() >= until:  # the live deadline: a wait moves it
+                break
         return frames
 
     urls = [url, *_other_addresses(result, url)]
-    for url in urls:
-        try:
-            frames = frames_at(url)
-        except (OSError, subprocess.SubprocessError) as e:
-            # a host refusing bursts refuses its other files too
-            if url == urls[-1] or _host_refuses(e) or time.monotonic() >= until:
-                raise
-            continue
-        if frames or time.monotonic() >= until:
-            return frames
+    with _host_gate(url):
+        until = time.monotonic() + READ_TIMEOUT  # waiting for a turn is not reading
+        for url in urls:
+            try:
+                frames = frames_at(url)
+            except (OSError, subprocess.SubprocessError) as e:
+                # a host refusing bursts refuses its other files too
+                if url == urls[-1] or _host_refuses(e) or time.monotonic() >= until:
+                    raise
+                continue
+            if frames or time.monotonic() >= until:
+                return frames
     return []
 
 
