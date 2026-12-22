@@ -1,6 +1,6 @@
 {
   "name": "illustration-search",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Text-to-image retrieval over open-media corpora, in the browser: the TypeScript twin of the Python `illustration` package, with licence and attribution first-class on every hit.",
   "type": "module",
   "main": "./dist/index.cjs",
