@@ -234,13 +234,12 @@ class WikimediaSource(RetrievalSource):
             # in the top hits for "Alexander Hamilton", because thousands of
             # files match that phrase better than one plainly-named one does.
             # A caller who already knows the file should not have to hope.
-            # Multiple titles may be pipe-separated, as the MediaWiki API takes them; it
-            # answers every one it is sent, so a page of the lookup is a page of titles.
-            titles = [_file_title(part) for part in query.split("|") if part.strip()]
-            start = (page - 1) * per_page
+            # Multiple titles may be pipe-separated, as the MediaWiki API takes them.
             return {
                 "generator": None,  # dropped by _get; this is a direct lookup
-                "titles": "|".join(titles[start : start + per_page]),
+                "titles": "|".join(
+                    _file_title(part) for part in query.split("|") if part.strip()
+                ),
             }
         if not _is_category(query):
             return super()._query_params(query, page=page, per_page=per_page)
@@ -327,7 +326,8 @@ class WikimediaVideoSource(WikimediaSource):
     name = "wikimedia_video"
     # `videoinfo` counts against the same 50 scaled images as `imageinfo`: a page of 50
     # spends them all on thumbnails and comes back with no `videoinfo` at all, so with no
-    # renditions and no `has_audio`. One short of it, every file has both.
+    # renditions and no `has_audio`. One short of it, every file has both (a `File:`
+    # lookup sends the titles it is given, however many).
     max_per_page = _SCALED_IMAGE_LIMIT - 1
     fixed_params = {
         **WikimediaSource.fixed_params,

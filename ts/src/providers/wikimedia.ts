@@ -137,15 +137,13 @@ function pageItems(response: Json): Json[] {
 /** The query shape: a `File:` lookup, a `Category:` generator, or a text search. */
 export function queryShape(query: string, page: number, perPage: number, mode: 'image' | 'video') {
   if (isFileTitle(query)) {
-    // The API answers every title it is sent, so a page of the lookup is a page of titles.
-    const titles = query
-      .split('|')
-      .filter((part) => part.trim())
-      .map(fileTitle);
-    const start = (page - 1) * perPage;
     return {
       generator: null, // removed by the request builder; this is a direct lookup
-      titles: titles.slice(start, start + perPage).join('|'),
+      titles: query
+        .split('|')
+        .filter((part) => part.trim())
+        .map(fileTitle)
+        .join('|'),
     };
   }
   const paging = { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
