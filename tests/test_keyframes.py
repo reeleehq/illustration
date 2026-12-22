@@ -620,3 +620,63 @@ def test_a_wait_between_frames_does_not_cost_later_frames(monkeypatch):
 
     clip = VideoResult(id="1", provider="p", url="https://c.example/a.webm", duration_s=8.0)
     assert len(kf.rendition_frames(clip, 4, grab=grab)) == 4
+
+
+def _small_film(height=240, duration=40.0):
+    return VideoResult(
+        id="1",
+        provider="p",
+        url="https://s.example/full.webm",
+        duration_s=duration,
+        renditions=[Rendition(url="https://s.example/small.webm", height=height)],
+    )
+
+
+@pytest.mark.parametrize(
+    "clip, runs",
+    [
+        (_small_film(), 1),
+        (_small_film(height=1080), 0),  # too big to read through
+        (_small_film(duration=3600.0), 0),  # too long to read through
+    ],
+)
+def test_a_short_small_film_is_read_in_one_run(monkeypatch, clip, runs):
+    asked = []
+
+    def run(tool, *args, timeout):
+        asked.append(args)
+        return kf._PNG_HEAD + b"x" + kf._PNG_TAIL if "-fps_mode" in args else b""
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    frames = kf.rendition_frames(clip, 4)
+    assert sum("-fps_mode" in args for args in asked) == runs
+    if runs:
+        assert len(asked) == 1 and [f.t for f in frames] == [5.0]
+
+
+def test_one_run_that_runs_out_of_time_keeps_what_came(monkeypatch):
+    def run(tool, *args, timeout):
+        out = kf._PNG_HEAD + b"x" + kf._PNG_TAIL + kf._PNG_HEAD + b"cut"
+        raise subprocess.TimeoutExpired(tool, timeout, output=out)
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    assert len(kf.ffmpeg_film("https://s.example/v.webm", [1.0, 3.0])) == 1
+
+
+def test_one_run_takes_the_pictures_a_seek_each_would(served):
+    base, _ = served  # a film made by the fixture: red only after 4 s
+    images = kf.ffmpeg_film(f"{base}/late_red.mp4", [1.0, 3.0, 5.0, 60.0])
+    assert [i.getpixel((5, 5))[0] > 150 for i in images] == [False, False, True]
+
+
+def test_clips_that_cannot_be_read_are_reported():
+    def frames_of(result):
+        if result.id == "gone":
+            raise OSError("429 Too Many Requests")
+        return [result]
+
+    stage = keyframe_stage(frames_of, lambda query, frames: [1.0] * len(frames))
+    with pytest.warns(UserWarning, match="1 of 2 results could not be read.*429"):
+        assert stage.score("q", [_clip("a"), _clip("gone")]) == [1.0, None]

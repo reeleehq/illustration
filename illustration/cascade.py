@@ -301,13 +301,20 @@ def poster_stage(
     return Stage("poster", score, keep=keep, min_score=min_score, cost=cost)
 
 
-def _frames(frames_of: Callable[[Any], Sequence[Any] | None], result: Any) -> list[Any]:
-    """The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the stage)."""
+def _frames(
+    frames_of: Callable[[Any], Sequence[Any] | None],
+    result: Any,
+    *,
+    unread: list[Exception],
+) -> list[Any]:
+    """The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the
+    stage), and why goes into ``unread``."""
     try:
         return list(frames_of(result) or [])
     except _BUGS:
         raise
-    except Exception:
+    except Exception as error:
+        unread.append(error)
         return []
 
 
@@ -323,7 +330,8 @@ def keyframe_stage(
     """The best of a few keyframes per result (max-pool: "any part matches").
 
     ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of
-    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All
+    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores
+    ``None`` and drops, and the failures are warned of, once, with how many and the first one. All
     frames of all results go to ``scorer`` in one call (the query is embedded once).
 
     Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer
@@ -352,10 +360,11 @@ def keyframe_stage(
         if ready is not None:
             ready()
         missing: list[ImportError] = []
+        unread: list[Exception] = []
 
         def look(result: Any) -> list[Any]:
             try:
-                return _frames(frames_of, result)
+                return _frames(frames_of, result, unread=unread)
             except ImportError as error:
                 if not several_sources:
                     raise
@@ -377,6 +386,12 @@ def keyframe_stage(
         if missing:
             warnings.warn(
                 f"{len(missing)} of {len(items)} results had no frames for want of a dependency: {missing[0]}",
+                stacklevel=2,
+            )
+        if unread:
+            warnings.warn(
+                f"{len(unread)} of {len(items)} results could not be read and are dropped unscored; "
+                f"the first: {type(unread[0]).__name__}: {unread[0]}",
                 stacklevel=2,
             )
         got = list(scorer(query, flat)) if flat else []
