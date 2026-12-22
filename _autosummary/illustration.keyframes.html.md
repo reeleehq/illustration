@@ -141,7 +141,7 @@ None for a clip with a `moment`: a preview does not say when it is.
 `grab(url, t)` returns the picture at `t` or `None`. A result with no file, or with one address
 that may be a player’s page, is given to `complete` first, which looks its files up. A clip whose
 result has no `duration_s` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
-with the frames it already gave.
+with the frames it already gave; a file that gives none is left for the next smallest encoding.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](#illustration.keyframes.Keyframe)]

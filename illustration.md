@@ -1,4 +1,4 @@
-> built 2026-12-22 05:46 UTC from 7b4e743 (main) · illustration 0.0.51. Details: build_info.json
+> built 2026-12-22 19:35 UTC from 3c421a9 (main) · illustration 0.0.52. Details: build_info.json
 
 # index.html.md
 
@@ -146,7 +146,10 @@ Only films of about the same length are read, a few seconds of each (`ffmpeg`, o
 ```python
 from illustration.frames_sources import file_sampler
 
-found = find_clip(file_sampler("clip.mp4", every_s=1).frames(), file_sampler("reel.mp4", every_s=0.5).frames())
+found = find_clip(
+    file_sampler("clip.mp4", every_s=1).frames(),
+    file_sampler("reel.mp4", every_s=0.5).frames(),
+)
 found.span  # the part of the reel it covers, or found is None
 ```
 
@@ -4550,7 +4553,7 @@ None for a clip with a `moment`: a preview does not say when it is.
 `grab(url, t)` returns the picture at `t` or `None`. A result with no file, or with one address
 that may be a player’s page, is given to `complete` first, which looks its files up. A clip whose
 result has no `duration_s` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
-with the frames it already gave.
+with the frames it already gave; a file that gives none is left for the next smallest encoding.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
@@ -7966,7 +7969,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 05:46 UTC** from commit 7b4e743 on branch main, for **illustration 0.0.51** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:35 UTC** from commit 3c421a9 on branch main, for **illustration 0.0.52** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7975,7 +7978,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 7b4e743e8fc67296e06d6fc23cb4d09b386fcd06 |
+| Commit              | 3c421a9001f401ffea5210b6d66bee1d01a45e88 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7986,9 +7989,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50983705808                                                                   |
+| Run          | 51150227876                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 7b4e743e8fc67296e06d6fc23cb4d09b386fcd06 (in the history of the built commit) |
+| Event commit | 3c421a9001f401ffea5210b6d66bee1d01a45e88 (in the history of the built commit) |
 
 ## Tools
 
@@ -8013,13 +8016,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.51, the same as the documented version.
+Latest release: 0.0.52, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 7b4e743e8fc67296e06d6fc23cb4d09b386fcd06
+git checkout 3c421a9001f401ffea5210b6d66bee1d01a45e88
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

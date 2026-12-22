@@ -400,194 +400,251 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="229">
 </span><span data-line="230">
-</span><span data-line="231"><span class="k">def</span><span class="w"> </span><span class="nf">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-</span><span data-line="232"><span class="w">    </span><span class="sd">"""How ffmpeg and ffprobe open ``url``: the web only, under the package's User-Agent."""</span>
-</span><span data-line="233">    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_web</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
-</span><span data-line="234">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only http(s) videos are read, got </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="235">    <span class="k">return</span> <span class="p">[</span>
-</span><span data-line="236">        <span class="o">*</span><span class="p">(</span><span class="s2">"-protocol_whitelist"</span><span class="p">,</span> <span class="n">_PROTOCOLS</span><span class="p">,</span> <span class="s2">"-user_agent"</span><span class="p">,</span> <span class="n">user_agent</span><span class="p">()),</span>
-</span><span data-line="237">        <span class="o">*</span><span class="p">(</span><span class="s2">"-rw_timeout"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">timeout</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">)),</span> <span class="s2">"-i"</span><span class="p">,</span> <span class="n">url</span><span class="p">),</span>
-</span><span data-line="238">    <span class="p">]</span>
-</span><span data-line="239">
-</span><span data-line="240">
-</span><span data-line="241"><span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="n">tool</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-</span><span data-line="242">    <span class="k">if</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="243">        <span class="k">raise</span> <span class="n">KeyframeDependencyError</span><span class="p">(</span>
-</span><span data-line="244">            <span class="sa">f</span><span class="s2">"reading frames of a video needs </span><span class="si">{</span><span class="n">tool</span><span class="si">}</span><span class="s2"> on the PATH (https://ffmpeg.org/download.html); "</span>
-</span><span data-line="245">            <span class="s2">"or pass sources= without rendition_frames"</span>
-</span><span data-line="246">        <span class="p">)</span>
-</span><span data-line="247">    <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
-</span><span data-line="248">        <span class="p">[</span><span class="n">tool</span><span class="p">,</span> <span class="s2">"-v"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span>
-</span><span data-line="249">        <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="250">        <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-</span><span data-line="251">        <span class="n">stdin</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
-</span><span data-line="252">        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
-</span><span data-line="253">    <span class="p">)</span>
-</span><span data-line="254">    <span class="k">return</span> <span class="n">done</span><span class="o">.</span><span class="n">stdout</span>
-</span><span data-line="255">
+</span><span data-line="231"><span class="k">def</span><span class="w"> </span><span class="nf">_other_addresses</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">,</span> <span class="n">first</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="232"><span class="w">    </span><span class="sd">"""What else may play when ``first`` does not: the other encodings, smaller first."""</span>
+</span><span data-line="233">    <span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">result</span><span class="o">.</span><span class="n">renditions</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">url</span> <span class="o">!=</span> <span class="n">first</span><span class="p">]</span>
+</span><span data-line="234">    <span class="n">others</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="235">    <span class="k">while</span> <span class="n">rest</span><span class="p">:</span>
+</span><span data-line="236">        <span class="n">url</span> <span class="o">=</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"renditions"</span><span class="p">:</span> <span class="n">rest</span><span class="p">}))</span>
+</span><span data-line="237">        <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">url</span> <span class="o">==</span> <span class="n">first</span> <span class="ow">or</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">others</span><span class="p">:</span>
+</span><span data-line="238">            <span class="k">break</span>
+</span><span data-line="239">        <span class="n">others</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+</span><span data-line="240">        <span class="n">rest</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">rest</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">url</span> <span class="o">!=</span> <span class="n">url</span><span class="p">]</span>
+</span><span data-line="241">    <span class="k">return</span> <span class="n">others</span>
+</span><span data-line="242">
+</span><span data-line="243">
+</span><span data-line="244"><span class="k">def</span><span class="w"> </span><span class="nf">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+</span><span data-line="245"><span class="w">    </span><span class="sd">"""How ffmpeg and ffprobe open ``url``: the web only, under the package's User-Agent."""</span>
+</span><span data-line="246">    <span class="k">if</span> <span class="ow">not</span> <span class="n">_is_web</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+</span><span data-line="247">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"only http(s) videos are read, got </span><span class="si">{</span><span class="n">url</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="248">    <span class="k">return</span> <span class="p">[</span>
+</span><span data-line="249">        <span class="o">*</span><span class="p">(</span><span class="s2">"-protocol_whitelist"</span><span class="p">,</span> <span class="n">_PROTOCOLS</span><span class="p">,</span> <span class="s2">"-user_agent"</span><span class="p">,</span> <span class="n">user_agent</span><span class="p">()),</span>
+</span><span data-line="250">        <span class="o">*</span><span class="p">(</span><span class="s2">"-rw_timeout"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">timeout</span> <span class="o">*</span> <span class="mf">1e6</span><span class="p">)),</span> <span class="s2">"-i"</span><span class="p">,</span> <span class="n">url</span><span class="p">),</span>
+</span><span data-line="251">    <span class="p">]</span>
+</span><span data-line="252">
+</span><span data-line="253">
+</span><span data-line="254"><span class="k">class</span><span class="w"> </span><span class="nc">ReadError</span><span class="p">(</span><span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span><span class="p">):</span>
+</span><span data-line="255"><span class="w">    </span><span class="sd">"""``ffmpeg`` or ``ffprobe`` failed; the message ends with the tool's own last words."""</span>
 </span><span data-line="256">
+</span><span data-line="257">    <span class="c1">#: What ffmpeg says of a 429: recent versions name only the class, "4XX".</span>
+</span><span data-line="258">    <span class="n">_REFUSALS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"429 Too Many"</span><span class="p">,</span> <span class="s2">"4XX Client Error"</span><span class="p">)</span>
+</span><span data-line="259">
+</span><span data-line="260">    <span class="nd">@property</span>
+</span><span data-line="261">    <span class="k">def</span><span class="w"> </span><span class="nf">host_refuses</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="262"><span class="w">        </span><span class="sd">"""Whether the host turned the reader away, not this file alone."""</span>
+</span><span data-line="263">        <span class="n">said</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span>
+</span><span data-line="264">        <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cmd</span><span class="p">:</span>  <span class="c1"># ffmpeg repeats the address, which may hold anything</span>
+</span><span data-line="265">            <span class="k">if</span> <span class="s2">"://"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">part</span><span class="p">):</span>
+</span><span data-line="266">                <span class="n">said</span> <span class="o">=</span> <span class="n">said</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">part</span><span class="p">),</span> <span class="s2">""</span><span class="p">)</span>
+</span><span data-line="267">        <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">words</span> <span class="ow">in</span> <span class="n">said</span> <span class="k">for</span> <span class="n">words</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_REFUSALS</span><span class="p">)</span>
+</span><span data-line="268">
+</span><span data-line="269">    <span class="k">def</span><span class="w"> </span><span class="fm">__str__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="270">        <span class="n">said</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">stderr</span> <span class="ow">or</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">errors</span><span class="o">=</span><span class="s2">"replace"</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+</span><span data-line="271">        <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">([</span><span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__str__</span><span class="p">(),</span> <span class="o">*</span><span class="n">said</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">:]])</span>
+</span><span data-line="272">
+</span><span data-line="273">
+</span><span data-line="274"><span class="k">def</span><span class="w"> </span><span class="nf">_run</span><span class="p">(</span><span class="n">tool</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
+</span><span data-line="275">    <span class="k">if</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">tool</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="276">        <span class="k">raise</span> <span class="n">KeyframeDependencyError</span><span class="p">(</span>
+</span><span data-line="277">            <span class="sa">f</span><span class="s2">"reading frames of a video needs </span><span class="si">{</span><span class="n">tool</span><span class="si">}</span><span class="s2"> on the PATH (https://ffmpeg.org/download.html); "</span>
+</span><span data-line="278">            <span class="s2">"or pass sources= without rendition_frames"</span>
+</span><span data-line="279">        <span class="p">)</span>
+</span><span data-line="280">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="281">        <span class="n">done</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">run</span><span class="p">(</span>
+</span><span data-line="282">            <span class="p">[</span><span class="n">tool</span><span class="p">,</span> <span class="s2">"-v"</span><span class="p">,</span> <span class="s2">"error"</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">],</span>
+</span><span data-line="283">            <span class="n">check</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="284">            <span class="n">capture_output</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+</span><span data-line="285">            <span class="n">stdin</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">DEVNULL</span><span class="p">,</span>
+</span><span data-line="286">            <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
+</span><span data-line="287">        <span class="p">)</span>
+</span><span data-line="288">    <span class="k">except</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">CalledProcessError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="289">        <span class="k">raise</span> <span class="n">ReadError</span><span class="p">(</span><span class="n">e</span><span class="o">.</span><span class="n">returncode</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">cmd</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">output</span><span class="p">,</span> <span class="n">e</span><span class="o">.</span><span class="n">stderr</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="kc">None</span>
+</span><span data-line="290">    <span class="k">return</span> <span class="n">done</span><span class="o">.</span><span class="n">stdout</span>
+</span><span data-line="291">
+</span><span data-line="292">
 <div class="viewcode-block" id="ffmpeg_frame">
 <a class="viewcode-back" href="../../_autosummary/illustration.keyframes.html#illustration.keyframes.ffmpeg_frame">[docs]</a>
-</span><span data-line="257"><span class="k">def</span><span class="w"> </span><span class="nf">ffmpeg_frame</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">READ_TIMEOUT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
-</span><span data-line="258"><span class="w">    </span><span class="sd">"""The picture ``t`` seconds into the video at ``url``, or ``None`` when it ends before that."""</span>
-</span><span data-line="259">    <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
-</span><span data-line="260">
-</span><span data-line="261">    <span class="n">png</span> <span class="o">=</span> <span class="n">_run</span><span class="p">(</span>
-</span><span data-line="262">        <span class="s2">"ffmpeg"</span><span class="p">,</span>
-</span><span data-line="263">        <span class="o">*</span><span class="p">(</span><span class="s2">"-threads"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"-ss"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="o">*</span><span class="n">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)),</span>
-</span><span data-line="264">        <span class="o">*</span><span class="p">(</span><span class="s2">"-an"</span><span class="p">,</span> <span class="s2">"-sn"</span><span class="p">,</span> <span class="s2">"-frames:v"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"-vf"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"scale='min(</span><span class="si">{</span><span class="n">FRAME_WIDTH</span><span class="si">}</span><span class="s2">,iw)':-2"</span><span class="p">),</span>
-</span><span data-line="265">        <span class="o">*</span><span class="p">(</span><span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"image2pipe"</span><span class="p">,</span> <span class="s2">"-c:v"</span><span class="p">,</span> <span class="s2">"png"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span>
-</span><span data-line="266">        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
-</span><span data-line="267">    <span class="p">)</span>
-</span><span data-line="268">    <span class="k">return</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">png</span><span class="p">))</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span> <span class="k">if</span> <span class="n">png</span> <span class="k">else</span> <span class="kc">None</span></div>
+</span><span data-line="293"><span class="k">def</span><span class="w"> </span><span class="nf">ffmpeg_frame</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">t</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">READ_TIMEOUT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+</span><span data-line="294"><span class="w">    </span><span class="sd">"""The picture ``t`` seconds into the video at ``url``, or ``None`` when it ends before that."""</span>
+</span><span data-line="295">    <span class="kn">from</span><span class="w"> </span><span class="nn">PIL</span><span class="w"> </span><span class="kn">import</span> <span class="n">Image</span>
+</span><span data-line="296">
+</span><span data-line="297">    <span class="n">png</span> <span class="o">=</span> <span class="n">_run</span><span class="p">(</span>
+</span><span data-line="298">        <span class="s2">"ffmpeg"</span><span class="p">,</span>
+</span><span data-line="299">        <span class="o">*</span><span class="p">(</span><span class="s2">"-threads"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"-ss"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">t</span><span class="p">),</span> <span class="o">*</span><span class="n">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="p">)),</span>
+</span><span data-line="300">        <span class="o">*</span><span class="p">(</span><span class="s2">"-an"</span><span class="p">,</span> <span class="s2">"-sn"</span><span class="p">,</span> <span class="s2">"-frames:v"</span><span class="p">,</span> <span class="s2">"1"</span><span class="p">,</span> <span class="s2">"-vf"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"scale='min(</span><span class="si">{</span><span class="n">FRAME_WIDTH</span><span class="si">}</span><span class="s2">,iw)':-2"</span><span class="p">),</span>
+</span><span data-line="301">        <span class="o">*</span><span class="p">(</span><span class="s2">"-f"</span><span class="p">,</span> <span class="s2">"image2pipe"</span><span class="p">,</span> <span class="s2">"-c:v"</span><span class="p">,</span> <span class="s2">"png"</span><span class="p">,</span> <span class="s2">"-"</span><span class="p">),</span>
+</span><span data-line="302">        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
+</span><span data-line="303">    <span class="p">)</span>
+</span><span data-line="304">    <span class="k">return</span> <span class="n">Image</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">io</span><span class="o">.</span><span class="n">BytesIO</span><span class="p">(</span><span class="n">png</span><span class="p">))</span><span class="o">.</span><span class="n">convert</span><span class="p">(</span><span class="s2">"RGB"</span><span class="p">)</span> <span class="k">if</span> <span class="n">png</span> <span class="k">else</span> <span class="kc">None</span></div>
 
-</span><span data-line="269">
-</span><span data-line="270">
-</span><span data-line="271"><span class="k">def</span><span class="w"> </span><span class="nf">_probed_duration</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">READ_TIMEOUT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="272">    <span class="n">out</span> <span class="o">=</span> <span class="n">_run</span><span class="p">(</span>
-</span><span data-line="273">        <span class="s2">"ffprobe"</span><span class="p">,</span>
-</span><span data-line="274">        <span class="o">*</span><span class="n">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="p">),</span>
-</span><span data-line="275">        <span class="o">*</span><span class="p">(</span><span class="s2">"-show_entries"</span><span class="p">,</span> <span class="s2">"format=duration"</span><span class="p">,</span> <span class="s2">"-of"</span><span class="p">,</span> <span class="s2">"csv=p=0"</span><span class="p">),</span>
-</span><span data-line="276">        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
-</span><span data-line="277">    <span class="p">)</span>
-</span><span data-line="278">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="279">        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
-</span><span data-line="280">    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># "N/A": a stream that does not say</span>
-</span><span data-line="281">        <span class="k">return</span> <span class="kc">None</span>
-</span><span data-line="282">
-</span><span data-line="283">
-</span><span data-line="284"><span class="k">def</span><span class="w"> </span><span class="nf">_is_file</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-</span><span data-line="285"><span class="w">    </span><span class="sd">"""Whether ``url`` looks like a media file rather than a page that plays one."""</span>
-</span><span data-line="286">    <span class="k">return</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">_FILE_ENDINGS</span><span class="p">)</span>
-</span><span data-line="287">
-</span><span data-line="288">
-</span><span data-line="289"><span class="k">def</span><span class="w"> </span><span class="nf">_completed</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VideoResult</span><span class="p">:</span>
-</span><span data-line="290"><span class="w">    </span><span class="sd">"""``result`` with its files, from its own provider when that is one of the package's."""</span>
-</span><span data-line="291">    <span class="kn">from</span><span class="w"> </span><span class="nn">illustration</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve</span><span class="p">,</span> <span class="n">sources</span>
-</span><span data-line="292">
-</span><span data-line="293">    <span class="k">return</span> <span class="n">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span> <span class="ow">in</span> <span class="n">sources</span> <span class="k">else</span> <span class="n">result</span>
-</span><span data-line="294">
-</span><span data-line="295">
+</span><span data-line="305">
+</span><span data-line="306">
+</span><span data-line="307"><span class="k">def</span><span class="w"> </span><span class="nf">_probed_duration</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">READ_TIMEOUT</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="308">    <span class="n">out</span> <span class="o">=</span> <span class="n">_run</span><span class="p">(</span>
+</span><span data-line="309">        <span class="s2">"ffprobe"</span><span class="p">,</span>
+</span><span data-line="310">        <span class="o">*</span><span class="n">_http_args</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">timeout</span><span class="p">),</span>
+</span><span data-line="311">        <span class="o">*</span><span class="p">(</span><span class="s2">"-show_entries"</span><span class="p">,</span> <span class="s2">"format=duration"</span><span class="p">,</span> <span class="s2">"-of"</span><span class="p">,</span> <span class="s2">"csv=p=0"</span><span class="p">),</span>
+</span><span data-line="312">        <span class="n">timeout</span><span class="o">=</span><span class="n">timeout</span><span class="p">,</span>
+</span><span data-line="313">    <span class="p">)</span>
+</span><span data-line="314">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="315">        <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">out</span><span class="p">)</span>
+</span><span data-line="316">    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>  <span class="c1"># "N/A": a stream that does not say</span>
+</span><span data-line="317">        <span class="k">return</span> <span class="kc">None</span>
+</span><span data-line="318">
+</span><span data-line="319">
+</span><span data-line="320"><span class="k">def</span><span class="w"> </span><span class="nf">_is_file</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="321"><span class="w">    </span><span class="sd">"""Whether ``url`` looks like a media file rather than a page that plays one."""</span>
+</span><span data-line="322">    <span class="k">return</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">url</span><span class="p">)</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="n">_FILE_ENDINGS</span><span class="p">)</span>
+</span><span data-line="323">
+</span><span data-line="324">
+</span><span data-line="325"><span class="k">def</span><span class="w"> </span><span class="nf">_completed</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">VideoResult</span><span class="p">:</span>
+</span><span data-line="326"><span class="w">    </span><span class="sd">"""``result`` with its files, from its own provider when that is one of the package's."""</span>
+</span><span data-line="327">    <span class="kn">from</span><span class="w"> </span><span class="nn">illustration</span><span class="w"> </span><span class="kn">import</span> <span class="n">resolve</span><span class="p">,</span> <span class="n">sources</span>
+</span><span data-line="328">
+</span><span data-line="329">    <span class="k">return</span> <span class="n">resolve</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">provider</span> <span class="ow">in</span> <span class="n">sources</span> <span class="k">else</span> <span class="n">result</span>
+</span><span data-line="330">
+</span><span data-line="331">
 <div class="viewcode-block" id="rendition_frames">
 <a class="viewcode-back" href="../../_autosummary/illustration.keyframes.html#illustration.keyframes.rendition_frames">[docs]</a>
-</span><span data-line="296"><span class="k">def</span><span class="w"> </span><span class="nf">rendition_frames</span><span class="p">(</span>
-</span><span data-line="297">    <span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">,</span>
-</span><span data-line="298">    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
-</span><span data-line="299">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="300">    <span class="n">grab</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">ffmpeg_frame</span><span class="p">,</span>
-</span><span data-line="301">    <span class="n">probe</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">_probed_duration</span><span class="p">,</span>
-</span><span data-line="302">    <span class="n">complete</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">VideoResult</span><span class="p">],</span> <span class="n">VideoResult</span><span class="p">]</span> <span class="o">=</span> <span class="n">_completed</span><span class="p">,</span>
-</span><span data-line="303"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]:</span>
-</span><span data-line="304"><span class="w">    </span><span class="sd">"""``n`` frames read out of the smallest rendition, one seek each.</span>
-</span><span data-line="305">
-</span><span data-line="306"><span class="sd">    ``grab(url, t)`` returns the picture at ``t`` or ``None``. A result with no file, or with one address</span>
-</span><span data-line="307"><span class="sd">    that may be a player's page, is given to ``complete`` first, which looks its files up. A clip whose</span>
-</span><span data-line="308"><span class="sd">    result has no ``duration_s`` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,</span>
-</span><span data-line="309"><span class="sd">    with the frames it already gave.</span>
-</span><span data-line="310"><span class="sd">    """</span>
-</span><span data-line="311">    <span class="n">url</span> <span class="o">=</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="312">    <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">renditions</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_file</span><span class="p">(</span><span class="n">url</span><span class="p">)):</span>
-</span><span data-line="313">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="314">            <span class="n">result</span> <span class="o">=</span> <span class="n">complete</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="315">        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">):</span>
-</span><span data-line="316">            <span class="k">raise</span>
-</span><span data-line="317">        <span class="k">except</span> <span class="p">(</span>
-</span><span data-line="318">            <span class="ne">Exception</span>
-</span><span data-line="319">        <span class="p">):</span>  <span class="c1"># it could not be looked up: the address we have may still play</span>
-</span><span data-line="320">            <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="321">                <span class="k">raise</span>
-</span><span data-line="322">        <span class="n">url</span> <span class="o">=</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-</span><span data-line="323">    <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="324">        <span class="k">return</span> <span class="p">[]</span>
-</span><span data-line="325">    <span class="n">until</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">READ_TIMEOUT</span>
-</span><span data-line="326">    <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="327">        <span class="n">start</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">start</span>
-</span><span data-line="328">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="329">        <span class="n">start</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">duration_s</span> <span class="ow">or</span> <span class="n">probe</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-</span><span data-line="330">    <span class="n">times</span> <span class="o">=</span> <span class="n">frame_times</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">)</span> <span class="k">if</span> <span class="n">duration</span> <span class="k">else</span> <span class="p">[</span><span class="n">start</span><span class="p">]</span>
-</span><span data-line="331">    <span class="n">frames</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="332">    <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_in_time</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">until</span><span class="o">=</span><span class="n">until</span><span class="p">):</span>
-</span><span data-line="333">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="334">            <span class="n">image</span> <span class="o">=</span> <span class="n">grab</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
-</span><span data-line="335">        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
-</span><span data-line="336">            <span class="k">if</span> <span class="ow">not</span> <span class="n">frames</span><span class="p">:</span>
-</span><span data-line="337">                <span class="k">raise</span>
-</span><span data-line="338">            <span class="k">break</span>
-</span><span data-line="339">        <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="340">            <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Keyframe</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
-</span><span data-line="341">    <span class="k">return</span> <span class="n">frames</span></div>
+</span><span data-line="332"><span class="k">def</span><span class="w"> </span><span class="nf">rendition_frames</span><span class="p">(</span>
+</span><span data-line="333">    <span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">,</span>
+</span><span data-line="334">    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
+</span><span data-line="335">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="336">    <span class="n">grab</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="n">ffmpeg_frame</span><span class="p">,</span>
+</span><span data-line="337">    <span class="n">probe</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">],</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="n">_probed_duration</span><span class="p">,</span>
+</span><span data-line="338">    <span class="n">complete</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">VideoResult</span><span class="p">],</span> <span class="n">VideoResult</span><span class="p">]</span> <span class="o">=</span> <span class="n">_completed</span><span class="p">,</span>
+</span><span data-line="339"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]:</span>
+</span><span data-line="340"><span class="w">    </span><span class="sd">"""``n`` frames read out of the smallest rendition, one seek each.</span>
+</span><span data-line="341">
+</span><span data-line="342"><span class="sd">    ``grab(url, t)`` returns the picture at ``t`` or ``None``. A result with no file, or with one address</span>
+</span><span data-line="343"><span class="sd">    that may be a player's page, is given to ``complete`` first, which looks its files up. A clip whose</span>
+</span><span data-line="344"><span class="sd">    result has no ``duration_s`` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,</span>
+</span><span data-line="345"><span class="sd">    with the frames it already gave; a file that gives none is left for the next smallest encoding.</span>
+</span><span data-line="346"><span class="sd">    """</span>
+</span><span data-line="347">    <span class="n">url</span> <span class="o">=</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="348">    <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">renditions</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_file</span><span class="p">(</span><span class="n">url</span><span class="p">)):</span>
+</span><span data-line="349">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="350">            <span class="n">result</span> <span class="o">=</span> <span class="n">complete</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="351">        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">):</span>
+</span><span data-line="352">            <span class="k">raise</span>
+</span><span data-line="353">        <span class="k">except</span> <span class="p">(</span>
+</span><span data-line="354">            <span class="ne">Exception</span>
+</span><span data-line="355">        <span class="p">):</span>  <span class="c1"># it could not be looked up: the address we have may still play</span>
+</span><span data-line="356">            <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="357">                <span class="k">raise</span>
+</span><span data-line="358">        <span class="n">url</span> <span class="o">=</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+</span><span data-line="359">    <span class="k">if</span> <span class="n">url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="360">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="361">    <span class="n">until</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">+</span> <span class="n">READ_TIMEOUT</span>
+</span><span data-line="362">
+</span><span data-line="363">    <span class="k">def</span><span class="w"> </span><span class="nf">frames_at</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]:</span>
+</span><span data-line="364">        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="365">            <span class="n">start</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">start</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">end</span> <span class="o">-</span> <span class="n">result</span><span class="o">.</span><span class="n">moment</span><span class="o">.</span><span class="n">start</span>
+</span><span data-line="366">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="367">            <span class="n">start</span><span class="p">,</span> <span class="n">duration</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="n">result</span><span class="o">.</span><span class="n">duration_s</span> <span class="ow">or</span> <span class="n">probe</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+</span><span data-line="368">        <span class="n">times</span> <span class="o">=</span> <span class="n">frame_times</span><span class="p">(</span><span class="n">duration</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="n">start</span><span class="p">)</span> <span class="k">if</span> <span class="n">duration</span> <span class="k">else</span> <span class="p">[</span><span class="n">start</span><span class="p">]</span>
+</span><span data-line="369">        <span class="n">frames</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="370">        <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">_in_time</span><span class="p">(</span><span class="n">times</span><span class="p">,</span> <span class="n">until</span><span class="o">=</span><span class="n">until</span><span class="p">):</span>
+</span><span data-line="371">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="372">                <span class="n">image</span> <span class="o">=</span> <span class="n">grab</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">t</span><span class="p">)</span>
+</span><span data-line="373">            <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">):</span>
+</span><span data-line="374">                <span class="k">if</span> <span class="ow">not</span> <span class="n">frames</span><span class="p">:</span>
+</span><span data-line="375">                    <span class="k">raise</span>
+</span><span data-line="376">                <span class="k">break</span>
+</span><span data-line="377">            <span class="k">if</span> <span class="n">image</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="378">                <span class="n">frames</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Keyframe</span><span class="p">(</span><span class="n">image</span><span class="p">,</span> <span class="n">t</span><span class="p">))</span>
+</span><span data-line="379">        <span class="k">return</span> <span class="n">frames</span>
+</span><span data-line="380">
+</span><span data-line="381">    <span class="n">urls</span> <span class="o">=</span> <span class="p">[</span><span class="n">url</span><span class="p">,</span> <span class="o">*</span><span class="n">_other_addresses</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">url</span><span class="p">)]</span>
+</span><span data-line="382">    <span class="k">for</span> <span class="n">url</span> <span class="ow">in</span> <span class="n">urls</span><span class="p">:</span>
+</span><span data-line="383">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="384">            <span class="n">frames</span> <span class="o">=</span> <span class="n">frames_at</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+</span><span data-line="385">        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">SubprocessError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+</span><span data-line="386">            <span class="c1"># a host refusing bursts refuses its other files too</span>
+</span><span data-line="387">            <span class="k">if</span> <span class="n">url</span> <span class="o">==</span> <span class="n">urls</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="ow">or</span> <span class="n">_host_refuses</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">until</span><span class="p">:</span>
+</span><span data-line="388">                <span class="k">raise</span>
+</span><span data-line="389">            <span class="k">continue</span>
+</span><span data-line="390">        <span class="k">if</span> <span class="n">frames</span> <span class="ow">or</span> <span class="n">time</span><span class="o">.</span><span class="n">monotonic</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="n">until</span><span class="p">:</span>
+</span><span data-line="391">            <span class="k">return</span> <span class="n">frames</span>
+</span><span data-line="392">    <span class="k">return</span> <span class="p">[]</span></div>
 
-</span><span data-line="342">
-</span><span data-line="343">
-</span><span data-line="344"><span class="n">FrameSource</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">VideoResult</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]]</span>
-</span><span data-line="345">
-</span><span data-line="346"><span class="c1">#: Where frames come from, cheapest first.</span>
-</span><span data-line="347"><span class="n">DFLT_SOURCES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FrameSource</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="348">    <span class="n">preview_images</span><span class="p">,</span>
-</span><span data-line="349">    <span class="n">storyboard_frames</span><span class="p">,</span>
-</span><span data-line="350">    <span class="n">rendition_frames</span><span class="p">,</span>
-</span><span data-line="351"><span class="p">)</span>
-</span><span data-line="352">
-</span><span data-line="353">
+</span><span data-line="393">
+</span><span data-line="394">
+</span><span data-line="395"><span class="k">def</span><span class="w"> </span><span class="nf">_host_refuses</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+</span><span data-line="396">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">error</span><span class="p">,</span> <span class="n">ReadError</span><span class="p">):</span>
+</span><span data-line="397">        <span class="k">return</span> <span class="n">error</span><span class="o">.</span><span class="n">host_refuses</span>
+</span><span data-line="398">    <span class="k">return</span> <span class="s2">"Too Many Requests"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>  <span class="c1"># a caller's own ``grab``</span>
+</span><span data-line="399">
+</span><span data-line="400">
+</span><span data-line="401"><span class="n">FrameSource</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">VideoResult</span><span class="p">,</span> <span class="nb">int</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]]</span>
+</span><span data-line="402">
+</span><span data-line="403"><span class="c1">#: Where frames come from, cheapest first.</span>
+</span><span data-line="404"><span class="n">DFLT_SOURCES</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">FrameSource</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="405">    <span class="n">preview_images</span><span class="p">,</span>
+</span><span data-line="406">    <span class="n">storyboard_frames</span><span class="p">,</span>
+</span><span data-line="407">    <span class="n">rendition_frames</span><span class="p">,</span>
+</span><span data-line="408"><span class="p">)</span>
+</span><span data-line="409">
+</span><span data-line="410">
 <div class="viewcode-block" id="keyframes_of">
 <a class="viewcode-back" href="../../_autosummary/illustration.keyframes.html#illustration.keyframes.keyframes_of">[docs]</a>
-</span><span data-line="354"><span class="k">def</span><span class="w"> </span><span class="nf">keyframes_of</span><span class="p">(</span>
-</span><span data-line="355">    <span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">,</span>
-</span><span data-line="356">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="357">    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_FRAMES</span><span class="p">,</span>
-</span><span data-line="358">    <span class="n">sources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">FrameSource</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_SOURCES</span><span class="p">,</span>
-</span><span data-line="359"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]:</span>
-</span><span data-line="360"><span class="w">    </span><span class="sd">"""At most ``n`` frames of ``result``, from the first of ``sources`` that has any.</span>
-</span><span data-line="361">
-</span><span data-line="362"><span class="sd">    A source that cannot be read gives way to the next one, and when none has a frame the failure is</span>
-</span><span data-line="363"><span class="sd">    raised: a missing dependency before an outage, since it is the one to act on.</span>
-</span><span data-line="364"><span class="sd">    """</span>
-</span><span data-line="365">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="366">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n must be a whole number, 1 or more, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="367">    <span class="n">failure</span><span class="p">:</span> <span class="ne">Exception</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="368">    <span class="n">missing</span><span class="p">:</span> <span class="ne">ImportError</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="369">    <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="n">sources</span><span class="p">:</span>
-</span><span data-line="370">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="371">            <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">source</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
-</span><span data-line="372">        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">):</span>
-</span><span data-line="373">            <span class="k">raise</span>
-</span><span data-line="374">        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-</span><span data-line="375">            <span class="n">missing</span> <span class="o">=</span> <span class="n">error</span>
-</span><span data-line="376">            <span class="k">continue</span>
-</span><span data-line="377">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># an outage of one source is not the clip's</span>
-</span><span data-line="378">            <span class="n">failure</span> <span class="o">=</span> <span class="n">error</span>
-</span><span data-line="379">            <span class="k">continue</span>
-</span><span data-line="380">        <span class="k">if</span> <span class="n">frames</span><span class="p">:</span>
-</span><span data-line="381">            <span class="k">return</span> <span class="n">frames</span>
-</span><span data-line="382">    <span class="k">if</span> <span class="n">missing</span> <span class="ow">or</span> <span class="n">failure</span><span class="p">:</span>
-</span><span data-line="383">        <span class="k">raise</span> <span class="n">missing</span> <span class="ow">or</span> <span class="n">failure</span>
-</span><span data-line="384">    <span class="k">return</span> <span class="p">[]</span></div>
+</span><span data-line="411"><span class="k">def</span><span class="w"> </span><span class="nf">keyframes_of</span><span class="p">(</span>
+</span><span data-line="412">    <span class="n">result</span><span class="p">:</span> <span class="n">VideoResult</span><span class="p">,</span>
+</span><span data-line="413">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="414">    <span class="n">n</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="n">DFLT_FRAMES</span><span class="p">,</span>
+</span><span data-line="415">    <span class="n">sources</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">FrameSource</span><span class="p">]</span> <span class="o">=</span> <span class="n">DFLT_SOURCES</span><span class="p">,</span>
+</span><span data-line="416"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]:</span>
+</span><span data-line="417"><span class="w">    </span><span class="sd">"""At most ``n`` frames of ``result``, from the first of ``sources`` that has any.</span>
+</span><span data-line="418">
+</span><span data-line="419"><span class="sd">    A source that cannot be read gives way to the next one, and when none has a frame the failure is</span>
+</span><span data-line="420"><span class="sd">    raised: a missing dependency before an outage, since it is the one to act on.</span>
+</span><span data-line="421"><span class="sd">    """</span>
+</span><span data-line="422">    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">n</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span> <span class="ow">or</span> <span class="n">n</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="423">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"n must be a whole number, 1 or more, got </span><span class="si">{</span><span class="n">n</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="424">    <span class="n">failure</span><span class="p">:</span> <span class="ne">Exception</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="425">    <span class="n">missing</span><span class="p">:</span> <span class="ne">ImportError</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="426">    <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="n">sources</span><span class="p">:</span>
+</span><span data-line="427">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="428">            <span class="n">frames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">source</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">n</span><span class="p">))</span>
+</span><span data-line="429">        <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">):</span>
+</span><span data-line="430">            <span class="k">raise</span>
+</span><span data-line="431">        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="432">            <span class="n">missing</span> <span class="o">=</span> <span class="n">error</span>
+</span><span data-line="433">            <span class="k">continue</span>
+</span><span data-line="434">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># an outage of one source is not the clip's</span>
+</span><span data-line="435">            <span class="n">failure</span> <span class="o">=</span> <span class="n">error</span>
+</span><span data-line="436">            <span class="k">continue</span>
+</span><span data-line="437">        <span class="k">if</span> <span class="n">frames</span><span class="p">:</span>
+</span><span data-line="438">            <span class="k">return</span> <span class="n">frames</span>
+</span><span data-line="439">    <span class="k">if</span> <span class="n">missing</span> <span class="ow">or</span> <span class="n">failure</span><span class="p">:</span>
+</span><span data-line="440">        <span class="k">raise</span> <span class="n">missing</span> <span class="ow">or</span> <span class="n">failure</span>
+</span><span data-line="441">    <span class="k">return</span> <span class="p">[]</span></div>
 
-</span><span data-line="385">
-</span><span data-line="386">
+</span><span data-line="442">
+</span><span data-line="443">
 <div class="viewcode-block" id="frame_scorer">
 <a class="viewcode-back" href="../../_autosummary/illustration.keyframes.html#illustration.keyframes.frame_scorer">[docs]</a>
-</span><span data-line="387"><span class="k">def</span><span class="w"> </span><span class="nf">frame_scorer</span><span class="p">(</span>
-</span><span data-line="388">    <span class="n">embedder</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="389"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
-</span><span data-line="390"><span class="w">    </span><span class="sd">"""``(query, keyframes) -&gt; scores``: the cosine of the query and each picture.</span>
-</span><span data-line="391">
-</span><span data-line="392"><span class="sd">    ``embedder`` is what :mod:`illustration.frames` takes: ``embed_text(text)`` and</span>
-</span><span data-line="393"><span class="sd">    ``embed_pil_images(images)``, unit vectors both. Default: the package's SigLIP (the ``[rerank]``</span>
-</span><span data-line="394"><span class="sd">    extra), built on first use.</span>
-</span><span data-line="395"><span class="sd">    """</span>
-</span><span data-line="396">
-</span><span data-line="397">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
-</span><span data-line="398">        <span class="n">model</span> <span class="o">=</span> <span class="n">embedder</span>
-</span><span data-line="399">        <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="400">            <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_scorer</span>
-</span><span data-line="401">
-</span><span data-line="402">            <span class="n">model</span> <span class="o">=</span> <span class="n">default_scorer</span><span class="p">()</span>
-</span><span data-line="403">        <span class="n">asked</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">embed_text</span><span class="p">(</span><span class="n">query</span><span class="p">)]</span>
-</span><span data-line="404">        <span class="n">seen</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">embed_pil_images</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">image</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
-</span><span data-line="405">        <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">]</span>
-</span><span data-line="406">
-</span><span data-line="407">    <span class="k">return</span> <span class="n">score</span></div>
+</span><span data-line="444"><span class="k">def</span><span class="w"> </span><span class="nf">frame_scorer</span><span class="p">(</span>
+</span><span data-line="445">    <span class="n">embedder</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="446"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">]],</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+</span><span data-line="447"><span class="w">    </span><span class="sd">"""``(query, keyframes) -&gt; scores``: the cosine of the query and each picture.</span>
+</span><span data-line="448">
+</span><span data-line="449"><span class="sd">    ``embedder`` is what :mod:`illustration.frames` takes: ``embed_text(text)`` and</span>
+</span><span data-line="450"><span class="sd">    ``embed_pil_images(images)``, unit vectors both. Default: the package's SigLIP (the ``[rerank]``</span>
+</span><span data-line="451"><span class="sd">    extra), built on first use.</span>
+</span><span data-line="452"><span class="sd">    """</span>
+</span><span data-line="453">
+</span><span data-line="454">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">frames</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Keyframe</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span><span class="p">]:</span>
+</span><span data-line="455">        <span class="n">model</span> <span class="o">=</span> <span class="n">embedder</span>
+</span><span data-line="456">        <span class="k">if</span> <span class="n">model</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="457">            <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_scorer</span>
+</span><span data-line="458">
+</span><span data-line="459">            <span class="n">model</span> <span class="o">=</span> <span class="n">default_scorer</span><span class="p">()</span>
+</span><span data-line="460">        <span class="n">asked</span> <span class="o">=</span> <span class="p">[</span><span class="nb">float</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">embed_text</span><span class="p">(</span><span class="n">query</span><span class="p">)]</span>
+</span><span data-line="461">        <span class="n">seen</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">embed_pil_images</span><span class="p">([</span><span class="n">f</span><span class="o">.</span><span class="n">image</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">])</span>
+</span><span data-line="462">        <span class="k">return</span> <span class="p">[</span><span class="nb">sum</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="nb">float</span><span class="p">(</span><span class="n">b</span><span class="p">)</span> <span class="k">for</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">asked</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">seen</span><span class="p">]</span>
+</span><span data-line="463">
+</span><span data-line="464">    <span class="k">return</span> <span class="n">score</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -616,7 +673,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=440a2162"></script>
+      <script src="../../_static/documentation_options.js?v=73f2ab08"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

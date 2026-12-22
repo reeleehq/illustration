@@ -370,7 +370,7 @@ raised: a missing dependency before an outage, since it is the one to act on.</p
 <p><code class="docutils literal notranslate"><span class="pre">grab(url,</span> <span class="pre">t)</span></code> returns the picture at <code class="docutils literal notranslate"><span class="pre">t</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>. A result with no file, or with one address
 that may be a player’s page, is given to <code class="docutils literal notranslate"><span class="pre">complete</span></code> first, which looks its files up. A clip whose
 result has no <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
-with the frames it already gave.</p>
+with the frames it already gave; a file that gives none is left for the next smallest encoding.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]</span></p>
@@ -452,7 +452,7 @@ larger than <code class="xref py py-data docutils literal notranslate"><span cla
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=440a2162"></script>
+      <script src="../_static/documentation_options.js?v=73f2ab08"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
