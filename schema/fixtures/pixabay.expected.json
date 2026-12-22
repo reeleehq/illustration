@@ -12,9 +12,10 @@
       "license": "Pixabay License",
       "license_conditions": [
         "no-standalone-resale",
+        "no-standalone-distribution",
         "no-trademark-use",
         "no-third-party-marks-on-goods",
-        "no-misuse-of-people"
+        "no-misleading-or-offensive-use"
       ],
       "license_url": "https://pixabay.com/service/license-summary/",
       "provider": "pixabay",

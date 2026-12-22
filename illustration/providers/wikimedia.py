@@ -33,6 +33,7 @@ import re
 from typing import Any, Iterable, Mapping
 
 from illustration.base import RetrievalSource, SourceInfo
+from illustration.licensing import license_conditions
 from illustration.schema import ImageResult, Rendition, VideoResult
 
 __all__ = ["WikimediaSource", "WikimediaVideoSource", "thumbnail_at_width"]
@@ -282,6 +283,7 @@ class WikimediaSource(RetrievalSource):
         if title.startswith("File:"):
             title = title[len("File:") :]
         license_short = _em("LicenseShortName")
+        license_ = _em("License") or license_short
         return dict(
             provider=self.name,
             id=str(item["pageid"]),  # KeyError -> the item is skipped, not id "None"
@@ -292,13 +294,14 @@ class WikimediaSource(RetrievalSource):
             title=title or None,
             description=_strip_html(_em("ImageDescription")),
             tags=[],  # Commons categories are noisy/HTML; omitted at this layer
-            license=_em("License") or license_short,
+            license=license_,
             license_url=_em("LicenseUrl"),
+            license_conditions=_conditions(license_, _em("Restrictions")),
             attribution=_attribution(
                 _strip_html(_em("Attribution")),
                 _strip_html(artist_html),
                 license_short or _em("License") or _em("LicenseUrl"),
-                license=_em("License") or license_short,
+                license=license_,
                 license_url=_em("LicenseUrl"),
             ),
             source_page_url=info.get("descriptionurl"),
@@ -309,6 +312,32 @@ class WikimediaSource(RetrievalSource):
             query=query,
             raw=dict(item),
         )
+
+
+#: What Commons says restricts a file whatever its licence (``Restrictions``, a ``|`` list),
+#: as licence conditions. The others (``nazi``, ``currency``, ``costume``...) are laws of one
+#: country or another, which no condition says.
+COMMONS_RESTRICTIONS = {
+    "trademarked": "no-third-party-marks-on-goods",
+    "insignia": "no-official-insignia",
+    "personality": "likeness-permission",
+}
+
+
+def _conditions(license: "str | None", restrictions: Any) -> "list[str] | None":
+    """The licence's conditions and those of the file's own ``Restrictions``; ``None`` when
+    either is not known.
+
+    >>> _conditions("pd", "insignia|trademarked"), _conditions("pd", "")
+    (['no-official-insignia', 'no-third-party-marks-on-goods'], [])
+    >>> _conditions("pd", "insignia|nazi") is None
+    True
+    """
+    conditions = license_conditions(license)
+    named = [r.strip().lower() for r in str(restrictions or "").split("|") if r.strip()]
+    if conditions is None or not COMMONS_RESTRICTIONS.keys() >= set(named):
+        return None
+    return list(dict.fromkeys(conditions + [COMMONS_RESTRICTIONS[r] for r in named]))
 
 
 class WikimediaVideoSource(WikimediaSource):

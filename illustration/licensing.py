@@ -236,13 +236,15 @@ CC_CODES = frozenset(
 #: credit. Sources and reasons: ``misc/docs/design/license_conditions.md``. A reading aid;
 #: the text at the result's ``license_url`` is what binds.
 LICENSE_CONDITIONS = {
-    "no-standalone-resale": "Do not sell or redistribute it unaltered, on its own (a print, a poster, another stock site).",
+    "no-standalone-resale": "Do not sell it unaltered, on its own (a print, a poster), or put it on another stock site.",
+    "no-standalone-distribution": "Do not pass the unaltered file on, on its own, even for free.",
     "no-trademark-use": "Do not use it as part of a trade mark, a logo, or a trade, business or service name.",
     "no-third-party-marks-on-goods": "If it shows a recognisable trade mark or logo, do not use it commercially on goods or services.",
-    "no-misuse-of-people": "Do not show recognisable people in a bad light, or in a misleading, offensive or unlawful way.",
+    "no-misleading-or-offensive-use": "Do not use it in a misleading, offensive or unlawful way, above all if it shows recognisable people.",
     "no-implied-endorsement": "Do not imply that its author, its source, or a person or brand in it endorses you.",
-    "no-agency-insignia": "Do not use the agency's insignia, logotype or other identifiers without its permission.",
+    "no-official-insignia": "Do not use an agency's or a state's insignia, logotype or emblem without its permission.",
     "likeness-permission": "Get permission from an identifiable person before a commercial use.",
+    "no-agency-staff-in-promotion": "Do not show the agency's current staff or astronauts, or name them, to promote a product or service.",
 }
 
 #: Canonical code -> the conditions that licence sets. What the code itself names (credit,
@@ -252,6 +254,7 @@ LICENSE_CONDITIONS = {
 _CONDITIONS_OF = {
     "cc0": (),
     "pdm": (),
+    # in the texts from version 3.0 on; the code names no version, so older ones get it too
     **{
         code: ("no-implied-endorsement",)
         for code in ("by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd")
@@ -259,14 +262,15 @@ _CONDITIONS_OF = {
     "pexels-license": (
         "no-standalone-resale",
         "no-trademark-use",
-        "no-misuse-of-people",
+        "no-misleading-or-offensive-use",
         "no-implied-endorsement",
     ),
     "pixabay-license": (
         "no-standalone-resale",
+        "no-standalone-distribution",
         "no-trademark-use",
         "no-third-party-marks-on-goods",
-        "no-misuse-of-people",
+        "no-misleading-or-offensive-use",
     ),
 }
 

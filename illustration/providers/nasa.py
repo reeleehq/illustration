@@ -40,8 +40,9 @@ NASA_LICENSE = "PD-USGov"
 #: agencies' works share.
 _NASA_CONDITIONS = (
     "no-implied-endorsement",
-    "no-agency-insignia",
+    "no-official-insignia",
     "likeness-permission",
+    "no-agency-staff-in-promotion",
 )
 _USAGE_URL = "https://www.nasa.gov/nasa-brand-center/images-and-media/"
 _ASSET_ENDPOINT = "https://images-api.nasa.gov/asset/{id}"

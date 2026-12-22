@@ -113,7 +113,7 @@ export function required(item: Json, key: string): unknown {
 export function makeResult(fields: Partial<ImageResult> & Pick<ImageResult, 'provider' | 'id' | 'url'>): ImageResult {
   const defined: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) if (v !== undefined) defined[k] = v;
-  defined.license_conditions ??= licenseConditions(fields.license);
+  if (!('license_conditions' in defined)) defined.license_conditions = licenseConditions(fields.license); // null: a provider's "not known"
   return imageResultSchema.parse(defined);
 }
 
@@ -123,7 +123,7 @@ export function makeVideoResult(
 ): VideoResult {
   const defined: Record<string, unknown> = { media_type: 'video' };
   for (const [k, v] of Object.entries(fields)) if (v !== undefined) defined[k] = v;
-  defined.license_conditions ??= licenseConditions(fields.license);
+  if (!('license_conditions' in defined)) defined.license_conditions = licenseConditions(fields.license); // null: a provider's "not known"
   return videoResultSchema.parse(defined);
 }
 

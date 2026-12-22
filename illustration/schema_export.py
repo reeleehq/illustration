@@ -76,6 +76,7 @@ from illustration.licensing import (
     mentions_license,
     normalize_license,
 )
+from illustration.providers.wikimedia import COMMONS_RESTRICTIONS
 from illustration.registry import get_source, list_sources
 from illustration.schema import (
     _MEDIA_ADAPTER,
@@ -484,6 +485,7 @@ def _constants() -> dict:
         "cc_codes": sorted(CC_CODES),
         "license_conditions": dict(LICENSE_CONDITIONS),
         "conditions_of_license": {k: list(v) for k, v in _CONDITIONS_OF.items()},
+        "commons_restrictions": dict(COMMONS_RESTRICTIONS),
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {

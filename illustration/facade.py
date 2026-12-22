@@ -55,6 +55,7 @@ from illustration.schema import (
     ImageResult,
     MediaResult,
     license_allowlist,
+    checked_conditions,
     without_conditions,
 )
 
@@ -132,7 +133,8 @@ def search(
             :data:`~illustration.licensing.LICENSE_CONDITIONS` (e.g.
             ``{"no-standalone-resale"}`` to sell prints). Drops the hits whose
             licence sets one, and those whose conditions are not known. See
-            :func:`~illustration.schema.without_conditions`. Default: none.
+            :func:`~illustration.schema.without_conditions`. Default: none. A code
+            that does not exist is refused before anything is fetched.
         dedupe: Collapse same-subject duplicates (R4), keeping the best image
             of each subject. ``"auto"`` (default) dedupes only when the call
             already fetches images — i.e. when ``rerank`` is on — so a bare
@@ -193,6 +195,7 @@ def search(
         raise ValueError("the built-in rerank is for images; use media='image'")
     if media == "video" and dedupe and dedupe != "auto":
         raise ValueError("dedupe is for images; use media='image'")
+    license_refuse = checked_conditions(license_refuse)
     names = _resolve_source_names(source, media)
     if not names:
         warnings.warn(

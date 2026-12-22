@@ -164,9 +164,21 @@ class MediaResult(BaseModel):
 
     @model_validator(mode="after")
     def _fill_license_conditions(self):
-        if self.license_conditions is None:
-            self.license_conditions = license_conditions(self.license)
+        # an explicit None is a provider's word that they are not known. Written past
+        # `__setattr__`, which a frozen or assignment-validating subclass would refuse.
+        if "license_conditions" not in self.model_fields_set:
+            self.__dict__["license_conditions"] = license_conditions(self.license)
+            self.__pydantic_fields_set__.add("license_conditions")
         return self
+
+    def model_copy(
+        self, *, update: "Mapping[str, Any] | None" = None, deep: bool = False
+    ):
+        """A copy with ``update`` applied; a new ``license`` brings its own conditions."""
+        if update and "license" in update and "license_conditions" not in update:
+            conditions = license_conditions(update["license"])
+            update = {**update, "license_conditions": conditions}
+        return super().model_copy(update=update, deep=deep)
 
     def to_search_hit(self):
         """Adapt to an ``ir.SearchHit`` for Layer-2 cross-provider fusion.
@@ -409,20 +421,33 @@ def without_conditions(
     >>> [r.id for r in without_conditions(hits, [])]
     ['cc0', 'by', 'pixabay-license', 'rs-inc']
     """
-    refused = {refuse} if isinstance(refuse, str) else set(refuse)
-    unknown = refused - set(LICENSE_CONDITIONS)
+    refused = checked_conditions(refuse)
+    if not refused:
+        return list(results)
+    # a condition this version has no code for is one it cannot judge: not known
+    accepted = set(LICENSE_CONDITIONS) - refused
+    return [
+        r
+        for r in results
+        if r.license_conditions is not None
+        and accepted.issuperset(r.license_conditions)
+    ]
+
+
+def checked_conditions(codes: Iterable[str]) -> frozenset[str]:
+    """``codes`` as a set; ``ValueError`` when one is no licence condition.
+
+    >>> checked_conditions("likeness-permission")
+    frozenset({'likeness-permission'})
+    """
+    codes = frozenset([codes] if isinstance(codes, str) else codes)
+    unknown = codes - set(LICENSE_CONDITIONS)
     if unknown:
         raise ValueError(
             f"unknown licence condition(s) {sorted(unknown)}; "
             f"known: {sorted(LICENSE_CONDITIONS)}"
         )
-    if not refused:
-        return list(results)
-    return [
-        r
-        for r in results
-        if r.license_conditions is not None and refused.isdisjoint(r.license_conditions)
-    ]
+    return codes
 
 
 def check_attributions(results: Iterable["MediaResult"]) -> list["MediaResult"]:

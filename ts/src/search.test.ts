@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { MissingCredentialError, ProviderError, RateLimitError } from './errors';
 import { RIGHTS_FIELDS, licenseAllowlist, resolve as resolveHit, search, withoutConditions, type VideoResult } from './index';
 import { getSource } from './registry';
+import { commonsConditions } from './providers/wikimedia';
 import { requestHeaders, requestUrl } from './source';
 
 const FIXTURES = resolve(__dirname, '../../schema/fixtures');
@@ -82,7 +83,15 @@ describe('search', () => {
     const { fetch } = fakeFetch(payload('openverse'));
     const kept = await search('harbour', { fetch, licenseRefuse: ['no-implied-endorsement'] });
     expect(kept.map((h) => h.license)).toEqual(['cc0']); // the CC BY family asks it
-    await expect(search('harbour', { fetch, licenseRefuse: ['no-resale'] })).rejects.toThrow('no-resale');
+    for (const licenseRefuse of [['no-resale'], '']) {
+      const untouched = fakeFetch(payload('openverse'));
+      await expect(search('harbour', { fetch: untouched.fetch, licenseRefuse })).rejects.toThrow('unknown licence condition');
+      expect(untouched.calls).toHaveLength(0);
+    }
+    expect(withoutConditions([{ license_conditions: ['no-standalone_resale'] }], 'likeness-permission')).toEqual([]);
+    expect(commonsConditions('pd', 'insignia|trademarked')).toEqual(['no-official-insignia', 'no-third-party-marks-on-goods']);
+    expect(commonsConditions('pd', 'insignia|nazi')).toBeNull();
+    expect(commonsConditions('pd', '')).toEqual([]);
     const hits = [{ license_conditions: null }, { license_conditions: [] }];
     expect(withoutConditions(hits, 'no-standalone-resale')).toEqual([{ license_conditions: [] }]); // null: not known
     expect(withoutConditions(hits, [])).toHaveLength(2);
@@ -290,6 +299,8 @@ describe('resolve', () => {
     const own = { object: { aggregations: [{ webResources: [{ about: first.url, ebucoreHasMimeType: 'video/mp4', webResourceEdmRights: [inc] }] }] } };
     const done = (await resolveHit(first, { credentials, fetch: fakeFetch(own).fetch })) as VideoResult;
     expect(done.license_url).toBe(inc);
+    expect(done.license_conditions).toBeNull(); // not the old licence's
+    expect(withoutConditions([done], 'likeness-permission')).toEqual([]);
     expect(done.cacheable).toBe(false);
     expect(done.attribution).toContain('In Copyright');
     expect(done.renditions).toEqual([]);

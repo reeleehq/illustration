@@ -13,7 +13,7 @@
 import { CONSTANTS } from './generated/constants';
 import type { ImageResult } from './generated/image-result';
 import type { VideoResult } from './generated/video-result';
-import { licenseAllowlist, withoutConditions } from './licensing';
+import { checkedConditions, licenseAllowlist, withoutConditions } from './licensing';
 import { defaultSources, getSource } from './registry';
 import { type MediaResult, resolveResult, searchSource } from './source';
 
@@ -87,6 +87,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<M
   if (bounds.minDuration !== undefined && bounds.maxDuration !== undefined && bounds.minDuration > bounds.maxDuration) {
     throw new Error(`minDuration (${bounds.minDuration}) is above maxDuration (${bounds.maxDuration})`);
   }
+  const refused = checkedConditions(opts.licenseRefuse ?? []); // before anything is fetched
   const names = resolveSourceNames(opts.source, media);
   if (names.length === 0) {
     console.warn(
@@ -122,7 +123,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<M
   if (opts.licenseAllow === true || (allow && allow.length > 0)) {
     results = licenseAllowlist(results, { allow });
   }
-  if (opts.licenseRefuse) results = withoutConditions(results, opts.licenseRefuse);
+  results = withoutConditions(results, refused);
   // duration bounds: a view over the assembled results, like the licence gate
   if (bounds.minDuration !== undefined || bounds.maxDuration !== undefined) {
     results = results.filter((r) => withinDuration(r, bounds.minDuration, bounds.maxDuration));

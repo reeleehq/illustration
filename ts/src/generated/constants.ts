@@ -269,6 +269,11 @@ export const CONSTANTS = {
     "cc0",
     "pdm"
   ],
+  "commons_restrictions": {
+    "insignia": "no-official-insignia",
+    "personality": "likeness-permission",
+    "trademarked": "no-third-party-marks-on-goods"
+  },
   "conditions_of_license": {
     "by": [
       "no-implied-endorsement"
@@ -293,14 +298,15 @@ export const CONSTANTS = {
     "pexels-license": [
       "no-standalone-resale",
       "no-trademark-use",
-      "no-misuse-of-people",
+      "no-misleading-or-offensive-use",
       "no-implied-endorsement"
     ],
     "pixabay-license": [
       "no-standalone-resale",
+      "no-standalone-distribution",
       "no-trademark-use",
       "no-third-party-marks-on-goods",
-      "no-misuse-of-people"
+      "no-misleading-or-offensive-use"
     ]
   },
   "default_license_allowlist": [
@@ -337,10 +343,12 @@ export const CONSTANTS = {
   },
   "license_conditions": {
     "likeness-permission": "Get permission from an identifiable person before a commercial use.",
-    "no-agency-insignia": "Do not use the agency's insignia, logotype or other identifiers without its permission.",
+    "no-agency-staff-in-promotion": "Do not show the agency's current staff or astronauts, or name them, to promote a product or service.",
     "no-implied-endorsement": "Do not imply that its author, its source, or a person or brand in it endorses you.",
-    "no-misuse-of-people": "Do not show recognisable people in a bad light, or in a misleading, offensive or unlawful way.",
-    "no-standalone-resale": "Do not sell or redistribute it unaltered, on its own (a print, a poster, another stock site).",
+    "no-misleading-or-offensive-use": "Do not use it in a misleading, offensive or unlawful way, above all if it shows recognisable people.",
+    "no-official-insignia": "Do not use an agency's or a state's insignia, logotype or emblem without its permission.",
+    "no-standalone-distribution": "Do not pass the unaltered file on, on its own, even for free.",
+    "no-standalone-resale": "Do not sell it unaltered, on its own (a print, a poster), or put it on another stock site.",
     "no-third-party-marks-on-goods": "If it shows a recognisable trade mark or logo, do not use it commercially on goods or services.",
     "no-trademark-use": "Do not use it as part of a trade mark, a logo, or a trade, business or service name."
   },
@@ -458,7 +466,7 @@ export const CONSTANTS = {
       "conditions": [
         "no-standalone-resale",
         "no-trademark-use",
-        "no-misuse-of-people",
+        "no-misleading-or-offensive-use",
         "no-implied-endorsement"
       ],
       "display": "Pexels License",
@@ -468,9 +476,10 @@ export const CONSTANTS = {
     {
       "conditions": [
         "no-standalone-resale",
+        "no-standalone-distribution",
         "no-trademark-use",
         "no-third-party-marks-on-goods",
-        "no-misuse-of-people"
+        "no-misleading-or-offensive-use"
       ],
       "display": "Pixabay License",
       "input": "Pixabay License",

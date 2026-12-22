@@ -262,6 +262,7 @@ def test_resolve_rereads_the_licence_and_fails_closed():
     meta["metadata"].pop("licenseurl")
     resolved, _ = _resolve(hit, meta)
     assert resolved.license is None and resolved.license_url is None
+    assert resolved.license_conditions is None  # not the old licence's
     assert resolved.cacheable is False and license_allowlist([resolved]) == []
     meta["metadata"]["licenseurl"] = "https://creativecommons.org/licenses/by-nc/4.0/"
     resolved, _ = _resolve(hit, meta)
