@@ -67,6 +67,7 @@ storyboard.
 | `frames` | text-to-frame search over a video corpus: `index_video_frames` (YouTube storyboards via `yb`), `search_frames` → `FrameHit` (video, t, licence) | `[frames]` + `[rerank]` |
 | `shots` | cut a video into shots as `TimeSpan`s: `detect_shots` (frames: pure histogram detector; a file: PySceneDetect; `detector=` seam) (#84, #37) | `numpy`; `[shots]` for files |
 | `cascade` | cheap-first relevance cascade for a video hit: `run_cascade(query, items, stages, budget=)` with `metadata_stage`, `poster_stage`, `keyframe_stage`, `judge_stage` (each paid scorer an injectable seam) (#85, #37) | none (stdlib); SigLIP via `[rerank]` |
+| `keyframes` | a few frames of a video hit without downloading it: `keyframes_of(result)` (provider previews, YouTube storyboard, or `ffmpeg` seeks into the smallest rendition; `sources=` seam) and `frame_scorer`, the defaults of `keyframe_stage` (#85, #37) | `ffmpeg`, `pillow`; SigLIP via `[rerank]` |
 | `moments` | which span of a long video answers a beat: `frame_shot_scores` / `transcript_shot_scores`, `rank_shots` (rank fusion, ties share a rank), `best_moment`, `find_moment`, `with_moment` (#86, #37) | none (stdlib) |
 | `cli` / `__main__` | thin `cw` wrappers; no business logic | `cw` |
 | `_imageio` | the single image fetch/decode path (fail-soft) | `requests`/`Pillow` |

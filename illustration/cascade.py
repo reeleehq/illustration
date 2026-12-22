@@ -9,8 +9,8 @@ reading a span) cost more per candidate than the search itself. A cascade runs t
 2. **poster frame** (:func:`poster_stage`): the SigLIP reranker's scorer on ``poster_url``: one image
    (default: the package's own scorer, the ``[rerank]`` extra, built on first use);
 3. **keyframes** (:func:`keyframe_stage`): a few frames per candidate, max-pooled ("any part matches").
-   Which frames, and a scorer that reads them, are the caller's (``frames_of=``, ``scorer=``): the
-   samplers of :mod:`illustration.frames` or a smallest-rendition grab fit;
+   By default :func:`illustration.keyframes.keyframes_of` finds them (the provider's previews, a
+   storyboard, or a few seeks into the smallest rendition) and SigLIP scores them; both are seams;
 4. **judge** (:func:`judge_stage`): a VLM on the top-k only; the judge is the caller's.
 
 Every stage is a :class:`Stage`: a scorer with the package's ``(query, items) -> scores`` shape, a
@@ -38,6 +38,8 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Callable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
@@ -310,23 +312,73 @@ def _frames(frames_of: Callable[[Any], Sequence[Any] | None], result: Any) -> li
 
 
 def keyframe_stage(
-    frames_of: Callable[[Any], Sequence[Any]],
-    scorer: Scorer,
+    frames_of: Callable[[Any], Sequence[Any]] | None = None,
+    scorer: Scorer | None = None,
     *,
     keep: int | None = DFLT_KEEP["keyframes"],
     min_score: float | None = None,
     cost: float = 5.0,
+    workers: int | None = None,
 ) -> Stage:
     """The best of a few keyframes per result (max-pool: "any part matches").
 
     ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of
     the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All
     frames of all results go to ``scorer`` in one call (the query is embedded once).
+
+    Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer
+    :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before
+    a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked
+    at at once: by default one for your ``frames_of``, which may not be thread-safe, and
+    :data:`illustration.keyframes.WORKERS` for the package's (more than one runs them in threads, each
+    with the caller's context, so bound credentials hold). An ``ImportError`` in your ``frames_of`` ends
+    the run; for the package's, a missing package or program does so only when no result had a frame:
+    otherwise it is warned of, and costs the results that needed it. (A ``partial`` of
+    ``keyframes_of``, to change its ``n`` or ``sources``, counts as yours: give it its ``workers``.)
     """
+    ready = None
+    several_sources = frames_of is None  # some of which may need nothing extra
+    if frames_of is None:
+        from illustration.keyframes import WORKERS, keyframes_of
+
+        frames_of, workers = keyframes_of, workers or WORKERS
+    if scorer is None:
+        from illustration.keyframes import frame_scorer
+        from illustration.reranking import check_rerank_requirements
+
+        scorer, ready = frame_scorer(), check_rerank_requirements
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
-        per_result = [_frames(frames_of, r) for r in items]
+        if ready is not None:
+            ready()
+        missing: list[ImportError] = []
+
+        def look(result: Any) -> list[Any]:
+            try:
+                return _frames(frames_of, result)
+            except ImportError as error:
+                if not several_sources:
+                    raise
+                missing.append(error)
+                return []
+
+        if (workers or 1) == 1:
+            per_result = [look(r) for r in items]
+        else:
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                contexts = [copy_context() for _ in items]
+                # `map`, not `submit`: an error cancels the clips not yet looked at
+                per_result = list(
+                    pool.map(lambda context, r: context.run(look, r), contexts, items)
+                )
         flat = [f for frames in per_result for f in frames]
+        if missing and not flat:
+            raise missing[0]
+        if missing:
+            warnings.warn(
+                f"{len(missing)} of {len(items)} results had no frames for want of a dependency: {missing[0]}",
+                stacklevel=2,
+            )
         got = list(scorer(query, flat)) if flat else []
         if len(got) != len(flat):
             raise StageContractError(
