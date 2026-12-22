@@ -485,7 +485,7 @@ def rendition_frames(
         times = frame_times(duration, n, start=start) if duration else [start]
         short = duration and duration <= ONE_RUN_MAX_S
         few = len(times) <= ONE_RUN_MAX_FRAMES
-        apart = duration and duration / n >= 2 / _ONE_RUN_FPS
+        apart = duration and duration >= n * 2 / _ONE_RUN_FPS
         if (
             read_film is not None
             and (short and few and apart)
