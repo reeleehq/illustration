@@ -417,7 +417,7 @@ def rendition_frames(
             start, duration = 0.0, result.duration_s or patiently(lambda: probe(url))
         times = frame_times(duration, n, start=start) if duration else [start]
         frames: list[Keyframe] = []
-        for t in _in_time(times, until=until):
+        for t in times:
             try:
                 image = patiently(lambda: grab(url, t))
             except (OSError, subprocess.SubprocessError):
@@ -426,6 +426,8 @@ def rendition_frames(
                 break
             if image is not None:
                 frames.append(Keyframe(image, t))
+            if time.monotonic() >= until:  # the live deadline: a wait moves it
+                break
         return frames
 
     urls = [url, *_other_addresses(result, url)]

@@ -605,3 +605,18 @@ def test_waiting_for_a_turn_is_not_reading(monkeypatch):
     for thread in threads:
         thread.join()
     assert got == [3] * 8
+
+
+def test_a_wait_between_frames_does_not_cost_later_frames(monkeypatch):
+    now = [0.0]
+    monkeypatch.setattr(kf.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(kf.time, "sleep", lambda s: now.__setitem__(0, now[0] + s))
+    served = _refusing(1)[0]
+
+    def grab(url, t):
+        picture = served(url, t)  # a refusal raises at once
+        now[0] += 4.0  # a slow read: the third ends 12 s of reading in, waits aside
+        return picture
+
+    clip = VideoResult(id="1", provider="p", url="https://c.example/a.webm", duration_s=8.0)
+    assert len(kf.rendition_frames(clip, 4, grab=grab)) == 4
