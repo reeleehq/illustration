@@ -112,7 +112,8 @@ A paid judge (a VLM reading the top windows) over the few that are left.
 The best of a few keyframes per result (max-pool: “any part matches”).
 
 `frames_of(result)`: the images to look at, as objects `scorer` reads (for instance copies of
-the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores `None` and drops. All
+the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores
+`None` and drops, and the failures are warned of, once, with how many and the first one. All
 frames of all results go to `scorer` in one call (the query is embedded once).
 
 Without them, the frames are [`illustration.keyframes.keyframes_of()`](illustration.keyframes.html.md#illustration.keyframes.keyframes_of)’s and the scorer

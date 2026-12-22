@@ -1,4 +1,4 @@
-> built 2026-12-22 20:23 UTC from f4ffa16 (main) · illustration 0.0.54. Details: build_info.json
+> built 2026-12-22 20:45 UTC from 087de03 (main) · illustration 0.0.55. Details: build_info.json
 
 # index.html.md
 
@@ -2501,7 +2501,8 @@ A paid judge (a VLM reading the top windows) over the few that are left.
 The best of a few keyframes per result (max-pool: “any part matches”).
 
 `frames_of(result)`: the images to look at, as objects `scorer` reads (for instance copies of
-the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores `None` and drops. All
+the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores
+`None` and drops, and the failures are warned of, once, with how many and the first one. All
 frames of all results go to `scorer` in one call (the query is embedded once).
 
 Without them, the frames are [`illustration.keyframes.keyframes_of()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of)’s and the scorer
@@ -4465,7 +4466,7 @@ away, never stored, so nothing here depends on a clip’s `cacheable`.
 | [`frame_times`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_times)(duration, n, \*[, start])        | The middles of `n` equal parts of `duration` seconds, counted from `start`.                             |
 | [`keyframes_of`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of)(result, \*[, n, sources])       | At most `n` frames of `result`, from the first of `sources` that has any.                               |
 | [`preview_images`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.preview_images)(result, n, \*[, fetch])       | The preview pictures the provider returned with the result (`preview_frames`), `n` at most.             |
-| [`rendition_frames`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.rendition_frames)(result, n, \*[, grab, ...]) | `n` frames read out of the smallest rendition, one seek each.                                           |
+| [`rendition_frames`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.rendition_frames)(result, n, \*[, grab, ...]) | `n` frames read out of the smallest rendition.                                                          |
 | [`smallest_rendition`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.smallest_rendition)(result, \*[, min_side])   | The URL of the smallest encoding whose short side is at least `min_side`; `None` when there is no file. |
 | [`storyboard_frames`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.storyboard_frames)(result, n, \*[, sampler])  | `n` frames of a YouTube video's storyboard; none for a video that is not on YouTube.                    |
 
@@ -4548,11 +4549,14 @@ None for a clip with a `moment`: a preview does not say when it is.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
 
-### illustration.keyframes.rendition_frames(result, n, \*, grab=<function ffmpeg_frame>, probe=<function \_probed_duration>, complete=<function \_completed>)
+### illustration.keyframes.rendition_frames(result, n, \*, grab=None, read_film=None, probe=<function \_probed_duration>, complete=<function \_completed>)
 
-`n` frames read out of the smallest rendition, one seek each.
+`n` frames read out of the smallest rendition.
 
-`grab(url, t)` returns the picture at `t` or `None`. A result with no file, or with one address
+`read_film(url, times)` reads them all at once, and is asked for a short span of a small encoding
+(`ONE_RUN_MAX_S`, `ONE_RUN_MAX_SIDE`); `grab(url, t)` returns the picture at `t` or
+`None`, one seek each. A `grab` of your own is the only reader unless `read_film` is given too.
+A result with no file, or with one address
 that may be a player’s page, is given to `complete` first, which looks its files up. A clip whose
 result has no `duration_s` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
 with the frames it already gave; a file that gives none is left for the next smallest encoding.
@@ -7970,18 +7974,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 20:23 UTC** from commit f4ffa16 on branch main, for **illustration 0.0.54** (from pyproject.toml).
+This documentation was built on **2026-12-22 20:45 UTC** from commit 087de03 on branch main, for **illustration 0.0.55** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.54) is behind the latest release on PyPI (0.0.55): `pip install illustration` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | f4ffa16eab382fb2e7491b3080cfd6d8cd87012f |
+| Commit              | 087de036f84f00c62665de669519fe09736c2579 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7992,9 +7994,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 51160417327                                                                   |
+| Run          | 51165034359                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | f4ffa16eab382fb2e7491b3080cfd6d8cd87012f (in the history of the built commit) |
+| Event commit | 087de036f84f00c62665de669519fe09736c2579 (in the history of the built commit) |
 
 ## Tools
 
@@ -8019,13 +8021,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.55, newer than the documented version (0.0.54).
+Latest release: 0.0.55, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout f4ffa16eab382fb2e7491b3080cfd6d8cd87012f
+git checkout 087de036f84f00c62665de669519fe09736c2579
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

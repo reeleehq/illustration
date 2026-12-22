@@ -53,7 +53,7 @@ away, never stored, so nothing here depends on a clip’s `cacheable`.
 | [`frame_times`](#illustration.keyframes.frame_times)(duration, n, \*[, start])        | The middles of `n` equal parts of `duration` seconds, counted from `start`.                             |
 | [`keyframes_of`](#illustration.keyframes.keyframes_of)(result, \*[, n, sources])       | At most `n` frames of `result`, from the first of `sources` that has any.                               |
 | [`preview_images`](#illustration.keyframes.preview_images)(result, n, \*[, fetch])       | The preview pictures the provider returned with the result (`preview_frames`), `n` at most.             |
-| [`rendition_frames`](#illustration.keyframes.rendition_frames)(result, n, \*[, grab, ...]) | `n` frames read out of the smallest rendition, one seek each.                                           |
+| [`rendition_frames`](#illustration.keyframes.rendition_frames)(result, n, \*[, grab, ...]) | `n` frames read out of the smallest rendition.                                                          |
 | [`smallest_rendition`](#illustration.keyframes.smallest_rendition)(result, \*[, min_side])   | The URL of the smallest encoding whose short side is at least `min_side`; `None` when there is no file. |
 | [`storyboard_frames`](#illustration.keyframes.storyboard_frames)(result, n, \*[, sampler])  | `n` frames of a YouTube video's storyboard; none for a video that is not on YouTube.                    |
 
@@ -136,11 +136,14 @@ None for a clip with a `moment`: a preview does not say when it is.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](#illustration.keyframes.Keyframe)]
 
-### illustration.keyframes.rendition_frames(result, n, \*, grab=<function ffmpeg_frame>, probe=<function \_probed_duration>, complete=<function \_completed>)
+### illustration.keyframes.rendition_frames(result, n, \*, grab=None, read_film=None, probe=<function \_probed_duration>, complete=<function \_completed>)
 
-`n` frames read out of the smallest rendition, one seek each.
+`n` frames read out of the smallest rendition.
 
-`grab(url, t)` returns the picture at `t` or `None`. A result with no file, or with one address
+`read_film(url, times)` reads them all at once, and is asked for a short span of a small encoding
+(`ONE_RUN_MAX_S`, `ONE_RUN_MAX_SIDE`); `grab(url, t)` returns the picture at `t` or
+`None`, one seek each. A `grab` of your own is the only reader unless `read_film` is given too.
+A result with no file, or with one address
 that may be a player’s page, is given to `complete` first, which looks its files up. A clip whose
 result has no `duration_s` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
 with the frames it already gave; a file that gives none is left for the next smallest encoding.

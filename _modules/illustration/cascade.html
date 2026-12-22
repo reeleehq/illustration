@@ -476,114 +476,131 @@ data-aria-dark="Switch to auto color mode">
 
 </span><span data-line="302">
 </span><span data-line="303">
-</span><span data-line="304"><span class="k">def</span><span class="w"> </span><span class="nf">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="305"><span class="w">    </span><span class="sd">"""The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the stage)."""</span>
-</span><span data-line="306">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="307">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames_of</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
-</span><span data-line="308">    <span class="k">except</span> <span class="n">_BUGS</span><span class="p">:</span>
-</span><span data-line="309">        <span class="k">raise</span>
-</span><span data-line="310">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-</span><span data-line="311">        <span class="k">return</span> <span class="p">[]</span>
-</span><span data-line="312">
-</span><span data-line="313">
+</span><span data-line="304"><span class="k">def</span><span class="w"> </span><span class="nf">_frames</span><span class="p">(</span>
+</span><span data-line="305">    <span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span>
+</span><span data-line="306">    <span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span>
+</span><span data-line="307">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="308">    <span class="n">unread</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">Exception</span><span class="p">],</span>
+</span><span data-line="309"><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="310"><span class="w">    </span><span class="sd">"""The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the</span>
+</span><span data-line="311"><span class="sd">    stage), and why goes into ``unread``."""</span>
+</span><span data-line="312">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="313">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames_of</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+</span><span data-line="314">    <span class="k">except</span> <span class="n">_BUGS</span><span class="p">:</span>
+</span><span data-line="315">        <span class="k">raise</span>
+</span><span data-line="316">    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="317">        <span class="n">unread</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</span><span data-line="318">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="319">
+</span><span data-line="320">
 <div class="viewcode-block" id="keyframe_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.keyframe_stage">[docs]</a>
-</span><span data-line="314"><span class="k">def</span><span class="w"> </span><span class="nf">keyframe_stage</span><span class="p">(</span>
-</span><span data-line="315">    <span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="316">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="317">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="318">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"keyframes"</span><span class="p">],</span>
-</span><span data-line="319">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="320">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
-</span><span data-line="321">    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="322"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="323"><span class="w">    </span><span class="sd">"""The best of a few keyframes per result (max-pool: "any part matches").</span>
-</span><span data-line="324">
-</span><span data-line="325"><span class="sd">    ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of</span>
-</span><span data-line="326"><span class="sd">    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All</span>
-</span><span data-line="327"><span class="sd">    frames of all results go to ``scorer`` in one call (the query is embedded once).</span>
-</span><span data-line="328">
-</span><span data-line="329"><span class="sd">    Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer</span>
-</span><span data-line="330"><span class="sd">    :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before</span>
-</span><span data-line="331"><span class="sd">    a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked</span>
-</span><span data-line="332"><span class="sd">    at at once: by default one for your ``frames_of``, which may not be thread-safe, and</span>
-</span><span data-line="333"><span class="sd">    :data:`illustration.keyframes.WORKERS` for the package's (more than one runs them in threads, each</span>
-</span><span data-line="334"><span class="sd">    with the caller's context, so bound credentials hold). An ``ImportError`` in your ``frames_of`` ends</span>
-</span><span data-line="335"><span class="sd">    the run; for the package's, a missing package or program does so only when no result had a frame:</span>
-</span><span data-line="336"><span class="sd">    otherwise it is warned of, and costs the results that needed it. (A ``partial`` of</span>
-</span><span data-line="337"><span class="sd">    ``keyframes_of``, to change its ``n`` or ``sources``, counts as yours: give it its ``workers``.)</span>
-</span><span data-line="338"><span class="sd">    """</span>
-</span><span data-line="339">    <span class="n">ready</span> <span class="o">=</span> <span class="kc">None</span>
-</span><span data-line="340">    <span class="n">several_sources</span> <span class="o">=</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># some of which may need nothing extra</span>
-</span><span data-line="341">    <span class="k">if</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="342">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">WORKERS</span><span class="p">,</span> <span class="n">keyframes_of</span>
-</span><span data-line="343">
-</span><span data-line="344">        <span class="n">frames_of</span><span class="p">,</span> <span class="n">workers</span> <span class="o">=</span> <span class="n">keyframes_of</span><span class="p">,</span> <span class="n">workers</span> <span class="ow">or</span> <span class="n">WORKERS</span>
-</span><span data-line="345">    <span class="k">if</span> <span class="n">scorer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="346">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">frame_scorer</span>
-</span><span data-line="347">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_rerank_requirements</span>
-</span><span data-line="348">
-</span><span data-line="349">        <span class="n">scorer</span><span class="p">,</span> <span class="n">ready</span> <span class="o">=</span> <span class="n">frame_scorer</span><span class="p">(),</span> <span class="n">check_rerank_requirements</span>
-</span><span data-line="350">
-</span><span data-line="351">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
-</span><span data-line="352">        <span class="k">if</span> <span class="n">ready</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="353">            <span class="n">ready</span><span class="p">()</span>
-</span><span data-line="354">        <span class="n">missing</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">ImportError</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="355">
-</span><span data-line="356">        <span class="k">def</span><span class="w"> </span><span class="nf">look</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="357">            <span class="k">try</span><span class="p">:</span>
-</span><span data-line="358">                <span class="k">return</span> <span class="n">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
-</span><span data-line="359">            <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-</span><span data-line="360">                <span class="k">if</span> <span class="ow">not</span> <span class="n">several_sources</span><span class="p">:</span>
-</span><span data-line="361">                    <span class="k">raise</span>
-</span><span data-line="362">                <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
-</span><span data-line="363">                <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="321"><span class="k">def</span><span class="w"> </span><span class="nf">keyframe_stage</span><span class="p">(</span>
+</span><span data-line="322">    <span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="323">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="324">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="325">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"keyframes"</span><span class="p">],</span>
+</span><span data-line="326">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="327">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+</span><span data-line="328">    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="329"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="330"><span class="w">    </span><span class="sd">"""The best of a few keyframes per result (max-pool: "any part matches").</span>
+</span><span data-line="331">
+</span><span data-line="332"><span class="sd">    ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of</span>
+</span><span data-line="333"><span class="sd">    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores</span>
+</span><span data-line="334"><span class="sd">    ``None`` and drops, and the failures are warned of, once, with how many and the first one. All</span>
+</span><span data-line="335"><span class="sd">    frames of all results go to ``scorer`` in one call (the query is embedded once).</span>
+</span><span data-line="336">
+</span><span data-line="337"><span class="sd">    Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer</span>
+</span><span data-line="338"><span class="sd">    :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before</span>
+</span><span data-line="339"><span class="sd">    a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked</span>
+</span><span data-line="340"><span class="sd">    at at once: by default one for your ``frames_of``, which may not be thread-safe, and</span>
+</span><span data-line="341"><span class="sd">    :data:`illustration.keyframes.WORKERS` for the package's (more than one runs them in threads, each</span>
+</span><span data-line="342"><span class="sd">    with the caller's context, so bound credentials hold). An ``ImportError`` in your ``frames_of`` ends</span>
+</span><span data-line="343"><span class="sd">    the run; for the package's, a missing package or program does so only when no result had a frame:</span>
+</span><span data-line="344"><span class="sd">    otherwise it is warned of, and costs the results that needed it. (A ``partial`` of</span>
+</span><span data-line="345"><span class="sd">    ``keyframes_of``, to change its ``n`` or ``sources``, counts as yours: give it its ``workers``.)</span>
+</span><span data-line="346"><span class="sd">    """</span>
+</span><span data-line="347">    <span class="n">ready</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="348">    <span class="n">several_sources</span> <span class="o">=</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># some of which may need nothing extra</span>
+</span><span data-line="349">    <span class="k">if</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="350">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">WORKERS</span><span class="p">,</span> <span class="n">keyframes_of</span>
+</span><span data-line="351">
+</span><span data-line="352">        <span class="n">frames_of</span><span class="p">,</span> <span class="n">workers</span> <span class="o">=</span> <span class="n">keyframes_of</span><span class="p">,</span> <span class="n">workers</span> <span class="ow">or</span> <span class="n">WORKERS</span>
+</span><span data-line="353">    <span class="k">if</span> <span class="n">scorer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="354">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">frame_scorer</span>
+</span><span data-line="355">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_rerank_requirements</span>
+</span><span data-line="356">
+</span><span data-line="357">        <span class="n">scorer</span><span class="p">,</span> <span class="n">ready</span> <span class="o">=</span> <span class="n">frame_scorer</span><span class="p">(),</span> <span class="n">check_rerank_requirements</span>
+</span><span data-line="358">
+</span><span data-line="359">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
+</span><span data-line="360">        <span class="k">if</span> <span class="n">ready</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="361">            <span class="n">ready</span><span class="p">()</span>
+</span><span data-line="362">        <span class="n">missing</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">ImportError</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="363">        <span class="n">unread</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">Exception</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 </span><span data-line="364">
-</span><span data-line="365">        <span class="k">if</span> <span class="p">(</span><span class="n">workers</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
-</span><span data-line="366">            <span class="n">per_result</span> <span class="o">=</span> <span class="p">[</span><span class="n">look</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
-</span><span data-line="367">        <span class="k">else</span><span class="p">:</span>
-</span><span data-line="368">            <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
-</span><span data-line="369">                <span class="n">contexts</span> <span class="o">=</span> <span class="p">[</span><span class="n">copy_context</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
-</span><span data-line="370">                <span class="c1"># `map`, not `submit`: an error cancels the clips not yet looked at</span>
-</span><span data-line="371">                <span class="n">per_result</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
-</span><span data-line="372">                    <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">context</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">context</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">look</span><span class="p">,</span> <span class="n">r</span><span class="p">),</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
-</span><span data-line="373">                <span class="p">)</span>
-</span><span data-line="374">        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
-</span><span data-line="375">        <span class="k">if</span> <span class="n">missing</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">flat</span><span class="p">:</span>
-</span><span data-line="376">            <span class="k">raise</span> <span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span data-line="377">        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
-</span><span data-line="378">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-</span><span data-line="379">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="si">}</span><span class="s2"> results had no frames for want of a dependency: </span><span class="si">{</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="380">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-</span><span data-line="381">            <span class="p">)</span>
-</span><span data-line="382">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">flat</span><span class="p">))</span> <span class="k">if</span> <span class="n">flat</span> <span class="k">else</span> <span class="p">[]</span>
-</span><span data-line="383">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">):</span>
-</span><span data-line="384">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
-</span><span data-line="385">                <span class="sa">f</span><span class="s2">"the frame scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span><span class="si">}</span><span class="s2"> frames"</span>
-</span><span data-line="386">            <span class="p">)</span>
-</span><span data-line="387">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="388">        <span class="n">at</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="389">        <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span><span class="p">:</span>
-</span><span data-line="390">            <span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">got</span><span class="p">[</span><span class="n">at</span> <span class="p">:</span> <span class="n">at</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)]</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">s</span><span class="p">]</span>
-</span><span data-line="391">            <span class="n">at</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-</span><span data-line="392">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span> <span class="k">if</span> <span class="n">mine</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="393">        <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="394">
-</span><span data-line="395">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"keyframes"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
+</span><span data-line="365">        <span class="k">def</span><span class="w"> </span><span class="nf">look</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="366">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="367">                <span class="k">return</span> <span class="n">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">unread</span><span class="o">=</span><span class="n">unread</span><span class="p">)</span>
+</span><span data-line="368">            <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="369">                <span class="k">if</span> <span class="ow">not</span> <span class="n">several_sources</span><span class="p">:</span>
+</span><span data-line="370">                    <span class="k">raise</span>
+</span><span data-line="371">                <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</span><span data-line="372">                <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="373">
+</span><span data-line="374">        <span class="k">if</span> <span class="p">(</span><span class="n">workers</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="375">            <span class="n">per_result</span> <span class="o">=</span> <span class="p">[</span><span class="n">look</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+</span><span data-line="376">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="377">            <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+</span><span data-line="378">                <span class="n">contexts</span> <span class="o">=</span> <span class="p">[</span><span class="n">copy_context</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+</span><span data-line="379">                <span class="c1"># `map`, not `submit`: an error cancels the clips not yet looked at</span>
+</span><span data-line="380">                <span class="n">per_result</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+</span><span data-line="381">                    <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">context</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">context</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">look</span><span class="p">,</span> <span class="n">r</span><span class="p">),</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+</span><span data-line="382">                <span class="p">)</span>
+</span><span data-line="383">        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
+</span><span data-line="384">        <span class="k">if</span> <span class="n">missing</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">flat</span><span class="p">:</span>
+</span><span data-line="385">            <span class="k">raise</span> <span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="386">        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="387">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="388">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="si">}</span><span class="s2"> results had no frames for want of a dependency: </span><span class="si">{</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="389">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="390">            <span class="p">)</span>
+</span><span data-line="391">        <span class="k">if</span> <span class="n">unread</span><span class="p">:</span>
+</span><span data-line="392">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="393">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">unread</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="si">}</span><span class="s2"> results could not be read and are dropped unscored; "</span>
+</span><span data-line="394">                <span class="sa">f</span><span class="s2">"the first: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">unread</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: "</span>
+</span><span data-line="395">                <span class="c1"># a failed command's own last words, not the whole of its line</span>
+</span><span data-line="396">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">unread</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span><span class="w"> </span><span class="ow">or</span><span class="w"> </span><span class="p">[</span><span class="s1">''</span><span class="p">])[</span><span class="o">-</span><span class="mi">1</span><span class="p">][:</span><span class="mi">300</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="397">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="398">            <span class="p">)</span>
+</span><span data-line="399">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">flat</span><span class="p">))</span> <span class="k">if</span> <span class="n">flat</span> <span class="k">else</span> <span class="p">[]</span>
+</span><span data-line="400">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">):</span>
+</span><span data-line="401">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
+</span><span data-line="402">                <span class="sa">f</span><span class="s2">"the frame scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span><span class="si">}</span><span class="s2"> frames"</span>
+</span><span data-line="403">            <span class="p">)</span>
+</span><span data-line="404">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="405">        <span class="n">at</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="406">        <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span><span class="p">:</span>
+</span><span data-line="407">            <span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">got</span><span class="p">[</span><span class="n">at</span> <span class="p">:</span> <span class="n">at</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)]</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">s</span><span class="p">]</span>
+</span><span data-line="408">            <span class="n">at</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+</span><span data-line="409">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span> <span class="k">if</span> <span class="n">mine</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="410">        <span class="k">return</span> <span class="n">out</span>
+</span><span data-line="411">
+</span><span data-line="412">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"keyframes"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
 
-</span><span data-line="396">
-</span><span data-line="397">
+</span><span data-line="413">
+</span><span data-line="414">
 <div class="viewcode-block" id="judge_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.judge_stage">[docs]</a>
-</span><span data-line="398"><span class="k">def</span><span class="w"> </span><span class="nf">judge_stage</span><span class="p">(</span>
-</span><span data-line="399">    <span class="n">judge</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span>
-</span><span data-line="400">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="401">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"judge"</span><span class="p">],</span>
-</span><span data-line="402">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="403">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
-</span><span data-line="404"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="405"><span class="w">    </span><span class="sd">"""A paid judge (a VLM reading the top windows) over the few that are left."""</span>
-</span><span data-line="406">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"judge"</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
+</span><span data-line="415"><span class="k">def</span><span class="w"> </span><span class="nf">judge_stage</span><span class="p">(</span>
+</span><span data-line="416">    <span class="n">judge</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span>
+</span><span data-line="417">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="418">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"judge"</span><span class="p">],</span>
+</span><span data-line="419">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="420">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
+</span><span data-line="421"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="422"><span class="w">    </span><span class="sd">"""A paid judge (a VLM reading the top windows) over the few that are left."""</span>
+</span><span data-line="423">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"judge"</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -612,7 +629,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=1c03bfdc"></script>
+      <script src="../../_static/documentation_options.js?v=b87b3bc5"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
