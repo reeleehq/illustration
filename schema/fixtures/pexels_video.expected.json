@@ -17,6 +17,12 @@
       "height": 1080,
       "id": "2499611",
       "license": "Pexels License",
+      "license_conditions": [
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-misuse-of-people",
+        "no-implied-endorsement"
+      ],
       "license_url": "https://www.pexels.com/license/",
       "media_type": "video",
       "moment": null,
@@ -150,6 +156,12 @@
       "height": 360,
       "id": "3",
       "license": "Pexels License",
+      "license_conditions": [
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-misuse-of-people",
+        "no-implied-endorsement"
+      ],
       "license_url": "https://www.pexels.com/license/",
       "media_type": "video",
       "moment": null,

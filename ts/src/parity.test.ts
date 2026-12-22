@@ -16,6 +16,7 @@ import {
   attributionNamesLicense,
   licenseJurisdiction,
   displayLicense,
+  licenseConditions,
   licenseFromUrl,
   licensesNamed,
   mentionsLicense,
@@ -119,6 +120,7 @@ describe('licence normalisation', () => {
   it.each(CONSTANTS.license_normalization_cases)('folds %o', (c) => {
     expect(normalizeLicense(c.input)).toBe(c.output);
     expect(displayLicense(c.input)).toBe(c.display);
+    expect(licenseConditions(c.input)).toEqual(c.conditions);
   });
 
   it('never drops a restriction token', () => {

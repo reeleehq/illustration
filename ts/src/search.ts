@@ -13,7 +13,7 @@
 import { CONSTANTS } from './generated/constants';
 import type { ImageResult } from './generated/image-result';
 import type { VideoResult } from './generated/video-result';
-import { licenseAllowlist } from './licensing';
+import { licenseAllowlist, withoutConditions } from './licensing';
 import { defaultSources, getSource } from './registry';
 import { type MediaResult, resolveResult, searchSource } from './source';
 
@@ -38,6 +38,9 @@ export interface SearchOptions {
    *  allowlist; an iterable of codes = keep only those. Aggregators disclaim licence
    *  accuracy, so gate when commercial use matters. */
   readonly licenseAllow?: boolean | Iterable<string>;
+  /** Conditions you cannot meet, as `LICENSE_CONDITIONS` codes (e.g. `['no-standalone-resale']`
+   *  to sell prints): drops the hits whose licence sets one, or whose conditions are not known. */
+  readonly licenseRefuse?: Iterable<string>;
   /** Per-source native params, e.g. `{ pexels: { color: 'blue' } }` (the escape hatch). */
   readonly providerParams?: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
   /** The caller's keys by provider name. The facade never reads storage. */
@@ -119,6 +122,7 @@ export async function search(query: string, opts: SearchOptions = {}): Promise<M
   if (opts.licenseAllow === true || (allow && allow.length > 0)) {
     results = licenseAllowlist(results, { allow });
   }
+  if (opts.licenseRefuse) results = withoutConditions(results, opts.licenseRefuse);
   // duration bounds: a view over the assembled results, like the licence gate
   if (bounds.minDuration !== undefined || bounds.maxDuration !== undefined) {
     results = results.filter((r) => withinDuration(r, bounds.minDuration, bounds.maxDuration));

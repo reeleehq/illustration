@@ -17,6 +17,9 @@
       "height": 1080,
       "id": "2001",
       "license": "cc-by-sa-4.0",
+      "license_conditions": [
+        "no-implied-endorsement"
+      ],
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "media_type": "video",
       "moment": null,
@@ -177,6 +180,7 @@
       "height": 480,
       "id": "2004",
       "license": "pd",
+      "license_conditions": [],
       "license_url": null,
       "media_type": "video",
       "moment": null,

@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { MissingCredentialError, ProviderError, RateLimitError } from './errors';
-import { RIGHTS_FIELDS, licenseAllowlist, resolve as resolveHit, search, type VideoResult } from './index';
+import { RIGHTS_FIELDS, licenseAllowlist, resolve as resolveHit, search, withoutConditions, type VideoResult } from './index';
 import { getSource } from './registry';
 import { requestHeaders, requestUrl } from './source';
 
@@ -76,6 +76,16 @@ describe('search', () => {
     expect(gated.map((h) => h.license)).toEqual(['cc0']);
     const all = await search('harbour', { fetch, licenseAllow: true });
     expect(all).toHaveLength(2); // by-sa and cc0 are both on the default allowlist
+  });
+
+  it('drops what a refused condition rules out, and a misspelt one is an error', async () => {
+    const { fetch } = fakeFetch(payload('openverse'));
+    const kept = await search('harbour', { fetch, licenseRefuse: ['no-implied-endorsement'] });
+    expect(kept.map((h) => h.license)).toEqual(['cc0']); // the CC BY family asks it
+    await expect(search('harbour', { fetch, licenseRefuse: ['no-resale'] })).rejects.toThrow('no-resale');
+    const hits = [{ license_conditions: null }, { license_conditions: [] }];
+    expect(withoutConditions(hits, 'no-standalone-resale')).toEqual([{ license_conditions: [] }]); // null: not known
+    expect(withoutConditions(hits, [])).toHaveLength(2);
   });
 
   it('translates HTTP failures into typed provider errors', async () => {

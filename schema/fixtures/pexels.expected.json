@@ -10,6 +10,12 @@
       "height": 3000,
       "id": "123",
       "license": "Pexels License",
+      "license_conditions": [
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-misuse-of-people",
+        "no-implied-endorsement"
+      ],
       "license_url": "https://www.pexels.com/license/",
       "provider": "pexels",
       "query": "stormy harbour",

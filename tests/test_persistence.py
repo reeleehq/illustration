@@ -18,6 +18,7 @@ from illustration.persistence import (  # noqa: E402
     resolved_selections,
 )
 from illustration.schema import (  # noqa: E402
+    LICENSE_CONDITION_FIELDS,
     MEDIA_RIGHTS_FIELDS,
     RIGHTS_FIELDS,
     VIDEO_RIGHTS_FIELDS,
@@ -153,6 +154,10 @@ EXPECTED_RIGHTS_FIELDS = {
     "cacheable",
 }
 
+#: Beside the rights record, on every result: `walkthru.AssetRights` does not declare it
+#: and refuses unknown fields (misc/docs/design/license_conditions.md).
+EXPECTED_CONDITION_FIELDS = {"license_conditions"}
+
 #: Every field :class:`ImageResult` declares, pinned for the same reason from
 #: the other side. ``RIGHTS_FIELDS`` cannot be *derived* from this model — no
 #: structural property says which fields answer "may we ship this?" — so the
@@ -179,6 +184,8 @@ EXPECTED_IMAGE_RESULT_FIELDS = {
     "author",
     "author_url",
     "cacheable",
+    # stored with it (must equal EXPECTED_CONDITION_FIELDS)
+    "license_conditions",
     # provenance / forward-compatibility
     "query",
     "score",
@@ -355,7 +362,10 @@ EXPECTED_VIDEO_RESULT_FIELDS = EXPECTED_IMAGE_RESULT_FIELDS | {
 
 def test_video_rights_fields_tuple_matches_its_literal_pin():
     assert set(VIDEO_RIGHTS_FIELDS) == EXPECTED_VIDEO_RIGHTS_FIELDS
-    assert set(MEDIA_RIGHTS_FIELDS) == EXPECTED_RIGHTS_FIELDS | EXPECTED_VIDEO_RIGHTS_FIELDS
+    assert set(LICENSE_CONDITION_FIELDS) == EXPECTED_CONDITION_FIELDS
+    assert set(MEDIA_RIGHTS_FIELDS) == (
+        EXPECTED_RIGHTS_FIELDS | EXPECTED_CONDITION_FIELDS | EXPECTED_VIDEO_RIGHTS_FIELDS
+    )
     assert len(MEDIA_RIGHTS_FIELDS) == len(set(MEDIA_RIGHTS_FIELDS))
 
 
@@ -380,7 +390,7 @@ def _video_result():
         id="v9",
         url="https://x/v.mp4",
         score=0.5,
-        license="pexels",
+        license="Pexels License",
         license_url="https://x/license",
         attribution="Jo / Pexels",
         source_page_url="https://x/page",
@@ -403,6 +413,7 @@ def test_a_persisted_video_keeps_its_whole_rights_record_and_its_tag():
     for field in MEDIA_RIGHTS_FIELDS:
         assert selected[field] == getattr(source, field), field
     assert selected["media_type"] == "video"
+    assert "no-standalone-resale" in selected["license_conditions"]
 
 
 def test_an_image_selection_records_no_video_flags_and_an_old_body_still_loads():

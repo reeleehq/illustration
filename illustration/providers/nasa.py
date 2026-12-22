@@ -36,6 +36,13 @@ __all__ = ["NasaVideoSource", "NASA_LICENSE"]
 
 #: The licence code a NASA-made item is recorded under (see the module docstring).
 NASA_LICENSE = "PD-USGov"
+#: NASA's own rules: they come with the source, not with the licence code, which other
+#: agencies' works share.
+_NASA_CONDITIONS = (
+    "no-implied-endorsement",
+    "no-agency-insignia",
+    "likeness-permission",
+)
 _USAGE_URL = "https://www.nasa.gov/nasa-brand-center/images-and-media/"
 _ASSET_ENDPOINT = "https://images-api.nasa.gov/asset/{id}"
 _NASA_ID_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._~ -]{0,199}")
@@ -271,6 +278,7 @@ class NasaVideoSource(RetrievalSource):
             tags=[str(k) for k in keywords],
             license=None if third_party else NASA_LICENSE,
             license_url=None if third_party else _USAGE_URL,
+            license_conditions=None if third_party else list(_NASA_CONDITIONS),
             # someone else's work is credited to them, not co-credited to NASA
             attribution=(
                 (

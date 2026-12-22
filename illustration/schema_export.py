@@ -21,7 +21,7 @@ What lands in ``<out_dir>``:
 - ``sources.json`` — one record per registered source: endpoint, parameter
   names, paging caps, fixed params, auth style, canonical→native parameter
   names, and its :class:`~illustration.base.SourceInfo`.
-- ``constants.json`` — ``RIGHTS_FIELDS``, the licence alias table, the default
+- ``constants.json`` — ``RIGHTS_FIELDS``, the licence alias and condition tables, the default
   allowlist, façade defaults, credential lookups, and licence-normalisation
   cases (input → canonical code) the TS port must reproduce.
 - ``fixtures/<source>.expected.json`` — derived from the hand-authored
@@ -61,12 +61,15 @@ from illustration.credentials import (
 from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
     CC_CODES,
+    LICENSE_CONDITIONS,
+    _CONDITIONS_OF,
     _DISPLAY_NAMES,
     LICENSE_ALIASES,
     _RIGHTS_STATEMENT_LABELS,
     RESTRICTION_TOKENS,
     attribution_names_license,
     display_license,
+    license_conditions,
     license_from_url,
     license_jurisdiction,
     licenses_named,
@@ -479,6 +482,8 @@ def _constants() -> dict:
         "license_display_names": dict(_DISPLAY_NAMES),
         "rights_statement_labels": dict(_RIGHTS_STATEMENT_LABELS),
         "cc_codes": sorted(CC_CODES),
+        "license_conditions": dict(LICENSE_CONDITIONS),
+        "conditions_of_license": {k: list(v) for k, v in _CONDITIONS_OF.items()},
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {
@@ -495,6 +500,7 @@ def _constants() -> dict:
                 "input": value,
                 "output": normalize_license(value),
                 "display": display_license(value),
+                "conditions": license_conditions(value),
             }
             for value in LICENSE_CASES
         ],

@@ -100,6 +100,22 @@
       "description": "License code or name (e.g. 'by-sa').",
       "title": "License"
     },
+    "license_conditions": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the licence asks beyond its name, as condition codes; [] = nothing more, None = not known. Filled from `license` when not given.",
+      "title": "License Conditions"
+    },
     "license_url": {
       "anyOf": [
         {

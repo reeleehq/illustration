@@ -27,7 +27,7 @@ All four providers answer browser requests directly, with two things to know. **
 
 ## What a hit carries
 
-An `ImageResult`, generated from the Python schema: `provider`, `id`, `url`, `thumbnail_url`, `width`, `height`, `title`, `description`, `tags`, the seven **rights fields** (`license`, `license_url`, `attribution`, `source_page_url`, `author`, `author_url`, `cacheable`, exported as `RIGHTS_FIELDS`), `avg_color`, `query`, `score`, and `raw` (the untranslated provider payload).
+An `ImageResult`, generated from the Python schema: `provider`, `id`, `url`, `thumbnail_url`, `width`, `height`, `title`, `description`, `tags`, the seven **rights fields** (`license`, `license_url`, `attribution`, `source_page_url`, `author`, `author_url`, `cacheable`, exported as `RIGHTS_FIELDS`), `license_conditions` (what the licence asks beyond its name, as codes of `LICENSE_CONDITIONS`; `[]` = nothing more, `null` = not known; refuse some with `licenseRefuse`), `avg_color`, `query`, `score`, and `raw` (the untranslated provider payload).
 
 Aggregators disclaim licence accuracy, so the gate is yours: `licenseAllow: true` (the default commercial-safe set) or a list of codes. Both sides are normalised through the same alias table as Python (`normalizeLicense`), and unknown is never allowed.
 

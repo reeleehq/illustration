@@ -40,6 +40,9 @@ export {
   attributionNamesLicense,
   licenseAllowlist,
   DEFAULT_LICENSE_ALLOWLIST,
+  LICENSE_CONDITIONS,
+  licenseConditions,
+  withoutConditions,
 } from './licensing';
 export { makeParamTranslator } from './translation';
 export type { ParamMap, ParamSpec, ParamTranslator, Translation } from './translation';

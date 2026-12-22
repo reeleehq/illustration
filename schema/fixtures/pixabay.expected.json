@@ -10,6 +10,12 @@
       "height": 3000,
       "id": "555",
       "license": "Pixabay License",
+      "license_conditions": [
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-third-party-marks-on-goods",
+        "no-misuse-of-people"
+      ],
       "license_url": "https://pixabay.com/service/license-summary/",
       "provider": "pixabay",
       "query": "stormy harbour",

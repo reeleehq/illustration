@@ -96,6 +96,34 @@ export function licenseAllowlist<T extends Pick<ImageResult, 'license'>>(
   return kept;
 }
 
+/** What a licence can ask beyond what its code names: code -> the sentence to show beside a
+ *  credit (`LICENSE_CONDITIONS`). A reading aid; the text at `license_url` is what binds. */
+export const LICENSE_CONDITIONS: Readonly<Record<string, string>> = CONSTANTS.license_conditions;
+const CONDITIONS_OF: Readonly<Record<string, readonly string[]>> = CONSTANTS.conditions_of_license;
+
+/** The conditions a licence sets beyond what its code names; `null` when they are not known
+ *  (`license_conditions`), which never means "none". */
+export function licenseConditions(value: string | null | undefined): string[] | null {
+  const code = normalizeLicense(value);
+  return code !== null && Object.hasOwn(CONDITIONS_OF, code) ? [...CONDITIONS_OF[code]!] : null;
+}
+
+/** Drop the results whose licence sets a condition you cannot meet, and those whose conditions
+ *  are not known (`without_conditions`). A code that does not exist is an error: it would
+ *  refuse nothing, silently. */
+export function withoutConditions<T extends Pick<ImageResult, 'license_conditions'>>(
+  results: Iterable<T>,
+  refuse: string | Iterable<string>,
+): T[] {
+  const refused = new Set(typeof refuse === 'string' ? [refuse] : refuse);
+  const unknown = [...refused].filter((c) => !Object.hasOwn(LICENSE_CONDITIONS, c));
+  if (unknown.length > 0) {
+    throw new Error(`unknown licence condition(s) ${unknown.join(', ')}; known: ${Object.keys(LICENSE_CONDITIONS).join(', ')}`);
+  }
+  if (refused.size === 0) return [...results];
+  return [...results].filter((r) => r.license_conditions != null && !r.license_conditions.some((c) => refused.has(c)));
+}
+
 /** Display labels of the rights statements (rightsstatements.org), by lower-cased id: generated. */
 const RIGHTS_STATEMENT_LABELS: Readonly<Record<string, string>> = CONSTANTS.rights_statement_labels;
 

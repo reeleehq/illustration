@@ -165,7 +165,10 @@ Non-negotiables:
    whatever the provider returned, `by-nc-nd` included. If commercial use
    matters, gate explicitly — and read the gotcha below about how matching
    actually works.
-4. **Aggregators disclaim licence accuracy.** For anything commercially
+4. **A licence can ask more than its name says.** `hit.license_conditions` lists it as codes
+   (`None` = not known, not "none"); `illustration.LICENSE_CONDITIONS` has the sentences. Pass
+   what you cannot meet as `license_refuse={"no-standalone-resale"}` on `search()`.
+5. **Aggregators disclaim licence accuracy.** For anything commercially
    sensitive, treat `license` as a hint and verify on `source_page_url`.
 
 ```python
@@ -208,6 +211,7 @@ Key arguments:
   (`photo`/`illustration`/`vector`).
 - `license_allow=False` — the gate (see above). `True` = the default
   commercial-safe set, or pass your own iterable of licence codes.
+- `license_refuse=()` — conditions you cannot meet; drops the hits that carry one.
 - `rerank=False` — `True` runs SigLIP-2 over the assembled results.
 - `cache=True` — SHA-256 content-addressed JSON files under
   `~/.cache/illustration/`; `refresh=True` forces a re-fetch;

@@ -17,6 +17,7 @@ import { CONSTANTS } from './generated/constants';
 import { type ImageResult, imageResultSchema } from './generated/image-result';
 import { type VideoResult, videoResultSchema } from './generated/video-result';
 import { SOURCE_RECORDS } from './generated/sources';
+import { licenseConditions } from './licensing';
 import type { SourceRecord } from './source-record';
 import { type ParamMap, type ParamTranslator, makeParamTranslator } from './translation';
 
@@ -112,6 +113,7 @@ export function required(item: Json, key: string): unknown {
 export function makeResult(fields: Partial<ImageResult> & Pick<ImageResult, 'provider' | 'id' | 'url'>): ImageResult {
   const defined: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(fields)) if (v !== undefined) defined[k] = v;
+  defined.license_conditions ??= licenseConditions(fields.license);
   return imageResultSchema.parse(defined);
 }
 
@@ -121,6 +123,7 @@ export function makeVideoResult(
 ): VideoResult {
   const defined: Record<string, unknown> = { media_type: 'video' };
   for (const [k, v] of Object.entries(fields)) if (v !== undefined) defined[k] = v;
+  defined.license_conditions ??= licenseConditions(fields.license);
   return videoResultSchema.parse(defined);
 }
 

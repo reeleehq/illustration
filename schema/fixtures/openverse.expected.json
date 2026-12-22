@@ -10,6 +10,9 @@
       "height": 768,
       "id": "uuid-1",
       "license": "by-sa",
+      "license_conditions": [
+        "no-implied-endorsement"
+      ],
       "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
       "provider": "openverse",
       "query": "stormy harbour",
@@ -64,6 +67,7 @@
       "height": 600,
       "id": "uuid-2",
       "license": "cc0",
+      "license_conditions": [],
       "license_url": null,
       "provider": "openverse",
       "query": "stormy harbour",

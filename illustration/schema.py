@@ -26,7 +26,9 @@ from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter, model_va
 
 from illustration.config import DFLT_LICENSE_ALLOWLIST
 from illustration.licensing import (
+    LICENSE_CONDITIONS,
     attribution_names_license,
+    license_conditions,
     licenses_named,
     mentions_license,
     normalize_license,
@@ -43,8 +45,10 @@ __all__ = [
     "require_image",
     "MEDIA_TYPES",
     "VIDEO_RIGHTS_FIELDS",
+    "LICENSE_CONDITION_FIELDS",
     "MEDIA_RIGHTS_FIELDS",
     "license_allowlist",
+    "without_conditions",
     "check_attributions",
     "to_search_hit",
     "RIGHTS_FIELDS",
@@ -82,9 +86,14 @@ VIDEO_RIGHTS_FIELDS = (
     "audio_policy",
 )
 
+#: What the licence asks beyond its name, on every result. Beside :data:`RIGHTS_FIELDS`
+#: and not in it, because that tuple is projected wholesale onto ``walkthru.AssetRights``,
+#: which refuses a field it does not declare (``misc/docs/design/license_conditions.md``).
+LICENSE_CONDITION_FIELDS = ("license_conditions",)
+
 #: Everything that answers "may we ship this?" for *any* media type — what
 #: persistence stores. For an image the last four are simply never recorded.
-MEDIA_RIGHTS_FIELDS = RIGHTS_FIELDS + VIDEO_RIGHTS_FIELDS
+MEDIA_RIGHTS_FIELDS = RIGHTS_FIELDS + LICENSE_CONDITION_FIELDS + VIDEO_RIGHTS_FIELDS
 
 #: The values of the ``media_type`` tag, in union order.
 MEDIA_TYPES = ("image", "video")
@@ -121,6 +130,11 @@ class MediaResult(BaseModel):
         default=None, description="License code or name (e.g. 'by-sa')."
     )
     license_url: str | None = None
+    license_conditions: list[str] | None = Field(
+        default=None,
+        description="What the licence asks beyond its name, as condition codes; "
+        "[] = nothing more, None = not known. Filled from `license` when not given.",
+    )
     attribution: str | None = Field(
         default=None, description="Ready-to-render attribution sentence."
     )
@@ -147,6 +161,12 @@ class MediaResult(BaseModel):
         # so a parsed result carries `{}` (and `[]` for tags) like this side does.
         json_schema_extra={"default": {}},
     )
+
+    @model_validator(mode="after")
+    def _fill_license_conditions(self):
+        if self.license_conditions is None:
+            self.license_conditions = license_conditions(self.license)
+        return self
 
     def to_search_hit(self):
         """Adapt to an ``ir.SearchHit`` for Layer-2 cross-provider fusion.
@@ -369,6 +389,40 @@ def license_allowlist(
     }
     allowed.discard(None)
     return [r for r in results if normalize_license(r.license) in allowed]
+
+
+def without_conditions(
+    results: Iterable["MediaResult"], refuse: Iterable[str]
+) -> list["MediaResult"]:
+    """Drop the results whose licence sets a condition you cannot meet.
+
+    The second half of the licence gate: :func:`license_allowlist` asks which licences are
+    acceptable, this asks what you plan to do. Selling prints? Refuse
+    ``"no-standalone-resale"``. ``refuse`` takes :data:`~illustration.licensing.LICENSE_CONDITIONS`
+    codes. A result whose conditions are not known is dropped too (unknown == not allowed),
+    and a code that does not exist is an error: it would refuse nothing, silently.
+
+    >>> hits = [ImageResult(provider="p", id=i, url="u", license=i)
+    ...         for i in ("cc0", "by", "pixabay-license", "rs-inc")]
+    >>> [r.id for r in without_conditions(hits, ["no-standalone-resale"])]
+    ['cc0', 'by']
+    >>> [r.id for r in without_conditions(hits, [])]
+    ['cc0', 'by', 'pixabay-license', 'rs-inc']
+    """
+    refused = {refuse} if isinstance(refuse, str) else set(refuse)
+    unknown = refused - set(LICENSE_CONDITIONS)
+    if unknown:
+        raise ValueError(
+            f"unknown licence condition(s) {sorted(unknown)}; "
+            f"known: {sorted(LICENSE_CONDITIONS)}"
+        )
+    if not refused:
+        return list(results)
+    return [
+        r
+        for r in results
+        if r.license_conditions is not None and refused.isdisjoint(r.license_conditions)
+    ]
 
 
 def check_attributions(results: Iterable["MediaResult"]) -> list["MediaResult"]:
