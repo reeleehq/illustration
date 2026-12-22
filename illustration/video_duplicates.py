@@ -32,7 +32,7 @@ pairs of frames from different films none was within :data:`DFLT_MAX_DISTANCE` b
 taken for another, nor one part of a film for another part. A copy read at the same moments
 (:data:`DFLT_FRAMES` frames) was always recognised; with every moment moved at random by up to 0.4 s, 88
 times in 100, by up to 1 s, 64. An excerpt of 8 s was found 66 times in 100 in a film sampled twice a second,
-nearly always within 1 s of its place: the others show fewer than three different pictures.
+nearly always within 1 s of its place: nearly all the others show fewer than three different pictures.
 
 **What it does not see.** Fixed-camera footage, unless something in it changes enough. A mirrored or heavily
 cropped copy. One whose start was cut: by 1 s, three of the six films above were still recognised. A YouTube
@@ -41,8 +41,9 @@ film whose host stops half way (Commons limits bursts of reads): that one is war
 
 **What it may take for the same:** two edits that share most of their shots and are as long. And
 :func:`find_clip` can place a piece of one talk in **another talk by the same camera in the same room**: in
-drawn talks with a speaker who fills a fifth of the width and walks about, 7 to 11 pieces of 100 up to three
-minutes long, fewer with a smaller speaker. Whole talks were never taken for one another.
+drawn talks with a speaker who fills a fifth of the width and walks about, 12 to 21 pieces of 100 up to
+three minutes long, up to a third for some talks, fewer with a smaller speaker. Whole talks were never
+taken for one another.
 """
 
 from __future__ import annotations
@@ -143,6 +144,8 @@ def find_clip(
     taken close to the same moment (two a second do for most footage;
     :func:`illustration.frames_sources.file_sampler` samples a file), and evenly. The two need not be
     sampled alike. A clip that shows fewer than :data:`MIN_PICTURES` different pictures is not looked for.
+    ``min_coverage`` is the share of its frames that must line up: more when they also look like the rest
+    of the film.
     Memory grows with both lengths: two hours sampled twice a second against itself takes a few GB, and
     several times that where little moves.
 
