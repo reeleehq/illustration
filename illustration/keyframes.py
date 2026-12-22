@@ -97,7 +97,7 @@ ONE_RUN_MAX_SIDE: int = 480
 ONE_RUN_MAX_BYTES: int = 15_000_000
 ONE_RUN_MAX_FRAMES: int = 90  # ffmpeg's expressions nest about 100 deep
 #: Pictures a second the one run is asked to see, so that a slow or uneven film shows at each time
-#: what a seek would.
+#: what a seek would. Times closer than two of these are sought instead: the run would drift late.
 _ONE_RUN_FPS: int = 10
 #: How a PNG starts and ends.
 _PNG_HEAD, _PNG_TAIL = b"\x89PNG\r\n\x1a\n", b"IEND\xaeB`\x82"
@@ -485,7 +485,12 @@ def rendition_frames(
         times = frame_times(duration, n, start=start) if duration else [start]
         short = duration and duration <= ONE_RUN_MAX_S
         few = len(times) <= ONE_RUN_MAX_FRAMES
-        if read_film is not None and short and few and _is_small(result, url):
+        apart = duration and duration / n >= 2 / _ONE_RUN_FPS
+        if (
+            read_film is not None
+            and (short and few and apart)
+            and _is_small(result, url)
+        ):
             try:
                 images = patiently(lambda: read_film(url, times))
             except (OSError, subprocess.SubprocessError) as e:
@@ -493,7 +498,7 @@ def rendition_frames(
                 if _host_refuses(e) or time.monotonic() >= until:
                     raise
             else:
-                if images:
+                if images or time.monotonic() >= until:
                     return [Keyframe(image, t) for t, image in zip(times, images)]
         frames: list[Keyframe] = []
         for t in times:

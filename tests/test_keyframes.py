@@ -646,6 +646,7 @@ def _small_film(height=240, duration=40.0):
         (_small_film(), 1),
         (_small_film(height=1080), 0),  # too big to read through
         (_small_film(duration=3600.0), 0),  # too long to read through
+        (_small_film(duration=0.5), 0),  # times too close for one run to keep apart
     ],
 )
 def test_a_short_small_film_is_read_in_one_run(monkeypatch, clip, runs):
