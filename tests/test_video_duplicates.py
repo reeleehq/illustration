@@ -358,3 +358,12 @@ def test_one_hit_listed_twice_is_one_film_and_is_read_once():
     )
     assert [[m.id for m in g.members] for g in groups] == [["1", "1"], ["2"]]
     assert read == ["1", "2"]
+
+
+def test_one_film_read_at_slightly_other_times_is_still_one():
+    at = dict(film(1, 270, shot_s=10))
+    films = {
+        "1": [(float(t), at[float(t)]) for t in range(0, 240, 30)],
+        "2": [(float(t), at[float(t)]) for t in range(8, 248, 30)],  # a storyboard's
+    }
+    assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1", "2"]]

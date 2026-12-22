@@ -491,3 +491,24 @@ def test_a_failed_read_says_why(monkeypatch):
     monkeypatch.setattr(kf.subprocess, "run", run)
     with pytest.raises(subprocess.CalledProcessError, match="Server returned 404"):
         kf.ffmpeg_frame("https://e.org/a.webm", 0.0)
+
+
+@pytest.mark.parametrize(
+    "said, refused",
+    [
+        ("{url}: Server returned 4XX Client Error, but not one of 40{{0,1,3,4}}", True),
+        ("Server returned 429 Too Many Requests", True),
+        ("{url}: Server returned 404 Not Found", False),
+    ],
+)
+def test_the_host_refusing_is_read_from_ffmpeg_not_from_the_address(said, refused):
+    url = "https://e.org/429 Too Many/a.webm"
+    stderr = said.format(url=url).encode()
+    error = kf.ReadError(8, ["ffmpeg", "-i", url], stderr=stderr)
+    assert error.host_refuses is refused
+
+
+def test_an_encoding_that_gives_no_picture_is_left_for_the_next_one():
+    grab = lambda url, t: None if "240" in url else url  # noqa: E731
+    frames = kf.rendition_frames(_two_encodings(), 2, grab=grab)
+    assert {f.image for f in frames} == {"https://e.org/360.webm"}

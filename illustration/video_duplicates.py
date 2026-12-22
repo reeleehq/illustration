@@ -349,7 +349,9 @@ def group_duplicate_videos(
             min_coverage=min_coverage,
         )
         return found is not None and (
-            abs(found.offset) <= LENGTH_SLACK_S
+            abs(found.offset) <= max(
+            LENGTH_SLACK_S, _step(signatures[i][0]) / 2
+        )  # a storyboard and seeks read one film at times up to half a step apart
         )
 
     @functools.cache

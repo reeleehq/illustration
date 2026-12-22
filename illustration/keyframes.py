@@ -254,6 +254,18 @@ def _http_args(url: str, timeout: float) -> list[str]:
 class ReadError(subprocess.CalledProcessError):
     """``ffmpeg`` or ``ffprobe`` failed; the message ends with the tool's own last words."""
 
+    #: What ffmpeg says of a 429: recent versions name only the class, "4XX".
+    _REFUSALS = ("429 Too Many", "4XX Client Error")
+
+    @property
+    def host_refuses(self) -> bool:
+        """Whether the host turned the reader away, not this file alone."""
+        said = (self.stderr or b"").decode(errors="replace")
+        for part in self.cmd:  # ffmpeg repeats the address, which may hold anything
+            if "://" in str(part):
+                said = said.replace(str(part), "")
+        return any(words in said for words in self._REFUSALS)
+
     def __str__(self) -> str:
         said = (self.stderr or b"").decode(errors="replace").strip().splitlines()
         return "\n".join([super().__str__(), *said[-1:]])
@@ -369,12 +381,21 @@ def rendition_frames(
     urls = [url, *_other_addresses(result, url)]
     for url in urls:
         try:
-            return frames_at(url)
+            frames = frames_at(url)
         except (OSError, subprocess.SubprocessError) as e:
-            # a host refusing bursts ("429") refuses its other files too
-            if url == urls[-1] or "429" in str(e) or time.monotonic() >= until:
+            # a host refusing bursts refuses its other files too
+            if url == urls[-1] or _host_refuses(e) or time.monotonic() >= until:
                 raise
-    raise AssertionError("unreachable")
+            continue
+        if frames or time.monotonic() >= until:
+            return frames
+    return []
+
+
+def _host_refuses(error: Exception) -> bool:
+    if isinstance(error, ReadError):
+        return error.host_refuses
+    return "429 Too Many" in str(error)  # a caller's own ``grab``
 
 
 FrameSource = Callable[[VideoResult, int], Sequence[Keyframe]]
