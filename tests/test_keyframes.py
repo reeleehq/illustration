@@ -388,6 +388,14 @@ def served(tmp_path_factory):
              "-filter_complex", chain, "-g", "10", "-pix_fmt", "yuv420p", str(root / f"{name}.mp4")],
             check=True,
         )
+    # one picture every 5 s: blue, red, green
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x0000C8:s=64x64:r=1/5:d=5",
+         "-f", "lavfi", "-i", "color=c=0xC80000:s=64x64:r=1/5:d=5",
+         "-f", "lavfi", "-i", "color=c=0x00C800:s=64x64:r=1/5:d=5",
+         "-filter_complex", "concat=n=3", "-pix_fmt", "yuv420p", str(root / "slides.mp4")],
+        check=True,
+    )
     ranges = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -620,3 +628,89 @@ def test_a_wait_between_frames_does_not_cost_later_frames(monkeypatch):
 
     clip = VideoResult(id="1", provider="p", url="https://c.example/a.webm", duration_s=8.0)
     assert len(kf.rendition_frames(clip, 4, grab=grab)) == 4
+
+
+def _small_film(height=240, duration=40.0):
+    return VideoResult(
+        id="1",
+        provider="p",
+        url="https://s.example/full.webm",
+        duration_s=duration,
+        renditions=[Rendition(url="https://s.example/small.webm", height=height)],
+    )
+
+
+@pytest.mark.parametrize(
+    "clip, runs",
+    [
+        (_small_film(), 1),
+        (_small_film(height=1080), 0),  # too big to read through
+        (_small_film(duration=3600.0), 0),  # too long to read through
+        (_small_film(duration=0.5), 0),  # times too close for one run to keep apart
+    ],
+)
+def test_a_short_small_film_is_read_in_one_run(monkeypatch, clip, runs):
+    asked = []
+
+    def run(tool, *args, timeout):
+        asked.append(args)
+        return kf._PNG_HEAD + b"x" + kf._PNG_TAIL if "-fps_mode" in args else b""
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    frames = kf.rendition_frames(clip, 4)
+    assert sum("-fps_mode" in args for args in asked) == runs
+    if runs:
+        assert len(asked) == 1 and [f.t for f in frames] == [5.0]
+
+
+def test_one_run_that_runs_out_of_time_keeps_what_came(monkeypatch):
+    def run(tool, *args, timeout):
+        out = kf._PNG_HEAD + b"x" + kf._PNG_TAIL + kf._PNG_HEAD + b"cut"
+        raise subprocess.TimeoutExpired(tool, timeout, output=out)
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    assert len(kf.ffmpeg_film("https://s.example/v.webm", [1.0, 3.0])) == 1
+
+
+def test_one_run_takes_the_pictures_a_seek_each_would(served):
+    base, _ = served  # a film made by the fixture: red only after 4 s
+    images = kf.ffmpeg_film(f"{base}/late_red.mp4", [1.0, 3.0, 5.0, 60.0])
+    assert [i.getpixel((5, 5))[0] > 150 for i in images] == [False, False, True]
+
+
+def test_clips_that_cannot_be_read_are_reported():
+    def frames_of(result):
+        if result.id == "gone":
+            raise OSError("429 Too Many Requests")
+        return [result]
+
+    stage = keyframe_stage(frames_of, lambda query, frames: [1.0] * len(frames))
+    with pytest.warns(UserWarning, match="1 of 2 results could not be read.*429"):
+        assert stage.score("q", [_clip("a"), _clip("gone")]) == [1.0, None]
+
+
+@pytest.mark.parametrize("said", [b"Unrecognized option 'fps_mode'.", b""])
+def test_a_run_that_fails_gives_way_to_seeks(monkeypatch, said):
+    def run(tool, *args, timeout):
+        if "-fps_mode" in args:
+            if said:
+                raise kf.ReadError(1, [tool], stderr=said)
+            return b""  # ran, and gave no picture
+        return b"png"
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    assert len(kf.rendition_frames(_small_film(), 4)) == 4
+
+
+def test_one_run_takes_no_later_picture_of_a_slow_film_than_a_seek(served):
+    base, _ = served
+    url, times = f"{base}/slides.mp4", [0.6, 1.9, 3.1, 6.0]
+    seen = lambda image: max(range(3), key=image.getpixel((5, 5)).__getitem__)  # noqa: E731
+    red, green = 0, 1
+    # a seek takes the next new picture: red (from 5 s) for the first three, green (10 s) for 6 s
+    assert [seen(kf.ffmpeg_frame(url, t)) for t in times] == [red, red, red, green]
+    # one run takes red for all: at 6 s it is the picture on screen, not one from 4 s later
+    assert [seen(image) for image in kf.ffmpeg_film(url, times)] == [red, red, red, red]
