@@ -228,6 +228,19 @@ def smallest_rendition(result: VideoResult, *, min_side: int = MIN_SIDE) -> str 
     return None
 
 
+def _other_addresses(result: VideoResult, first: str) -> list[str]:
+    """What else may play when ``first`` does not: the other encodings, smaller first."""
+    rest = [r for r in result.renditions if r.url != first]
+    others = []
+    while rest:
+        url = smallest_rendition(result.model_copy(update={"renditions": rest}))
+        if url is None or url == first or url in others:
+            break
+        others.append(url)
+        rest = [r for r in rest if r.url != url]
+    return others
+
+
 def _http_args(url: str, timeout: float) -> list[str]:
     """How ffmpeg and ffprobe open ``url``: the web only, under the package's User-Agent."""
     if not _is_web(url):
@@ -238,19 +251,30 @@ def _http_args(url: str, timeout: float) -> list[str]:
     ]
 
 
+class ReadError(subprocess.CalledProcessError):
+    """``ffmpeg`` or ``ffprobe`` failed; the message ends with the tool's own last words."""
+
+    def __str__(self) -> str:
+        said = (self.stderr or b"").decode(errors="replace").strip().splitlines()
+        return "\n".join([super().__str__(), *said[-1:]])
+
+
 def _run(tool: str, *args: str, timeout: float) -> bytes:
     if shutil.which(tool) is None:
         raise KeyframeDependencyError(
             f"reading frames of a video needs {tool} on the PATH (https://ffmpeg.org/download.html); "
             "or pass sources= without rendition_frames"
         )
-    done = subprocess.run(
-        [tool, "-v", "error", *args],
-        check=True,
-        capture_output=True,
-        stdin=subprocess.DEVNULL,
-        timeout=timeout,
-    )
+    try:
+        done = subprocess.run(
+            [tool, "-v", "error", *args],
+            check=True,
+            capture_output=True,
+            stdin=subprocess.DEVNULL,
+            timeout=timeout,
+        )
+    except subprocess.CalledProcessError as e:
+        raise ReadError(e.returncode, e.cmd, e.output, e.stderr) from None
     return done.stdout
 
 
@@ -306,7 +330,7 @@ def rendition_frames(
     ``grab(url, t)`` returns the picture at ``t`` or ``None``. A result with no file, or with one address
     that may be a player's page, is given to ``complete`` first, which looks its files up. A clip whose
     result has no ``duration_s`` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
-    with the frames it already gave.
+    with the frames it already gave; a file that gives none is left for the next smallest encoding.
     """
     url = smallest_rendition(result)
     if url is None or (not result.renditions and not _is_file(url)):
@@ -323,22 +347,34 @@ def rendition_frames(
     if url is None:
         return []
     until = time.monotonic() + READ_TIMEOUT
-    if result.moment is not None:
-        start, duration = result.moment.start, result.moment.end - result.moment.start
-    else:
-        start, duration = 0.0, result.duration_s or probe(url)
-    times = frame_times(duration, n, start=start) if duration else [start]
-    frames: list[Keyframe] = []
-    for t in _in_time(times, until=until):
+
+    def frames_at(url: str) -> list[Keyframe]:
+        if result.moment is not None:
+            start, duration = result.moment.start, result.moment.end - result.moment.start
+        else:
+            start, duration = 0.0, result.duration_s or probe(url)
+        times = frame_times(duration, n, start=start) if duration else [start]
+        frames: list[Keyframe] = []
+        for t in _in_time(times, until=until):
+            try:
+                image = grab(url, t)
+            except (OSError, subprocess.SubprocessError):
+                if not frames:
+                    raise
+                break
+            if image is not None:
+                frames.append(Keyframe(image, t))
+        return frames
+
+    urls = [url, *_other_addresses(result, url)]
+    for url in urls:
         try:
-            image = grab(url, t)
-        except (OSError, subprocess.SubprocessError):
-            if not frames:
+            return frames_at(url)
+        except (OSError, subprocess.SubprocessError) as e:
+            # a host refusing bursts ("429") refuses its other files too
+            if url == urls[-1] or "429" in str(e) or time.monotonic() >= until:
                 raise
-            break
-        if image is not None:
-            frames.append(Keyframe(image, t))
-    return frames
+    raise AssertionError("unreachable")
 
 
 FrameSource = Callable[[VideoResult, int], Sequence[Keyframe]]

@@ -446,3 +446,48 @@ def test_a_frame_is_the_one_asked_for_and_past_the_end_there_is_none(served):
     assert kf.ffmpeg_frame(f"{base}/late_red.mp4", 60.0) is None
     with pytest.raises(subprocess.CalledProcessError):
         kf.ffmpeg_frame(f"{base}/missing.mp4", 0.0)
+
+
+def _two_encodings():
+    return VideoResult(
+        id="1",
+        provider="p",
+        url="https://e.org/full.webm",
+        duration_s=10.0,
+        renditions=[
+            Rendition(url=f"https://e.org/{h}.webm", height=h) for h in (240, 360)
+        ],
+    )
+
+
+def _grab_refusing(part, message):
+    def grab(url, t):
+        if part in url:
+            raise OSError(message)
+        return url
+
+    return grab
+
+
+def test_a_dead_encoding_is_left_for_the_next_one():
+    frames = kf.rendition_frames(
+        _two_encodings(), 2, grab=_grab_refusing("240", "404 Not Found")
+    )
+    assert {f.image for f in frames} == {"https://e.org/360.webm"}
+
+
+def test_a_refusal_of_bursts_is_not_tried_on_another_encoding():
+    with pytest.raises(OSError, match="429"):
+        kf.rendition_frames(
+            _two_encodings(), 2, grab=_grab_refusing("240", "429 Too Many Requests")
+        )
+
+
+def test_a_failed_read_says_why(monkeypatch):
+    def run(cmd, **kw):
+        raise subprocess.CalledProcessError(8, cmd, stderr=b"x\nServer returned 404\n")
+
+    monkeypatch.setattr(kf.shutil, "which", lambda tool: tool)
+    monkeypatch.setattr(kf.subprocess, "run", run)
+    with pytest.raises(subprocess.CalledProcessError, match="Server returned 404"):
+        kf.ffmpeg_frame("https://e.org/a.webm", 0.0)
