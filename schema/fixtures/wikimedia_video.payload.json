@@ -79,6 +79,29 @@
                 "width": 1280,
                 "height": 720
               }
+            ],
+            "metadata": [
+              {
+                "name": "fileformat",
+                "value": "webm"
+              },
+              {
+                "name": "video",
+                "value": [
+                  {
+                    "name": "dataformat",
+                    "value": "vp9"
+                  },
+                  {
+                    "name": "resolution_x",
+                    "value": 1920
+                  }
+                ]
+              },
+              {
+                "name": "mime_type",
+                "value": "video/webm"
+              }
             ]
           }
         ]
@@ -146,7 +169,48 @@
         ],
         "videoinfo": [
           {
-            "derivatives": []
+            "derivatives": [],
+            "metadata": [
+              {
+                "name": "version",
+                "value": 2
+              },
+              {
+                "name": "streams",
+                "value": [
+                  {
+                    "name": 7,
+                    "value": [
+                      {
+                        "name": "serial",
+                        "value": 7
+                      },
+                      {
+                        "name": "type",
+                        "value": "Theora"
+                      }
+                    ]
+                  },
+                  {
+                    "name": 8,
+                    "value": [
+                      {
+                        "name": "serial",
+                        "value": 8
+                      },
+                      {
+                        "name": "type",
+                        "value": "Vorbis"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "length",
+                "value": 3.5
+              }
+            ]
           }
         ]
       }

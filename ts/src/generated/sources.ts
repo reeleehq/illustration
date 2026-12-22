@@ -596,7 +596,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "iiurlwidth": "320",
       "origin": "*",
       "prop": "imageinfo|videoinfo",
-      "viprop": "derivatives"
+      "viprop": "derivatives|metadata"
     },
     "info": {
       "default_cacheable": true,
@@ -615,7 +615,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
         "no-key"
       ]
     },
-    "max_per_page": 50,
+    "max_per_page": 49,
     "min_per_page": 1,
     "name": "wikimedia_video",
     "page_param": "page",
