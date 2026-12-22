@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-22 04:17 UTC** from commit 34b6ecd on branch main, for **illustration 0.0.48** (from pyproject.toml).
+This documentation was built on **2026-12-22 05:00 UTC** from commit 6428409 on branch main, for **illustration 0.0.49** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.48) is behind the latest release on PyPI (0.0.49): `pip install illustration` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 34b6ecd70879e774d80301c1ea362440a1a17479 |
+| Commit              | 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50970381898                                                                   |
+| Run          | 50976728665                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 34b6ecd70879e774d80301c1ea362440a1a17479 (in the history of the built commit) |
+| Event commit | 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.49, newer than the documented version (0.0.48).
+Latest release: 0.0.49, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 34b6ecd70879e774d80301c1ea362440a1a17479
+git checkout 6428409b7ff1a3f85e0a8a3ed781deafd1c1adb6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

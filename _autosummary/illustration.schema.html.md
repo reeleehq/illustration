@@ -23,12 +23,13 @@ provider-specific field the normalized schema doesn’t name.
 
 ### Module Attributes
 
-| [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)       | the fields that answer "may we ship this, and whom must we credit?".                                             |
-|----------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| [`VIDEO_RIGHTS_FIELDS`](#illustration.schema.VIDEO_RIGHTS_FIELDS) | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has). |
-| [`MEDIA_RIGHTS_FIELDS`](#illustration.schema.MEDIA_RIGHTS_FIELDS) | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                      |
-| [`MEDIA_TYPES`](#illustration.schema.MEDIA_TYPES)         | The values of the `media_type` tag, in union order.                                                              |
-| [`AnyMediaResult`](#illustration.schema.AnyMediaResult)      | Either kind of hit.                                                                                              |
+| [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)            | the fields that answer "may we ship this, and whom must we credit?".                                             |
+|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
+| [`VIDEO_RIGHTS_FIELDS`](#illustration.schema.VIDEO_RIGHTS_FIELDS)      | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has). |
+| [`LICENSE_CONDITION_FIELDS`](#illustration.schema.LICENSE_CONDITION_FIELDS) | What the licence asks beyond its name, on every result.                                                          |
+| [`MEDIA_RIGHTS_FIELDS`](#illustration.schema.MEDIA_RIGHTS_FIELDS)      | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                      |
+| [`MEDIA_TYPES`](#illustration.schema.MEDIA_TYPES)              | The values of the `media_type` tag, in union order.                                                              |
+| [`AnyMediaResult`](#illustration.schema.AnyMediaResult)           | Either kind of hit.                                                                                              |
 
 ### Functions
 
@@ -36,6 +37,7 @@ provider-specific field the normalized schema doesn’t name.
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------|
 | [`require_image`](#illustration.schema.require_image)(obj, \*[, where, strict]) | Return `obj` if it is an [`ImageResult`](#illustration.schema.ImageResult), else raise `TypeError`. |
 | [`license_allowlist`](#illustration.schema.license_allowlist)(results, \*[, allow]) | Keep only results whose license is on the allowlist (R3's license gate).                                       |
+| [`without_conditions`](#illustration.schema.without_conditions)(results, refuse)     | Drop the results whose licence sets a condition you cannot meet.                                               |
 | [`check_attributions`](#illustration.schema.check_attributions)(results)             | Return the results whose `attribution` does not visibly name a licence.                                        |
 | [`to_search_hit`](#illustration.schema.to_search_hit)(result)                   | Map an [`ImageResult`](#illustration.schema.ImageResult) to an `ir.SearchHit` for Layer-2 fusion.   |
 
@@ -55,7 +57,7 @@ tag is an image, so every stored selection and cached result still loads.
 
 alias of `Annotated`[`Annotated`[[`ImageResult`](#illustration.schema.ImageResult), `Tag`(tag=image)] | `Annotated`[[`VideoResult`](#illustration.schema.VideoResult), `Tag`(tag=video)], `Discriminator`(discriminator=`_media_type_of`, custom_error_type=[`None`](https://docs.python.org/3/builtins/constants.html#None), custom_error_message=[`None`](https://docs.python.org/3/builtins/constants.html#None), custom_error_context=[`None`](https://docs.python.org/3/builtins/constants.html#None))]
 
-### *class* illustration.schema.ImageResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
+### *class* illustration.schema.ImageResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
 
 Bases: [`MediaResult`](#illustration.schema.MediaResult)
 
@@ -72,7 +74,13 @@ Always `"image"`; deliberately not a serialized field (see [`MediaResult`](#illu
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### illustration.schema.MEDIA_RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'editorial_only', 'has_model_release', 'has_property_release', 'audio_policy')*
+### illustration.schema.LICENSE_CONDITION_FIELDS *= ('license_conditions',)*
+
+What the licence asks beyond its name, on every result. Beside [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)
+and not in it, because that tuple is projected wholesale onto `walkthru.AssetRights`,
+which refuses a field it does not declare (`misc/docs/design/license_conditions.md`).
+
+### illustration.schema.MEDIA_RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'license_conditions', 'editorial_only', 'has_model_release', 'has_property_release', 'audio_policy')*
 
 Everything that answers “may we ship this?” for *any* media type — what
 persistence stores. For an image the last four are simply never recorded.
@@ -81,7 +89,7 @@ persistence stores. For an image the last four are simply never recorded.
 
 The values of the `media_type` tag, in union order.
 
-### *class* illustration.schema.MediaResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
+### *class* illustration.schema.MediaResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
 
 Bases: `BaseModel`
 
@@ -102,6 +110,14 @@ byte-for-byte what it was; a payload with no tag *is* an image
 #### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {}*
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+#### model_copy(`*`, update=None, deep=False)
+
+A copy with `update` applied; a new `license` brings its own conditions.
+
+What the provider added to the old licence’s stays, “not known” included. This is
+the way to change a result’s licence: setting the attribute leaves the old
+licence’s conditions on it.
 
 #### to_search_hit()
 
@@ -155,7 +171,7 @@ has, and it is projected wholesale onto `walkthru.AssetRights` and read off
 every [`ImageResult`](#illustration.schema.ImageResult). All four are optional; `None` means \*not
 recorded\*, which is not the same claim as `False`.
 
-### *class* illustration.schema.VideoResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>, media_type='video', duration_s=None, fps=None, has_audio=None, renditions=<factory>, poster_url=None, preview_frames=<factory>, moment=None, editorial_only=None, has_model_release=None, has_property_release=None, audio_policy=None)
+### *class* illustration.schema.VideoResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>, media_type='video', duration_s=None, fps=None, has_audio=None, renditions=<factory>, poster_url=None, preview_frames=<factory>, moment=None, editorial_only=None, has_model_release=None, has_property_release=None, audio_policy=None)
 
 Bases: [`MediaResult`](#illustration.schema.MediaResult)
 
@@ -301,3 +317,25 @@ along in `metadata` too.
 `ImageResult.score` as `None`) — rely on *rank*, not magnitude, until a
 Layer-2 reranker populates it; `ir.fuse_hits` (RRF) is rank-based, so this
 is correct for fusion.
+
+### illustration.schema.without_conditions(results, refuse)
+
+Drop the results whose licence sets a condition you cannot meet.
+
+The second half of the licence gate: [`license_allowlist()`](#illustration.schema.license_allowlist) asks which licences are
+acceptable, this asks what you plan to do. Selling prints? Refuse
+`"no-standalone-resale"`. `refuse` takes [`LICENSE_CONDITIONS`](illustration.licensing.html.md#illustration.licensing.LICENSE_CONDITIONS)
+codes. A result whose conditions are not known is dropped too (unknown == not allowed),
+and a code that does not exist is an error: it would refuse nothing, silently.
+
+```pycon
+>>> hits = [ImageResult(provider="p", id=i, url="u", license=i)
+...         for i in ("cc0", "by", "pixabay-license", "rs-inc")]
+>>> [r.id for r in without_conditions(hits, ["no-standalone-resale"])]
+['cc0', 'by']
+>>> [r.id for r in without_conditions(hits, [])]
+['cc0', 'by', 'pixabay-license', 'rs-inc']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](#illustration.schema.MediaResult)]

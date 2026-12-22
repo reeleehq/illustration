@@ -11,6 +11,7 @@ illustration.licensing
       LICENSE_ALIASES
       RESTRICTION_TOKENS
       CC_CODES
+      LICENSE_CONDITIONS
    
    .. rubric:: Functions
 
@@ -24,4 +25,5 @@ illustration.licensing
       display_license
       mentions_license
       licenses_named
+      license_conditions
    

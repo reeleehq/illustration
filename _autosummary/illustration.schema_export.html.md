@@ -23,7 +23,7 @@ What lands in `<out_dir>`:
 - `sources.json` — one record per registered source: endpoint, parameter
   names, paging caps, fixed params, auth style, canonical→native parameter
   names, and its [`SourceInfo`](illustration.base.html.md#illustration.base.SourceInfo).
-- `constants.json` — `RIGHTS_FIELDS`, the licence alias table, the default
+- `constants.json` — `RIGHTS_FIELDS`, the licence alias and condition tables, the default
   allowlist, façade defaults, credential lookups, and licence-normalisation
   cases (input → canonical code) the TS port must reproduce.
 - `fixtures/<source>.expected.json` — derived from the hand-authored

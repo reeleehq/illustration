@@ -41,6 +41,7 @@ the recorded spelling rather than the normalised code.
 |---------------------------------------------------------------------|----------------------------------------------------------------------------------------------------|
 | [`RESTRICTION_TOKENS`](#illustration.licensing.RESTRICTION_TOKENS) | Tokens that *restrict* use.                                                                        |
 | [`CC_CODES`](#illustration.licensing.CC_CODES)           | the only ones a result may be cached or downloaded under on a rights-statement source (Europeana). |
+| [`LICENSE_CONDITIONS`](#illustration.licensing.LICENSE_CONDITIONS) | code -> the sentence to show beside a credit.                                                      |
 
 ### Functions
 
@@ -53,6 +54,7 @@ the recorded spelling rather than the normalised code.
 | [`display_license`](#illustration.licensing.display_license)(value)                      | The conventional human spelling of a licence, for on-screen credit.                                                                                                            |
 | [`mentions_license`](#illustration.licensing.mentions_license)(attribution)               | Whether `attribution` appears to name a licence or rights status.                                                                                                              |
 | [`licenses_named`](#illustration.licensing.licenses_named)(text)                        | The canonical codes (as [`normalize_license()`](#illustration.licensing.normalize_license) spells them) of every Creative Commons / public-domain licence that `text` names. |
+| [`license_conditions`](#illustration.licensing.license_conditions)(value)                   | The conditions a licence sets beyond what its code names, as [`LICENSE_CONDITIONS`](#illustration.licensing.LICENSE_CONDITIONS) codes; `None` when they are not known.        |
 
 ### illustration.licensing.CC_CODES *= frozenset({'by', 'by-nc', 'by-nc-nd', 'by-nc-sa', 'by-nd', 'by-sa', 'cc0', 'pdm'})*
 
@@ -71,6 +73,15 @@ permissions, and a wrong entry silently widens the gate. Every key must stay
 *reachable* — `"cc-0"` was dead for a release because the version strip ran
 first and turned it into `"cc"`, so a CC0 image spelled that way was dropped
 by the default gate; `test_every_alias_key_is_reachable` now pins that.
+
+### illustration.licensing.LICENSE_CONDITIONS *= {'likeness-permission': 'Get permission from an identifiable person before a commercial use.', 'no-agency-staff-in-promotion': "Do not show the agency's current staff or astronauts, or name them, to promote a product or service.", 'no-implied-endorsement': 'Do not imply that its author, its source, or a person or brand in it endorses you.', 'no-misleading-or-offensive-use': 'Do not use it in a misleading, offensive or unlawful way, above all if it shows recognisable people.', 'no-official-insignia': "Do not use an agency's or a state's insignia, logotype or emblem without its permission.", 'no-standalone-distribution': 'Do not pass the unaltered file on, on its own, even for free.', 'no-standalone-resale': 'Do not sell it unaltered, on its own (a print, a poster), or put it on another stock site.', 'no-third-party-marks-on-goods': 'If it shows a recognisable trade mark or logo, do not use it commercially on goods or services.', 'no-trademark-use': 'Do not use it as part of a trade mark, a logo, or a trade, business or service name.'}*
+
+code -> the sentence to show beside a
+credit. Sources and reasons: `misc/docs/design/license_conditions.md`. A reading aid;
+the text at the result’s `license_url` is what binds.
+
+* **Type:**
+  What a licence can ask beyond what its code names
 
 ### illustration.licensing.RESTRICTION_TOKENS *= frozenset({'nc', 'nd', 'sampling'})*
 
@@ -151,6 +162,21 @@ True
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.licensing.license_conditions(value)
+
+The conditions a licence sets beyond what its code names, as
+[`LICENSE_CONDITIONS`](#illustration.licensing.LICENSE_CONDITIONS) codes; `None` when they are not known.
+
+```pycon
+>>> license_conditions("Pixabay License")[0], license_conditions("CC0 1.0")
+('no-standalone-resale', [])
+>>> license_conditions("rs-inc-1.0") is license_conditions(None) is None  # not known, not "none"
+True
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)] | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
 ### illustration.licensing.license_credit(value)
 

@@ -89,6 +89,12 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 One frame that matches a query: which video, when, how well, and the
 rights record ([`illustration.schema.RIGHTS_FIELDS`](illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)) of that video.
 
+#### *property* license_conditions *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None)*
+
+What the licence asks beyond its name ([`illustration.licensing.license_conditions()`](illustration.licensing.html.md#illustration.licensing.license_conditions)).
+
+What a source marks on one file (a Commons `Restrictions`) is not in the index.
+
 #### *property* rights *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)*
 
 The rights record, by [`illustration.schema.RIGHTS_FIELDS`](illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)’ names.

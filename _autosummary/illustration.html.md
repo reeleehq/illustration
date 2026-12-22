@@ -34,6 +34,7 @@ See `misc/docs/design/illustration_design.md` for the full design.
 | [`parse_media_result`](#illustration.parse_media_result)(obj)                            | Validate a dict (or pass through a model) into the right result type.                                                                 |
 | [`require_image`](#illustration.require_image)(obj, \*[, where, strict])            | Return `obj` if it is an [`ImageResult`](#illustration.ImageResult), else raise `TypeError`.                        |
 | [`license_allowlist`](#illustration.license_allowlist)(results, \*[, allow])            | Keep only results whose license is on the allowlist (R3's license gate).                                                              |
+| [`without_conditions`](#illustration.without_conditions)(results, refuse)                | Drop the results whose licence sets a condition you cannot meet.                                                                      |
 | [`check_attributions`](#illustration.check_attributions)(results)                        | Return the results whose `attribution` does not visibly name a licence.                                                               |
 | [`normalize_license`](#illustration.normalize_license)(value)                           | Fold a provider's licence spelling onto one canonical, comparable code.                                                               |
 | [`display_license`](#illustration.display_license)(value)                             | The conventional human spelling of a licence, for on-screen credit.                                                                   |
@@ -244,6 +245,12 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 One frame that matches a query: which video, when, how well, and the
 rights record ([`illustration.schema.RIGHTS_FIELDS`](illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)) of that video.
 
+#### *property* license_conditions *: [list](https://docs.python.org/3/builtins/stdtypes.html#list)[[str](https://docs.python.org/3/builtins/stdtypes.html#str)] | [None](https://docs.python.org/3/builtins/constants.html#None)*
+
+What the licence asks beyond its name ([`illustration.licensing.license_conditions()`](illustration.licensing.html.md#illustration.licensing.license_conditions)).
+
+What a source marks on one file (a Commons `Restrictions`) is not in the index.
+
 #### *property* rights *: [dict](https://docs.python.org/3/builtins/stdtypes.html#dict)*
 
 The rights record, by [`illustration.schema.RIGHTS_FIELDS`](illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)’ names.
@@ -278,7 +285,7 @@ Bases: [`Exception`](https://docs.python.org/3/builtins/exceptions.html#Exceptio
 
 Base class for every error raised by [`illustration`](#module-illustration).
 
-### *class* illustration.ImageResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
+### *class* illustration.ImageResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
 
 Bases: [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
@@ -315,7 +322,7 @@ One iteration of the loop — the run-log R2 requires for observability.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* illustration.MediaResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
+### *class* illustration.MediaResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>)
 
 Bases: `BaseModel`
 
@@ -336,6 +343,14 @@ byte-for-byte what it was; a payload with no tag *is* an image
 #### model_config *: [ClassVar](https://docs.python.org/3/library/typing.html#typing.ClassVar)[ConfigDict]* *= {}*
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
+
+#### model_copy(`*`, update=None, deep=False)
+
+A copy with `update` applied; a new `license` brings its own conditions.
+
+What the provider added to the old licence’s stays, “not known” included. This is
+the way to change a result’s licence: setting the attribute leaves the old
+licence’s conditions on it.
 
 #### to_search_hit()
 
@@ -637,7 +652,7 @@ Bases: [`IllustrationError`](illustration.errors.html.md#illustration.errors.Ill
 
 A source name was requested that is not in the registry.
 
-### *class* illustration.VideoResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>, media_type='video', duration_s=None, fps=None, has_audio=None, renditions=<factory>, poster_url=None, preview_frames=<factory>, moment=None, editorial_only=None, has_model_release=None, has_property_release=None, audio_policy=None)
+### *class* illustration.VideoResult(\*, provider, id, url, thumbnail_url=None, width=None, height=None, title=None, description=None, tags=<factory>, license=None, license_url=None, license_conditions=None, attribution=None, source_page_url=None, author=None, author_url=None, cacheable=False, avg_color=None, query=None, score=None, raw=<factory>, media_type='video', duration_s=None, fps=None, has_audio=None, renditions=<factory>, poster_url=None, preview_frames=<factory>, moment=None, editorial_only=None, has_model_release=None, has_property_release=None, audio_policy=None)
 
 Bases: [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
@@ -1444,7 +1459,7 @@ lives in the rubric (0-1), applied only on the Ambiguous path.
 * **Return type:**
   [`Grade`](illustration.curation.html.md#illustration.curation.Grade)
 
-### illustration.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, license_refuse=(), rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
 
 Search for up to `n` images (or videos) matching `query` from one or more sources.
 
@@ -1482,6 +1497,12 @@ Search for up to `n` images (or videos) matching `query` from one or more source
     = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
     an iterable of license codes = keep only those. Aggregators disclaim
     license accuracy, so gate when commercial use matters.
+  * **license_refuse** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Conditions you cannot meet, as codes of
+    [`LICENSE_CONDITIONS`](illustration.licensing.html.md#illustration.licensing.LICENSE_CONDITIONS) (e.g.
+    `{"no-standalone-resale"}` to sell prints). Drops the hits whose
+    licence sets one, and those whose conditions are not known. See
+    [`without_conditions()`](illustration.schema.html.md#illustration.schema.without_conditions). Default: none. A code
+    that does not exist is refused before anything is fetched.
   * **dedupe** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Collapse same-subject duplicates (R4), keeping the best image
     of each subject. `"auto"` (default) dedupes only when the call
     already fetches images — i.e. when `rerank` is on — so a bare
@@ -1641,6 +1662,28 @@ through). Bindings nest: an inner block overlays the outer.
 >>> inner, outer
 ('k2', 'k1')
 ```
+
+### illustration.without_conditions(results, refuse)
+
+Drop the results whose licence sets a condition you cannot meet.
+
+The second half of the licence gate: [`license_allowlist()`](#illustration.license_allowlist) asks which licences are
+acceptable, this asks what you plan to do. Selling prints? Refuse
+`"no-standalone-resale"`. `refuse` takes [`LICENSE_CONDITIONS`](illustration.licensing.html.md#illustration.licensing.LICENSE_CONDITIONS)
+codes. A result whose conditions are not known is dropped too (unknown == not allowed),
+and a code that does not exist is an error: it would refuse nothing, silently.
+
+```pycon
+>>> hits = [ImageResult(provider="p", id=i, url="u", license=i)
+...         for i in ("cc0", "by", "pixabay-license", "rs-inc")]
+>>> [r.id for r in without_conditions(hits, ["no-standalone-resale"])]
+['cc0', 'by']
+>>> [r.id for r in without_conditions(hits, [])]
+['cc0', 'by', 'pixabay-license', 'rs-inc']
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)]
 
 ### Modules
 

@@ -10,6 +10,7 @@ illustration.schema
    
       RIGHTS_FIELDS
       VIDEO_RIGHTS_FIELDS
+      LICENSE_CONDITION_FIELDS
       MEDIA_RIGHTS_FIELDS
       MEDIA_TYPES
       AnyMediaResult
@@ -21,6 +22,7 @@ illustration.schema
       parse_media_result
       require_image
       license_allowlist
+      without_conditions
       check_attributions
       to_search_hit
    

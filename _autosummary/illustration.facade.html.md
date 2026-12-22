@@ -61,7 +61,7 @@ nothing to add returns the result as it is.
 * **Return type:**
   [`MediaResult`](illustration.schema.html.md#illustration.schema.MediaResult)
 
-### illustration.facade.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
+### illustration.facade.search(query, `*`, n=10, source=None, orientation=None, size=None, safe=True, license_type=None, color=None, content_type=None, media='image', min_duration=None, max_duration=None, license_allow=False, license_refuse=(), rerank=False, dedupe='auto', provider_params=None, api_key=None, cache=True, refresh=False, \*\*provider_kwargs)
 
 Search for up to `n` images (or videos) matching `query` from one or more sources.
 
@@ -99,6 +99,12 @@ Search for up to `n` images (or videos) matching `query` from one or more source
     = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
     an iterable of license codes = keep only those. Aggregators disclaim
     license accuracy, so gate when commercial use matters.
+  * **license_refuse** ([`Iterable`](https://docs.python.org/3/library/typing.html#typing.Iterable)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]) – Conditions you cannot meet, as codes of
+    [`LICENSE_CONDITIONS`](illustration.licensing.html.md#illustration.licensing.LICENSE_CONDITIONS) (e.g.
+    `{"no-standalone-resale"}` to sell prints). Drops the hits whose
+    licence sets one, and those whose conditions are not known. See
+    [`without_conditions()`](illustration.schema.html.md#illustration.schema.without_conditions). Default: none. A code
+    that does not exist is refused before anything is fetched.
   * **dedupe** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`bool`](https://docs.python.org/3/builtins/functions.html#bool), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)]) – Collapse same-subject duplicates (R4), keeping the best image
     of each subject. `"auto"` (default) dedupes only when the call
     already fetches images — i.e. when `rerank` is on — so a bare

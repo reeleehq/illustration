@@ -44,7 +44,7 @@
 - [illustration.translation](_autosummary/illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](_autosummary/illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
 - [For AI agents](ai-agents.html.md): illustration ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:17 UTC from commit 34b6ecd on branch main, for illustr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 05:00 UTC from commit 6428409 on branch main, for illustr...
 
 ## Optional
 

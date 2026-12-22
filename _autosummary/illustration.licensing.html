@@ -123,9 +123,11 @@ data-aria-dark="Switch to auto color mode">
     <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
 <li><a class="reference internal" href="#illustration.licensing.CC_CODES"><code class="docutils literal notranslate"><span class="pre">CC_CODES</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.LICENSE_ALIASES"><code class="docutils literal notranslate"><span class="pre">LICENSE_ALIASES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.licensing.LICENSE_CONDITIONS"><code class="docutils literal notranslate"><span class="pre">LICENSE_CONDITIONS</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.RESTRICTION_TOKENS"><code class="docutils literal notranslate"><span class="pre">RESTRICTION_TOKENS</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.attribution_names_license"><code class="docutils literal notranslate"><span class="pre">attribution_names_license()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.display_license"><code class="docutils literal notranslate"><span class="pre">display_license()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.licensing.license_conditions"><code class="docutils literal notranslate"><span class="pre">license_conditions()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.license_credit"><code class="docutils literal notranslate"><span class="pre">license_credit()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.license_from_url"><code class="docutils literal notranslate"><span class="pre">license_from_url()</span></code></a></li>
 <li><a class="reference internal" href="#illustration.licensing.license_jurisdiction"><code class="docutils literal notranslate"><span class="pre">license_jurisdiction()</span></code></a></li>
@@ -215,6 +217,9 @@ the recorded spelling rather than the normalised code.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.CC_CODES" title="illustration.licensing.CC_CODES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CC_CODES</span></code></a></p></td>
 <td><p>the only ones a result may be cached or downloaded under on a rights-statement source (Europeana).</p></td>
 </tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.LICENSE_CONDITIONS" title="illustration.licensing.LICENSE_CONDITIONS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LICENSE_CONDITIONS</span></code></a></p></td>
+<td><p>code -&gt; the sentence to show beside a credit.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -246,6 +251,9 @@ the recorded spelling rather than the normalised code.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="#illustration.licensing.licenses_named" title="illustration.licensing.licenses_named"><code class="xref py py-obj docutils literal notranslate"><span class="pre">licenses_named</span></code></a>(text)</p></td>
 <td><p>The canonical codes (as <a class="reference internal" href="#illustration.licensing.normalize_license" title="illustration.licensing.normalize_license"><code class="xref py py-func docutils literal notranslate"><span class="pre">normalize_license()</span></code></a> spells them) of every Creative Commons / public-domain licence that <code class="docutils literal notranslate"><span class="pre">text</span></code> names.</p></td>
 </tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.licensing.license_conditions" title="illustration.licensing.license_conditions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">license_conditions</span></code></a>(value)</p></td>
+<td><p>The conditions a licence sets beyond what its code names, as <a class="reference internal" href="#illustration.licensing.LICENSE_CONDITIONS" title="illustration.licensing.LICENSE_CONDITIONS"><code class="xref py py-data docutils literal notranslate"><span class="pre">LICENSE_CONDITIONS</span></code></a> codes; <code class="docutils literal notranslate"><span class="pre">None</span></code> when they are not known.</p></td>
+</tr>
 </tbody>
 </table>
 </div>
@@ -271,6 +279,19 @@ permissions, and a wrong entry silently widens the gate. Every key must stay
 <em>reachable</em> — <code class="docutils literal notranslate"><span class="pre">&quot;cc-0&quot;</span></code> was dead for a release because the version strip ran
 first and turned it into <code class="docutils literal notranslate"><span class="pre">&quot;cc&quot;</span></code>, so a CC0 image spelled that way was dropped
 by the default gate; <code class="docutils literal notranslate"><span class="pre">test_every_alias_key_is_reachable</span></code> now pins that.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.licensing.LICENSE_CONDITIONS">
+<span class="sig-prename descclassname"><span class="pre">illustration.licensing.</span></span><span class="sig-name descname"><span class="pre">LICENSE_CONDITIONS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{'likeness-permission':</span> <span class="pre">'Get</span> <span class="pre">permission</span> <span class="pre">from</span> <span class="pre">an</span> <span class="pre">identifiable</span> <span class="pre">person</span> <span class="pre">before</span> <span class="pre">a</span> <span class="pre">commercial</span> <span class="pre">use.',</span> <span class="pre">'no-agency-staff-in-promotion':</span> <span class="pre">&quot;Do</span> <span class="pre">not</span> <span class="pre">show</span> <span class="pre">the</span> <span class="pre">agency's</span> <span class="pre">current</span> <span class="pre">staff</span> <span class="pre">or</span> <span class="pre">astronauts,</span> <span class="pre">or</span> <span class="pre">name</span> <span class="pre">them,</span> <span class="pre">to</span> <span class="pre">promote</span> <span class="pre">a</span> <span class="pre">product</span> <span class="pre">or</span> <span class="pre">service.&quot;,</span> <span class="pre">'no-implied-endorsement':</span> <span class="pre">'Do</span> <span class="pre">not</span> <span class="pre">imply</span> <span class="pre">that</span> <span class="pre">its</span> <span class="pre">author,</span> <span class="pre">its</span> <span class="pre">source,</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">person</span> <span class="pre">or</span> <span class="pre">brand</span> <span class="pre">in</span> <span class="pre">it</span> <span class="pre">endorses</span> <span class="pre">you.',</span> <span class="pre">'no-misleading-or-offensive-use':</span> <span class="pre">'Do</span> <span class="pre">not</span> <span class="pre">use</span> <span class="pre">it</span> <span class="pre">in</span> <span class="pre">a</span> <span class="pre">misleading,</span> <span class="pre">offensive</span> <span class="pre">or</span> <span class="pre">unlawful</span> <span class="pre">way,</span> <span class="pre">above</span> <span class="pre">all</span> <span class="pre">if</span> <span class="pre">it</span> <span class="pre">shows</span> <span class="pre">recognisable</span> <span class="pre">people.',</span> <span class="pre">'no-official-insignia':</span> <span class="pre">&quot;Do</span> <span class="pre">not</span> <span class="pre">use</span> <span class="pre">an</span> <span class="pre">agency's</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">state's</span> <span class="pre">insignia,</span> <span class="pre">logotype</span> <span class="pre">or</span> <span class="pre">emblem</span> <span class="pre">without</span> <span class="pre">its</span> <span class="pre">permission.&quot;,</span> <span class="pre">'no-standalone-distribution':</span> <span class="pre">'Do</span> <span class="pre">not</span> <span class="pre">pass</span> <span class="pre">the</span> <span class="pre">unaltered</span> <span class="pre">file</span> <span class="pre">on,</span> <span class="pre">on</span> <span class="pre">its</span> <span class="pre">own,</span> <span class="pre">even</span> <span class="pre">for</span> <span class="pre">free.',</span> <span class="pre">'no-standalone-resale':</span> <span class="pre">'Do</span> <span class="pre">not</span> <span class="pre">sell</span> <span class="pre">it</span> <span class="pre">unaltered,</span> <span class="pre">on</span> <span class="pre">its</span> <span class="pre">own</span> <span class="pre">(a</span> <span class="pre">print,</span> <span class="pre">a</span> <span class="pre">poster),</span> <span class="pre">or</span> <span class="pre">put</span> <span class="pre">it</span> <span class="pre">on</span> <span class="pre">another</span> <span class="pre">stock</span> <span class="pre">site.',</span> <span class="pre">'no-third-party-marks-on-goods':</span> <span class="pre">'If</span> <span class="pre">it</span> <span class="pre">shows</span> <span class="pre">a</span> <span class="pre">recognisable</span> <span class="pre">trade</span> <span class="pre">mark</span> <span class="pre">or</span> <span class="pre">logo,</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">use</span> <span class="pre">it</span> <span class="pre">commercially</span> <span class="pre">on</span> <span class="pre">goods</span> <span class="pre">or</span> <span class="pre">services.',</span> <span class="pre">'no-trademark-use':</span> <span class="pre">'Do</span> <span class="pre">not</span> <span class="pre">use</span> <span class="pre">it</span> <span class="pre">as</span> <span class="pre">part</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">trade</span> <span class="pre">mark,</span> <span class="pre">a</span> <span class="pre">logo,</span> <span class="pre">or</span> <span class="pre">a</span> <span class="pre">trade,</span> <span class="pre">business</span> <span class="pre">or</span> <span class="pre">service</span> <span class="pre">name.'}</span></span><a class="headerlink" href="#illustration.licensing.LICENSE_CONDITIONS" title="Link to this definition">#</a></dt>
+<dd><p>code -&gt; the sentence to show beside a
+credit. Sources and reasons: <code class="docutils literal notranslate"><span class="pre">misc/docs/design/license_conditions.md</span></code>. A reading aid;
+the text at the result’s <code class="docutils literal notranslate"><span class="pre">license_url</span></code> is what binds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>What a licence can ask beyond what its code names</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py data">
@@ -354,6 +375,24 @@ case and version kept), never reinterpreted — it must still fail <a class="ref
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.licensing.license_conditions">
+<span class="sig-prename descclassname"><span class="pre">illustration.licensing.</span></span><span class="sig-name descname"><span class="pre">license_conditions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/licensing.html#license_conditions"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.licensing.license_conditions" title="Link to this definition">#</a></dt>
+<dd><p>The conditions a licence sets beyond what its code names, as
+<a class="reference internal" href="#illustration.licensing.LICENSE_CONDITIONS" title="illustration.licensing.LICENSE_CONDITIONS"><code class="xref py py-data docutils literal notranslate"><span class="pre">LICENSE_CONDITIONS</span></code></a> codes; <code class="docutils literal notranslate"><span class="pre">None</span></code> when they are not known.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_conditions</span><span class="p">(</span><span class="s2">"Pixabay License"</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span> <span class="n">license_conditions</span><span class="p">(</span><span class="s2">"CC0 1.0"</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">('no-standalone-resale', [])</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">license_conditions</span><span class="p">(</span><span class="s2">"rs-inc-1.0"</span><span class="p">)</span> <span class="ow">is</span> <span class="n">license_conditions</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># not known, not "none"</span>
+</span><span data-line="4"><span class="go">True</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>] | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -560,7 +599,7 @@ leading <code class="docutils literal notranslate"><span class="pre">cc-</span><
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=a72e4630"></script>
+      <script src="../_static/documentation_options.js?v=0356c229"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

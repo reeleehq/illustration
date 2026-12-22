@@ -369,6 +369,17 @@ safe = license_allowlist(hits, allow={"cc0", "pdm"})  # public-domain only
 
 The gate normalizes both sides with `illustration.normalize_license` before comparing, so every provider’s own spelling reaches the same canonical code — Wikimedia’s `cc-by-sa-4.0` and Pixabay’s `Pixabay License` both match the default `DFLT_LICENSE_ALLOWLIST` (`cc0`, `pdm`, `by`, `by-sa`, `pexels-license`, `pixabay-license`). Mechanically, normalization only ever strips a `cc-` prefix and a trailing version number: restrictions survive (`cc-by-nc-nd-4.0` → `by-nc-nd`, dropped), and an unrecognized code is left as-is and therefore dropped too — unknown is not allowed. On top of that, `illustration.LICENSE_ALIASES` is a short hand-written table folding ten further public-domain spellings onto `cc0`/`pdm` — so `pd` (what Wikimedia Commons actually emits for many files), `public domain`, `publicdomain`, `public-domain-mark`, `cc-zero`, `cc-0`, `zero`, `cc-pdm`, `cc-publicdomain` and `pdm-owner` all **pass** the default gate. Read that table, not just the prefix/version rule, when auditing what `license_allow=True` will keep. Name anything else you want explicitly in `allow={...}`.
 
+Passing that gate is not the end of it: Pixabay’s and Pexels’ licences allow commercial use but not, for instance, selling the picture unaltered. Each result carries `license_conditions`, what its licence asks beyond its name (`[]` = nothing more, `None` = not known). Say which ones you cannot meet, and the hits that carry them, or whose conditions are not known, are dropped:
+
+```python
+illustration.search("harbour", source="pixabay", license_refuse={"no-standalone-resale"})  # selling prints
+
+hit.license_conditions  # ['no-standalone-resale', 'no-trademark-use', ...]
+[illustration.LICENSE_CONDITIONS[c] for c in hit.license_conditions or ()]  # as sentences
+```
+
+`illustration.LICENSE_CONDITIONS` lists the codes, and `misc/docs/design/license_conditions.md` says which licence asks what. It is a reading aid, not legal advice: the text at `license_url` binds.
+
 ## License
 
 MIT
