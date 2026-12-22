@@ -11,7 +11,7 @@
       "duration_s": 12.48,
       "editorial_only": null,
       "fps": null,
-      "has_audio": null,
+      "has_audio": false,
       "has_model_release": null,
       "has_property_release": null,
       "height": 1080,
@@ -101,6 +101,29 @@
                 "type": "application/vnd.apple.mpegurl",
                 "width": 1280
               }
+            ],
+            "metadata": [
+              {
+                "name": "fileformat",
+                "value": "webm"
+              },
+              {
+                "name": "video",
+                "value": [
+                  {
+                    "name": "dataformat",
+                    "value": "vp9"
+                  },
+                  {
+                    "name": "resolution_x",
+                    "value": 1920
+                  }
+                ]
+              },
+              {
+                "name": "mime_type",
+                "value": "video/webm"
+              }
             ]
           }
         ]
@@ -148,7 +171,7 @@
       "duration_s": null,
       "editorial_only": null,
       "fps": null,
-      "has_audio": null,
+      "has_audio": true,
       "has_model_release": null,
       "has_property_release": null,
       "height": 480,
@@ -191,7 +214,48 @@
         "title": "File:Dusk pier.ogv",
         "videoinfo": [
           {
-            "derivatives": []
+            "derivatives": [],
+            "metadata": [
+              {
+                "name": "version",
+                "value": 2
+              },
+              {
+                "name": "streams",
+                "value": [
+                  {
+                    "name": 7,
+                    "value": [
+                      {
+                        "name": "serial",
+                        "value": 7
+                      },
+                      {
+                        "name": "type",
+                        "value": "Theora"
+                      }
+                    ]
+                  },
+                  {
+                    "name": 8,
+                    "value": [
+                      {
+                        "name": "serial",
+                        "value": 8
+                      },
+                      {
+                        "name": "type",
+                        "value": "Vorbis"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "length",
+                "value": 3.5
+              }
+            ]
           }
         ]
       },

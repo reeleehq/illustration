@@ -415,11 +415,11 @@ def _has_audio(metadata: Any) -> "bool | None":
     if file.get("audio"):
         return True
     if "streams" in file:
-        kinds = {_named(s).get("type") for s in _named(file["streams"]).values()}
+        kinds = {str(_named(s).get("type")) for s in _named(file["streams"]).values()}
         if kinds & _OGG_SOUND:
             return True
         return False if kinds and kinds <= _OGG_SILENT else None
-    whole = file.get("fileformat") in _WHOLE_TRACK_LIST and "video" in file
+    whole = str(file.get("fileformat")) in _WHOLE_TRACK_LIST and "video" in file
     return False if whole else None
 
 

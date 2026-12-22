@@ -312,6 +312,41 @@ function wikimediaRendition(d: Json): Rendition {
   };
 }
 
+const OGG_SOUND = new Set<unknown>(['Vorbis', 'Opus', 'Speex', 'FLAC']);
+const OGG_SILENT = new Set<unknown>(['Theora', 'Skeleton', 'Kate', 'CMML']);
+const WHOLE_TRACK_LIST = new Set<unknown>(['webm', 'matroska']);
+
+/** MediaWiki's `[{name, value}, ...]` as a map; anything else is empty. */
+function named(entries: unknown): Map<string | number, unknown> {
+  const out = new Map<string | number, unknown>();
+  if (!Array.isArray(entries)) return out;
+  for (const e of entries as (Json | null)[]) {
+    const name = e?.name;
+    if (typeof name === 'string' || typeof name === 'number') out.set(name, e!.value ?? null);
+  }
+  return out;
+}
+
+/** Python's truth of a JSON value: an empty list or object is false there. */
+function pyTruthy(v: unknown): boolean {
+  if (Array.isArray(v)) return v.length > 0;
+  if (v !== null && typeof v === 'object') return Object.keys(v).length > 0;
+  return Boolean(v);
+}
+
+/** Whether the uploaded file has an audio track; null when its metadata cannot say. The
+ *  derivatives' codecs say nothing about it: a silent film's read "vp9, opus" too. */
+function hasAudio(metadata: unknown): boolean | null {
+  const file = named(metadata);
+  if (pyTruthy(file.get('audio'))) return true;
+  if (file.has('streams')) {
+    const kinds = [...named(file.get('streams')).values()].map((s) => named(s).get('type'));
+    if (kinds.some((k) => OGG_SOUND.has(k))) return true;
+    return kinds.length > 0 && kinds.every((k) => OGG_SILENT.has(k)) ? false : null;
+  }
+  return WHOLE_TRACK_LIST.has(file.get('fileformat')) && file.has('video') ? false : null;
+}
+
 export const wikimediaVideo = defineSource('wikimedia_video', {
   paramMap: {},
   pageParams: (page, perPage) => ({ gsrlimit: perPage, gsroffset: (page - 1) * perPage }),
@@ -327,12 +362,14 @@ export const wikimediaVideo = defineSource('wikimedia_video', {
     // Commons' own classification wins (an audio-only .webm is AUDIO)
     const isVideo = mediatype ? mediatype === 'VIDEO' : String(info.mime ?? '').startsWith('video/');
     if (!isVideo) throw new Error('not a video file');
-    const derivatives = asJsonList(((item.videoinfo as Json[] | undefined) ?? [{}])[0]?.derivatives);
+    const video = ((item.videoinfo as Json[] | undefined) ?? [{}])[0];
+    const derivatives = asJsonList(video?.derivatives);
     const duration = info.duration;
     return makeVideoResult({
       ...mediaFields(item, query),
       provider: 'wikimedia_video',
       duration_s: duration !== undefined && duration !== null ? pyFloat(duration) : null,
+      has_audio: hasAudio(video?.metadata),
       poster_url: (info.thumburl as string | null | undefined) ?? null,
       renditions: derivatives
         // playable video only (not a playlist), and not the original again

@@ -341,6 +341,7 @@ _WEBM_PICTURE = dict(fileformat="webm", video=_entries(dataformat="vp9"))
     [
         (_entries(**_WEBM_PICTURE, audio=_entries(dataformat="opus", channels=2)), True),
         (_entries(**_WEBM_PICTURE), False),  # a silent film
+        (_entries(**_WEBM_PICTURE, audio=[]), False),
         (_ogg("Theora", "Vorbis"), True),
         (_ogg("Theora"), False),
         (_ogg("Skeleton", "Theora"), False),
@@ -354,6 +355,8 @@ _WEBM_PICTURE = dict(fileformat="webm", video=_entries(dataformat="vp9"))
         (None, None),
         ("0", None),
         ([None, {"value": 1}, {"name": ["x"]}], None),
+        (_entries(fileformat=["webm"], video=[]), None),
+        (_ogg(["Theora"]), None),
     ],
 )
 def test_video_source_reads_has_audio_from_the_files_own_tracks(

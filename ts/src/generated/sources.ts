@@ -596,7 +596,7 @@ export const SOURCE_RECORDS: readonly SourceRecord[] = [
       "iiurlwidth": "320",
       "origin": "*",
       "prop": "imageinfo|videoinfo",
-      "viprop": "derivatives"
+      "viprop": "derivatives|metadata"
     },
     "info": {
       "default_cacheable": true,
