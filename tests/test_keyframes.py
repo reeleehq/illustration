@@ -388,6 +388,14 @@ def served(tmp_path_factory):
              "-filter_complex", chain, "-g", "10", "-pix_fmt", "yuv420p", str(root / f"{name}.mp4")],
             check=True,
         )
+    # one picture every 5 s: blue, red, green
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "color=c=0x0000C8:s=64x64:r=1/5:d=5",
+         "-f", "lavfi", "-i", "color=c=0xC80000:s=64x64:r=1/5:d=5",
+         "-f", "lavfi", "-i", "color=c=0x00C800:s=64x64:r=1/5:d=5",
+         "-filter_complex", "concat=n=3", "-pix_fmt", "yuv420p", str(root / "slides.mp4")],
+        check=True,
+    )
     ranges = []
 
     class Handler(BaseHTTPRequestHandler):
@@ -680,3 +688,28 @@ def test_clips_that_cannot_be_read_are_reported():
     stage = keyframe_stage(frames_of, lambda query, frames: [1.0] * len(frames))
     with pytest.warns(UserWarning, match="1 of 2 results could not be read.*429"):
         assert stage.score("q", [_clip("a"), _clip("gone")]) == [1.0, None]
+
+
+@pytest.mark.parametrize("said", [b"Unrecognized option 'fps_mode'.", b""])
+def test_a_run_that_fails_gives_way_to_seeks(monkeypatch, said):
+    def run(tool, *args, timeout):
+        if "-fps_mode" in args:
+            if said:
+                raise kf.ReadError(1, [tool], stderr=said)
+            return b""  # ran, and gave no picture
+        return b"png"
+
+    monkeypatch.setattr(kf, "_run", run)
+    monkeypatch.setattr("PIL.Image.open", lambda stream: _picture())
+    assert len(kf.rendition_frames(_small_film(), 4)) == 4
+
+
+def test_one_run_takes_no_later_picture_of_a_slow_film_than_a_seek(served):
+    base, _ = served
+    url, times = f"{base}/slides.mp4", [0.6, 1.9, 3.1, 6.0]
+    seen = lambda image: max(range(3), key=image.getpixel((5, 5)).__getitem__)  # noqa: E731
+    red, green = 0, 1
+    # a seek takes the next new picture: red (from 5 s) for the first three, green (10 s) for 6 s
+    assert [seen(kf.ffmpeg_frame(url, t)) for t in times] == [red, red, red, green]
+    # one run takes red for all: at 6 s it is the picture on screen, not one from 4 s later
+    assert [seen(image) for image in kf.ffmpeg_film(url, times)] == [red, red, red, red]

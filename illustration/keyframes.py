@@ -89,9 +89,16 @@ BACKOFF_S: tuple[float, ...] = (2.0, 5.0)
 #: Most seconds one clip spends on such waits, all its reads together.
 MAX_WAIT_S: float = 14.0
 #: A span of at most this many seconds, of an encoding stated to be at most :data:`ONE_RUN_MAX_SIDE`
-#: tall or wide on its short side, is read through in one run; anything else is sought into frame by frame.
+#: tall or wide on its short side (and, when its size is stated, :data:`ONE_RUN_MAX_BYTES`), is read
+#: through in one run for at most :data:`ONE_RUN_MAX_FRAMES` pictures; anything else is sought into
+#: frame by frame. So is one the run fails on.
 ONE_RUN_MAX_S: float = 120.0
 ONE_RUN_MAX_SIDE: int = 480
+ONE_RUN_MAX_BYTES: int = 15_000_000
+ONE_RUN_MAX_FRAMES: int = 90  # ffmpeg's expressions nest about 100 deep
+#: Pictures a second the one run is asked to see, so that a slow or uneven film shows at each time
+#: what a seek would.
+_ONE_RUN_FPS: int = 10
 #: How a PNG starts and ends.
 _PNG_HEAD, _PNG_TAIL = b"\x89PNG\r\n\x1a\n", b"IEND\xaeB`\x82"
 #: Frames are scaled down to this width as they are read (never up).
@@ -361,7 +368,7 @@ def ffmpeg_film(
             "ffmpeg",
             *("-threads", "1", "-ss", str(start), *_http_args(url, timeout)),
             *("-an", "-sn", "-frames:v", str(len(times)), "-fps_mode", "passthrough"),
-            *("-vf", f"select='{pick}',scale='min({FRAME_WIDTH},iw)':-2"),
+            *("-vf", f"fps={_ONE_RUN_FPS},select='{pick}',scale='min({FRAME_WIDTH},iw)':-2"),
             *("-f", "image2pipe", "-c:v", "png", "-"),
             timeout=timeout,
         )
@@ -381,6 +388,8 @@ def _is_small(result: VideoResult, url: str) -> bool:
     """Whether the encoding at ``url`` is stated to be small enough to read through."""
     for r in result.renditions:
         if r.url == url:
+            if (r.size_bytes or 0) > ONE_RUN_MAX_BYTES:
+                return False
             sides = [side for side in (r.width, r.height) if side]
             return bool(sides) and min(sides) <= ONE_RUN_MAX_SIDE
     return False
@@ -475,9 +484,17 @@ def rendition_frames(
             start, duration = 0.0, result.duration_s or patiently(lambda: probe(url))
         times = frame_times(duration, n, start=start) if duration else [start]
         short = duration and duration <= ONE_RUN_MAX_S
-        if read_film is not None and short and _is_small(result, url):
-            images = patiently(lambda: read_film(url, times))
-            return [Keyframe(image, t) for t, image in zip(times, images)]
+        few = len(times) <= ONE_RUN_MAX_FRAMES
+        if read_film is not None and short and few and _is_small(result, url):
+            try:
+                images = patiently(lambda: read_film(url, times))
+            except (OSError, subprocess.SubprocessError) as e:
+                # an ffmpeg that cannot do it this way may still seek
+                if _host_refuses(e) or time.monotonic() >= until:
+                    raise
+            else:
+                if images:
+                    return [Keyframe(image, t) for t, image in zip(times, images)]
         frames: list[Keyframe] = []
         for t in times:
             try:

@@ -391,7 +391,9 @@ def keyframe_stage(
         if unread:
             warnings.warn(
                 f"{len(unread)} of {len(items)} results could not be read and are dropped unscored; "
-                f"the first: {type(unread[0]).__name__}: {unread[0]}",
+                f"the first: {type(unread[0]).__name__}: "
+                # a failed command's own last words, not the whole of its line
+                f"{(str(unread[0]).splitlines() or [''])[-1][:300]}",
                 stacklevel=2,
             )
         got = list(scorer(query, flat)) if flat else []
