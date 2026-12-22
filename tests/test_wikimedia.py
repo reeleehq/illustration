@@ -2,7 +2,7 @@
 
 import pytest
 
-from illustration.providers.wikimedia import WikimediaSource
+from illustration.providers.wikimedia import WikimediaSource, WikimediaVideoSource
 
 
 def test_normalize_and_mime_filter(make_session, wikimedia_payload):
@@ -425,3 +425,141 @@ def test_audio_only_webm_is_not_a_video(make_session):
 
     audio = {**_VIDEO_PAGE, "imageinfo": [{**_VIDEO_PAGE["imageinfo"][0], "mediatype": "AUDIO"}]}
     assert WikimediaVideoSource(session=make_session({1: {"query": {"pages": [audio]}}})).search("x", n=3) == []
+
+
+# --- a lookup by exact titles, and a category -------------------------------------------
+
+
+class _Commons:
+    """Answers a lookup as Commons does: one page per distinct title, a missing one without
+    a pageid, and the members of a category from the first unless ``gcmcontinue`` says."""
+
+    def __init__(self, *, missing=(), members=()):
+        self.missing, self.members, self.asked = set(missing), list(members), []
+
+    def get(self, url, params=None, headers=None, timeout=None):
+        self.asked.append(params)
+        body = {}
+        if "gcmtitle" in params:
+            start = int(params.get("gcmcontinue", 0))
+            end = start + params["gcmlimit"]
+            names = self.members[start:end]
+            if end < len(self.members):
+                body["continue"] = {"gcmcontinue": str(end), "continue": "gcmcontinue||"}
+        else:
+            names = list(dict.fromkeys(t for t in params["titles"].split("|") if t))
+        if names:
+            pages = {page["title"]: page for page in map(self._page, names)}
+            body["query"] = {"pages": list(pages.values())}
+        return _Answer(body)
+
+    def _page(self, name):
+        if name in self.missing:
+            return {"title": name, "missing": True}
+        kind = name.rpartition(".")[2]
+        mime, mediatype = {"webm": ("video/webm", "VIDEO"), "pdf": ("application/pdf", "OFFICE")}.get(
+            kind, ("image/jpeg", "BITMAP"))
+        info = {"mime": mime, "mediatype": mediatype, "url": name, "extmetadata": {}}
+        return {"pageid": name, "title": name, "imageinfo": [info]}
+
+
+class _Answer:
+    status_code, headers = 200, {}
+
+    def __init__(self, body):
+        self.body = body
+
+    def json(self):
+        return self.body
+
+    def raise_for_status(self):
+        pass
+
+
+def _titles(count, ext="jpg"):
+    return [f"File:Pier {k}.{ext}" for k in range(count)]
+
+
+@pytest.mark.parametrize(
+    "source, ext, slices",
+    [(WikimediaSource, "jpg", [50, 10]), (WikimediaVideoSource, "webm", [49, 11])],
+)
+def test_many_titles_are_asked_for_in_slices_and_come_back_once(source, ext, slices):
+    commons = _Commons()
+    titles = _titles(60, ext)
+    results = source(session=commons).search("|".join([*titles, titles[0]]), n=100)
+    assert [r.id for r in results] == titles
+    assert [len(p["titles"].split("|")) for p in commons.asked] == slices
+
+
+def test_two_spellings_of_a_file_are_one_result():
+    commons = _Commons()
+    results = WikimediaSource(session=commons).search("File:A b.jpg|file:a_b.jpg|File:C.jpg", n=3)
+    assert [r.id for r in results] == ["File:A b.jpg", "File:C.jpg"]
+    assert len(commons.asked) == 1
+
+
+def test_missing_titles_before_a_good_one_do_not_hide_it():
+    titles = _titles(80)
+    commons = _Commons(missing=titles[:70])
+    results = WikimediaSource(session=commons).search("|".join(titles), n=1)
+    assert [r.id for r in results] == [titles[70]]
+
+
+def test_a_page_commons_made_shorter_is_not_the_last():
+    """Commons can still merge two titles we take for different ones."""
+    titles = _titles(60)
+    commons = _Commons()
+    whole = commons._page
+    commons._page = lambda name: whole(titles[0] if name == titles[1] else name)
+    results = WikimediaSource(session=commons).search("|".join(titles), n=60)
+    assert titles[59] in [r.id for r in results]
+
+
+def test_a_category_is_paged_as_the_response_says():
+    """Without its ``gcmcontinue`` a second request would repeat the first page."""
+    plans = [f"File:Plan {k}.pdf" for k in range(10)]
+    commons = _Commons(members=[*plans, *_titles(13)])
+    results = WikimediaSource(session=commons).search("Category:Piers", n=10)
+    assert [r.id for r in results] == _titles(10)
+    assert len(commons.asked) == 2
+    everything = _Commons(members=_titles(20))
+    results = WikimediaSource(session=everything).search("Category:Piers", n=30)
+    assert [r.id for r in results] == _titles(20)
+    full_page = _Commons(members=_titles(10))
+    results = WikimediaSource(session=full_page).search("Category:Piers", n=10)
+    assert len(results) == 10
+
+
+def test_the_last_full_page_of_a_category_is_not_asked_for_again():
+    commons = _Commons(members=["File:Plan.pdf", *_titles(9)])
+    results = WikimediaSource(session=commons).search("Category:Piers", n=10)
+    assert [r.id for r in results] == _titles(9)
+    assert len(commons.asked) == 1
+
+
+def test_a_video_category_is_paged_by_offset():
+    films = _titles(60, "webm")
+
+    class Search(_Commons):
+        def get(self, url, params=None, headers=None, timeout=None):
+            self.asked.append(params)
+            start = params["gsroffset"]
+            names = films[start : start + params["gsrlimit"]]
+            return _Answer({"query": {"pages": [self._page(n) for n in names]}})
+
+    results = WikimediaVideoSource(session=Search()).search("Category:Piers", n=55)
+    assert [r.id for r in results] == films[:55]
+
+
+def test_a_title_is_sent_as_it_was_given():
+    """Commons capitalises by itself, and not every letter: it finds the Georgian file only
+    under the letter as written."""
+    commons = _Commons()
+    WikimediaSource(session=commons).search("File:\u10d0. \u10de.jpg|image:b_c.jpg", n=2)
+    assert commons.asked[0]["titles"] == "File:\u10d0. \u10de.jpg|File:b c.jpg"
+
+
+def test_more_titles_than_a_search_can_ask_for_are_refused():
+    with pytest.raises(ValueError, match="at most 1250"):
+        WikimediaSource(session=_Commons()).search("|".join(_titles(1251)), n=1)

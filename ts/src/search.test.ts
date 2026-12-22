@@ -8,7 +8,7 @@ import { MissingCredentialError, ProviderError, RateLimitError } from './errors'
 import { RIGHTS_FIELDS, licenseAllowlist, resolve as resolveHit, search, withoutConditions, type VideoResult } from './index';
 import { getSource } from './registry';
 import { commonsConditions } from './providers/wikimedia';
-import { requestHeaders, requestUrl } from './source';
+import { requestHeaders, requestUrl, searchSource } from './source';
 
 const FIXTURES = resolve(__dirname, '../../schema/fixtures');
 const payload = (name: string) =>
@@ -338,5 +338,81 @@ describe('resolve', () => {
     expect(await resolveHit(img!, { fetch })).toBe(img);
     expect(calls).toHaveLength(0);
     await expect(resolveHit(first, { fetch })).rejects.toThrow(MissingCredentialError);
+  });
+});
+
+describe('a Commons lookup', () => {
+  const titles = (count: number, ext = 'jpg') => Array.from({ length: count }, (_, k) => `File:Pier ${k}.${ext}`);
+
+  /** Answers as Commons does: a page per title, a missing one without a pageid, and a
+   *  category's members from the first unless `gcmcontinue` says. */
+  function commons({ missing = [] as string[], members = [] as string[] } = {}) {
+    const asked: URLSearchParams[] = [];
+    const page = (title: string) => {
+      if (missing.includes(title)) return { title, missing: true };
+      const video = title.endsWith('.webm');
+      const mime = video ? 'video/webm' : title.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg';
+      return { title, pageid: title, imageinfo: [{ mime, mediatype: video ? 'VIDEO' : 'BITMAP', url: title, extmetadata: {} }] };
+    };
+    const fetch = (async (input: RequestInfo | URL) => {
+      const params = new URL(String(input)).searchParams;
+      asked.push(params);
+      let names = (params.get('titles') ?? '').split('|').filter(Boolean);
+      let following = {};
+      if (params.has('gcmtitle')) {
+        const start = Number(params.get('gcmcontinue') ?? 0);
+        const end = start + Number(params.get('gcmlimit'));
+        names = members.slice(start, end);
+        if (end < members.length) following = { continue: { gcmcontinue: String(end), continue: 'gcmcontinue||' } };
+      }
+      return new Response(JSON.stringify({ ...following, query: { pages: names.map(page) } }));
+    }) as typeof globalThis.fetch;
+    return { fetch, asked };
+  }
+
+  it.each([
+    ['wikimedia', 'jpg', [50, 10]],
+    ['wikimedia_video', 'webm', [49, 11]],
+  ] as const)('asks %s for many titles in slices, once each', async (source, ext, slices) => {
+    const { fetch, asked } = commons();
+    const all = titles(60, ext);
+    const hits = await searchSource(getSource(source), [...all, all[0]].join('|'), { n: 100, fetch });
+    expect(hits.map((h) => h.id)).toEqual(all);
+    expect(asked.map((p) => p.get('titles')!.split('|').length)).toEqual(slices);
+  });
+
+  it('finds a good title behind many missing ones', async () => {
+    const all = titles(80);
+    const { fetch } = commons({ missing: all.slice(0, 70) });
+    const hits = await search(all.join('|'), { source: 'wikimedia', n: 1, fetch });
+    expect(hits.map((h) => h.id)).toEqual([all[70]]);
+  });
+
+  it('pages a category as the response says, and stops when it names no next page', async () => {
+    const plans = Array.from({ length: 10 }, (_, k) => `File:Plan ${k}.pdf`);
+    const paged = commons({ members: [...plans, ...titles(13)] });
+    const hits = await search('Category:Piers', { source: 'wikimedia', n: 10, fetch: paged.fetch });
+    expect(hits.map((h) => h.id)).toEqual(titles(10));
+    const last = commons({ members: ['File:Plan.pdf', ...titles(9)] });
+    expect(await search('Category:Piers', { source: 'wikimedia', n: 10, fetch: last.fetch })).toHaveLength(9);
+    expect(last.asked).toHaveLength(1);
+  });
+
+  it('pages a video category by offset', async () => {
+    const films = titles(60, 'webm');
+    const fetch = (async (input: RequestInfo | URL) => {
+      const params = new URL(String(input)).searchParams;
+      const start = Number(params.get('gsroffset'));
+      const pages = films.slice(start, start + Number(params.get('gsrlimit'))).map(film);
+      return new Response(JSON.stringify({ query: { pages } }));
+    }) as typeof globalThis.fetch;
+    const film = (title: string) => ({ title, pageid: title, imageinfo: [{ mediatype: 'VIDEO', url: title, extmetadata: {} }] });
+    const hits = await searchSource(getSource('wikimedia_video'), 'Category:Piers', { n: 55, fetch });
+    expect(hits.map((h) => h.id)).toEqual(films.slice(0, 55));
+  });
+
+  it('refuses more titles than a search can ask for', async () => {
+    const asking = search(titles(1251).join('|'), { source: 'wikimedia', n: 1, fetch: commons().fetch });
+    await expect(asking).rejects.toThrow(/at most 1250/);
   });
 });

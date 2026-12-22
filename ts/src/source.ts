@@ -33,6 +33,13 @@ export interface ResolveIo {
   readonly apiKey: string | null;
 }
 
+/** Where a search is: the 1-based page just read, how many items it held of `perPage` asked. */
+export interface PagePosition {
+  page: number;
+  nItems: number;
+  perPage: number;
+}
+
 /** The coded half of a source. */
 export interface SourceHooks {
   /** Canonical→native spec; `coerce` functions live here because they cannot be data. */
@@ -52,6 +59,8 @@ export interface SourceHooks {
   /** Native params the *next* page needs from this response, or `null` when it has none
    *  (cursor paging: Europeana's `nextCursor`). Absent = `{}`: nothing is carried. */
   nextPageParams?(response: Json): Record<string, unknown> | null;
+  /** Whether the page just read ends the results. Absent = it does when it came back short. */
+  isLastPage?(query: string, response: Json, at: PagePosition): boolean;
 }
 
 export interface RetrievalSource extends SourceHooks {
@@ -61,6 +70,7 @@ export interface RetrievalSource extends SourceHooks {
   queryParams(query: string, page: number, perPage: number): Record<string, unknown>;
   pageParams(page: number, perPage: number): Record<string, unknown>;
   nextPageParams?(response: Json): Record<string, unknown> | null;
+  isLastPage?(query: string, response: Json, at: PagePosition): boolean;
 }
 
 /** The generated record for `name`, or throw: a provider module cannot exist
@@ -196,7 +206,8 @@ export async function searchSource(
         if (results.length >= n) break;
       }
     }
-    if (items.length < perPage) break; // last page
+    const at = { page, nItems: items.length, perPage };
+    if (source.isLastPage ? source.isLastPage(query, response, at) : at.nItems < at.perPage) break;
     const next = source.nextPageParams ? source.nextPageParams(response) : {};
     if (next === null) break; // the response names no next page
     carry = next;
