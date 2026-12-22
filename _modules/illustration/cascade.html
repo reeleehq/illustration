@@ -77,6 +77,7 @@ data-aria-dark="Switch to auto color mode">
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.frames.html">illustration.frames</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.frames_sources.html">illustration.frames_sources</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.keyframes.html">illustration.keyframes</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.licensing.html">illustration.licensing</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.moments.html">illustration.moments</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../_autosummary/illustration.persistence.html">illustration.persistence</a></li>
@@ -161,8 +162,8 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="9"><span class="sd">2. **poster frame** (:func:`poster_stage`): the SigLIP reranker's scorer on ``poster_url``: one image</span>
 </span><span data-line="10"><span class="sd">   (default: the package's own scorer, the ``[rerank]`` extra, built on first use);</span>
 </span><span data-line="11"><span class="sd">3. **keyframes** (:func:`keyframe_stage`): a few frames per candidate, max-pooled ("any part matches").</span>
-</span><span data-line="12"><span class="sd">   Which frames, and a scorer that reads them, are the caller's (``frames_of=``, ``scorer=``): the</span>
-</span><span data-line="13"><span class="sd">   samplers of :mod:`illustration.frames` or a smallest-rendition grab fit;</span>
+</span><span data-line="12"><span class="sd">   By default :func:`illustration.keyframes.keyframes_of` finds them (the provider's previews, a</span>
+</span><span data-line="13"><span class="sd">   storyboard, or a few seeks into the smallest rendition) and SigLIP scores them; both are seams;</span>
 </span><span data-line="14"><span class="sd">4. **judge** (:func:`judge_stage`): a VLM on the top-k only; the judge is the caller's.</span>
 </span><span data-line="15">
 </span><span data-line="16"><span class="sd">Every stage is a :class:`Stage`: a scorer with the package's ``(query, items) -&gt; scores`` shape, a</span>
@@ -190,346 +191,398 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="38">
 </span><span data-line="39"><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 </span><span data-line="40"><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Sequence</span>
-</span><span data-line="41"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-</span><span data-line="42"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Generic</span><span class="p">,</span> <span class="n">TypeVar</span>
-</span><span data-line="43">
-</span><span data-line="44"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">word_overlap</span>
+</span><span data-line="41"><span class="kn">from</span><span class="w"> </span><span class="nn">concurrent.futures</span><span class="w"> </span><span class="kn">import</span> <span class="n">ThreadPoolExecutor</span>
+</span><span data-line="42"><span class="kn">from</span><span class="w"> </span><span class="nn">contextvars</span><span class="w"> </span><span class="kn">import</span> <span class="n">copy_context</span>
+</span><span data-line="43"><span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
+</span><span data-line="44"><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Generic</span><span class="p">,</span> <span class="n">TypeVar</span>
 </span><span data-line="45">
-</span><span data-line="46"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="47">    <span class="s2">"DFLT_KEEP"</span><span class="p">,</span>
-</span><span data-line="48">    <span class="s2">"CascadeResult"</span><span class="p">,</span>
-</span><span data-line="49">    <span class="s2">"Cascaded"</span><span class="p">,</span>
-</span><span data-line="50">    <span class="s2">"SIGLIP_UNSCORABLE"</span><span class="p">,</span>
-</span><span data-line="51">    <span class="s2">"Stage"</span><span class="p">,</span>
-</span><span data-line="52">    <span class="s2">"StageContractError"</span><span class="p">,</span>
-</span><span data-line="53">    <span class="s2">"judge_stage"</span><span class="p">,</span>
-</span><span data-line="54">    <span class="s2">"keyframe_stage"</span><span class="p">,</span>
-</span><span data-line="55">    <span class="s2">"metadata_stage"</span><span class="p">,</span>
-</span><span data-line="56">    <span class="s2">"poster_stage"</span><span class="p">,</span>
-</span><span data-line="57">    <span class="s2">"run_cascade"</span><span class="p">,</span>
-</span><span data-line="58"><span class="p">]</span>
-</span><span data-line="59">
-</span><span data-line="60"><span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
+</span><span data-line="46"><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">word_overlap</span>
+</span><span data-line="47">
+</span><span data-line="48"><span class="n">__all__</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="49">    <span class="s2">"DFLT_KEEP"</span><span class="p">,</span>
+</span><span data-line="50">    <span class="s2">"CascadeResult"</span><span class="p">,</span>
+</span><span data-line="51">    <span class="s2">"Cascaded"</span><span class="p">,</span>
+</span><span data-line="52">    <span class="s2">"SIGLIP_UNSCORABLE"</span><span class="p">,</span>
+</span><span data-line="53">    <span class="s2">"Stage"</span><span class="p">,</span>
+</span><span data-line="54">    <span class="s2">"StageContractError"</span><span class="p">,</span>
+</span><span data-line="55">    <span class="s2">"judge_stage"</span><span class="p">,</span>
+</span><span data-line="56">    <span class="s2">"keyframe_stage"</span><span class="p">,</span>
+</span><span data-line="57">    <span class="s2">"metadata_stage"</span><span class="p">,</span>
+</span><span data-line="58">    <span class="s2">"poster_stage"</span><span class="p">,</span>
+</span><span data-line="59">    <span class="s2">"run_cascade"</span><span class="p">,</span>
+</span><span data-line="60"><span class="p">]</span>
 </span><span data-line="61">
-</span><span data-line="62">
+</span><span data-line="62"><span class="n">T</span> <span class="o">=</span> <span class="n">TypeVar</span><span class="p">(</span><span class="s2">"T"</span><span class="p">)</span>
+</span><span data-line="63">
+</span><span data-line="64">
 <div class="viewcode-block" id="StageContractError">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.StageContractError">[docs]</a>
-</span><span data-line="63"><span class="k">class</span><span class="w"> </span><span class="nc">StageContractError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
-</span><span data-line="64"><span class="w">    </span><span class="sd">"""A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed."""</span></div>
+</span><span data-line="65"><span class="k">class</span><span class="w"> </span><span class="nc">StageContractError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+</span><span data-line="66"><span class="w">    </span><span class="sd">"""A stage broke its contract (the wrong number of scores): a bug in the stage, never swallowed."""</span></div>
 
-</span><span data-line="65">
-</span><span data-line="66">
-</span><span data-line="67"><span class="c1">#: What ``on_error="stop"`` never swallows: these mean the code is wrong (a bad signature, a missing</span>
-</span><span data-line="68"><span class="c1">#: extra), not that a paid service had an outage.</span>
-</span><span data-line="69"><span class="n">_BUGS</span> <span class="o">=</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">,</span> <span class="n">StageContractError</span><span class="p">)</span>
-</span><span data-line="70">
-</span><span data-line="71"><span class="c1">#: Budget comparisons tolerate this much float rounding (0.1 x 3 is 0.30000000000000004).</span>
-</span><span data-line="72"><span class="n">_EPS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-9</span>
-</span><span data-line="73">
-</span><span data-line="74"><span class="c1">#: How many candidates each stage lets through, by stage name: wide early, narrow late (see the</span>
-</span><span data-line="75"><span class="c1">#: module docstring for why).</span>
-</span><span data-line="76"><span class="n">DFLT_KEEP</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-</span><span data-line="77">    <span class="s2">"metadata"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span>
-</span><span data-line="78">    <span class="s2">"poster"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span>
-</span><span data-line="79">    <span class="s2">"keyframes"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
-</span><span data-line="80">    <span class="s2">"judge"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
-</span><span data-line="81"><span class="p">}</span>
-</span><span data-line="82">
-</span><span data-line="83"><span class="n">Scorer</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]]</span>
+</span><span data-line="67">
+</span><span data-line="68">
+</span><span data-line="69"><span class="c1">#: What ``on_error="stop"`` never swallows: these mean the code is wrong (a bad signature, a missing</span>
+</span><span data-line="70"><span class="c1">#: extra), not that a paid service had an outage.</span>
+</span><span data-line="71"><span class="n">_BUGS</span> <span class="o">=</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">,</span> <span class="ne">NameError</span><span class="p">,</span> <span class="ne">ImportError</span><span class="p">,</span> <span class="n">StageContractError</span><span class="p">)</span>
+</span><span data-line="72">
+</span><span data-line="73"><span class="c1">#: Budget comparisons tolerate this much float rounding (0.1 x 3 is 0.30000000000000004).</span>
+</span><span data-line="74"><span class="n">_EPS</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1e-9</span>
+</span><span data-line="75">
+</span><span data-line="76"><span class="c1">#: How many candidates each stage lets through, by stage name: wide early, narrow late (see the</span>
+</span><span data-line="77"><span class="c1">#: module docstring for why).</span>
+</span><span data-line="78"><span class="n">DFLT_KEEP</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
+</span><span data-line="79">    <span class="s2">"metadata"</span><span class="p">:</span> <span class="mi">200</span><span class="p">,</span>
+</span><span data-line="80">    <span class="s2">"poster"</span><span class="p">:</span> <span class="mi">60</span><span class="p">,</span>
+</span><span data-line="81">    <span class="s2">"keyframes"</span><span class="p">:</span> <span class="mi">20</span><span class="p">,</span>
+</span><span data-line="82">    <span class="s2">"judge"</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span>
+</span><span data-line="83"><span class="p">}</span>
 </span><span data-line="84">
-</span><span data-line="85">
+</span><span data-line="85"><span class="n">Scorer</span> <span class="o">=</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]]</span>
+</span><span data-line="86">
+</span><span data-line="87">
 <div class="viewcode-block" id="Stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.Stage">[docs]</a>
-</span><span data-line="86"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="87"><span class="k">class</span><span class="w"> </span><span class="nc">Stage</span><span class="p">:</span>
-</span><span data-line="88"><span class="w">    </span><span class="sd">"""One scorer of the cascade."""</span>
-</span><span data-line="89">
-</span><span data-line="90">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
-</span><span data-line="91">    <span class="n">score</span><span class="p">:</span> <span class="n">Scorer</span>  <span class="c1"># (query, survivors) -&gt; a score per survivor; None = could not score (drops it)</span>
-</span><span data-line="92">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="93">        <span class="kc">None</span>  <span class="c1"># at most this many go on (best first); None = all that pass the floor</span>
-</span><span data-line="94">    <span class="p">)</span>
-</span><span data-line="95">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># a score at or below this drops the item</span>
-</span><span data-line="96">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># per item scored, in whatever unit the budget is in</span>
-</span><span data-line="97">
-</span><span data-line="98">    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="99">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
-</span><span data-line="100">            <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
-</span><span data-line="101">            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
-</span><span data-line="102">            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span> <span class="o">&lt;</span> <span class="mi">0</span>
-</span><span data-line="103">        <span class="p">):</span>
-</span><span data-line="104">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="105">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: keep must be a whole number, 0 or more, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="si">!r}</span><span class="s2">"</span>
-</span><span data-line="106">            <span class="p">)</span>
-</span><span data-line="107">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span><span class="p">:</span>
-</span><span data-line="108">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: min_score must not be NaN"</span><span class="p">)</span>
-</span><span data-line="109">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
-</span><span data-line="110">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-</span><span data-line="111">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: cost must be 0 or more, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="112">            <span class="p">)</span></div>
+</span><span data-line="88"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="89"><span class="k">class</span><span class="w"> </span><span class="nc">Stage</span><span class="p">:</span>
+</span><span data-line="90"><span class="w">    </span><span class="sd">"""One scorer of the cascade."""</span>
+</span><span data-line="91">
+</span><span data-line="92">    <span class="n">name</span><span class="p">:</span> <span class="nb">str</span>
+</span><span data-line="93">    <span class="n">score</span><span class="p">:</span> <span class="n">Scorer</span>  <span class="c1"># (query, survivors) -&gt; a score per survivor; None = could not score (drops it)</span>
+</span><span data-line="94">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="95">        <span class="kc">None</span>  <span class="c1"># at most this many go on (best first); None = all that pass the floor</span>
+</span><span data-line="96">    <span class="p">)</span>
+</span><span data-line="97">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># a score at or below this drops the item</span>
+</span><span data-line="98">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">0.0</span>  <span class="c1"># per item scored, in whatever unit the budget is in</span>
+</span><span data-line="99">
+</span><span data-line="100">    <span class="k">def</span><span class="w"> </span><span class="nf">__post_init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="101">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="p">(</span>
+</span><span data-line="102">            <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">,</span> <span class="nb">bool</span><span class="p">)</span>
+</span><span data-line="103">            <span class="ow">or</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="p">,</span> <span class="nb">int</span><span class="p">)</span>
+</span><span data-line="104">            <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">keep</span> <span class="o">&lt;</span> <span class="mi">0</span>
+</span><span data-line="105">        <span class="p">):</span>
+</span><span data-line="106">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="107">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: keep must be a whole number, 0 or more, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">keep</span><span class="si">!r}</span><span class="s2">"</span>
+</span><span data-line="108">            <span class="p">)</span>
+</span><span data-line="109">        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">min_score</span><span class="p">:</span>
+</span><span data-line="110">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: min_score must not be NaN"</span><span class="p">)</span>
+</span><span data-line="111">        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">cost</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+</span><span data-line="112">            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+</span><span data-line="113">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2">: cost must be 0 or more, got </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">cost</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="114">            <span class="p">)</span></div>
 
-</span><span data-line="113">
-</span><span data-line="114">
+</span><span data-line="115">
+</span><span data-line="116">
 <div class="viewcode-block" id="Cascaded">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.Cascaded">[docs]</a>
-</span><span data-line="115"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="116"><span class="k">class</span><span class="w"> </span><span class="nc">Cascaded</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
-</span><span data-line="117"><span class="w">    </span><span class="sd">"""A surviving item, with the score each stage gave it and the last stage it was scored in."""</span>
-</span><span data-line="118">
-</span><span data-line="119">    <span class="n">item</span><span class="p">:</span> <span class="n">T</span>
-</span><span data-line="120">    <span class="n">scores</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
-</span><span data-line="121">    <span class="n">last_stage</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span></div>
+</span><span data-line="117"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="118"><span class="k">class</span><span class="w"> </span><span class="nc">Cascaded</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
+</span><span data-line="119"><span class="w">    </span><span class="sd">"""A surviving item, with the score each stage gave it and the last stage it was scored in."""</span>
+</span><span data-line="120">
+</span><span data-line="121">    <span class="n">item</span><span class="p">:</span> <span class="n">T</span>
+</span><span data-line="122">    <span class="n">scores</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span>
+</span><span data-line="123">    <span class="n">last_stage</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span></div>
 
-</span><span data-line="122">
-</span><span data-line="123">
+</span><span data-line="124">
+</span><span data-line="125">
 <div class="viewcode-block" id="CascadeResult">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.CascadeResult">[docs]</a>
-</span><span data-line="124"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="125"><span class="k">class</span><span class="w"> </span><span class="nc">CascadeResult</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
-</span><span data-line="126"><span class="w">    </span><span class="sd">"""The survivors best first, what the stages did, and why the run ended."""</span>
-</span><span data-line="127">
-</span><span data-line="128">    <span class="n">ranked</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cascaded</span><span class="p">[</span><span class="n">T</span><span class="p">]]</span>
-</span><span data-line="129">    <span class="n">spent</span><span class="p">:</span> <span class="nb">float</span>
-</span><span data-line="130">    <span class="n">counts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span>
-</span><span data-line="131">        <span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
-</span><span data-line="132">    <span class="p">]</span>  <span class="c1"># stage -&gt; (items it was given, items it kept); only stages that ran</span>
-</span><span data-line="133">    <span class="n">stopped_by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="134">        <span class="kc">None</span>  <span class="c1"># None: every stage ran; else "budget:&lt;stage&gt;", "empty:&lt;stage&gt;" or "error:&lt;stage&gt;"</span>
-</span><span data-line="135">    <span class="p">)</span>
-</span><span data-line="136">    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="137">        <span class="kc">None</span>  <span class="c1"># the exception a stage raised, when stopped_by is "error:..."</span>
-</span><span data-line="138">    <span class="p">)</span>
-</span><span data-line="139">    <span class="n">ran</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>  <span class="c1"># the stages that ran, in order</span></div>
+</span><span data-line="126"><span class="nd">@dataclass</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="127"><span class="k">class</span><span class="w"> </span><span class="nc">CascadeResult</span><span class="p">(</span><span class="n">Generic</span><span class="p">[</span><span class="n">T</span><span class="p">]):</span>
+</span><span data-line="128"><span class="w">    </span><span class="sd">"""The survivors best first, what the stages did, and why the run ended."""</span>
+</span><span data-line="129">
+</span><span data-line="130">    <span class="n">ranked</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Cascaded</span><span class="p">[</span><span class="n">T</span><span class="p">]]</span>
+</span><span data-line="131">    <span class="n">spent</span><span class="p">:</span> <span class="nb">float</span>
+</span><span data-line="132">    <span class="n">counts</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span>
+</span><span data-line="133">        <span class="nb">str</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">int</span><span class="p">]</span>
+</span><span data-line="134">    <span class="p">]</span>  <span class="c1"># stage -&gt; (items it was given, items it kept); only stages that ran</span>
+</span><span data-line="135">    <span class="n">stopped_by</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="136">        <span class="kc">None</span>  <span class="c1"># None: every stage ran; else "budget:&lt;stage&gt;", "empty:&lt;stage&gt;" or "error:&lt;stage&gt;"</span>
+</span><span data-line="137">    <span class="p">)</span>
+</span><span data-line="138">    <span class="n">error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="139">        <span class="kc">None</span>  <span class="c1"># the exception a stage raised, when stopped_by is "error:..."</span>
+</span><span data-line="140">    <span class="p">)</span>
+</span><span data-line="141">    <span class="n">ran</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>  <span class="c1"># the stages that ran, in order</span></div>
 
-</span><span data-line="140">
-</span><span data-line="141">
+</span><span data-line="142">
+</span><span data-line="143">
 <div class="viewcode-block" id="run_cascade">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.run_cascade">[docs]</a>
-</span><span data-line="142"><span class="k">def</span><span class="w"> </span><span class="nf">run_cascade</span><span class="p">(</span>
-</span><span data-line="143">    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-</span><span data-line="144">    <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">T</span><span class="p">],</span>
-</span><span data-line="145">    <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span>
-</span><span data-line="146">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="147">    <span class="n">budget</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="148">    <span class="n">on_error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"stop"</span><span class="p">,</span>
-</span><span data-line="149"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CascadeResult</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
-</span><span data-line="150"><span class="w">    </span><span class="sd">"""Run ``stages`` in order over ``items``; each scores only what the previous kept.</span>
-</span><span data-line="151">
-</span><span data-line="152"><span class="sd">    The survivors come back in the order of the last stage that ran (best first, ties in the order the</span>
-</span><span data-line="153"><span class="sd">    stage before gave). A stage whose cost for its survivors would take the run past ``budget`` is not</span>
-</span><span data-line="154"><span class="sd">    run, nor any after it: the survivors of the stage before are returned and ``stopped_by`` names it. A</span>
-</span><span data-line="155"><span class="sd">    stage that keeps nothing ends the run (``"empty:&lt;stage&gt;"``). A stage that raises ends it too</span>
-</span><span data-line="156"><span class="sd">    (``"error:&lt;stage&gt;"``, with the message in ``error``) unless ``on_error="raise"``.</span>
-</span><span data-line="157"><span class="sd">    """</span>
-</span><span data-line="158">    <span class="k">if</span> <span class="n">on_error</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"raise"</span><span class="p">):</span>
-</span><span data-line="159">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"on_error must be 'stop' or 'raise', got </span><span class="si">{</span><span class="n">on_error</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="160">    <span class="k">if</span> <span class="n">budget</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">budget</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">budget</span> <span class="o">!=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)):</span>
-</span><span data-line="161">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"budget must be a finite number, 0 or more, got </span><span class="si">{</span><span class="n">budget</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="162">    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">stages</span><span class="p">]</span>
-</span><span data-line="163">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
-</span><span data-line="164">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stage names must be unique, got </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span data-line="165">    <span class="n">alive</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">T</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">))</span>
-</span><span data-line="166">    <span class="n">scores</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">alive</span><span class="p">}</span>
-</span><span data-line="167">    <span class="n">spent</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">ran</span><span class="p">,</span> <span class="n">stopped_by</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">last_stage</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">{},</span> <span class="p">[],</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
-</span><span data-line="168">    <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">stages</span><span class="p">:</span>
-</span><span data-line="169">        <span class="k">if</span> <span class="ow">not</span> <span class="n">alive</span><span class="p">:</span>
-</span><span data-line="170">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"empty:</span><span class="si">{</span><span class="n">ran</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">ran</span> <span class="k">else</span> <span class="s2">"empty:input"</span>
-</span><span data-line="171">            <span class="k">break</span>
-</span><span data-line="172">        <span class="n">price</span> <span class="o">=</span> <span class="n">stage</span><span class="o">.</span><span class="n">cost</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">)</span>
-</span><span data-line="173">        <span class="k">if</span> <span class="n">budget</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spent</span> <span class="o">+</span> <span class="n">price</span> <span class="o">&gt;</span> <span class="n">budget</span> <span class="o">+</span> <span class="n">_EPS</span><span class="p">:</span>
-</span><span data-line="174">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"budget:</span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="175">            <span class="k">break</span>
-</span><span data-line="176">        <span class="k">try</span><span class="p">:</span>
-</span><span data-line="177">            <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">stage</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">alive</span><span class="p">]))</span>
-</span><span data-line="178">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
-</span><span data-line="179">            <span class="k">if</span> <span class="n">on_error</span> <span class="o">==</span> <span class="s2">"raise"</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">_BUGS</span><span class="p">):</span>
-</span><span data-line="180">                <span class="k">raise</span>  <span class="c1"># a coding error is not a stage's outage: never swallowed</span>
-</span><span data-line="181">            <span class="n">stopped_by</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"error:</span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="182">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-</span><span data-line="183">                <span class="sa">f</span><span class="s2">"cascade stage </span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> failed, stopping with its survivors: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-</span><span data-line="184">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-</span><span data-line="185">            <span class="p">)</span>
-</span><span data-line="186">            <span class="k">break</span>
-</span><span data-line="187">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">):</span>
-</span><span data-line="188">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
-</span><span data-line="189">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">)</span><span class="si">}</span><span class="s2"> items"</span>
-</span><span data-line="190">            <span class="p">)</span>
-</span><span data-line="191">        <span class="n">spent</span> <span class="o">+=</span> <span class="n">price</span>
-</span><span data-line="192">        <span class="n">ran</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
-</span><span data-line="193">        <span class="n">last_stage</span> <span class="o">=</span> <span class="n">stage</span><span class="o">.</span><span class="n">name</span>
-</span><span data-line="194">        <span class="n">scored</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="195">        <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span> <span class="n">s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">alive</span><span class="p">,</span> <span class="n">got</span><span class="p">)):</span>
-</span><span data-line="196">            <span class="k">if</span> <span class="p">(</span>
-</span><span data-line="197">                <span class="n">s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">s</span> <span class="o">!=</span> <span class="n">s</span>
-</span><span data-line="198">            <span class="p">):</span>  <span class="c1"># None or NaN: could not score, so it does not go on</span>
-</span><span data-line="199">                <span class="k">continue</span>
-</span><span data-line="200">            <span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
-</span><span data-line="201">            <span class="k">if</span> <span class="n">stage</span><span class="o">.</span><span class="n">min_score</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">s</span> <span class="o">&gt;</span> <span class="n">stage</span><span class="o">.</span><span class="n">min_score</span><span class="p">:</span>
-</span><span data-line="202">                <span class="n">scored</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">position</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)))</span>
-</span><span data-line="203">        <span class="n">scored</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span>
-</span><span data-line="204">            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">t</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-</span><span data-line="205">        <span class="p">)</span>  <span class="c1"># best first, ties in the order the stage before gave</span>
-</span><span data-line="206">        <span class="n">kept</span> <span class="o">=</span> <span class="n">scored</span><span class="p">[:</span> <span class="n">stage</span><span class="o">.</span><span class="n">keep</span><span class="p">]</span> <span class="k">if</span> <span class="n">stage</span><span class="o">.</span><span class="n">keep</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">scored</span>
-</span><span data-line="207">        <span class="n">counts</span><span class="p">[</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">))</span>
-</span><span data-line="208">        <span class="n">alive</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">]</span>
-</span><span data-line="209">    <span class="k">else</span><span class="p">:</span>
-</span><span data-line="210">        <span class="k">if</span> <span class="ow">not</span> <span class="n">alive</span> <span class="ow">and</span> <span class="n">ran</span><span class="p">:</span>
-</span><span data-line="211">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"empty:</span><span class="si">{</span><span class="n">ran</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="212">    <span class="c1"># every survivor was scored by the last stage that ran, and `alive` is in that stage's order</span>
-</span><span data-line="213">    <span class="n">ranked</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="214">        <span class="n">Cascaded</span><span class="p">(</span><span class="n">item</span><span class="o">=</span><span class="n">item</span><span class="p">,</span> <span class="n">scores</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">last_stage</span><span class="o">=</span><span class="n">last_stage</span><span class="p">)</span>
-</span><span data-line="215">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">alive</span>
-</span><span data-line="216">    <span class="p">]</span>
-</span><span data-line="217">    <span class="k">return</span> <span class="n">CascadeResult</span><span class="p">(</span>
-</span><span data-line="218">        <span class="n">ranked</span><span class="o">=</span><span class="n">ranked</span><span class="p">,</span>
-</span><span data-line="219">        <span class="n">spent</span><span class="o">=</span><span class="n">spent</span><span class="p">,</span>
-</span><span data-line="220">        <span class="n">counts</span><span class="o">=</span><span class="n">counts</span><span class="p">,</span>
-</span><span data-line="221">        <span class="n">stopped_by</span><span class="o">=</span><span class="n">stopped_by</span><span class="p">,</span>
-</span><span data-line="222">        <span class="n">error</span><span class="o">=</span><span class="n">error</span><span class="p">,</span>
-</span><span data-line="223">        <span class="n">ran</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ran</span><span class="p">),</span>
-</span><span data-line="224">    <span class="p">)</span></div>
+</span><span data-line="144"><span class="k">def</span><span class="w"> </span><span class="nf">run_cascade</span><span class="p">(</span>
+</span><span data-line="145">    <span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
+</span><span data-line="146">    <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">T</span><span class="p">],</span>
+</span><span data-line="147">    <span class="n">stages</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Stage</span><span class="p">],</span>
+</span><span data-line="148">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="149">    <span class="n">budget</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="150">    <span class="n">on_error</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"stop"</span><span class="p">,</span>
+</span><span data-line="151"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">CascadeResult</span><span class="p">[</span><span class="n">T</span><span class="p">]:</span>
+</span><span data-line="152"><span class="w">    </span><span class="sd">"""Run ``stages`` in order over ``items``; each scores only what the previous kept.</span>
+</span><span data-line="153">
+</span><span data-line="154"><span class="sd">    The survivors come back in the order of the last stage that ran (best first, ties in the order the</span>
+</span><span data-line="155"><span class="sd">    stage before gave). A stage whose cost for its survivors would take the run past ``budget`` is not</span>
+</span><span data-line="156"><span class="sd">    run, nor any after it: the survivors of the stage before are returned and ``stopped_by`` names it. A</span>
+</span><span data-line="157"><span class="sd">    stage that keeps nothing ends the run (``"empty:&lt;stage&gt;"``). A stage that raises ends it too</span>
+</span><span data-line="158"><span class="sd">    (``"error:&lt;stage&gt;"``, with the message in ``error``) unless ``on_error="raise"``.</span>
+</span><span data-line="159"><span class="sd">    """</span>
+</span><span data-line="160">    <span class="k">if</span> <span class="n">on_error</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"stop"</span><span class="p">,</span> <span class="s2">"raise"</span><span class="p">):</span>
+</span><span data-line="161">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"on_error must be 'stop' or 'raise', got </span><span class="si">{</span><span class="n">on_error</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="162">    <span class="k">if</span> <span class="n">budget</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">budget</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="ow">and</span> <span class="n">budget</span> <span class="o">!=</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"inf"</span><span class="p">)):</span>
+</span><span data-line="163">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"budget must be a finite number, 0 or more, got </span><span class="si">{</span><span class="n">budget</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="164">    <span class="n">names</span> <span class="o">=</span> <span class="p">[</span><span class="n">st</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">st</span> <span class="ow">in</span> <span class="n">stages</span><span class="p">]</span>
+</span><span data-line="165">    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">names</span><span class="p">))</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+</span><span data-line="166">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stage names must be unique, got </span><span class="si">{</span><span class="n">names</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span data-line="167">    <span class="n">alive</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="n">T</span><span class="p">]]</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="nb">enumerate</span><span class="p">(</span><span class="n">items</span><span class="p">))</span>
+</span><span data-line="168">    <span class="n">scores</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">int</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{</span><span class="n">i</span><span class="p">:</span> <span class="p">{}</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">alive</span><span class="p">}</span>
+</span><span data-line="169">    <span class="n">spent</span><span class="p">,</span> <span class="n">counts</span><span class="p">,</span> <span class="n">ran</span><span class="p">,</span> <span class="n">stopped_by</span><span class="p">,</span> <span class="n">error</span><span class="p">,</span> <span class="n">last_stage</span> <span class="o">=</span> <span class="mf">0.0</span><span class="p">,</span> <span class="p">{},</span> <span class="p">[],</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span>
+</span><span data-line="170">    <span class="k">for</span> <span class="n">stage</span> <span class="ow">in</span> <span class="n">stages</span><span class="p">:</span>
+</span><span data-line="171">        <span class="k">if</span> <span class="ow">not</span> <span class="n">alive</span><span class="p">:</span>
+</span><span data-line="172">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"empty:</span><span class="si">{</span><span class="n">ran</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span> <span class="k">if</span> <span class="n">ran</span> <span class="k">else</span> <span class="s2">"empty:input"</span>
+</span><span data-line="173">            <span class="k">break</span>
+</span><span data-line="174">        <span class="n">price</span> <span class="o">=</span> <span class="n">stage</span><span class="o">.</span><span class="n">cost</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">)</span>
+</span><span data-line="175">        <span class="k">if</span> <span class="n">budget</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">spent</span> <span class="o">+</span> <span class="n">price</span> <span class="o">&gt;</span> <span class="n">budget</span> <span class="o">+</span> <span class="n">_EPS</span><span class="p">:</span>
+</span><span data-line="176">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"budget:</span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="177">            <span class="k">break</span>
+</span><span data-line="178">        <span class="k">try</span><span class="p">:</span>
+</span><span data-line="179">            <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">stage</span><span class="o">.</span><span class="n">score</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">alive</span><span class="p">]))</span>
+</span><span data-line="180">        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+</span><span data-line="181">            <span class="k">if</span> <span class="n">on_error</span> <span class="o">==</span> <span class="s2">"raise"</span> <span class="ow">or</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">exc</span><span class="p">,</span> <span class="n">_BUGS</span><span class="p">):</span>
+</span><span data-line="182">                <span class="k">raise</span>  <span class="c1"># a coding error is not a stage's outage: never swallowed</span>
+</span><span data-line="183">            <span class="n">stopped_by</span><span class="p">,</span> <span class="n">error</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"error:</span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">exc</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="184">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="185">                <span class="sa">f</span><span class="s2">"cascade stage </span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> failed, stopping with its survivors: </span><span class="si">{</span><span class="n">error</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="186">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="187">            <span class="p">)</span>
+</span><span data-line="188">            <span class="k">break</span>
+</span><span data-line="189">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">):</span>
+</span><span data-line="190">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
+</span><span data-line="191">                <span class="sa">f</span><span class="s2">"stage </span><span class="si">{</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">)</span><span class="si">}</span><span class="s2"> items"</span>
+</span><span data-line="192">            <span class="p">)</span>
+</span><span data-line="193">        <span class="n">spent</span> <span class="o">+=</span> <span class="n">price</span>
+</span><span data-line="194">        <span class="n">ran</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+</span><span data-line="195">        <span class="n">last_stage</span> <span class="o">=</span> <span class="n">stage</span><span class="o">.</span><span class="n">name</span>
+</span><span data-line="196">        <span class="n">scored</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="197">        <span class="k">for</span> <span class="n">position</span><span class="p">,</span> <span class="p">((</span><span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">),</span> <span class="n">s</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">alive</span><span class="p">,</span> <span class="n">got</span><span class="p">)):</span>
+</span><span data-line="198">            <span class="k">if</span> <span class="p">(</span>
+</span><span data-line="199">                <span class="n">s</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">s</span> <span class="o">!=</span> <span class="n">s</span>
+</span><span data-line="200">            <span class="p">):</span>  <span class="c1"># None or NaN: could not score, so it does not go on</span>
+</span><span data-line="201">                <span class="k">continue</span>
+</span><span data-line="202">            <span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">][</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
+</span><span data-line="203">            <span class="k">if</span> <span class="n">stage</span><span class="o">.</span><span class="n">min_score</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">s</span> <span class="o">&gt;</span> <span class="n">stage</span><span class="o">.</span><span class="n">min_score</span><span class="p">:</span>
+</span><span data-line="204">                <span class="n">scored</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">position</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="nb">float</span><span class="p">(</span><span class="n">s</span><span class="p">)))</span>
+</span><span data-line="205">        <span class="n">scored</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span>
+</span><span data-line="206">            <span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">t</span><span class="p">:</span> <span class="p">(</span><span class="o">-</span><span class="n">t</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">t</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+</span><span data-line="207">        <span class="p">)</span>  <span class="c1"># best first, ties in the order the stage before gave</span>
+</span><span data-line="208">        <span class="n">kept</span> <span class="o">=</span> <span class="n">scored</span><span class="p">[:</span> <span class="n">stage</span><span class="o">.</span><span class="n">keep</span><span class="p">]</span> <span class="k">if</span> <span class="n">stage</span><span class="o">.</span><span class="n">keep</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">scored</span>
+</span><span data-line="209">        <span class="n">counts</span><span class="p">[</span><span class="n">stage</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">alive</span><span class="p">),</span> <span class="nb">len</span><span class="p">(</span><span class="n">kept</span><span class="p">))</span>
+</span><span data-line="210">        <span class="n">alive</span> <span class="o">=</span> <span class="p">[(</span><span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">kept</span><span class="p">]</span>
+</span><span data-line="211">    <span class="k">else</span><span class="p">:</span>
+</span><span data-line="212">        <span class="k">if</span> <span class="ow">not</span> <span class="n">alive</span> <span class="ow">and</span> <span class="n">ran</span><span class="p">:</span>
+</span><span data-line="213">            <span class="n">stopped_by</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"empty:</span><span class="si">{</span><span class="n">ran</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="214">    <span class="c1"># every survivor was scored by the last stage that ran, and `alive` is in that stage's order</span>
+</span><span data-line="215">    <span class="n">ranked</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="216">        <span class="n">Cascaded</span><span class="p">(</span><span class="n">item</span><span class="o">=</span><span class="n">item</span><span class="p">,</span> <span class="n">scores</span><span class="o">=</span><span class="nb">dict</span><span class="p">(</span><span class="n">scores</span><span class="p">[</span><span class="n">i</span><span class="p">]),</span> <span class="n">last_stage</span><span class="o">=</span><span class="n">last_stage</span><span class="p">)</span>
+</span><span data-line="217">        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">alive</span>
+</span><span data-line="218">    <span class="p">]</span>
+</span><span data-line="219">    <span class="k">return</span> <span class="n">CascadeResult</span><span class="p">(</span>
+</span><span data-line="220">        <span class="n">ranked</span><span class="o">=</span><span class="n">ranked</span><span class="p">,</span>
+</span><span data-line="221">        <span class="n">spent</span><span class="o">=</span><span class="n">spent</span><span class="p">,</span>
+</span><span data-line="222">        <span class="n">counts</span><span class="o">=</span><span class="n">counts</span><span class="p">,</span>
+</span><span data-line="223">        <span class="n">stopped_by</span><span class="o">=</span><span class="n">stopped_by</span><span class="p">,</span>
+</span><span data-line="224">        <span class="n">error</span><span class="o">=</span><span class="n">error</span><span class="p">,</span>
+</span><span data-line="225">        <span class="n">ran</span><span class="o">=</span><span class="nb">tuple</span><span class="p">(</span><span class="n">ran</span><span class="p">),</span>
+</span><span data-line="226">    <span class="p">)</span></div>
 
-</span><span data-line="225">
-</span><span data-line="226">
-</span><span data-line="227"><span class="c1"># --- the four stages of the video cascade -------------------------------------------------------</span>
+</span><span data-line="227">
 </span><span data-line="228">
-</span><span data-line="229">
-</span><span data-line="230"><span class="k">def</span><span class="w"> </span><span class="nf">_text_of</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="231">    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="232">        <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-</span><span data-line="233">        <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
-</span><span data-line="234">        <span class="o">*</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"tags"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]),</span>
-</span><span data-line="235">    <span class="p">]</span>
-</span><span data-line="236">    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">p</span><span class="p">)</span>
-</span><span data-line="237">
-</span><span data-line="238">
+</span><span data-line="229"><span class="c1"># --- the four stages of the video cascade -------------------------------------------------------</span>
+</span><span data-line="230">
+</span><span data-line="231">
+</span><span data-line="232"><span class="k">def</span><span class="w"> </span><span class="nf">_text_of</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="233">    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="234">        <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="235">        <span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+</span><span data-line="236">        <span class="o">*</span><span class="p">(</span><span class="nb">getattr</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="s2">"tags"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]),</span>
+</span><span data-line="237">    <span class="p">]</span>
+</span><span data-line="238">    <span class="k">return</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">parts</span> <span class="k">if</span> <span class="n">p</span><span class="p">)</span>
+</span><span data-line="239">
+</span><span data-line="240">
 <div class="viewcode-block" id="metadata_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.metadata_stage">[docs]</a>
-</span><span data-line="239"><span class="k">def</span><span class="w"> </span><span class="nf">metadata_stage</span><span class="p">(</span>
-</span><span data-line="240">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="241">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">],</span>
-</span><span data-line="242">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="243">    <span class="n">text_scorer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">word_overlap</span><span class="p">,</span>
-</span><span data-line="244"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="245"><span class="w">    </span><span class="sd">"""The query's words against a result's title, description and tags: free, and the widest cut."""</span>
-</span><span data-line="246">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span>
-</span><span data-line="247">        <span class="s2">"metadata"</span><span class="p">,</span>
-</span><span data-line="248">        <span class="k">lambda</span> <span class="n">query</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="p">[</span><span class="n">text_scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">_text_of</span><span class="p">(</span><span class="n">r</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">],</span>
-</span><span data-line="249">        <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span>
-</span><span data-line="250">        <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span>
-</span><span data-line="251">    <span class="p">)</span></div>
+</span><span data-line="241"><span class="k">def</span><span class="w"> </span><span class="nf">metadata_stage</span><span class="p">(</span>
+</span><span data-line="242">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="243">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"metadata"</span><span class="p">],</span>
+</span><span data-line="244">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="245">    <span class="n">text_scorer</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="n">word_overlap</span><span class="p">,</span>
+</span><span data-line="246"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="247"><span class="w">    </span><span class="sd">"""The query's words against a result's title, description and tags: free, and the widest cut."""</span>
+</span><span data-line="248">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span>
+</span><span data-line="249">        <span class="s2">"metadata"</span><span class="p">,</span>
+</span><span data-line="250">        <span class="k">lambda</span> <span class="n">query</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="p">[</span><span class="n">text_scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">_text_of</span><span class="p">(</span><span class="n">r</span><span class="p">))</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">],</span>
+</span><span data-line="251">        <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span>
+</span><span data-line="252">        <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span>
+</span><span data-line="253">    <span class="p">)</span></div>
 
-</span><span data-line="252">
-</span><span data-line="253">
-</span><span data-line="254"><span class="c1">#: What the package's SigLIP scorer gives an image it could not fetch or decode.</span>
-</span><span data-line="255"><span class="n">SIGLIP_UNSCORABLE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
-</span><span data-line="256">
-</span><span data-line="257">
+</span><span data-line="254">
+</span><span data-line="255">
+</span><span data-line="256"><span class="c1">#: What the package's SigLIP scorer gives an image it could not fetch or decode.</span>
+</span><span data-line="257"><span class="n">SIGLIP_UNSCORABLE</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="o">-</span><span class="mf">1.0</span>
+</span><span data-line="258">
+</span><span data-line="259">
 <div class="viewcode-block" id="poster_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.poster_stage">[docs]</a>
-</span><span data-line="258"><span class="k">def</span><span class="w"> </span><span class="nf">poster_stage</span><span class="p">(</span>
-</span><span data-line="259">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="260">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="261">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"poster"</span><span class="p">],</span>
-</span><span data-line="262">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="263">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
-</span><span data-line="264">    <span class="n">unscorable</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">SIGLIP_UNSCORABLE</span><span class="p">,</span>
-</span><span data-line="265"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="266"><span class="w">    </span><span class="sd">"""``scorer`` (the SigLIP reranker's ``(query, results) -&gt; scores``) over each result's poster frame.</span>
-</span><span data-line="267">
-</span><span data-line="268"><span class="sd">    ``scorer=None`` is the package's own (:func:`illustration.reranking.default_scorer`, the ``[rerank]``</span>
-</span><span data-line="269"><span class="sd">    extra), built on first use. A result is shown to the scorer with its poster as the image it reads</span>
-</span><span data-line="270"><span class="sd">    (``thumbnail_url``); one with no poster and no thumbnail is not shown at all and scores ``None``</span>
-</span><span data-line="271"><span class="sd">    (the scorer would otherwise fall back to the video file's own URL). A score equal to</span>
-</span><span data-line="272"><span class="sd">    ``unscorable`` (what SigLIP gives an image it could not fetch) also counts as ``None``.</span>
-</span><span data-line="273"><span class="sd">    """</span>
-</span><span data-line="274">
-</span><span data-line="275">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
-</span><span data-line="276">        <span class="n">images</span> <span class="o">=</span> <span class="p">[</span>
-</span><span data-line="277">            <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"poster_url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"thumbnail_url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="278">            <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span>
-</span><span data-line="279">        <span class="p">]</span>
-</span><span data-line="280">        <span class="n">have</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">url</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">images</span><span class="p">)</span> <span class="k">if</span> <span class="n">url</span><span class="p">]</span>
-</span><span data-line="281">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
-</span><span data-line="282">        <span class="k">if</span> <span class="ow">not</span> <span class="n">have</span><span class="p">:</span>
-</span><span data-line="283">            <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="284">        <span class="n">fn</span> <span class="o">=</span> <span class="n">scorer</span>
-</span><span data-line="285">        <span class="k">if</span> <span class="n">fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span data-line="286">            <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_scorer</span>
-</span><span data-line="287">
-</span><span data-line="288">            <span class="n">fn</span> <span class="o">=</span> <span class="n">default_scorer</span><span class="p">()</span>
-</span><span data-line="289">        <span class="n">shown</span> <span class="o">=</span> <span class="p">[</span><span class="n">items</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"thumbnail_url"</span><span class="p">:</span> <span class="n">images</span><span class="p">[</span><span class="n">k</span><span class="p">]})</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">have</span><span class="p">]</span>
-</span><span data-line="290">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">fn</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">shown</span><span class="p">))</span>
-</span><span data-line="291">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">shown</span><span class="p">):</span>
-</span><span data-line="292">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
-</span><span data-line="293">                <span class="sa">f</span><span class="s2">"the poster scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">shown</span><span class="p">)</span><span class="si">}</span><span class="s2"> posters"</span>
-</span><span data-line="294">            <span class="p">)</span>
-</span><span data-line="295">        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">have</span><span class="p">,</span> <span class="n">got</span><span class="p">):</span>
-</span><span data-line="296">            <span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="p">(</span><span class="n">unscorable</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">unscorable</span><span class="p">)</span> <span class="k">else</span> <span class="n">s</span>
-</span><span data-line="297">        <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="298">
-</span><span data-line="299">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"poster"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
-
+</span><span data-line="260"><span class="k">def</span><span class="w"> </span><span class="nf">poster_stage</span><span class="p">(</span>
+</span><span data-line="261">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="262">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="263">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"poster"</span><span class="p">],</span>
+</span><span data-line="264">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="265">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+</span><span data-line="266">    <span class="n">unscorable</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">SIGLIP_UNSCORABLE</span><span class="p">,</span>
+</span><span data-line="267"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="268"><span class="w">    </span><span class="sd">"""``scorer`` (the SigLIP reranker's ``(query, results) -&gt; scores``) over each result's poster frame.</span>
+</span><span data-line="269">
+</span><span data-line="270"><span class="sd">    ``scorer=None`` is the package's own (:func:`illustration.reranking.default_scorer`, the ``[rerank]``</span>
+</span><span data-line="271"><span class="sd">    extra), built on first use. A result is shown to the scorer with its poster as the image it reads</span>
+</span><span data-line="272"><span class="sd">    (``thumbnail_url``); one with no poster and no thumbnail is not shown at all and scores ``None``</span>
+</span><span data-line="273"><span class="sd">    (the scorer would otherwise fall back to the video file's own URL). A score equal to</span>
+</span><span data-line="274"><span class="sd">    ``unscorable`` (what SigLIP gives an image it could not fetch) also counts as ``None``.</span>
+</span><span data-line="275"><span class="sd">    """</span>
+</span><span data-line="276">
+</span><span data-line="277">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
+</span><span data-line="278">        <span class="n">images</span> <span class="o">=</span> <span class="p">[</span>
+</span><span data-line="279">            <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"poster_url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">r</span><span class="p">,</span> <span class="s2">"thumbnail_url"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="280">            <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span>
+</span><span data-line="281">        <span class="p">]</span>
+</span><span data-line="282">        <span class="n">have</span> <span class="o">=</span> <span class="p">[</span><span class="n">k</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">url</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">images</span><span class="p">)</span> <span class="k">if</span> <span class="n">url</span><span class="p">]</span>
+</span><span data-line="283">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span>
+</span><span data-line="284">        <span class="k">if</span> <span class="ow">not</span> <span class="n">have</span><span class="p">:</span>
+</span><span data-line="285">            <span class="k">return</span> <span class="n">out</span>
+</span><span data-line="286">        <span class="n">fn</span> <span class="o">=</span> <span class="n">scorer</span>
+</span><span data-line="287">        <span class="k">if</span> <span class="n">fn</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="288">            <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_scorer</span>
+</span><span data-line="289">
+</span><span data-line="290">            <span class="n">fn</span> <span class="o">=</span> <span class="n">default_scorer</span><span class="p">()</span>
+</span><span data-line="291">        <span class="n">shown</span> <span class="o">=</span> <span class="p">[</span><span class="n">items</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="o">.</span><span class="n">model_copy</span><span class="p">(</span><span class="n">update</span><span class="o">=</span><span class="p">{</span><span class="s2">"thumbnail_url"</span><span class="p">:</span> <span class="n">images</span><span class="p">[</span><span class="n">k</span><span class="p">]})</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">have</span><span class="p">]</span>
+</span><span data-line="292">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">fn</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">shown</span><span class="p">))</span>
+</span><span data-line="293">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">shown</span><span class="p">):</span>
+</span><span data-line="294">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
+</span><span data-line="295">                <span class="sa">f</span><span class="s2">"the poster scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">shown</span><span class="p">)</span><span class="si">}</span><span class="s2"> posters"</span>
+</span><span data-line="296">            <span class="p">)</span>
+</span><span data-line="297">        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">s</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">have</span><span class="p">,</span> <span class="n">got</span><span class="p">):</span>
+</span><span data-line="298">            <span class="n">out</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span> <span class="k">if</span> <span class="p">(</span><span class="n">unscorable</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">unscorable</span><span class="p">)</span> <span class="k">else</span> <span class="n">s</span>
+</span><span data-line="299">        <span class="k">return</span> <span class="n">out</span>
 </span><span data-line="300">
-</span><span data-line="301">
-</span><span data-line="302"><span class="k">def</span><span class="w"> </span><span class="nf">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
-</span><span data-line="303"><span class="w">    </span><span class="sd">"""The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the stage)."""</span>
-</span><span data-line="304">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="305">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames_of</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
-</span><span data-line="306">    <span class="k">except</span> <span class="n">_BUGS</span><span class="p">:</span>
-</span><span data-line="307">        <span class="k">raise</span>
-</span><span data-line="308">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-</span><span data-line="309">        <span class="k">return</span> <span class="p">[]</span>
-</span><span data-line="310">
-</span><span data-line="311">
+</span><span data-line="301">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"poster"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
+
+</span><span data-line="302">
+</span><span data-line="303">
+</span><span data-line="304"><span class="k">def</span><span class="w"> </span><span class="nf">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">],</span> <span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="305"><span class="w">    </span><span class="sd">"""The frames of one result; a result whose frames cannot be had has none (it costs one clip, not the stage)."""</span>
+</span><span data-line="306">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="307">        <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">frames_of</span><span class="p">(</span><span class="n">result</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+</span><span data-line="308">    <span class="k">except</span> <span class="n">_BUGS</span><span class="p">:</span>
+</span><span data-line="309">        <span class="k">raise</span>
+</span><span data-line="310">    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+</span><span data-line="311">        <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="312">
+</span><span data-line="313">
 <div class="viewcode-block" id="keyframe_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.keyframe_stage">[docs]</a>
-</span><span data-line="312"><span class="k">def</span><span class="w"> </span><span class="nf">keyframe_stage</span><span class="p">(</span>
-</span><span data-line="313">    <span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]],</span>
-</span><span data-line="314">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span>
-</span><span data-line="315">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="316">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"keyframes"</span><span class="p">],</span>
-</span><span data-line="317">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="318">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
-</span><span data-line="319"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="320"><span class="w">    </span><span class="sd">"""The best of a few keyframes per result (max-pool: "any part matches").</span>
-</span><span data-line="321">
-</span><span data-line="322"><span class="sd">    ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of</span>
-</span><span data-line="323"><span class="sd">    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All</span>
-</span><span data-line="324"><span class="sd">    frames of all results go to ``scorer`` in one call (the query is embedded once).</span>
-</span><span data-line="325"><span class="sd">    """</span>
-</span><span data-line="326">
-</span><span data-line="327">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
-</span><span data-line="328">        <span class="n">per_result</span> <span class="o">=</span> <span class="p">[</span><span class="n">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">,</span> <span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
-</span><span data-line="329">        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
-</span><span data-line="330">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">flat</span><span class="p">))</span> <span class="k">if</span> <span class="n">flat</span> <span class="k">else</span> <span class="p">[]</span>
-</span><span data-line="331">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">):</span>
-</span><span data-line="332">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
-</span><span data-line="333">                <span class="sa">f</span><span class="s2">"the frame scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span><span class="si">}</span><span class="s2"> frames"</span>
-</span><span data-line="334">            <span class="p">)</span>
-</span><span data-line="335">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-</span><span data-line="336">        <span class="n">at</span> <span class="o">=</span> <span class="mi">0</span>
-</span><span data-line="337">        <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span><span class="p">:</span>
-</span><span data-line="338">            <span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">got</span><span class="p">[</span><span class="n">at</span> <span class="p">:</span> <span class="n">at</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)]</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">s</span><span class="p">]</span>
-</span><span data-line="339">            <span class="n">at</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
-</span><span data-line="340">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span> <span class="k">if</span> <span class="n">mine</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
-</span><span data-line="341">        <span class="k">return</span> <span class="n">out</span>
-</span><span data-line="342">
-</span><span data-line="343">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"keyframes"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
+</span><span data-line="314"><span class="k">def</span><span class="w"> </span><span class="nf">keyframe_stage</span><span class="p">(</span>
+</span><span data-line="315">    <span class="n">frames_of</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Any</span><span class="p">],</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="316">    <span class="n">scorer</span><span class="p">:</span> <span class="n">Scorer</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="317">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="318">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"keyframes"</span><span class="p">],</span>
+</span><span data-line="319">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="320">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">5.0</span><span class="p">,</span>
+</span><span data-line="321">    <span class="n">workers</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="322"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="323"><span class="w">    </span><span class="sd">"""The best of a few keyframes per result (max-pool: "any part matches").</span>
+</span><span data-line="324">
+</span><span data-line="325"><span class="sd">    ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of</span>
+</span><span data-line="326"><span class="sd">    the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All</span>
+</span><span data-line="327"><span class="sd">    frames of all results go to ``scorer`` in one call (the query is embedded once).</span>
+</span><span data-line="328">
+</span><span data-line="329"><span class="sd">    Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer</span>
+</span><span data-line="330"><span class="sd">    :func:`illustration.keyframes.frame_scorer`, which reads those (and is checked to be installed before</span>
+</span><span data-line="331"><span class="sd">    a frame is fetched): pass your own scorer with your own ``frames_of``. ``workers`` results are looked</span>
+</span><span data-line="332"><span class="sd">    at at once: by default one for your ``frames_of``, which may not be thread-safe, and</span>
+</span><span data-line="333"><span class="sd">    :data:`illustration.keyframes.WORKERS` for the package's (more than one runs them in threads, each</span>
+</span><span data-line="334"><span class="sd">    with the caller's context, so bound credentials hold). An ``ImportError`` in your ``frames_of`` ends</span>
+</span><span data-line="335"><span class="sd">    the run; for the package's, a missing package or program does so only when no result had a frame:</span>
+</span><span data-line="336"><span class="sd">    otherwise it is warned of, and costs the results that needed it. (A ``partial`` of</span>
+</span><span data-line="337"><span class="sd">    ``keyframes_of``, to change its ``n`` or ``sources``, counts as yours: give it its ``workers``.)</span>
+</span><span data-line="338"><span class="sd">    """</span>
+</span><span data-line="339">    <span class="n">ready</span> <span class="o">=</span> <span class="kc">None</span>
+</span><span data-line="340">    <span class="n">several_sources</span> <span class="o">=</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span>  <span class="c1"># some of which may need nothing extra</span>
+</span><span data-line="341">    <span class="k">if</span> <span class="n">frames_of</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="342">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">WORKERS</span><span class="p">,</span> <span class="n">keyframes_of</span>
+</span><span data-line="343">
+</span><span data-line="344">        <span class="n">frames_of</span><span class="p">,</span> <span class="n">workers</span> <span class="o">=</span> <span class="n">keyframes_of</span><span class="p">,</span> <span class="n">workers</span> <span class="ow">or</span> <span class="n">WORKERS</span>
+</span><span data-line="345">    <span class="k">if</span> <span class="n">scorer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="346">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.keyframes</span><span class="w"> </span><span class="kn">import</span> <span class="n">frame_scorer</span>
+</span><span data-line="347">        <span class="kn">from</span><span class="w"> </span><span class="nn">illustration.reranking</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_rerank_requirements</span>
+</span><span data-line="348">
+</span><span data-line="349">        <span class="n">scorer</span><span class="p">,</span> <span class="n">ready</span> <span class="o">=</span> <span class="n">frame_scorer</span><span class="p">(),</span> <span class="n">check_rerank_requirements</span>
+</span><span data-line="350">
+</span><span data-line="351">    <span class="k">def</span><span class="w"> </span><span class="nf">score</span><span class="p">(</span><span class="n">query</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">items</span><span class="p">:</span> <span class="n">Sequence</span><span class="p">[</span><span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Sequence</span><span class="p">[</span><span class="s2">"float | None"</span><span class="p">]:</span>
+</span><span data-line="352">        <span class="k">if</span> <span class="n">ready</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+</span><span data-line="353">            <span class="n">ready</span><span class="p">()</span>
+</span><span data-line="354">        <span class="n">missing</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="ne">ImportError</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="355">
+</span><span data-line="356">        <span class="k">def</span><span class="w"> </span><span class="nf">look</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Any</span><span class="p">]:</span>
+</span><span data-line="357">            <span class="k">try</span><span class="p">:</span>
+</span><span data-line="358">                <span class="k">return</span> <span class="n">_frames</span><span class="p">(</span><span class="n">frames_of</span><span class="p">,</span> <span class="n">result</span><span class="p">)</span>
+</span><span data-line="359">            <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+</span><span data-line="360">                <span class="k">if</span> <span class="ow">not</span> <span class="n">several_sources</span><span class="p">:</span>
+</span><span data-line="361">                    <span class="k">raise</span>
+</span><span data-line="362">                <span class="n">missing</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+</span><span data-line="363">                <span class="k">return</span> <span class="p">[]</span>
+</span><span data-line="364">
+</span><span data-line="365">        <span class="k">if</span> <span class="p">(</span><span class="n">workers</span> <span class="ow">or</span> <span class="mi">1</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+</span><span data-line="366">            <span class="n">per_result</span> <span class="o">=</span> <span class="p">[</span><span class="n">look</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+</span><span data-line="367">        <span class="k">else</span><span class="p">:</span>
+</span><span data-line="368">            <span class="k">with</span> <span class="n">ThreadPoolExecutor</span><span class="p">(</span><span class="n">max_workers</span><span class="o">=</span><span class="n">workers</span><span class="p">)</span> <span class="k">as</span> <span class="n">pool</span><span class="p">:</span>
+</span><span data-line="369">                <span class="n">contexts</span> <span class="o">=</span> <span class="p">[</span><span class="n">copy_context</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">items</span><span class="p">]</span>
+</span><span data-line="370">                <span class="c1"># `map`, not `submit`: an error cancels the clips not yet looked at</span>
+</span><span data-line="371">                <span class="n">per_result</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span>
+</span><span data-line="372">                    <span class="n">pool</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">context</span><span class="p">,</span> <span class="n">r</span><span class="p">:</span> <span class="n">context</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">look</span><span class="p">,</span> <span class="n">r</span><span class="p">),</span> <span class="n">contexts</span><span class="p">,</span> <span class="n">items</span><span class="p">)</span>
+</span><span data-line="373">                <span class="p">)</span>
+</span><span data-line="374">        <span class="n">flat</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">frames</span><span class="p">]</span>
+</span><span data-line="375">        <span class="k">if</span> <span class="n">missing</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">flat</span><span class="p">:</span>
+</span><span data-line="376">            <span class="k">raise</span> <span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span data-line="377">        <span class="k">if</span> <span class="n">missing</span><span class="p">:</span>
+</span><span data-line="378">            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+</span><span data-line="379">                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span><span class="si">}</span><span class="s2"> of </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">items</span><span class="p">)</span><span class="si">}</span><span class="s2"> results had no frames for want of a dependency: </span><span class="si">{</span><span class="n">missing</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+</span><span data-line="380">                <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+</span><span data-line="381">            <span class="p">)</span>
+</span><span data-line="382">        <span class="n">got</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">scorer</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">flat</span><span class="p">))</span> <span class="k">if</span> <span class="n">flat</span> <span class="k">else</span> <span class="p">[]</span>
+</span><span data-line="383">        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">):</span>
+</span><span data-line="384">            <span class="k">raise</span> <span class="n">StageContractError</span><span class="p">(</span>
+</span><span data-line="385">                <span class="sa">f</span><span class="s2">"the frame scorer returned </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">got</span><span class="p">)</span><span class="si">}</span><span class="s2"> scores for </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">flat</span><span class="p">)</span><span class="si">}</span><span class="s2"> frames"</span>
+</span><span data-line="386">            <span class="p">)</span>
+</span><span data-line="387">        <span class="n">out</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+</span><span data-line="388">        <span class="n">at</span> <span class="o">=</span> <span class="mi">0</span>
+</span><span data-line="389">        <span class="k">for</span> <span class="n">frames</span> <span class="ow">in</span> <span class="n">per_result</span><span class="p">:</span>
+</span><span data-line="390">            <span class="n">mine</span> <span class="o">=</span> <span class="p">[</span><span class="n">s</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">got</span><span class="p">[</span><span class="n">at</span> <span class="p">:</span> <span class="n">at</span> <span class="o">+</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)]</span> <span class="k">if</span> <span class="n">s</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">s</span> <span class="o">==</span> <span class="n">s</span><span class="p">]</span>
+</span><span data-line="391">            <span class="n">at</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">frames</span><span class="p">)</span>
+</span><span data-line="392">            <span class="n">out</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">max</span><span class="p">(</span><span class="n">mine</span><span class="p">)</span> <span class="k">if</span> <span class="n">mine</span> <span class="k">else</span> <span class="kc">None</span><span class="p">)</span>
+</span><span data-line="393">        <span class="k">return</span> <span class="n">out</span>
+</span><span data-line="394">
+</span><span data-line="395">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"keyframes"</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
 
-</span><span data-line="344">
-</span><span data-line="345">
+</span><span data-line="396">
+</span><span data-line="397">
 <div class="viewcode-block" id="judge_stage">
 <a class="viewcode-back" href="../../_autosummary/illustration.cascade.html#illustration.cascade.judge_stage">[docs]</a>
-</span><span data-line="346"><span class="k">def</span><span class="w"> </span><span class="nf">judge_stage</span><span class="p">(</span>
-</span><span data-line="347">    <span class="n">judge</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span>
-</span><span data-line="348">    <span class="o">*</span><span class="p">,</span>
-</span><span data-line="349">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"judge"</span><span class="p">],</span>
-</span><span data-line="350">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-</span><span data-line="351">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
-</span><span data-line="352"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
-</span><span data-line="353"><span class="w">    </span><span class="sd">"""A paid judge (a VLM reading the top windows) over the few that are left."""</span>
-</span><span data-line="354">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"judge"</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
+</span><span data-line="398"><span class="k">def</span><span class="w"> </span><span class="nf">judge_stage</span><span class="p">(</span>
+</span><span data-line="399">    <span class="n">judge</span><span class="p">:</span> <span class="n">Scorer</span><span class="p">,</span>
+</span><span data-line="400">    <span class="o">*</span><span class="p">,</span>
+</span><span data-line="401">    <span class="n">keep</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">DFLT_KEEP</span><span class="p">[</span><span class="s2">"judge"</span><span class="p">],</span>
+</span><span data-line="402">    <span class="n">min_score</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+</span><span data-line="403">    <span class="n">cost</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">20.0</span><span class="p">,</span>
+</span><span data-line="404"><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Stage</span><span class="p">:</span>
+</span><span data-line="405"><span class="w">    </span><span class="sd">"""A paid judge (a VLM reading the top windows) over the few that are left."""</span>
+</span><span data-line="406">    <span class="k">return</span> <span class="n">Stage</span><span class="p">(</span><span class="s2">"judge"</span><span class="p">,</span> <span class="n">judge</span><span class="p">,</span> <span class="n">keep</span><span class="o">=</span><span class="n">keep</span><span class="p">,</span> <span class="n">min_score</span><span class="o">=</span><span class="n">min_score</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">)</span></div>
 
 </span></pre></div>
         </article><button class="back-to-top" type="button">
@@ -558,7 +611,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=4f34e5f2"></script>
+      <script src="../../_static/documentation_options.js?v=a72e4630"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

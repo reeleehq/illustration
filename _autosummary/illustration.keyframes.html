@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="cyan" data-content_root="../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>illustration.keyframes - illustration</title><link rel="index" title="Index" href="../genindex.html" /><link rel="search" title="Search" href="../search.html" /><link rel="next" title="illustration.licensing" href="illustration.licensing.html" /><link rel="prev" title="illustration.inspection" href="illustration.inspection.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d88b86f9" />
+    <link rel="stylesheet" type="text/css" href="../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
+    <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+    <link media="print" rel="stylesheet" type="text/css" href="../_static/print.css?v=20ff2c19" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta property="og:type" content="website"/><meta property="og:title" content="illustration.keyframes"/>
+    <meta name="twitter:card" content="summary"/>
+  
+<link rel="alternate" type="text/markdown" href="illustration.keyframes.html.md">
+<link rel="describedby" href="../llms.txt" type="text/markdown">
+</head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../index.html">
+      
+      
+      <strong>illustration</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="sy-head-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="0"><ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../api.html">API reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="illustration.html">illustration</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="illustration.base.html">illustration.base</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.caching.html">illustration.caching</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cascade.html">illustration.cascade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.cli.html">illustration.cli</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.config.html">illustration.config</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.credentials.html">illustration.credentials</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.curation.html">illustration.curation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.duplicates.html">illustration.duplicates</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.errors.html">illustration.errors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.expansion.html">illustration.expansion</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.facade.html">illustration.facade</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames.html">illustration.frames</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.frames_sources.html">illustration.frames_sources</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.inspection.html">illustration.inspection</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">illustration.keyframes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.licensing.html">illustration.licensing</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.moments.html">illustration.moments</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.persistence.html">illustration.persistence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.providers.html">illustration.providers</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.europeana.html">illustration.providers.europeana</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.internet_archive.html">illustration.providers.internet_archive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.loc.html">illustration.providers.loc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.nasa.html">illustration.providers.nasa</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.openverse.html">illustration.providers.openverse</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pexels.html">illustration.providers.pexels</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.pixabay.html">illustration.providers.pixabay</a></li>
+<li class="toctree-l4"><a class="reference internal" href="illustration.providers.wikimedia.html">illustration.providers.wikimedia</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.registry.html">illustration.registry</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.reranking.html">illustration.reranking</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema.html">illustration.schema</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.schema_export.html">illustration.schema_export</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.sequence.html">illustration.sequence</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.shots.html">illustration.shots</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.text.html">illustration.text</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.translation.html">illustration.translation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="illustration.video.html">illustration.video</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../ai-agents.html">For AI agents</a></li>
+</ul>
+
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#illustration.keyframes.DFLT_FRAMES"><code class="docutils literal notranslate"><span class="pre">DFLT_FRAMES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.DFLT_SOURCES"><code class="docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.Keyframe"><code class="docutils literal notranslate"><span class="pre">Keyframe</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.KeyframeDependencyError"><code class="docutils literal notranslate"><span class="pre">KeyframeDependencyError</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.ffmpeg_frame"><code class="docutils literal notranslate"><span class="pre">ffmpeg_frame()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.frame_scorer"><code class="docutils literal notranslate"><span class="pre">frame_scorer()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.frame_times"><code class="docutils literal notranslate"><span class="pre">frame_times()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.keyframes_of"><code class="docutils literal notranslate"><span class="pre">keyframes_of()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.preview_images"><code class="docutils literal notranslate"><span class="pre">preview_images()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.rendition_frames"><code class="docutils literal notranslate"><span class="pre">rendition_frames()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.smallest_rendition"><code class="docutils literal notranslate"><span class="pre">smallest_rendition()</span></code></a></li>
+<li><a class="reference internal" href="#illustration.keyframes.storyboard_frames"><code class="docutils literal notranslate"><span class="pre">storyboard_frames()</span></code></a></li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../api.html"><span itemprop="name">API reference</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="illustration.html"><span itemprop="name">illustration</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">illustration.keyframes</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <article class="yue dark-code" role="main">
+          <section id="module-illustration.keyframes">
+<span id="illustration-keyframes"></span><h1>illustration.keyframes<a class="headerlink" href="#module-illustration.keyframes" title="Link to this heading">#</a></h1>
+<p>A few frames of a video hit, without downloading the video (#85, part of #37).</p>
+<p>The keyframe stage of <a class="reference internal" href="illustration.cascade.html#module-illustration.cascade" title="illustration.cascade"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.cascade</span></code></a> needs pictures of what a clip shows. A search result
+already says where some are, so <a class="reference internal" href="#illustration.keyframes.keyframes_of" title="illustration.keyframes.keyframes_of"><code class="xref py py-func docutils literal notranslate"><span class="pre">keyframes_of()</span></code></a> takes the cheapest source that has any:</p>
+<ol class="arabic simple">
+<li><p><a class="reference internal" href="#illustration.keyframes.preview_images" title="illustration.keyframes.preview_images"><code class="xref py py-func docutils literal notranslate"><span class="pre">preview_images()</span></code></a>: the preview pictures the provider returned (Pexels): a few small images;</p></li>
+<li><p><a class="reference internal" href="#illustration.keyframes.storyboard_frames" title="illustration.keyframes.storyboard_frames"><code class="xref py py-func docutils literal notranslate"><span class="pre">storyboard_frames()</span></code></a>: YouTube’s seek-bar thumbnails (<a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.frames</span></code></a>, the
+<code class="docutils literal notranslate"><span class="pre">[frames]</span></code> extra);</p></li>
+<li><p><a class="reference internal" href="#illustration.keyframes.rendition_frames" title="illustration.keyframes.rendition_frames"><code class="xref py py-func docutils literal notranslate"><span class="pre">rendition_frames()</span></code></a>: <code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> seeks into the <strong>smallest rendition</strong> big enough to read. Over
+HTTP a seek asks for the bytes around one moment, so an hour-long reel costs a few of its seconds.
+A hit that is only a page (NASA, the Internet Archive) is completed first, with
+<a class="reference internal" href="illustration.html#illustration.resolve" title="illustration.resolve"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.resolve()</span></code></a>: one or two more requests.</p></li>
+</ol>
+<p>The frames sit in the middle of equal parts of the clip (<a class="reference internal" href="#illustration.keyframes.frame_times" title="illustration.keyframes.frame_times"><code class="xref py py-func docutils literal notranslate"><span class="pre">frame_times()</span></code></a>), never on its first
+picture, which is often black. A clip that carries a <code class="xref py py-attr docutils literal notranslate"><span class="pre">moment</span></code> is
+sampled inside that span (so not from its previews, which do not say when they are). <a class="reference internal" href="#illustration.keyframes.frame_scorer" title="illustration.keyframes.frame_scorer"><code class="xref py py-func docutils literal notranslate"><span class="pre">frame_scorer()</span></code></a> scores them against the query with the package’s SigLIP
+embedder. Both are the defaults of <a class="reference internal" href="illustration.cascade.html#illustration.cascade.keyframe_stage" title="illustration.cascade.keyframe_stage"><code class="xref py py-func docutils literal notranslate"><span class="pre">illustration.cascade.keyframe_stage()</span></code></a>, so the cheap part of the
+cascade runs end to end on a search’s results:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">illustration</span><span class="w"> </span><span class="kn">import</span> <span class="n">search</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">illustration.cascade</span><span class="w"> </span><span class="kn">import</span> <span class="n">keyframe_stage</span><span class="p">,</span> <span class="n">metadata_stage</span><span class="p">,</span> <span class="n">poster_stage</span><span class="p">,</span> <span class="n">run_cascade</span>
+</span><span data-line="3"><span class="gp">&gt;&gt;&gt; </span><span class="n">clips</span> <span class="o">=</span> <span class="n">search</span><span class="p">(</span><span class="s2">"storm at sea"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="s2">"video"</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">50</span><span class="p">)</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">stages</span> <span class="o">=</span> <span class="p">[</span><span class="n">metadata_stage</span><span class="p">(),</span> <span class="n">poster_stage</span><span class="p">(),</span> <span class="n">keyframe_stage</span><span class="p">()]</span>
+</span><span data-line="5"><span class="gp">&gt;&gt;&gt; </span><span class="n">run_cascade</span><span class="p">(</span><span class="s2">"storm at sea"</span><span class="p">,</span> <span class="n">clips</span><span class="p">,</span> <span class="n">stages</span><span class="p">)</span><span class="o">.</span><span class="n">ranked</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">item</span><span class="o">.</span><span class="n">url</span>
+</span></pre></div>
+</div>
+<p><strong>Time.</strong> A read of the video is given up after <code class="xref py py-data docutils literal notranslate"><span class="pre">READ_TIMEOUT</span></code> seconds, and a preview when nothing
+has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
+never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
+a storyboard takes the time <code class="docutils literal notranslate"><span class="pre">yb</span></code> takes. The stage looks at <code class="xref py py-data docutils literal notranslate"><span class="pre">WORKERS</span></code> clips at once: its default 60,
+on a host that never answers, take two to four minutes.</p>
+<p><strong>Seams.</strong> <code class="docutils literal notranslate"><span class="pre">sources=</span></code> is the list tried in order, each <code class="docutils literal notranslate"><span class="pre">(result,</span> <span class="pre">n)</span> <span class="pre">-&gt;</span> <span class="pre">[Keyframe]</span></code>: add one, drop one,
+or bind another <code class="docutils literal notranslate"><span class="pre">grab</span></code> or <code class="docutils literal notranslate"><span class="pre">sampler</span></code> with <code class="docutils literal notranslate"><span class="pre">functools.partial</span></code>. The frames are looked at and thrown
+away, never stored, so nothing here depends on a clip’s <code class="docutils literal notranslate"><span class="pre">cacheable</span></code>.</p>
+<p class="rubric">Module Attributes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.DFLT_FRAMES" title="illustration.keyframes.DFLT_FRAMES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_FRAMES</span></code></a></p></td>
+<td><p>Frames looked at per clip.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.keyframes.DFLT_SOURCES" title="illustration.keyframes.DFLT_SOURCES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DFLT_SOURCES</span></code></a></p></td>
+<td><p>Where frames come from, cheapest first.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Functions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.ffmpeg_frame" title="illustration.keyframes.ffmpeg_frame"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ffmpeg_frame</span></code></a>(url, t, *[, timeout])</p></td>
+<td><p>The picture <code class="docutils literal notranslate"><span class="pre">t</span></code> seconds into the video at <code class="docutils literal notranslate"><span class="pre">url</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when it ends before that.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.keyframes.frame_scorer" title="illustration.keyframes.frame_scorer"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_scorer</span></code></a>([embedder])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(query,</span> <span class="pre">keyframes)</span> <span class="pre">-&gt;</span> <span class="pre">scores</span></code>: the cosine of the query and each picture.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.frame_times" title="illustration.keyframes.frame_times"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frame_times</span></code></a>(duration, n, *[, start])</p></td>
+<td><p>The middles of <code class="docutils literal notranslate"><span class="pre">n</span></code> equal parts of <code class="docutils literal notranslate"><span class="pre">duration</span></code> seconds, counted from <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.keyframes.keyframes_of" title="illustration.keyframes.keyframes_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">keyframes_of</span></code></a>(result, *[, n, sources])</p></td>
+<td><p>At most <code class="docutils literal notranslate"><span class="pre">n</span></code> frames of <code class="docutils literal notranslate"><span class="pre">result</span></code>, from the first of <code class="docutils literal notranslate"><span class="pre">sources</span></code> that has any.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.preview_images" title="illustration.keyframes.preview_images"><code class="xref py py-obj docutils literal notranslate"><span class="pre">preview_images</span></code></a>(result, n, *[, fetch])</p></td>
+<td><p>The preview pictures the provider returned with the result (<code class="docutils literal notranslate"><span class="pre">preview_frames</span></code>), <code class="docutils literal notranslate"><span class="pre">n</span></code> at most.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.keyframes.rendition_frames" title="illustration.keyframes.rendition_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rendition_frames</span></code></a>(result, n, *[, grab, ...])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames read out of the smallest rendition, one seek each.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.smallest_rendition" title="illustration.keyframes.smallest_rendition"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smallest_rendition</span></code></a>(result, *[, min_side])</p></td>
+<td><p>The URL of the smallest encoding whose short side is at least <code class="docutils literal notranslate"><span class="pre">min_side</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is no file.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#illustration.keyframes.storyboard_frames" title="illustration.keyframes.storyboard_frames"><code class="xref py py-obj docutils literal notranslate"><span class="pre">storyboard_frames</span></code></a>(result, n, *[, sampler])</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames of a YouTube video's storyboard; none for a video that is not on YouTube.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Classes</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Keyframe</span></code></a>(image[, t])</p></td>
+<td><p>One picture of a clip; <code class="docutils literal notranslate"><span class="pre">t</span></code> is its time in seconds, when the source says.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="rubric">Exceptions</p>
+<div class="table-wrapper autosummary longtable docutils container">
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#illustration.keyframes.KeyframeDependencyError" title="illustration.keyframes.KeyframeDependencyError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">KeyframeDependencyError</span></code></a></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> is not installed.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.keyframes.DFLT_FRAMES">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">DFLT_FRAMES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4</span></span><a class="headerlink" href="#illustration.keyframes.DFLT_FRAMES" title="Link to this definition">#</a></dt>
+<dd><p>Frames looked at per clip. Each is one more image to fetch and embed; too few miss a scene.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="illustration.keyframes.DFLT_SOURCES">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">DFLT_SOURCES</span></span><span class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><span class="pre">Callable</span></a><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="illustration.schema.html#illustration.schema.VideoResult" title="illustration.schema.VideoResult"><span class="pre">VideoResult</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><span class="pre">Sequence</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><span class="pre">Keyframe</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(&lt;function</span> <span class="pre">preview_images&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">storyboard_frames&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">rendition_frames&gt;)</span></span><a class="headerlink" href="#illustration.keyframes.DFLT_SOURCES" title="Link to this definition">#</a></dt>
+<dd><p>Where frames come from, cheapest first.</p>
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="illustration.keyframes.Keyframe">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">Keyframe</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">image</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#Keyframe"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.Keyframe" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
+<p>One picture of a clip; <code class="docutils literal notranslate"><span class="pre">t</span></code> is its time in seconds, when the source says.</p>
+<dl class="field-list simple">
+</dl>
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="illustration.keyframes.KeyframeDependencyError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">KeyframeDependencyError</span></span><a class="reference internal" href="../_modules/illustration/keyframes.html#KeyframeDependencyError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.KeyframeDependencyError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImportError</span></code></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">ffmpeg</span></code> is not installed. An <code class="docutils literal notranslate"><span class="pre">ImportError</span></code>, so the cascade reports it instead of dropping every clip.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.ffmpeg_frame">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">ffmpeg_frame</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">15.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#ffmpeg_frame"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.ffmpeg_frame" title="Link to this definition">#</a></dt>
+<dd><p>The picture <code class="docutils literal notranslate"><span class="pre">t</span></code> seconds into the video at <code class="docutils literal notranslate"><span class="pre">url</span></code>, or <code class="docutils literal notranslate"><span class="pre">None</span></code> when it ends before that.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.frame_scorer">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">frame_scorer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">embedder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#frame_scorer"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.frame_scorer" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">(query,</span> <span class="pre">keyframes)</span> <span class="pre">-&gt;</span> <span class="pre">scores</span></code>: the cosine of the query and each picture.</p>
+<p><code class="docutils literal notranslate"><span class="pre">embedder</span></code> is what <a class="reference internal" href="illustration.frames.html#module-illustration.frames" title="illustration.frames"><code class="xref py py-mod docutils literal notranslate"><span class="pre">illustration.frames</span></code></a> takes: <code class="docutils literal notranslate"><span class="pre">embed_text(text)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">embed_pil_images(images)</span></code>, unit vectors both. Default: the package’s SigLIP (the <code class="docutils literal notranslate"><span class="pre">[rerank]</span></code>
+extra), built on first use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Callable</span></code></a>[[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Sequence</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]], <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.frame_times">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">frame_times</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">duration</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#frame_times"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.frame_times" title="Link to this definition">#</a></dt>
+<dd><p>The middles of <code class="docutils literal notranslate"><span class="pre">n</span></code> equal parts of <code class="docutils literal notranslate"><span class="pre">duration</span></code> seconds, counted from <code class="docutils literal notranslate"><span class="pre">start</span></code>.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">frame_times</span><span class="p">(</span><span class="mf">8.0</span><span class="p">,</span> <span class="mi">4</span><span class="p">),</span> <span class="n">frame_times</span><span class="p">(</span><span class="mf">2.0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="n">start</span><span class="o">=</span><span class="mf">10.0</span><span class="p">)</span>
+</span><span data-line="2"><span class="go">([1.0, 3.0, 5.0, 7.0], [11.0])</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.keyframes_of">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">keyframes_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sources</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(&lt;function</span> <span class="pre">preview_images&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">storyboard_frames&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">&lt;function</span> <span class="pre">rendition_frames&gt;)</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#keyframes_of"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.keyframes_of" title="Link to this definition">#</a></dt>
+<dd><p>At most <code class="docutils literal notranslate"><span class="pre">n</span></code> frames of <code class="docutils literal notranslate"><span class="pre">result</span></code>, from the first of <code class="docutils literal notranslate"><span class="pre">sources</span></code> that has any.</p>
+<p>A source that cannot be read gives way to the next one, and when none has a frame the failure is
+raised: a missing dependency before an outage, since it is the one to act on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.preview_images">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">preview_images</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fetch</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#preview_images"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.preview_images" title="Link to this definition">#</a></dt>
+<dd><p>The preview pictures the provider returned with the result (<code class="docutils literal notranslate"><span class="pre">preview_frames</span></code>), <code class="docutils literal notranslate"><span class="pre">n</span></code> at most.</p>
+<p>None for a clip with a <code class="docutils literal notranslate"><span class="pre">moment</span></code>: a preview does not say when it is.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.rendition_frames">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">rendition_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grab</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">ffmpeg_frame&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">probe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_probed_duration&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">&lt;function</span> <span class="pre">_completed&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#rendition_frames"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.rendition_frames" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames read out of the smallest rendition, one seek each.</p>
+<p><code class="docutils literal notranslate"><span class="pre">grab(url,</span> <span class="pre">t)</span></code> returns the picture at <code class="docutils literal notranslate"><span class="pre">t</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>. A result with no file, or with one address
+that may be a player’s page, is given to <code class="docutils literal notranslate"><span class="pre">complete</span></code> first, which looks its files up. A clip whose
+result has no <code class="docutils literal notranslate"><span class="pre">duration_s</span></code> is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
+with the frames it already gave.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.smallest_rendition">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">smallest_rendition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">224</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#smallest_rendition"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.smallest_rendition" title="Link to this definition">#</a></dt>
+<dd><p>The URL of the smallest encoding whose short side is at least <code class="docutils literal notranslate"><span class="pre">min_side</span></code>; <code class="docutils literal notranslate"><span class="pre">None</span></code> when there is no file.</p>
+<p>When all are smaller, the biggest. Among encodings that do not say it, the one of fewest bytes, else
+the last listed, since most providers list the best first; either is chosen over one known to be
+larger than <code class="xref py py-data docutils literal notranslate"><span class="pre">LARGE_SIDE</span></code>. <code class="docutils literal notranslate"><span class="pre">result.url</span></code> is used when there is no other, unless it is only the clip’s page.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span data-line="1"><span class="gp">&gt;&gt;&gt; </span><span class="n">heights</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1080</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">360</span><span class="p">]</span>
+</span><span data-line="2"><span class="gp">&gt;&gt;&gt; </span><span class="n">clip</span> <span class="o">=</span> <span class="n">VideoResult</span><span class="p">(</span><span class="nb">id</span><span class="o">=</span><span class="s2">"1"</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="s2">"p"</span><span class="p">,</span> <span class="n">url</span><span class="o">=</span><span class="s2">"https://e.org/full.webm"</span><span class="p">,</span>
+</span><span data-line="3"><span class="gp">... </span>    <span class="n">renditions</span><span class="o">=</span><span class="p">[</span><span class="n">Rendition</span><span class="p">(</span><span class="n">url</span><span class="o">=</span><span class="sa">f</span><span class="s2">"https://e.org/</span><span class="si">{</span><span class="n">h</span><span class="si">}</span><span class="s2">.webm"</span><span class="p">,</span> <span class="n">height</span><span class="o">=</span><span class="n">h</span><span class="p">)</span> <span class="k">for</span> <span class="n">h</span> <span class="ow">in</span> <span class="n">heights</span><span class="p">])</span>
+</span><span data-line="4"><span class="gp">&gt;&gt;&gt; </span><span class="n">smallest_rendition</span><span class="p">(</span><span class="n">clip</span><span class="p">),</span> <span class="n">smallest_rendition</span><span class="p">(</span><span class="n">clip</span><span class="p">,</span> <span class="n">min_side</span><span class="o">=</span><span class="mi">2000</span><span class="p">)</span>
+</span><span data-line="5"><span class="go">('https://e.org/360.webm', 'https://e.org/1080.webm')</span>
+</span></pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="illustration.keyframes.storyboard_frames">
+<span class="sig-prename descclassname"><span class="pre">illustration.keyframes.</span></span><span class="sig-name descname"><span class="pre">storyboard_frames</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/illustration/keyframes.html#storyboard_frames"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#illustration.keyframes.storyboard_frames" title="Link to this definition">#</a></dt>
+<dd><p><code class="docutils literal notranslate"><span class="pre">n</span></code> frames of a YouTube video’s storyboard; none for a video that is not on YouTube.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference internal" href="#illustration.keyframes.Keyframe" title="illustration.keyframes.Keyframe"><code class="xref py py-class docutils literal notranslate"><span class="pre">Keyframe</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="illustration.inspection.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">illustration.inspection</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="illustration.licensing.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">illustration.licensing</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright">
+  <p>
+    Made with
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/reeleehq/illustration" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a></div>
+    </div>
+  </div>
+</footer>
+      <script src="../_static/documentation_options.js?v=a72e4630"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=fd10adb8"></script>
+      <script src="../_static/shibuya.js?v=50760d75"></script></body>
+</html>

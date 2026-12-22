@@ -21,6 +21,7 @@
 - [illustration.frames](_autosummary/illustration.frames.html.md): Text-to-frame search over a video corpus: find where in a set of videos something is.
 - [illustration.frames_sources](_autosummary/illustration.frames_sources.html.md): More ways into the frame corpus: frames from a local file, and a video’s captions (#59).
 - [illustration.inspection](_autosummary/illustration.inspection.html.md): Candidate inspection — classical-CV pre-filters + VLM caption/judge (R2 §2-3).
+- [illustration.keyframes](_autosummary/illustration.keyframes.html.md): A few frames of a video hit, without downloading the video (#85, part of #37).
 - [illustration.licensing](_autosummary/illustration.licensing.html.md): Licence-code normalisation — one vocabulary for four provider vocabularies.
 - [illustration.moments](_autosummary/illustration.moments.html.md): Moment retrieval in long footage: which span of a video answers a narration beat (#86, part of #37).
 - [illustration.persistence](_autosummary/illustration.persistence.html.md): Persist curation/selection decisions as lacing standoff annotations (R2 §6).
@@ -43,7 +44,7 @@
 - [illustration.translation](_autosummary/illustration.translation.html.md): Canonical → native parameter translation (the denote param_map idiom).
 - [illustration.video](_autosummary/illustration.video.html.md): Narration → Ken-Burns video hook — the M4 integration seam.
 - [For AI agents](ai-agents.html.md): illustration ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:07 UTC from commit aa74c66 on branch main, for illustr...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-22 04:17 UTC from commit 34b6ecd on branch main, for illustr...
 
 ## Optional
 

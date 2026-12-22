@@ -11,8 +11,8 @@ reading a span) cost more per candidate than the search itself. A cascade runs t
 2. **poster frame** ([`poster_stage()`](#illustration.cascade.poster_stage)): the SigLIP reranker’s scorer on `poster_url`: one image
    (default: the package’s own scorer, the `[rerank]` extra, built on first use);
 3. **keyframes** ([`keyframe_stage()`](#illustration.cascade.keyframe_stage)): a few frames per candidate, max-pooled (“any part matches”).
-   Which frames, and a scorer that reads them, are the caller’s (`frames_of=`, `scorer=`): the
-   samplers of [`illustration.frames`](illustration.frames.html.md#module-illustration.frames) or a smallest-rendition grab fit;
+   By default [`illustration.keyframes.keyframes_of()`](illustration.keyframes.html.md#illustration.keyframes.keyframes_of) finds them (the provider’s previews, a
+   storyboard, or a few seeks into the smallest rendition) and SigLIP scores them; both are seams;
 4. **judge** ([`judge_stage()`](#illustration.cascade.judge_stage)): a VLM on the top-k only; the judge is the caller’s.
 
 Every stage is a [`Stage`](#illustration.cascade.Stage): a scorer with the package’s `(query, items) -> scores` shape, a
@@ -47,7 +47,7 @@ lean that way; they are starting points, not benchmarked.
 
 | [`judge_stage`](#illustration.cascade.judge_stage)(judge, \*[, keep, min_score, cost])    | A paid judge (a VLM reading the top windows) over the few that are left.                       |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`keyframe_stage`](#illustration.cascade.keyframe_stage)(frames_of, scorer, \*[, keep, ...]) | The best of a few keyframes per result (max-pool: "any part matches").                         |
+| [`keyframe_stage`](#illustration.cascade.keyframe_stage)([frames_of, scorer, keep, ...])     | The best of a few keyframes per result (max-pool: "any part matches").                         |
 | [`metadata_stage`](#illustration.cascade.metadata_stage)(\*[, keep, min_score, text_scorer]) | The query's words against a result's title, description and tags: free, and the widest cut.    |
 | [`poster_stage`](#illustration.cascade.poster_stage)([scorer, keep, min_score, ...])       | `scorer` (the SigLIP reranker's `(query, results) -> scores`) over each result's poster frame. |
 | [`run_cascade`](#illustration.cascade.run_cascade)(query, items, stages, \*[, ...])       | Run `stages` in order over `items`; each scores only what the previous kept.                   |
@@ -107,13 +107,23 @@ A paid judge (a VLM reading the top windows) over the few that are left.
 * **Return type:**
   [`Stage`](#illustration.cascade.Stage)
 
-### illustration.cascade.keyframe_stage(frames_of, scorer, `*`, keep=20, min_score=None, cost=5.0)
+### illustration.cascade.keyframe_stage(frames_of=None, scorer=None, `*`, keep=20, min_score=None, cost=5.0, workers=None)
 
 The best of a few keyframes per result (max-pool: “any part matches”).
 
 `frames_of(result)`: the images to look at, as objects `scorer` reads (for instance copies of
 the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores `None` and drops. All
 frames of all results go to `scorer` in one call (the query is embedded once).
+
+Without them, the frames are [`illustration.keyframes.keyframes_of()`](illustration.keyframes.html.md#illustration.keyframes.keyframes_of)’s and the scorer
+[`illustration.keyframes.frame_scorer()`](illustration.keyframes.html.md#illustration.keyframes.frame_scorer), which reads those (and is checked to be installed before
+a frame is fetched): pass your own scorer with your own `frames_of`. `workers` results are looked
+at at once: by default one for your `frames_of`, which may not be thread-safe, and
+`illustration.keyframes.WORKERS` for the package’s (more than one runs them in threads, each
+with the caller’s context, so bound credentials hold). An `ImportError` in your `frames_of` ends
+the run; for the package’s, a missing package or program does so only when no result had a frame:
+otherwise it is warned of, and costs the results that needed it. (A `partial` of
+`keyframes_of`, to change its `n` or `sources`, counts as yours: give it its `workers`.)
 
 * **Return type:**
   [`Stage`](#illustration.cascade.Stage)

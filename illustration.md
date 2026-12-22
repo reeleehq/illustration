@@ -1,4 +1,4 @@
-> built 2026-12-22 04:07 UTC from aa74c66 (main) · illustration 0.0.47. Details: build_info.json
+> built 2026-12-22 04:17 UTC from 34b6ecd (main) · illustration 0.0.48. Details: build_info.json
 
 # index.html.md
 
@@ -2049,6 +2049,7 @@ through). Bindings nest: an inner block overlays the outer.
 | [`frames`](_autosummary/illustration.frames.html.md#module-illustration.frames)                 | Text-to-frame search over a video corpus: find *where* in a set of videos something is.                           |
 | [`frames_sources`](_autosummary/illustration.frames_sources.html.md#module-illustration.frames_sources) | More ways into the frame corpus: frames from a local file, and a video's captions (#59).                          |
 | [`inspection`](_autosummary/illustration.inspection.html.md#module-illustration.inspection)         | Candidate inspection — classical-CV pre-filters + VLM caption/judge (R2 §2-3).                                    |
+| [`keyframes`](_autosummary/illustration.keyframes.html.md#module-illustration.keyframes)           | A few frames of a video hit, without downloading the video (#85, part of #37).                                    |
 | [`licensing`](_autosummary/illustration.licensing.html.md#module-illustration.licensing)           | Licence-code normalisation — one vocabulary for four provider vocabularies.                                       |
 | [`moments`](_autosummary/illustration.moments.html.md#module-illustration.moments)               | Moment retrieval in long footage: which span of a video answers a narration beat (#86, part of #37).              |
 | [`persistence`](_autosummary/illustration.persistence.html.md#module-illustration.persistence)       | Persist curation/selection decisions as `lacing` standoff annotations (R2 §6).                                    |
@@ -2318,8 +2319,8 @@ reading a span) cost more per candidate than the search itself. A cascade runs t
 2. **poster frame** ([`poster_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.poster_stage)): the SigLIP reranker’s scorer on `poster_url`: one image
    (default: the package’s own scorer, the `[rerank]` extra, built on first use);
 3. **keyframes** ([`keyframe_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage)): a few frames per candidate, max-pooled (“any part matches”).
-   Which frames, and a scorer that reads them, are the caller’s (`frames_of=`, `scorer=`): the
-   samplers of [`illustration.frames`](_autosummary/illustration.frames.html.md#module-illustration.frames) or a smallest-rendition grab fit;
+   By default [`illustration.keyframes.keyframes_of()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of) finds them (the provider’s previews, a
+   storyboard, or a few seeks into the smallest rendition) and SigLIP scores them; both are seams;
 4. **judge** ([`judge_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.judge_stage)): a VLM on the top-k only; the judge is the caller’s.
 
 Every stage is a [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage): a scorer with the package’s `(query, items) -> scores` shape, a
@@ -2354,7 +2355,7 @@ lean that way; they are starting points, not benchmarked.
 
 | [`judge_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.judge_stage)(judge, \*[, keep, min_score, cost])    | A paid judge (a VLM reading the top windows) over the few that are left.                       |
 |-----------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| [`keyframe_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage)(frames_of, scorer, \*[, keep, ...]) | The best of a few keyframes per result (max-pool: "any part matches").                         |
+| [`keyframe_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage)([frames_of, scorer, keep, ...])     | The best of a few keyframes per result (max-pool: "any part matches").                         |
 | [`metadata_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.metadata_stage)(\*[, keep, min_score, text_scorer]) | The query's words against a result's title, description and tags: free, and the widest cut.    |
 | [`poster_stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.poster_stage)([scorer, keep, min_score, ...])       | `scorer` (the SigLIP reranker's `(query, results) -> scores`) over each result's poster frame. |
 | [`run_cascade`](_autosummary/illustration.cascade.html.md#illustration.cascade.run_cascade)(query, items, stages, \*[, ...])       | Run `stages` in order over `items`; each scores only what the previous kept.                   |
@@ -2414,13 +2415,23 @@ A paid judge (a VLM reading the top windows) over the few that are left.
 * **Return type:**
   [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
 
-### illustration.cascade.keyframe_stage(frames_of, scorer, `*`, keep=20, min_score=None, cost=5.0)
+### illustration.cascade.keyframe_stage(frames_of=None, scorer=None, `*`, keep=20, min_score=None, cost=5.0, workers=None)
 
 The best of a few keyframes per result (max-pool: “any part matches”).
 
 `frames_of(result)`: the images to look at, as objects `scorer` reads (for instance copies of
 the result whose `thumbnail_url` is a frame); a result with none (or whose `frames_of` fails) scores `None` and drops. All
 frames of all results go to `scorer` in one call (the query is embedded once).
+
+Without them, the frames are [`illustration.keyframes.keyframes_of()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of)’s and the scorer
+[`illustration.keyframes.frame_scorer()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_scorer), which reads those (and is checked to be installed before
+a frame is fetched): pass your own scorer with your own `frames_of`. `workers` results are looked
+at at once: by default one for your `frames_of`, which may not be thread-safe, and
+`illustration.keyframes.WORKERS` for the package’s (more than one runs them in threads, each
+with the caller’s context, so bound credentials hold). An `ImportError` in your `frames_of` ends
+the run; for the package’s, a missing package or program does so only when no result had a frame:
+otherwise it is warned of, and costs the results that needed it. (A `partial` of
+`keyframes_of`, to change its `n` or `sources`, counts as yours: give it its `workers`.)
 
 * **Return type:**
   [`Stage`](_autosummary/illustration.cascade.html.md#illustration.cascade.Stage)
@@ -4300,6 +4311,183 @@ a [`PrefilterReport`](_autosummary/illustration.inspection.html.md#illustration.
 
 * **Return type:**
   [`PrefilterResult`](_autosummary/illustration.inspection.html.md#illustration.inspection.PrefilterResult)
+
+
+# _autosummary/illustration.keyframes.html.md
+
+# illustration.keyframes
+
+A few frames of a video hit, without downloading the video (#85, part of #37).
+
+The keyframe stage of [`illustration.cascade`](_autosummary/illustration.cascade.html.md#module-illustration.cascade) needs pictures of what a clip shows. A search result
+already says where some are, so [`keyframes_of()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of) takes the cheapest source that has any:
+
+1. [`preview_images()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.preview_images): the preview pictures the provider returned (Pexels): a few small images;
+2. [`storyboard_frames()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.storyboard_frames): YouTube’s seek-bar thumbnails ([`illustration.frames`](_autosummary/illustration.frames.html.md#module-illustration.frames), the
+   `[frames]` extra);
+3. [`rendition_frames()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.rendition_frames): `ffmpeg` seeks into the **smallest rendition** big enough to read. Over
+   HTTP a seek asks for the bytes around one moment, so an hour-long reel costs a few of its seconds.
+   A hit that is only a page (NASA, the Internet Archive) is completed first, with
+   [`illustration.resolve()`](_autosummary/illustration.html.md#illustration.resolve): one or two more requests.
+
+The frames sit in the middle of equal parts of the clip ([`frame_times()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_times)), never on its first
+picture, which is often black. A clip that carries a `moment` is
+sampled inside that span (so not from its previews, which do not say when they are). [`frame_scorer()`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_scorer) scores them against the query with the package’s SigLIP
+embedder. Both are the defaults of [`illustration.cascade.keyframe_stage()`](_autosummary/illustration.cascade.html.md#illustration.cascade.keyframe_stage), so the cheap part of the
+cascade runs end to end on a search’s results:
+
+```pycon
+>>> from illustration import search
+>>> from illustration.cascade import keyframe_stage, metadata_stage, poster_stage, run_cascade
+>>> clips = search("storm at sea", media="video", n=50)
+>>> stages = [metadata_stage(), poster_stage(), keyframe_stage()]
+>>> run_cascade("storm at sea", clips, stages).ranked[0].item.url
+```
+
+**Time.** A read of the video is given up after `READ_TIMEOUT` seconds, and a preview when nothing
+has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
+never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
+a storyboard takes the time `yb` takes. The stage looks at `WORKERS` clips at once: its default 60,
+on a host that never answers, take two to four minutes.
+
+**Seams.** `sources=` is the list tried in order, each `(result, n) -> [Keyframe]`: add one, drop one,
+or bind another `grab` or `sampler` with `functools.partial`. The frames are looked at and thrown
+away, never stored, so nothing here depends on a clip’s `cacheable`.
+
+### Module Attributes
+
+| [`DFLT_FRAMES`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.DFLT_FRAMES)   | Frames looked at per clip.              |
+|----------------------------------------------------------------|-----------------------------------------|
+| [`DFLT_SOURCES`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.DFLT_SOURCES)  | Where frames come from, cheapest first. |
+
+### Functions
+
+| [`ffmpeg_frame`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.ffmpeg_frame)(url, t, \*[, timeout])          | The picture `t` seconds into the video at `url`, or `None` when it ends before that.                    |
+|-----------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| [`frame_scorer`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_scorer)([embedder])                     | `(query, keyframes) -> scores`: the cosine of the query and each picture.                               |
+| [`frame_times`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.frame_times)(duration, n, \*[, start])        | The middles of `n` equal parts of `duration` seconds, counted from `start`.                             |
+| [`keyframes_of`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.keyframes_of)(result, \*[, n, sources])       | At most `n` frames of `result`, from the first of `sources` that has any.                               |
+| [`preview_images`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.preview_images)(result, n, \*[, fetch])       | The preview pictures the provider returned with the result (`preview_frames`), `n` at most.             |
+| [`rendition_frames`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.rendition_frames)(result, n, \*[, grab, ...]) | `n` frames read out of the smallest rendition, one seek each.                                           |
+| [`smallest_rendition`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.smallest_rendition)(result, \*[, min_side])   | The URL of the smallest encoding whose short side is at least `min_side`; `None` when there is no file. |
+| [`storyboard_frames`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.storyboard_frames)(result, n, \*[, sampler])  | `n` frames of a YouTube video's storyboard; none for a video that is not on YouTube.                    |
+
+### Classes
+
+| [`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)(image[, t])   | One picture of a clip; `t` is its time in seconds, when the source says.   |
+|-------------------------------------------------------------------------|----------------------------------------------------------------------------|
+
+### Exceptions
+
+| [`KeyframeDependencyError`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.KeyframeDependencyError)   | `ffmpeg` is not installed.   |
+|----------------------------------------------------------------------------|------------------------------|
+
+### illustration.keyframes.DFLT_FRAMES *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 4*
+
+Frames looked at per clip. Each is one more image to fetch and embed; too few miss a scene.
+
+### illustration.keyframes.DFLT_SOURCES *: [tuple](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[Callable](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[VideoResult](_autosummary/illustration.schema.html.md#illustration.schema.VideoResult), [int](https://docs.python.org/3/builtins/functions.html#int)], [Sequence](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[Keyframe](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]], ...]* *= (<function preview_images>, <function storyboard_frames>, <function rendition_frames>)*
+
+Where frames come from, cheapest first.
+
+### *class* illustration.keyframes.Keyframe(image, t=None)
+
+Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+
+One picture of a clip; `t` is its time in seconds, when the source says.
+
+### *exception* illustration.keyframes.KeyframeDependencyError
+
+Bases: [`ImportError`](https://docs.python.org/3/builtins/exceptions.html#ImportError)
+
+`ffmpeg` is not installed. An `ImportError`, so the cascade reports it instead of dropping every clip.
+
+### illustration.keyframes.ffmpeg_frame(url, t, `*`, timeout=15.0)
+
+The picture `t` seconds into the video at `url`, or `None` when it ends before that.
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
+
+### illustration.keyframes.frame_scorer(embedder=None)
+
+`(query, keyframes) -> scores`: the cosine of the query and each picture.
+
+`embedder` is what [`illustration.frames`](_autosummary/illustration.frames.html.md#module-illustration.frames) takes: `embed_text(text)` and
+`embed_pil_images(images)`, unit vectors both. Default: the package’s SigLIP (the `[rerank]`
+extra), built on first use.
+
+* **Return type:**
+  [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
+
+### illustration.keyframes.frame_times(duration, n, `*`, start=0.0)
+
+The middles of `n` equal parts of `duration` seconds, counted from `start`.
+
+```pycon
+>>> frame_times(8.0, 4), frame_times(2.0, 1, start=10.0)
+([1.0, 3.0, 5.0, 7.0], [11.0])
+```
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]
+
+### illustration.keyframes.keyframes_of(result, \*, n=4, sources=(<function preview_images>, <function storyboard_frames>, <function rendition_frames>))
+
+At most `n` frames of `result`, from the first of `sources` that has any.
+
+A source that cannot be read gives way to the next one, and when none has a frame the failure is
+raised: a missing dependency before an outage, since it is the one to act on.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
+
+### illustration.keyframes.preview_images(result, n, `*`, fetch=None)
+
+The preview pictures the provider returned with the result (`preview_frames`), `n` at most.
+
+None for a clip with a `moment`: a preview does not say when it is.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
+
+### illustration.keyframes.rendition_frames(result, n, \*, grab=<function ffmpeg_frame>, probe=<function \_probed_duration>, complete=<function \_completed>)
+
+`n` frames read out of the smallest rendition, one seek each.
+
+`grab(url, t)` returns the picture at `t` or `None`. A result with no file, or with one address
+that may be a player’s page, is given to `complete` first, which looks its files up. A clip whose
+result has no `duration_s` is probed for it; one that does not say gives its first picture. A read that fails ends the clip,
+with the frames it already gave.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
+
+### illustration.keyframes.smallest_rendition(result, `*`, min_side=224)
+
+The URL of the smallest encoding whose short side is at least `min_side`; `None` when there is no file.
+
+When all are smaller, the biggest. Among encodings that do not say it, the one of fewest bytes, else
+the last listed, since most providers list the best first; either is chosen over one known to be
+larger than `LARGE_SIDE`. `result.url` is used when there is no other, unless it is only the clip’s page.
+
+```pycon
+>>> heights = [1080, 120, 360]
+>>> clip = VideoResult(id="1", provider="p", url="https://e.org/full.webm",
+...     renditions=[Rendition(url=f"https://e.org/{h}.webm", height=h) for h in heights])
+>>> smallest_rendition(clip), smallest_rendition(clip, min_side=2000)
+('https://e.org/360.webm', 'https://e.org/1080.webm')
+```
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
+### illustration.keyframes.storyboard_frames(result, n, `*`, sampler=None)
+
+`n` frames of a YouTube video’s storyboard; none for a video that is not on YouTube.
+
+* **Return type:**
+  [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Keyframe`](_autosummary/illustration.keyframes.html.md#illustration.keyframes.Keyframe)]
 
 
 # _autosummary/illustration.licensing.html.md
@@ -7439,18 +7627,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 04:07 UTC** from commit aa74c66 on branch main, for **illustration 0.0.47** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:17 UTC** from commit 34b6ecd on branch main, for **illustration 0.0.48** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.47) is behind the latest release on PyPI (0.0.48): `pip install illustration` gives newer code than these docs describe.
+- The documented version (0.0.48) is behind the latest release on PyPI (0.0.49): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | aa74c663e1e2f89e2fb908187228ba4535ec1eb8 |
+| Commit              | 34b6ecd70879e774d80301c1ea362440a1a17479 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7461,9 +7649,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50968815131                                                                   |
+| Run          | 50970381898                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | aa74c663e1e2f89e2fb908187228ba4535ec1eb8 (in the history of the built commit) |
+| Event commit | 34b6ecd70879e774d80301c1ea362440a1a17479 (in the history of the built commit) |
 
 ## Tools
 
@@ -7488,13 +7676,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.48, newer than the documented version (0.0.47).
+Latest release: 0.0.49, newer than the documented version (0.0.48).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout aa74c663e1e2f89e2fb908187228ba4535ec1eb8
+git checkout 34b6ecd70879e774d80301c1ea362440a1a17479
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

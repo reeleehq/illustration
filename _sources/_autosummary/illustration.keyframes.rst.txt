@@ -1,0 +1,38 @@
+illustration.keyframes
+======================
+
+.. automodule:: illustration.keyframes
+
+   
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      DFLT_FRAMES
+      DFLT_SOURCES
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      ffmpeg_frame
+      frame_scorer
+      frame_times
+      keyframes_of
+      preview_images
+      rendition_frames
+      smallest_rendition
+      storyboard_frames
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      Keyframe
+   
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      KeyframeDependencyError
+   

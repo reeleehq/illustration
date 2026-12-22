@@ -131,6 +131,7 @@
    frames
    frames_sources
    inspection
+   keyframes
    licensing
    moments
    persistence
