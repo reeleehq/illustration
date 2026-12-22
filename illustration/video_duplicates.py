@@ -175,6 +175,13 @@ def _step(times) -> float:
     return max(float(np.percentile(np.diff(times), 90)), 1e-3)
 
 
+def _spacing(times) -> float:
+    """The closest two frames: the sampling interval, which dropped blank frames leave as it is."""
+    import numpy as np
+
+    return float(np.diff(times).min()) if len(times) > 1 else 0.0
+
+
 def _different_pictures(bits, max_distance: int) -> int:
     """How many of ``bits`` are further than ``max_distance`` from one another; stops at :data:`MIN_PICTURES`."""
     seen = 0
@@ -350,8 +357,8 @@ def group_duplicate_videos(
         )
         return found is not None and (
             abs(found.offset) <= max(
-            LENGTH_SLACK_S, _step(signatures[i][0]) / 2
-        )  # a storyboard and seeks read one film at times up to half a step apart
+            LENGTH_SLACK_S, _spacing(signatures[i][0]) / 2
+        )  # a storyboard and seeks read one film at times up to half a spacing apart
         )
 
     @functools.cache

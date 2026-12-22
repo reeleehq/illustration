@@ -395,7 +395,7 @@ def rendition_frames(
 def _host_refuses(error: Exception) -> bool:
     if isinstance(error, ReadError):
         return error.host_refuses
-    return "429 Too Many" in str(error)  # a caller's own ``grab``
+    return "Too Many Requests" in str(error)  # a caller's own ``grab``
 
 
 FrameSource = Callable[[VideoResult, int], Sequence[Keyframe]]

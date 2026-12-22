@@ -367,3 +367,16 @@ def test_one_film_read_at_slightly_other_times_is_still_one():
         "2": [(float(t), at[float(t)]) for t in range(8, 248, 30)],  # a storyboard's
     }
     assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1", "2"]]
+
+
+def test_blank_frames_do_not_widen_the_allowed_start_offset():
+    from PIL import Image
+
+    at = dict(film(1, 270, shot_s=10))
+    black = Image.new("RGB", (160, 90))
+    read = lambda shift: [  # noqa: E731
+        (float(t), black if t in (60, 150) else at[float(t + shift)])
+        for t in range(0, 240, 30)
+    ]
+    films = {"1": read(0), "2": read(30)}
+    assert groups_of(films, [hit(1, 240), hit(2, 240)]) == [["1"], ["2"]]
