@@ -512,3 +512,54 @@ def test_an_encoding_that_gives_no_picture_is_left_for_the_next_one():
     grab = lambda url, t: None if "240" in url else url  # noqa: E731
     frames = kf.rendition_frames(_two_encodings(), 2, grab=grab)
     assert {f.image for f in frames} == {"https://e.org/360.webm"}
+
+
+def test_one_host_is_read_two_films_at_a_time():
+    import threading
+
+    lock, running, most = threading.Lock(), [], []
+
+    def grab(url, t):
+        with lock:
+            running.append(url)
+            most.append(len(running))
+        time.sleep(0.05)
+        with lock:
+            running.remove(url)
+        return url
+
+    def read(host):
+        clip = VideoResult(
+            id=host, provider="p", url=f"https://{host}/a.webm", duration_s=4.0
+        )
+        assert len(kf.rendition_frames(clip, 2, grab=grab)) == 2
+
+    def together(*hosts):
+        most.clear()
+        threads = [threading.Thread(target=read, args=(h,)) for h in hosts]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        return max(most)
+
+    assert together(*["one.example"] * 6) == kf.HOST_CLIPS
+    assert together("a.example", "b.example", "c.example", "d.example") > kf.HOST_CLIPS
+
+
+@pytest.mark.parametrize(
+    "stderr, tries", [(b"Server returned 4XX Client Error, x", 3), (b"404 Not Found", 1)]
+)
+def test_a_refused_read_is_asked_again_after_a_wait(monkeypatch, stderr, tries):
+    asked, waits = [], []
+
+    def run(cmd, **kw):
+        asked.append(cmd)
+        raise kf.subprocess.CalledProcessError(8, cmd, stderr=stderr)
+
+    monkeypatch.setattr(kf.shutil, "which", lambda tool: tool)
+    monkeypatch.setattr(kf.subprocess, "run", run)
+    monkeypatch.setattr(kf.time, "sleep", waits.append)
+    with pytest.raises(kf.ReadError):
+        kf.ffmpeg_frame("https://e.org/a.webm", 0.0)
+    assert len(asked) == tries and waits == list(kf.BACKOFF_S[: tries - 1])

@@ -40,6 +40,7 @@ import functools
 import io
 import shutil
 import subprocess
+import threading
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from dataclasses import dataclass
@@ -78,6 +79,10 @@ MIN_BYTES: int = 100_000
 READ_TIMEOUT: float = 15.0
 #: Clips :func:`illustration.cascade.keyframe_stage` looks at at the same time.
 WORKERS: int = 8
+#: Films read from one host at a time: Commons answers 429 to a burst, and each frame is several requests.
+HOST_CLIPS: int = 2
+#: Seconds to wait before asking a host again after it refused a read, once per entry.
+BACKOFF_S: tuple[float, ...] = (2.0, 5.0)
 #: Frames are scaled down to this width as they are read (never up).
 FRAME_WIDTH: int = 448
 #: ffmpeg may open these and nothing else: a URL (or a playlist behind it) cannot name a local file.
@@ -290,26 +295,55 @@ def _run(tool: str, *args: str, timeout: float) -> bytes:
     return done.stdout
 
 
+def _patiently(read: Callable[[], Any]) -> Any:
+    """``read()``, asked again after each of :data:`BACKOFF_S` while the host refuses it."""
+    for wait in BACKOFF_S:
+        try:
+            return read()
+        except ReadError as e:
+            if not e.host_refuses:
+                raise
+        time.sleep(wait)
+    return read()
+
+
+_host_gates: dict[str, threading.BoundedSemaphore] = {}
+_host_gates_lock = threading.Lock()
+
+
+def _host_gate(url: str) -> threading.BoundedSemaphore:
+    """What lets :data:`HOST_CLIPS` films of ``url``'s host be read at once, in this process."""
+    with _host_gates_lock:
+        return _host_gates.setdefault(
+            urlsplit(url).netloc.lower(), threading.BoundedSemaphore(HOST_CLIPS)
+        )
+
+
 def ffmpeg_frame(url: str, t: float, *, timeout: float = READ_TIMEOUT) -> Any:
     """The picture ``t`` seconds into the video at ``url``, or ``None`` when it ends before that."""
     from PIL import Image
 
-    png = _run(
-        "ffmpeg",
-        *("-threads", "1", "-ss", str(t), *_http_args(url, timeout)),
-        *("-an", "-sn", "-frames:v", "1", "-vf", f"scale='min({FRAME_WIDTH},iw)':-2"),
-        *("-f", "image2pipe", "-c:v", "png", "-"),
-        timeout=timeout,
+    png = _patiently(
+        lambda: _run(
+            "ffmpeg",
+            *("-threads", "1", "-ss", str(t), *_http_args(url, timeout)),
+            *("-an", "-sn", "-frames:v", "1"),
+            *("-vf", f"scale='min({FRAME_WIDTH},iw)':-2"),
+            *("-f", "image2pipe", "-c:v", "png", "-"),
+            timeout=timeout,
+        )
     )
     return Image.open(io.BytesIO(png)).convert("RGB") if png else None
 
 
 def _probed_duration(url: str, *, timeout: float = READ_TIMEOUT) -> float | None:
-    out = _run(
-        "ffprobe",
-        *_http_args(url, timeout),
-        *("-show_entries", "format=duration", "-of", "csv=p=0"),
-        timeout=timeout,
+    out = _patiently(
+        lambda: _run(
+            "ffprobe",
+            *_http_args(url, timeout),
+            *("-show_entries", "format=duration", "-of", "csv=p=0"),
+            timeout=timeout,
+        )
     )
     try:
         return float(out)
@@ -358,8 +392,6 @@ def rendition_frames(
         url = smallest_rendition(result)
     if url is None:
         return []
-    until = time.monotonic() + READ_TIMEOUT
-
     def frames_at(url: str) -> list[Keyframe]:
         if result.moment is not None:
             start, duration = result.moment.start, result.moment.end - result.moment.start
@@ -379,16 +411,18 @@ def rendition_frames(
         return frames
 
     urls = [url, *_other_addresses(result, url)]
-    for url in urls:
-        try:
-            frames = frames_at(url)
-        except (OSError, subprocess.SubprocessError) as e:
-            # a host refusing bursts refuses its other files too
-            if url == urls[-1] or _host_refuses(e) or time.monotonic() >= until:
-                raise
-            continue
-        if frames or time.monotonic() >= until:
-            return frames
+    with _host_gate(url):
+        until = time.monotonic() + READ_TIMEOUT  # waiting for a turn is not reading
+        for url in urls:
+            try:
+                frames = frames_at(url)
+            except (OSError, subprocess.SubprocessError) as e:
+                # a host refusing bursts refuses its other files too
+                if url == urls[-1] or _host_refuses(e) or time.monotonic() >= until:
+                    raise
+                continue
+            if frames or time.monotonic() >= until:
+                return frames
     return []
 
 
