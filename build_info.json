@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T19:48:20Z",
+  "built_at": "2026-12-22T20:23:15Z",
   "package": {
     "name": "illustration",
-    "version": "0.0.53",
+    "version": "0.0.54",
     "display_name": "illustration",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "58de039b53543dd857c3c4c62a7f16436f697ecd",
-    "short_commit": "58de039",
+    "commit": "f4ffa16eab382fb2e7491b3080cfd6d8cd87012f",
+    "short_commit": "f4ffa16",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/illustration",
-    "commit_url": "https://github.com/reeleehq/illustration/commit/58de039b53543dd857c3c4c62a7f16436f697ecd",
+    "commit_url": "https://github.com/reeleehq/illustration/commit/f4ffa16eab382fb2e7491b3080cfd6d8cd87012f",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/illustration",
-    "sha": "58de039b53543dd857c3c4c62a7f16436f697ecd",
+    "sha": "f4ffa16eab382fb2e7491b3080cfd6d8cd87012f",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51152980409",
-    "run_url": "https://github.com/reeleehq/illustration/actions/runs/51152980409",
+    "run_id": "51160417327",
+    "run_url": "https://github.com/reeleehq/illustration/actions/runs/51160417327",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,14 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.53",
-    "relation": "same",
+    "latest": "0.0.55",
+    "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 58de039b53543dd857c3c4c62a7f16436f697ecd\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout f4ffa16eab382fb2e7491b3080cfd6d8cd87012f\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
-    "aligned": true,
-    "notes": []
+    "aligned": false,
+    "notes": [
+      "The documented version (0.0.54) is behind the latest release on PyPI (0.0.55): `pip install illustration` gives newer code than these docs describe."
+    ]
   }
 }

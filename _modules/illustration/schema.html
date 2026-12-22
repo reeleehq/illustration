@@ -224,31 +224,31 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="70">    <span class="s2">"author"</span><span class="p">,</span>
 </span><span data-line="71">    <span class="s2">"author_url"</span><span class="p">,</span>
 </span><span data-line="72">    <span class="s2">"cacheable"</span><span class="p">,</span>
-</span><span data-line="73"><span class="p">)</span>
-</span><span data-line="74">
+</span><span data-line="73">    <span class="s2">"license_conditions"</span><span class="p">,</span>
+</span><span data-line="74"><span class="p">)</span>
 </span><span data-line="75">
-</span><span data-line="76"><span class="c1">#: The extra rights flags a **video** hit carries (stock footage is licensed</span>
-</span><span data-line="77"><span class="c1">#: with restrictions a photo rarely has). They answer the same question as</span>
-</span><span data-line="78"><span class="c1">#: :data:`RIGHTS_FIELDS` and are persisted under the same names, but they live</span>
-</span><span data-line="79"><span class="c1">#: beside it rather than inside it: :data:`RIGHTS_FIELDS` is what an *image*</span>
-</span><span data-line="80"><span class="c1">#: has, and it is projected wholesale onto ``walkthru.AssetRights`` and read off</span>
-</span><span data-line="81"><span class="c1">#: every :class:`ImageResult`. All four are optional; ``None`` means *not</span>
-</span><span data-line="82"><span class="c1">#: recorded*, which is not the same claim as ``False``.</span>
-</span><span data-line="83"><span class="n">VIDEO_RIGHTS_FIELDS</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="84">    <span class="s2">"editorial_only"</span><span class="p">,</span>
-</span><span data-line="85">    <span class="s2">"has_model_release"</span><span class="p">,</span>
-</span><span data-line="86">    <span class="s2">"has_property_release"</span><span class="p">,</span>
-</span><span data-line="87">    <span class="s2">"audio_policy"</span><span class="p">,</span>
-</span><span data-line="88"><span class="p">)</span>
-</span><span data-line="89">
-</span><span data-line="90"><span class="c1">#: What the licence asks beyond its name, on every result. Beside :data:`RIGHTS_FIELDS`</span>
-</span><span data-line="91"><span class="c1">#: and not in it, because that tuple is projected wholesale onto ``walkthru.AssetRights``,</span>
-</span><span data-line="92"><span class="c1">#: which refuses a field it does not declare (``misc/docs/design/license_conditions.md``).</span>
+</span><span data-line="76">
+</span><span data-line="77"><span class="c1">#: The extra rights flags a **video** hit carries (stock footage is licensed</span>
+</span><span data-line="78"><span class="c1">#: with restrictions a photo rarely has). They answer the same question as</span>
+</span><span data-line="79"><span class="c1">#: :data:`RIGHTS_FIELDS` and are persisted under the same names, but they live</span>
+</span><span data-line="80"><span class="c1">#: beside it rather than inside it: :data:`RIGHTS_FIELDS` is what an *image*</span>
+</span><span data-line="81"><span class="c1">#: has, and it is projected wholesale onto ``walkthru.AssetRights`` and read off</span>
+</span><span data-line="82"><span class="c1">#: every :class:`ImageResult`. All four are optional; ``None`` means *not</span>
+</span><span data-line="83"><span class="c1">#: recorded*, which is not the same claim as ``False``.</span>
+</span><span data-line="84"><span class="n">VIDEO_RIGHTS_FIELDS</span> <span class="o">=</span> <span class="p">(</span>
+</span><span data-line="85">    <span class="s2">"editorial_only"</span><span class="p">,</span>
+</span><span data-line="86">    <span class="s2">"has_model_release"</span><span class="p">,</span>
+</span><span data-line="87">    <span class="s2">"has_property_release"</span><span class="p">,</span>
+</span><span data-line="88">    <span class="s2">"audio_policy"</span><span class="p">,</span>
+</span><span data-line="89"><span class="p">)</span>
+</span><span data-line="90">
+</span><span data-line="91"><span class="c1">#: The part of :data:`RIGHTS_FIELDS` that says what the licence asks beyond its name</span>
+</span><span data-line="92"><span class="c1">#: (``misc/docs/design/license_conditions.md``).</span>
 </span><span data-line="93"><span class="n">LICENSE_CONDITION_FIELDS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"license_conditions"</span><span class="p">,)</span>
 </span><span data-line="94">
 </span><span data-line="95"><span class="c1">#: Everything that answers "may we ship this?" for *any* media type — what</span>
 </span><span data-line="96"><span class="c1">#: persistence stores. For an image the last four are simply never recorded.</span>
-</span><span data-line="97"><span class="n">MEDIA_RIGHTS_FIELDS</span> <span class="o">=</span> <span class="n">RIGHTS_FIELDS</span> <span class="o">+</span> <span class="n">LICENSE_CONDITION_FIELDS</span> <span class="o">+</span> <span class="n">VIDEO_RIGHTS_FIELDS</span>
+</span><span data-line="97"><span class="n">MEDIA_RIGHTS_FIELDS</span> <span class="o">=</span> <span class="n">RIGHTS_FIELDS</span> <span class="o">+</span> <span class="n">VIDEO_RIGHTS_FIELDS</span>
 </span><span data-line="98">
 </span><span data-line="99"><span class="c1">#: The values of the ``media_type`` tag, in union order.</span>
 </span><span data-line="100"><span class="n">MEDIA_TYPES</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"image"</span><span class="p">,</span> <span class="s2">"video"</span><span class="p">)</span>
@@ -733,7 +733,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=d78a2f11"></script>
+      <script src="../../_static/documentation_options.js?v=1c03bfdc"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

@@ -1,4 +1,4 @@
-> built 2026-12-22 19:48 UTC from 58de039 (main) · illustration 0.0.53. Details: build_info.json
+> built 2026-12-22 20:23 UTC from f4ffa16 (main) · illustration 0.0.54. Details: build_info.json
 
 # index.html.md
 
@@ -6776,13 +6776,13 @@ provider-specific field the normalized schema doesn’t name.
 
 ### Module Attributes
 
-| [`RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)            | the fields that answer "may we ship this, and whom must we credit?".                                             |
-|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| [`VIDEO_RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.VIDEO_RIGHTS_FIELDS)      | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has). |
-| [`LICENSE_CONDITION_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.LICENSE_CONDITION_FIELDS) | What the licence asks beyond its name, on every result.                                                          |
-| [`MEDIA_RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_RIGHTS_FIELDS)      | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                      |
-| [`MEDIA_TYPES`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_TYPES)              | The values of the `media_type` tag, in union order.                                                              |
-| [`AnyMediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.AnyMediaResult)           | Either kind of hit.                                                                                              |
+| [`RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)            | the fields that answer "may we ship this, and whom must we credit?".                                                                                                   |
+|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`VIDEO_RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.VIDEO_RIGHTS_FIELDS)      | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has).                                                       |
+| [`LICENSE_CONDITION_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.LICENSE_CONDITION_FIELDS) | The part of [`RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS) that says what the licence asks beyond its name (`misc/docs/design/license_conditions.md`). |
+| [`MEDIA_RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_RIGHTS_FIELDS)      | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                                                                            |
+| [`MEDIA_TYPES`](_autosummary/illustration.schema.html.md#illustration.schema.MEDIA_TYPES)              | The values of the `media_type` tag, in union order.                                                                                                                    |
+| [`AnyMediaResult`](_autosummary/illustration.schema.html.md#illustration.schema.AnyMediaResult)           | Either kind of hit.                                                                                                                                                    |
 
 ### Functions
 
@@ -6829,9 +6829,8 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 
 ### illustration.schema.LICENSE_CONDITION_FIELDS *= ('license_conditions',)*
 
-What the licence asks beyond its name, on every result. Beside [`RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS)
-and not in it, because that tuple is projected wholesale onto `walkthru.AssetRights`,
-which refuses a field it does not declare (`misc/docs/design/license_conditions.md`).
+The part of [`RIGHTS_FIELDS`](_autosummary/illustration.schema.html.md#illustration.schema.RIGHTS_FIELDS) that says what the licence asks beyond its name
+(`misc/docs/design/license_conditions.md`).
 
 ### illustration.schema.MEDIA_RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'license_conditions', 'editorial_only', 'has_model_release', 'has_property_release', 'audio_policy')*
 
@@ -6878,7 +6877,7 @@ Adapt to an `ir.SearchHit` for Layer-2 cross-provider fusion.
 
 Imported lazily so `import illustration` never requires `ir`.
 
-### illustration.schema.RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable')*
+### illustration.schema.RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'license_conditions')*
 
 the fields that answer “may we ship this, and whom
 must we credit?”. This tuple is the SSOT for that question — anything that
@@ -7971,16 +7970,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 19:48 UTC** from commit 58de039 on branch main, for **illustration 0.0.53** (from pyproject.toml).
+This documentation was built on **2026-12-22 20:23 UTC** from commit f4ffa16 on branch main, for **illustration 0.0.54** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.54) is behind the latest release on PyPI (0.0.55): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 58de039b53543dd857c3c4c62a7f16436f697ecd |
+| Commit              | f4ffa16eab382fb2e7491b3080cfd6d8cd87012f |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7991,9 +7992,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 51152980409                                                                   |
+| Run          | 51160417327                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 58de039b53543dd857c3c4c62a7f16436f697ecd (in the history of the built commit) |
+| Event commit | f4ffa16eab382fb2e7491b3080cfd6d8cd87012f (in the history of the built commit) |
 
 ## Tools
 
@@ -8018,13 +8019,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.53, the same as the documented version.
+Latest release: 0.0.55, newer than the documented version (0.0.54).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 58de039b53543dd857c3c4c62a7f16436f697ecd
+git checkout f4ffa16eab382fb2e7491b3080cfd6d8cd87012f
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

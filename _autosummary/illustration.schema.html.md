@@ -23,13 +23,13 @@ provider-specific field the normalized schema doesn’t name.
 
 ### Module Attributes
 
-| [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)            | the fields that answer "may we ship this, and whom must we credit?".                                             |
-|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| [`VIDEO_RIGHTS_FIELDS`](#illustration.schema.VIDEO_RIGHTS_FIELDS)      | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has). |
-| [`LICENSE_CONDITION_FIELDS`](#illustration.schema.LICENSE_CONDITION_FIELDS) | What the licence asks beyond its name, on every result.                                                          |
-| [`MEDIA_RIGHTS_FIELDS`](#illustration.schema.MEDIA_RIGHTS_FIELDS)      | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                      |
-| [`MEDIA_TYPES`](#illustration.schema.MEDIA_TYPES)              | The values of the `media_type` tag, in union order.                                                              |
-| [`AnyMediaResult`](#illustration.schema.AnyMediaResult)           | Either kind of hit.                                                                                              |
+| [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)            | the fields that answer "may we ship this, and whom must we credit?".                                                                                                   |
+|---------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| [`VIDEO_RIGHTS_FIELDS`](#illustration.schema.VIDEO_RIGHTS_FIELDS)      | The extra rights flags a **video** hit carries (stock footage is licensed with restrictions a photo rarely has).                                                       |
+| [`LICENSE_CONDITION_FIELDS`](#illustration.schema.LICENSE_CONDITION_FIELDS) | The part of [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS) that says what the licence asks beyond its name (`misc/docs/design/license_conditions.md`). |
+| [`MEDIA_RIGHTS_FIELDS`](#illustration.schema.MEDIA_RIGHTS_FIELDS)      | Everything that answers "may we ship this?" for *any* media type — what persistence stores.                                                                            |
+| [`MEDIA_TYPES`](#illustration.schema.MEDIA_TYPES)              | The values of the `media_type` tag, in union order.                                                                                                                    |
+| [`AnyMediaResult`](#illustration.schema.AnyMediaResult)           | Either kind of hit.                                                                                                                                                    |
 
 ### Functions
 
@@ -76,9 +76,8 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 
 ### illustration.schema.LICENSE_CONDITION_FIELDS *= ('license_conditions',)*
 
-What the licence asks beyond its name, on every result. Beside [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS)
-and not in it, because that tuple is projected wholesale onto `walkthru.AssetRights`,
-which refuses a field it does not declare (`misc/docs/design/license_conditions.md`).
+The part of [`RIGHTS_FIELDS`](#illustration.schema.RIGHTS_FIELDS) that says what the licence asks beyond its name
+(`misc/docs/design/license_conditions.md`).
 
 ### illustration.schema.MEDIA_RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'license_conditions', 'editorial_only', 'has_model_release', 'has_property_release', 'audio_policy')*
 
@@ -125,7 +124,7 @@ Adapt to an `ir.SearchHit` for Layer-2 cross-provider fusion.
 
 Imported lazily so `import illustration` never requires `ir`.
 
-### illustration.schema.RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable')*
+### illustration.schema.RIGHTS_FIELDS *= ('license', 'license_url', 'attribution', 'source_page_url', 'author', 'author_url', 'cacheable', 'license_conditions')*
 
 the fields that answer “may we ship this, and whom
 must we credit?”. This tuple is the SSOT for that question — anything that

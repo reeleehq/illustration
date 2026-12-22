@@ -225,7 +225,7 @@ provider-specific field the normalized schema doesn’t name.</p>
 <td><p>The extra rights flags a <strong>video</strong> hit carries (stock footage is licensed with restrictions a photo rarely has).</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#illustration.schema.LICENSE_CONDITION_FIELDS" title="illustration.schema.LICENSE_CONDITION_FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LICENSE_CONDITION_FIELDS</span></code></a></p></td>
-<td><p>What the licence asks beyond its name, on every result.</p></td>
+<td><p>The part of <a class="reference internal" href="#illustration.schema.RIGHTS_FIELDS" title="illustration.schema.RIGHTS_FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RIGHTS_FIELDS</span></code></a> that says what the licence asks beyond its name (<code class="docutils literal notranslate"><span class="pre">misc/docs/design/license_conditions.md</span></code>).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#illustration.schema.MEDIA_RIGHTS_FIELDS" title="illustration.schema.MEDIA_RIGHTS_FIELDS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MEDIA_RIGHTS_FIELDS</span></code></a></p></td>
 <td><p>Everything that answers &quot;may we ship this?&quot; for <em>any</em> media type — what persistence stores.</p></td>
@@ -320,9 +320,8 @@ design guarantees; the rest are populated when a provider supplies them.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="illustration.schema.LICENSE_CONDITION_FIELDS">
 <span class="sig-prename descclassname"><span class="pre">illustration.schema.</span></span><span class="sig-name descname"><span class="pre">LICENSE_CONDITION_FIELDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('license_conditions',)</span></span><a class="headerlink" href="#illustration.schema.LICENSE_CONDITION_FIELDS" title="Link to this definition">#</a></dt>
-<dd><p>What the licence asks beyond its name, on every result. Beside <a class="reference internal" href="#illustration.schema.RIGHTS_FIELDS" title="illustration.schema.RIGHTS_FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RIGHTS_FIELDS</span></code></a>
-and not in it, because that tuple is projected wholesale onto <code class="docutils literal notranslate"><span class="pre">walkthru.AssetRights</span></code>,
-which refuses a field it does not declare (<code class="docutils literal notranslate"><span class="pre">misc/docs/design/license_conditions.md</span></code>).</p>
+<dd><p>The part of <a class="reference internal" href="#illustration.schema.RIGHTS_FIELDS" title="illustration.schema.RIGHTS_FIELDS"><code class="xref py py-data docutils literal notranslate"><span class="pre">RIGHTS_FIELDS</span></code></a> that says what the licence asks beyond its name
+(<code class="docutils literal notranslate"><span class="pre">misc/docs/design/license_conditions.md</span></code>).</p>
 </dd></dl>
 
 <dl class="py data">
@@ -383,7 +382,7 @@ licence’s conditions on it.</p>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="illustration.schema.RIGHTS_FIELDS">
-<span class="sig-prename descclassname"><span class="pre">illustration.schema.</span></span><span class="sig-name descname"><span class="pre">RIGHTS_FIELDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('license',</span> <span class="pre">'license_url',</span> <span class="pre">'attribution',</span> <span class="pre">'source_page_url',</span> <span class="pre">'author',</span> <span class="pre">'author_url',</span> <span class="pre">'cacheable')</span></span><a class="headerlink" href="#illustration.schema.RIGHTS_FIELDS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">illustration.schema.</span></span><span class="sig-name descname"><span class="pre">RIGHTS_FIELDS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('license',</span> <span class="pre">'license_url',</span> <span class="pre">'attribution',</span> <span class="pre">'source_page_url',</span> <span class="pre">'author',</span> <span class="pre">'author_url',</span> <span class="pre">'cacheable',</span> <span class="pre">'license_conditions')</span></span><a class="headerlink" href="#illustration.schema.RIGHTS_FIELDS" title="Link to this definition">#</a></dt>
 <dd><p>the fields that answer “may we ship this, and whom
 must we credit?”. This tuple is the SSOT for that question — anything that
 persists, forwards or re-materialises an <a class="reference internal" href="#illustration.schema.ImageResult" title="illustration.schema.ImageResult"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImageResult</span></code></a> copies exactly
@@ -664,7 +663,7 @@ and a code that does not exist is an error: it would refuse nothing, silently.</
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=d78a2f11"></script>
+      <script src="../_static/documentation_options.js?v=1c03bfdc"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
