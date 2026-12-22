@@ -147,7 +147,10 @@ class FrameHit:
 
     @property
     def license_conditions(self) -> "list[str] | None":
-        """What the licence asks beyond its name (:func:`illustration.licensing.license_conditions`)."""
+        """What the licence asks beyond its name (:func:`illustration.licensing.license_conditions`).
+
+        What a source marks on one file (a Commons ``Restrictions``) is not in the index.
+        """
         from illustration.licensing import license_conditions
 
         return license_conditions(self.license)

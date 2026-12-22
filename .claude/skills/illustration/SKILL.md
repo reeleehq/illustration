@@ -211,7 +211,8 @@ Key arguments:
   (`photo`/`illustration`/`vector`).
 - `license_allow=False` — the gate (see above). `True` = the default
   commercial-safe set, or pass your own iterable of licence codes.
-- `license_refuse=()` — conditions you cannot meet; drops the hits that carry one.
+- `license_refuse=()` — conditions you cannot meet; drops the hits that carry one, and
+  those whose conditions are not known.
 - `rerank=False` — `True` runs SigLIP-2 over the assembled results.
 - `cache=True` — SHA-256 content-addressed JSON files under
   `~/.cache/illustration/`; `refresh=True` forces a re-fetch;

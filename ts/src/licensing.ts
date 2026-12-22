@@ -108,6 +108,16 @@ export function licenseConditions(value: string | null | undefined): string[] | 
   return code !== null && Object.hasOwn(CONDITIONS_OF, code) ? [...CONDITIONS_OF[code]!] : null;
 }
 
+/** What a result asks once its licence `from` is found to be `to`: the new licence's conditions
+ *  replace the old one's; what the source added of its own accord stays, and so does its "not
+ *  known" (`conditions_after`). */
+export function conditionsAfter(conditions: readonly string[] | null | undefined, from: string | null | undefined, to: string | null | undefined): string[] | null {
+  const before = licenseConditions(from);
+  const after = licenseConditions(to);
+  if (after === null || (conditions == null && before !== null)) return null;
+  return [...after, ...(conditions ?? []).filter((c) => !before?.includes(c) && !after.includes(c))];
+}
+
 /** Drop the results whose licence sets a condition you cannot meet, and those whose conditions
  *  are not known (`without_conditions`). A hit stored before the field existed has none known
  *  here, where Python reads them off its licence: `licenseConditions(hit.license)`. A code

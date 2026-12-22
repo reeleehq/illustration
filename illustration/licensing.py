@@ -288,6 +288,29 @@ def license_conditions(value: "str | None") -> "list[str] | None":
     return None if conditions is None else list(conditions)
 
 
+def conditions_after(
+    conditions: "list[str] | None", old: "str | None", new: "str | None"
+) -> "list[str] | None":
+    """What a result asks once its licence ``old`` is found to be ``new``.
+
+    ``conditions`` is what it asked before. The new licence's conditions replace the old
+    one's; what the source added of its own accord stays, and so does its "not known".
+
+    >>> conditions_after([], "cc0", "by"), conditions_after([], "cc0", "rs-inc-1.0")
+    (['no-implied-endorsement'], None)
+    >>> conditions_after(["no-official-insignia"], "pd", "by")
+    ['no-implied-endorsement', 'no-official-insignia']
+    >>> conditions_after(None, "pd", "cc0") is None
+    True
+    """
+    before, after = license_conditions(old), license_conditions(new)
+    if after is None or (conditions is None and before is not None):
+        return None
+    return after + [
+        c for c in conditions or () if c not in (before or ()) and c not in after
+    ]
+
+
 def normalize_license(value: "str | None") -> "str | None":
     """Fold a provider's licence spelling onto one canonical, comparable code.
 

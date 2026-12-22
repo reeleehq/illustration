@@ -16,13 +16,14 @@ import {
   attributionNamesLicense,
   licenseJurisdiction,
   displayLicense,
+  conditionsAfter,
   licenseConditions,
   licenseFromUrl,
   licensesNamed,
   mentionsLicense,
   normalizeLicense,
 } from './licensing';
-import { wikimediaAttribution } from './providers/wikimedia';
+import { commonsConditions, wikimediaAttribution } from './providers/wikimedia';
 import { getSource, listSources } from './registry';
 import { perPageFor } from './source';
 
@@ -117,6 +118,12 @@ describe('credit lines', () => {
 });
 
 describe('licence normalisation', () => {
+  it.each(CONSTANTS.commons_restriction_cases)('reads a Commons mark %o', (c) => {
+    expect(commonsConditions(c.license, c.input)).toEqual(c.conditions);
+  });
+  it.each(CONSTANTS.conditions_after_cases)('follows a changed licence %o', (c) => {
+    expect(conditionsAfter(c.before, c.old, c.new)).toEqual(c.conditions);
+  });
   it.each(CONSTANTS.license_normalization_cases)('folds %o', (c) => {
     expect(normalizeLicense(c.input)).toBe(c.output);
     expect(displayLicense(c.input)).toBe(c.display);

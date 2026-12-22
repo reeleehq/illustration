@@ -30,16 +30,16 @@ Read on 22 December 2026 from the [Pixabay licence summary](https://pixabay.com/
 
 ## Where the value comes from
 
-A table by canonical code (`licensing.license_conditions`) fills the field when a result is built, whoever builds it, including a result read back from an older cache. A copy given another licence (a `resolve()` that finds stricter rights) gets that licence's conditions. A provider that knows more sets the field itself and is not overwritten, `None` included. Two do:
+A table by canonical code (`licensing.license_conditions`) fills the field when a result is built, whoever builds it, including a result read back from an older cache. A copy given another licence (`model_copy`, as a `resolve()` that finds stricter rights does) gets that licence's conditions, and keeps what the provider had added. A provider that knows more sets the field itself and is not overwritten, `None` included. Two do:
 
 - **NASA**: its licence code is `pd-usgov`, which other agencies' works share, and the insignia and likeness rules are NASA's own.
 - **Wikimedia Commons** marks what restricts a file whatever its licence (`Restrictions`): the NASA logo is public domain there, and `insignia|trademarked`. The marks we have a code for are added; with any other (`nazi`, `currency`) the conditions are not known.
 
 ## Who reads it
 
-- **The gate**: `without_conditions(results, refuse)` drops the hits that carry a refused condition, and `search(..., license_refuse=...)` applies it. It is a second gate beside `license_allow`, not a change to it: which licences are acceptable and which uses are planned are different questions. A hit whose conditions are not recorded is dropped too (unknown is not allowed), and so is one with a code this version does not have. A refused code that does not exist is an error, before anything is fetched, since it would refuse nothing and say nothing. It is off by default, like `license_allow`.
+- **The gate**: `without_conditions(results, refuse)` drops the hits that carry a refused condition, and `search(..., license_refuse=...)` applies it. It is a second gate beside `license_allow`, not a change to it: which licences are acceptable and which uses are planned are different questions. A hit whose conditions are not recorded is dropped too (unknown is not allowed), and so is one with a code this version does not have. A refused code that does not exist is an error, before anything is fetched, since it would refuse nothing and say nothing. It is off by default, like `license_allow`. A `FrameHit` goes through it too, by its video's licence alone: what a source marks on one file is not in the frame index.
 - **The credits and any review sheet**: `LICENSE_CONDITIONS[code]` is a sentence to show beside the credit. `attribution` is left alone: a credit line names the author and the licence, and is rendered verbatim.
-- **Storage**: a persisted selection keeps the list, so the terms a picture was chosen under survive the source. The field is optional, so older bodies still load and no migration is needed.
+- **Storage**: a persisted selection keeps the list, so the terms a picture was chosen under survive the source. The field is optional, so older bodies still load and no migration is needed. Keep its nulls when you store a result: a key left out is read as "fill it from the licence".
 
 ## Why it is not in `RIGHTS_FIELDS`
 

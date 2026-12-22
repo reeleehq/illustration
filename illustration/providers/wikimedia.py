@@ -334,7 +334,9 @@ def _conditions(license: "str | None", restrictions: Any) -> "list[str] | None":
     True
     """
     conditions = license_conditions(license)
-    named = [r.strip().lower() for r in str(restrictions or "").split("|") if r.strip()]
+    if restrictions and not isinstance(restrictions, str):
+        return None
+    named = [r.strip().lower() for r in (restrictions or "").split("|") if r.strip()]
     if conditions is None or not COMMONS_RESTRICTIONS.keys() >= set(named):
         return None
     return list(dict.fromkeys(conditions + [COMMONS_RESTRICTIONS[r] for r in named]))

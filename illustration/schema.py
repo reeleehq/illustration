@@ -28,6 +28,7 @@ from illustration.config import DFLT_LICENSE_ALLOWLIST
 from illustration.licensing import (
     LICENSE_CONDITIONS,
     attribution_names_license,
+    conditions_after,
     license_conditions,
     licenses_named,
     mentions_license,
@@ -174,9 +175,16 @@ class MediaResult(BaseModel):
     def model_copy(
         self, *, update: "Mapping[str, Any] | None" = None, deep: bool = False
     ):
-        """A copy with ``update`` applied; a new ``license`` brings its own conditions."""
+        """A copy with ``update`` applied; a new ``license`` brings its own conditions.
+
+        What the provider added to the old licence's stays, "not known" included. This is
+        the way to change a result's licence: setting the attribute leaves the old
+        licence's conditions on it.
+        """
         if update and "license" in update and "license_conditions" not in update:
-            conditions = license_conditions(update["license"])
+            conditions = conditions_after(
+                self.license_conditions, self.license, update["license"]
+            )
             update = {**update, "license_conditions": conditions}
         return super().model_copy(update=update, deep=deep)
 
@@ -440,11 +448,11 @@ def checked_conditions(codes: Iterable[str]) -> frozenset[str]:
     >>> checked_conditions("likeness-permission")
     frozenset({'likeness-permission'})
     """
-    codes = frozenset([codes] if isinstance(codes, str) else codes)
+    codes = frozenset([codes] if isinstance(codes, str) else codes or ())
     unknown = codes - set(LICENSE_CONDITIONS)
     if unknown:
         raise ValueError(
-            f"unknown licence condition(s) {sorted(unknown)}; "
+            f"unknown licence condition(s) {sorted(unknown, key=str)}; "
             f"known: {sorted(LICENSE_CONDITIONS)}"
         )
     return codes

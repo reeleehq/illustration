@@ -269,11 +269,142 @@ export const CONSTANTS = {
     "cc0",
     "pdm"
   ],
+  "commons_restriction_cases": [
+    {
+      "conditions": [],
+      "input": null,
+      "license": "pd"
+    },
+    {
+      "conditions": [],
+      "input": "",
+      "license": "pd"
+    },
+    {
+      "conditions": [
+        "no-official-insignia",
+        "no-third-party-marks-on-goods"
+      ],
+      "input": "insignia|trademarked",
+      "license": "pd"
+    },
+    {
+      "conditions": [
+        "no-implied-endorsement",
+        "likeness-permission"
+      ],
+      "input": " Personality | personality",
+      "license": "by-sa"
+    },
+    {
+      "conditions": null,
+      "input": "insignia|nazi",
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": "constructor",
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": [
+        "insignia"
+      ],
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": 5,
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": "insignia",
+      "license": "rs-inc-1.0"
+    },
+    {
+      "conditions": null,
+      "input": null,
+      "license": null
+    }
+  ],
   "commons_restrictions": {
     "insignia": "no-official-insignia",
     "personality": "likeness-permission",
     "trademarked": "no-third-party-marks-on-goods"
   },
+  "conditions_after_cases": [
+    {
+      "before": [],
+      "conditions": null,
+      "new": "rs-inc-1.0",
+      "old": "cc0"
+    },
+    {
+      "before": [],
+      "conditions": [
+        "no-implied-endorsement"
+      ],
+      "new": "by",
+      "old": "cc0"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-official-insignia"
+      ],
+      "new": "pd",
+      "old": "pd"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-implied-endorsement",
+        "no-official-insignia"
+      ],
+      "new": "by",
+      "old": "pd"
+    },
+    {
+      "before": [
+        "no-implied-endorsement"
+      ],
+      "conditions": [],
+      "new": "cc0",
+      "old": "by"
+    },
+    {
+      "before": null,
+      "conditions": null,
+      "new": "pd",
+      "old": "pd"
+    },
+    {
+      "before": null,
+      "conditions": null,
+      "new": "cc0",
+      "old": "pd"
+    },
+    {
+      "before": null,
+      "conditions": [],
+      "new": "cc0",
+      "old": "rs-inc-1.0"
+    },
+    {
+      "before": null,
+      "conditions": [
+        "no-implied-endorsement"
+      ],
+      "new": "by",
+      "old": null
+    }
+  ],
   "conditions_of_license": {
     "by": [
       "no-implied-endorsement"

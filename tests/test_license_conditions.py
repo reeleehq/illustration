@@ -12,7 +12,7 @@ from illustration.persistence import _CandidateRef
 from illustration.providers.nasa import _NASA_CONDITIONS
 from illustration.providers.wikimedia import COMMONS_RESTRICTIONS
 from illustration.registry import get_source
-from illustration.schema import parse_media_result
+from illustration.schema import checked_conditions, parse_media_result
 
 
 def _hit(license, **kw):
@@ -67,6 +67,14 @@ def test_a_copy_with_another_licence_gets_that_ones_conditions():
     assert nasa.model_copy(update={"title": "t"}).license_conditions == list(_NASA_CONDITIONS)
 
 
+@pytest.mark.parametrize("added", [["no-official-insignia"], None])
+def test_what_a_provider_said_outlives_a_licence_read_again(added):
+    """`resolve()` may write the licence it reads whether or not it changed."""
+    marked = _hit("pd", license_conditions=added)
+    assert marked.model_copy(update={"license": "pd"}).license_conditions == added
+    assert marked.model_copy(update={"license": "cc0"}).license_conditions == added
+
+
 @pytest.mark.parametrize("config", [{"frozen": True}, {"validate_assignment": True}])
 def test_a_strict_subclass_can_still_be_built(config):
     strict = type("Strict", (ImageResult,), {"model_config": config, "__module__": __name__})
@@ -82,6 +90,7 @@ def test_a_strict_subclass_can_still_be_built(config):
         ("insignia|trademarked", ["no-official-insignia", "no-third-party-marks-on-goods"]),
         ("personality", ["likeness-permission"]),
         ("insignia|nazi", None),  # a restriction no condition says
+        (["insignia"], None),  # not the list Commons writes
     ],
 )
 def test_commons_own_restrictions_reach_the_result(restrictions, expected):
@@ -91,6 +100,12 @@ def test_commons_own_restrictions_reach_the_result(restrictions, expected):
     info = {"url": "https://x/a.png", "mime": "image/png", "extmetadata": em}
     item = {"pageid": 1, "title": "File:NASA logo.svg", "imageinfo": [info]}
     assert get_source("wikimedia")._normalize(item, query="q").license_conditions == expected
+
+
+def test_no_refusal_is_no_gate_and_a_wrong_one_is_named():
+    assert checked_conditions(None) == checked_conditions([]) == frozenset()
+    with pytest.raises(ValueError, match="unknown licence condition"):
+        checked_conditions([None, "x"])
 
 
 def test_a_condition_with_no_code_here_is_not_known():

@@ -17,7 +17,7 @@ import { CONSTANTS } from './generated/constants';
 import { type ImageResult, imageResultSchema } from './generated/image-result';
 import { type VideoResult, videoResultSchema } from './generated/video-result';
 import { SOURCE_RECORDS } from './generated/sources';
-import { licenseConditions } from './licensing';
+import { conditionsAfter, licenseConditions } from './licensing';
 import type { SourceRecord } from './source-record';
 import { type ParamMap, type ParamTranslator, makeParamTranslator } from './translation';
 
@@ -232,7 +232,10 @@ export async function resolveResult(
       return get(source, params, { ...opts, apiKey }, url);
     },
   };
-  return source.resolve(result, io);
+  const resolved = await source.resolve(result, io);
+  if (resolved.license === result.license || resolved.license_conditions !== result.license_conditions) return resolved;
+  // the hook found another licence and left the conditions of the old one
+  return { ...resolved, license_conditions: conditionsAfter(result.license_conditions, result.license, resolved.license) };
 }
 
 function safeNormalize(source: RetrievalSource, item: Json, query: string): MediaResult | null {

@@ -63,6 +63,7 @@ from illustration.licensing import (
     CC_CODES,
     LICENSE_CONDITIONS,
     _CONDITIONS_OF,
+    conditions_after,
     _DISPLAY_NAMES,
     LICENSE_ALIASES,
     _RIGHTS_STATEMENT_LABELS,
@@ -77,6 +78,7 @@ from illustration.licensing import (
     normalize_license,
 )
 from illustration.providers.wikimedia import COMMONS_RESTRICTIONS
+from illustration.providers.wikimedia import _conditions as _commons_conditions
 from illustration.registry import get_source, list_sources
 from illustration.schema import (
     _MEDIA_ADAPTER,
@@ -474,6 +476,34 @@ def _param_record(spec: Any) -> "dict | None":
     raise TypeError(f"unexportable param_map spec: {spec!r}")
 
 
+#: What Commons may write as a file's ``Restrictions``, and what it must not be taken for.
+_COMMONS_CASES = [
+    ("pd", None),
+    ("pd", ""),
+    ("pd", "insignia|trademarked"),
+    ("by-sa", " Personality | personality"),
+    ("pd", "insignia|nazi"),
+    ("pd", "constructor"),
+    ("pd", ["insignia"]),
+    ("pd", 5),
+    ("rs-inc-1.0", "insignia"),
+    (None, None),
+]
+
+#: A result's conditions, its licence, and the one a ``resolve()`` finds.
+_CONDITIONS_AFTER_CASES = [
+    ([], "cc0", "rs-inc-1.0"),
+    ([], "cc0", "by"),
+    (["no-official-insignia"], "pd", "pd"),
+    (["no-official-insignia"], "pd", "by"),
+    (["no-implied-endorsement"], "by", "cc0"),
+    (None, "pd", "pd"),
+    (None, "pd", "cc0"),
+    (None, "rs-inc-1.0", "cc0"),
+    (None, None, "by"),
+]
+
+
 def _constants() -> dict:
     return {
         "rights_fields": list(RIGHTS_FIELDS),
@@ -486,6 +516,23 @@ def _constants() -> dict:
         "license_conditions": dict(LICENSE_CONDITIONS),
         "conditions_of_license": {k: list(v) for k, v in _CONDITIONS_OF.items()},
         "commons_restrictions": dict(COMMONS_RESTRICTIONS),
+        "commons_restriction_cases": [
+            {
+                "license": code,
+                "input": marks,
+                "conditions": _commons_conditions(code, marks),
+            }
+            for code, marks in _COMMONS_CASES
+        ],
+        "conditions_after_cases": [
+            {
+                "before": before,
+                "old": old,
+                "new": new,
+                "conditions": conditions_after(before, old, new),
+            }
+            for before, old, new in _CONDITIONS_AFTER_CASES
+        ],
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {

@@ -90,9 +90,10 @@ const COMMONS_RESTRICTIONS: Readonly<Record<string, string>> = CONSTANTS.commons
 
 /** The licence's conditions and those of the file's own `Restrictions` (a `|` list), or `null`
  *  when either is not known (`_conditions`). */
-export function commonsConditions(license: string | null, restrictions: string | null): string[] | null {
+export function commonsConditions(license: string | null, restrictions: unknown): string[] | null {
   const conditions = licenseConditions(license);
-  const named = (restrictions ?? '').split('|').map((r) => r.trim().toLowerCase()).filter(Boolean);
+  if (restrictions && typeof restrictions !== 'string') return null;
+  const named = ((restrictions as string) || '').split('|').map((r) => r.trim().toLowerCase()).filter(Boolean);
   if (conditions === null || !named.every((r) => Object.hasOwn(COMMONS_RESTRICTIONS, r))) return null;
   return [...new Set([...conditions, ...named.map((r) => COMMONS_RESTRICTIONS[r]!)])];
 }
@@ -121,7 +122,7 @@ export function mediaFields(item: Json, query: string) {
     tags: [] as string[], // Commons categories are noisy/HTML; omitted at this layer
     license: emValue('License') || licenseShort,
     license_url: emValue('LicenseUrl'),
-    license_conditions: commonsConditions(emValue('License') || licenseShort, emValue('Restrictions')),
+    license_conditions: commonsConditions(emValue('License') || licenseShort, em.Restrictions?.value),
     attribution: wikimediaAttribution(
       stripHtml(emValue('Attribution')),
       stripHtml(artistHtml),

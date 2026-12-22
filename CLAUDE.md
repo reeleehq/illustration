@@ -122,7 +122,8 @@ its defining constraint, not a footnote.
   and so would **ignore** an undeclared key rather than raise.
 - **`license_conditions` says what a licence asks beyond its name** (no standalone resale, no
   implied endorsement, ...): codes of `licensing.LICENSE_CONDITIONS`, filled from the licence
-  when a result is built, set by the provider when its source asks more (NASA). `None` = not
+  when a result is built, set by the provider when its source asks more (NASA, Commons' `Restrictions`). Change a
+  result's licence with `model_copy`, which brings the new one's conditions. `None` = not
   known, never "none", and the opt-in gate (`license_refuse=`, `without_conditions`) drops it.
   It is stored (`MEDIA_RIGHTS_FIELDS`) but stays out of `RIGHTS_FIELDS`, because
   `walkthru.AssetRights` refuses a field it does not declare. A provider with a licence of its
