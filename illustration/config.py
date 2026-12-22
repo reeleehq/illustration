@@ -111,7 +111,8 @@ MAX_PAGES = 25
 #: Version token folded into every cache key, so a result-schema change
 #: invalidates the cache *structurally* (a new key) rather than by deletion.
 #: v2: Wikimedia credits name the licence (#48). v3: Commons video says ``has_audio`` (#88).
-SEARCH_CACHE_SCHEMA = "illustration.search/v3"
+#: v4: results say what the licence asks (#77).
+SEARCH_CACHE_SCHEMA = "illustration.search/v4"
 
 
 # --- Directories ------------------------------------------------------------

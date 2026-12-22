@@ -10,6 +10,9 @@
       "height": 768,
       "id": "12345",
       "license": "cc-by-sa-4.0",
+      "license_conditions": [
+        "no-implied-endorsement"
+      ],
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
       "provider": "wikimedia",
       "query": "stormy harbour",

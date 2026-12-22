@@ -50,7 +50,14 @@ from illustration.caching import SearchCache
 from illustration.config import DFLT_DEDUPE, DFLT_DEDUPE_STRATEGY, DFLT_N
 from illustration.errors import NoSourcesWarning
 from illustration.registry import default_sources, get_source
-from illustration.schema import MEDIA_TYPES, ImageResult, MediaResult, license_allowlist
+from illustration.schema import (
+    MEDIA_TYPES,
+    ImageResult,
+    MediaResult,
+    license_allowlist,
+    checked_conditions,
+    without_conditions,
+)
 
 __all__ = ["search", "resolve"]
 
@@ -82,6 +89,7 @@ def search(
     min_duration: "float | None" = None,
     max_duration: "float | None" = None,
     license_allow: "bool | Iterable[str]" = False,
+    license_refuse: "Iterable[str]" = (),
     rerank: "bool | Callable" = False,
     dedupe: "bool | str | Callable" = DFLT_DEDUPE,
     provider_params: "Mapping[str, Mapping[str, Any]] | None" = None,
@@ -121,6 +129,12 @@ def search(
             = keep only commercial-safe licenses (CC0/PD/BY/BY-SA + Pexels);
             an iterable of license codes = keep only those. Aggregators disclaim
             license accuracy, so gate when commercial use matters.
+        license_refuse: Conditions you cannot meet, as codes of
+            :data:`~illustration.licensing.LICENSE_CONDITIONS` (e.g.
+            ``{"no-standalone-resale"}`` to sell prints). Drops the hits whose
+            licence sets one, and those whose conditions are not known. See
+            :func:`~illustration.schema.without_conditions`. Default: none. A code
+            that does not exist is refused before anything is fetched.
         dedupe: Collapse same-subject duplicates (R4), keeping the best image
             of each subject. ``"auto"`` (default) dedupes only when the call
             already fetches images — i.e. when ``rerank`` is on — so a bare
@@ -181,6 +195,7 @@ def search(
         raise ValueError("the built-in rerank is for images; use media='image'")
     if media == "video" and dedupe and dedupe != "auto":
         raise ValueError("dedupe is for images; use media='image'")
+    license_refuse = checked_conditions(license_refuse)
     names = _resolve_source_names(source, media)
     if not names:
         warnings.warn(
@@ -249,6 +264,8 @@ def search(
     if license_allow:
         allow = None if license_allow is True else license_allow
         all_results = license_allowlist(all_results, allow=allow)
+    if license_refuse:
+        all_results = without_conditions(all_results, license_refuse)
 
     # duration bounds: a view over the assembled results, like the license gate
     if min_duration is not None or max_duration is not None:

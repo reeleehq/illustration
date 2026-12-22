@@ -269,6 +269,203 @@ export const CONSTANTS = {
     "cc0",
     "pdm"
   ],
+  "commons_restriction_cases": [
+    {
+      "conditions": [],
+      "input": null,
+      "license": "pd"
+    },
+    {
+      "conditions": [],
+      "input": "",
+      "license": "pd"
+    },
+    {
+      "conditions": [
+        "no-official-insignia",
+        "no-third-party-marks-on-goods"
+      ],
+      "input": "insignia|trademarked",
+      "license": "pd"
+    },
+    {
+      "conditions": [
+        "no-implied-endorsement",
+        "likeness-permission"
+      ],
+      "input": " Personality | personality",
+      "license": "by-sa"
+    },
+    {
+      "conditions": null,
+      "input": "insignia|nazi",
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": "constructor",
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": [
+        "insignia"
+      ],
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": 5,
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": 0,
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": [],
+      "license": "pd"
+    },
+    {
+      "conditions": null,
+      "input": "insignia",
+      "license": "rs-inc-1.0"
+    },
+    {
+      "conditions": null,
+      "input": null,
+      "license": null
+    }
+  ],
+  "commons_restrictions": {
+    "insignia": "no-official-insignia",
+    "personality": "likeness-permission",
+    "trademarked": "no-third-party-marks-on-goods"
+  },
+  "conditions_after_cases": [
+    {
+      "before": [],
+      "conditions": null,
+      "new": "rs-inc-1.0",
+      "old": "cc0"
+    },
+    {
+      "before": [],
+      "conditions": [
+        "no-implied-endorsement"
+      ],
+      "new": "by",
+      "old": "cc0"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-official-insignia"
+      ],
+      "new": "pd",
+      "old": "pd"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-implied-endorsement",
+        "no-official-insignia"
+      ],
+      "new": "by",
+      "old": "pd"
+    },
+    {
+      "before": [
+        "no-implied-endorsement"
+      ],
+      "conditions": [],
+      "new": "cc0",
+      "old": "by"
+    },
+    {
+      "before": null,
+      "conditions": null,
+      "new": "pd",
+      "old": "pd"
+    },
+    {
+      "before": null,
+      "conditions": null,
+      "new": "cc0",
+      "old": "pd"
+    },
+    {
+      "before": [
+        "no-official-insignia"
+      ],
+      "conditions": [
+        "no-official-insignia"
+      ],
+      "new": "PD-USGov",
+      "old": "PD-USGov"
+    },
+    {
+      "before": [],
+      "conditions": [],
+      "new": "cc-by-4.0",
+      "old": "by"
+    },
+    {
+      "before": null,
+      "conditions": [],
+      "new": "cc0",
+      "old": "rs-inc-1.0"
+    },
+    {
+      "before": null,
+      "conditions": [
+        "no-implied-endorsement"
+      ],
+      "new": "by",
+      "old": null
+    }
+  ],
+  "conditions_of_license": {
+    "by": [
+      "no-implied-endorsement"
+    ],
+    "by-nc": [
+      "no-implied-endorsement"
+    ],
+    "by-nc-nd": [
+      "no-implied-endorsement"
+    ],
+    "by-nc-sa": [
+      "no-implied-endorsement"
+    ],
+    "by-nd": [
+      "no-implied-endorsement"
+    ],
+    "by-sa": [
+      "no-implied-endorsement"
+    ],
+    "cc0": [],
+    "pdm": [],
+    "pexels-license": [
+      "no-standalone-resale",
+      "no-trademark-use",
+      "no-misleading-or-offensive-use",
+      "no-implied-endorsement"
+    ],
+    "pixabay-license": [
+      "no-standalone-resale",
+      "no-standalone-distribution",
+      "no-trademark-use",
+      "no-third-party-marks-on-goods",
+      "no-misleading-or-offensive-use"
+    ]
+  },
   "default_license_allowlist": [
     "by",
     "by-sa",
@@ -301,6 +498,17 @@ export const CONSTANTS = {
     "publicdomain": "pdm",
     "zero": "cc0"
   },
+  "license_conditions": {
+    "likeness-permission": "Get permission from an identifiable person before a commercial use.",
+    "no-agency-staff-in-promotion": "Do not show the agency's current staff or astronauts, or name them, to promote a product or service.",
+    "no-implied-endorsement": "Do not imply that its author, its source, or a person or brand in it endorses you.",
+    "no-misleading-or-offensive-use": "Do not use it in a misleading, offensive or unlawful way, above all if it shows recognisable people.",
+    "no-official-insignia": "Do not use an agency's or a state's insignia, logotype or emblem without its permission.",
+    "no-standalone-distribution": "Do not pass the unaltered file on, on its own, even for free.",
+    "no-standalone-resale": "Do not sell it unaltered, on its own (a print, a poster), or put it on another stock site.",
+    "no-third-party-marks-on-goods": "If it shows a recognisable trade mark or logo, do not use it commercially on goods or services.",
+    "no-trademark-use": "Do not use it as part of a trade mark, a logo, or a trade, business or service name."
+  },
   "license_display_names": {
     "by": "CC BY",
     "by-nc": "CC BY-NC",
@@ -314,121 +522,174 @@ export const CONSTANTS = {
   },
   "license_normalization_cases": [
     {
+      "conditions": null,
       "display": null,
       "input": null,
       "output": null
     },
     {
+      "conditions": null,
       "display": null,
       "input": "",
       "output": null
     },
     {
+      "conditions": null,
       "display": null,
       "input": "   ",
       "output": null
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-SA",
       "input": "by-sa",
       "output": "by-sa"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY",
       "input": "BY",
       "output": "by"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY",
       "input": "  BY  ",
       "output": "by"
     },
     {
+      "conditions": [],
       "display": "CC0",
       "input": "cc0",
       "output": "cc0"
     },
     {
+      "conditions": [],
       "display": "CC0 1.0",
       "input": "CC0 1.0",
       "output": "cc0"
     },
     {
+      "conditions": [],
       "display": "CC0",
       "input": "cc-0",
       "output": "cc0"
     },
     {
+      "conditions": [],
       "display": "CC0",
       "input": "cc-zero",
       "output": "cc0"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-SA 4.0",
       "input": "cc-by-sa-4.0",
       "output": "by-sa"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-SA 4.0",
       "input": "CC BY-SA 4.0",
       "output": "by-sa"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-NC-ND 2.0",
       "input": "cc-by-nc-nd-2.0",
       "output": "by-nc-nd"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY 3.0",
       "input": "cc_by_3.0",
       "output": "by"
     },
     {
+      "conditions": [
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-misleading-or-offensive-use",
+        "no-implied-endorsement"
+      ],
       "display": "Pexels License",
       "input": "Pexels License",
       "output": "pexels-license"
     },
     {
+      "conditions": [
+        "no-standalone-resale",
+        "no-standalone-distribution",
+        "no-trademark-use",
+        "no-third-party-marks-on-goods",
+        "no-misleading-or-offensive-use"
+      ],
       "display": "Pixabay License",
       "input": "Pixabay License",
       "output": "pixabay-license"
     },
     {
+      "conditions": null,
       "display": "US Government work (public domain)",
       "input": "PD-USGov",
       "output": "pd-usgov"
     },
     {
+      "conditions": [],
       "display": "Public Domain Mark",
       "input": "public domain",
       "output": "pdm"
     },
     {
+      "conditions": [],
       "display": "Public Domain Mark",
       "input": "Public Domain Mark",
       "output": "pdm"
     },
     {
+      "conditions": [],
       "display": "Public Domain Mark",
       "input": "pdm",
       "output": "pdm"
     },
     {
+      "conditions": [],
       "display": "Public Domain Mark",
       "input": "cc-pdm",
       "output": "pdm"
     },
     {
+      "conditions": null,
       "display": "sampling+",
       "input": "sampling+",
       "output": "sampling+"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-NC",
       "input": "by-nc",
       "output": "by-nc"
     },
     {
+      "conditions": [
+        "no-implied-endorsement"
+      ],
       "display": "CC BY-SA 2.5",
       "input": "CC-BY-SA-v2.5",
       "output": "by-sa"

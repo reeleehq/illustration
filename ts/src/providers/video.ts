@@ -4,13 +4,7 @@
  * `schema/fixtures/{pexels_video,europeana_video,wikimedia_video}.expected.json`.
  */
 
-import {
-  CC_CODES,
-  displayLicense,
-  licenseFromUrl,
-  licenseJurisdiction,
-  normalizeLicense,
-} from '../licensing';
+import { CC_CODES, displayLicense, licenseFromUrl, licenseJurisdiction, normalizeLicense } from '../licensing';
 import { type Json, type MediaResult, defineSource, makeVideoResult, required } from '../source';
 import type { VideoResult } from '../generated/video-result';
 import { mediaFields, queryShape } from './wikimedia';

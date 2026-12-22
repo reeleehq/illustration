@@ -48,6 +48,8 @@ __all__ = [
     "LICENSE_ALIASES",
     "RESTRICTION_TOKENS",
     "CC_CODES",
+    "LICENSE_CONDITIONS",
+    "license_conditions",
 ]
 
 #: Whole-code spellings that no mechanical rule can fold, mapped by hand. Kept
@@ -229,6 +231,87 @@ _DISPLAY_NAMES = {
 CC_CODES = frozenset(
     {"by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd", "cc0", "pdm"}
 )
+
+#: What a licence can ask beyond what its code names: code -> the sentence to show beside a
+#: credit. Sources and reasons: ``misc/docs/design/license_conditions.md``. A reading aid;
+#: the text at the result's ``license_url`` is what binds.
+LICENSE_CONDITIONS = {
+    "no-standalone-resale": "Do not sell it unaltered, on its own (a print, a poster), or put it on another stock site.",
+    "no-standalone-distribution": "Do not pass the unaltered file on, on its own, even for free.",
+    "no-trademark-use": "Do not use it as part of a trade mark, a logo, or a trade, business or service name.",
+    "no-third-party-marks-on-goods": "If it shows a recognisable trade mark or logo, do not use it commercially on goods or services.",
+    "no-misleading-or-offensive-use": "Do not use it in a misleading, offensive or unlawful way, above all if it shows recognisable people.",
+    "no-implied-endorsement": "Do not imply that its author, its source, or a person or brand in it endorses you.",
+    "no-official-insignia": "Do not use an agency's or a state's insignia, logotype or emblem without its permission.",
+    "likeness-permission": "Get permission from an identifiable person before a commercial use.",
+    "no-agency-staff-in-promotion": "Do not show the agency's current staff or astronauts, or name them, to promote a product or service.",
+}
+
+#: Canonical code -> the conditions that licence sets. What the code itself names (credit,
+#: ``sa``, ``nc``, ``nd``) is not repeated here: the allowlist reads it from the code. A
+#: cached result keeps the list it was given, so a change here needs a new
+#: ``config.SEARCH_CACHE_SCHEMA``.
+_CONDITIONS_OF = {
+    "cc0": (),
+    "pdm": (),
+    # in the texts from version 3.0 on; the code names no version, so older ones get it too
+    **{
+        code: ("no-implied-endorsement",)
+        for code in ("by", "by-sa", "by-nc", "by-nd", "by-nc-sa", "by-nc-nd")
+    },
+    "pexels-license": (
+        "no-standalone-resale",
+        "no-trademark-use",
+        "no-misleading-or-offensive-use",
+        "no-implied-endorsement",
+    ),
+    "pixabay-license": (
+        "no-standalone-resale",
+        "no-standalone-distribution",
+        "no-trademark-use",
+        "no-third-party-marks-on-goods",
+        "no-misleading-or-offensive-use",
+    ),
+}
+
+
+def license_conditions(value: "str | None") -> "list[str] | None":
+    """The conditions a licence sets beyond what its code names, as
+    :data:`LICENSE_CONDITIONS` codes; ``None`` when they are not known.
+
+    >>> license_conditions("Pixabay License")[0], license_conditions("CC0 1.0")
+    ('no-standalone-resale', [])
+    >>> license_conditions("rs-inc-1.0") is license_conditions(None) is None  # not known, not "none"
+    True
+    """
+    conditions = _CONDITIONS_OF.get(normalize_license(value))
+    return None if conditions is None else list(conditions)
+
+
+def conditions_after(
+    conditions: "list[str] | None", old: "str | None", new: "str | None"
+) -> "list[str] | None":
+    """What a result asks once its licence ``old`` is found to be ``new``.
+
+    ``conditions`` is what it asked before. The new licence's conditions replace the old
+    one's; what the source added of its own accord stays, and so does its "not known" of a
+    licence whose conditions are known. The same licence, however spelled, changes nothing.
+
+    >>> conditions_after([], "cc0", "by"), conditions_after([], "cc0", "rs-inc-1.0")
+    (['no-implied-endorsement'], None)
+    >>> conditions_after(["no-official-insignia"], "pd", "by")
+    ['no-implied-endorsement', 'no-official-insignia']
+    >>> conditions_after(None, "pd", "cc0") is None
+    True
+    """
+    if normalize_license(old) == normalize_license(new):
+        return conditions
+    before, after = license_conditions(old), license_conditions(new)
+    if after is None or (conditions is None and before is not None):
+        return None
+    return after + [
+        c for c in conditions or () if c not in (before or ()) and c not in after
+    ]
 
 
 def normalize_license(value: "str | None") -> "str | None":

@@ -21,7 +21,7 @@ What lands in ``<out_dir>``:
 - ``sources.json`` — one record per registered source: endpoint, parameter
   names, paging caps, fixed params, auth style, canonical→native parameter
   names, and its :class:`~illustration.base.SourceInfo`.
-- ``constants.json`` — ``RIGHTS_FIELDS``, the licence alias table, the default
+- ``constants.json`` — ``RIGHTS_FIELDS``, the licence alias and condition tables, the default
   allowlist, façade defaults, credential lookups, and licence-normalisation
   cases (input → canonical code) the TS port must reproduce.
 - ``fixtures/<source>.expected.json`` — derived from the hand-authored
@@ -61,18 +61,24 @@ from illustration.credentials import (
 from illustration.facade import _CANONICAL_PARAMS
 from illustration.licensing import (
     CC_CODES,
+    LICENSE_CONDITIONS,
+    _CONDITIONS_OF,
+    conditions_after,
     _DISPLAY_NAMES,
     LICENSE_ALIASES,
     _RIGHTS_STATEMENT_LABELS,
     RESTRICTION_TOKENS,
     attribution_names_license,
     display_license,
+    license_conditions,
     license_from_url,
     license_jurisdiction,
     licenses_named,
     mentions_license,
     normalize_license,
 )
+from illustration.providers.wikimedia import COMMONS_RESTRICTIONS
+from illustration.providers.wikimedia import _conditions as _commons_conditions
 from illustration.registry import get_source, list_sources
 from illustration.schema import (
     _MEDIA_ADAPTER,
@@ -470,6 +476,38 @@ def _param_record(spec: Any) -> "dict | None":
     raise TypeError(f"unexportable param_map spec: {spec!r}")
 
 
+#: What Commons may write as a file's ``Restrictions``, and what it must not be taken for.
+_COMMONS_CASES = [
+    ("pd", None),
+    ("pd", ""),
+    ("pd", "insignia|trademarked"),
+    ("by-sa", " Personality | personality"),
+    ("pd", "insignia|nazi"),
+    ("pd", "constructor"),
+    ("pd", ["insignia"]),
+    ("pd", 5),
+    ("pd", 0),
+    ("pd", []),
+    ("rs-inc-1.0", "insignia"),
+    (None, None),
+]
+
+#: A result's conditions, its licence, and the one a ``resolve()`` finds.
+_CONDITIONS_AFTER_CASES = [
+    ([], "cc0", "rs-inc-1.0"),
+    ([], "cc0", "by"),
+    (["no-official-insignia"], "pd", "pd"),
+    (["no-official-insignia"], "pd", "by"),
+    (["no-implied-endorsement"], "by", "cc0"),
+    (None, "pd", "pd"),
+    (None, "pd", "cc0"),
+    (["no-official-insignia"], "PD-USGov", "PD-USGov"),
+    ([], "by", "cc-by-4.0"),
+    (None, "rs-inc-1.0", "cc0"),
+    (None, None, "by"),
+]
+
+
 def _constants() -> dict:
     return {
         "rights_fields": list(RIGHTS_FIELDS),
@@ -479,6 +517,26 @@ def _constants() -> dict:
         "license_display_names": dict(_DISPLAY_NAMES),
         "rights_statement_labels": dict(_RIGHTS_STATEMENT_LABELS),
         "cc_codes": sorted(CC_CODES),
+        "license_conditions": dict(LICENSE_CONDITIONS),
+        "conditions_of_license": {k: list(v) for k, v in _CONDITIONS_OF.items()},
+        "commons_restrictions": dict(COMMONS_RESTRICTIONS),
+        "commons_restriction_cases": [
+            {
+                "license": code,
+                "input": marks,
+                "conditions": _commons_conditions(code, marks),
+            }
+            for code, marks in _COMMONS_CASES
+        ],
+        "conditions_after_cases": [
+            {
+                "before": before,
+                "old": old,
+                "new": new,
+                "conditions": conditions_after(before, old, new),
+            }
+            for before, old, new in _CONDITIONS_AFTER_CASES
+        ],
         "restriction_tokens": sorted(RESTRICTION_TOKENS),
         "default_license_allowlist": sorted(DFLT_LICENSE_ALLOWLIST),
         "defaults": {
@@ -495,6 +553,7 @@ def _constants() -> dict:
                 "input": value,
                 "output": normalize_license(value),
                 "display": display_license(value),
+                "conditions": license_conditions(value),
             }
             for value in LICENSE_CASES
         ],

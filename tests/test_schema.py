@@ -126,6 +126,7 @@ def test_check_attributions_accepts_the_licence_url_in_the_credit():
 # --- MediaResult / VideoResult (#32) -----------------------------------------
 
 from illustration.schema import (  # noqa: E402
+    LICENSE_CONDITION_FIELDS,
     MEDIA_RIGHTS_FIELDS,
     RIGHTS_FIELDS,
     VIDEO_RIGHTS_FIELDS,
@@ -207,7 +208,7 @@ def test_video_rights_fields_join_the_media_rights_record():
         "has_property_release",
         "audio_policy",
     )
-    assert MEDIA_RIGHTS_FIELDS == RIGHTS_FIELDS + VIDEO_RIGHTS_FIELDS
+    assert MEDIA_RIGHTS_FIELDS == RIGHTS_FIELDS + LICENSE_CONDITION_FIELDS + VIDEO_RIGHTS_FIELDS
     assert set(VIDEO_RIGHTS_FIELDS) <= set(VideoResult.model_fields)
     # none of them is claimed for images
     assert not set(VIDEO_RIGHTS_FIELDS) & set(ImageResult.model_fields)

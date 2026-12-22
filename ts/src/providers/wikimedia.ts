@@ -12,7 +12,8 @@
 import { decodeHTML } from 'entities';
 
 import { type Json, defineSource, makeResult, required } from '../source';
-import { attributionNamesLicense } from '../licensing';
+import { CONSTANTS } from '../generated/constants';
+import { attributionNamesLicense, licenseConditions } from '../licensing';
 
 const TAG_RE = /<[^>]+>/g;
 const HREF_RE = /href=["']([^"']+)["']/i;
@@ -85,6 +86,18 @@ export function wikimediaAttribution(
   return `${stem} / ${licenseShort}, via Wikimedia Commons`;
 }
 
+const COMMONS_RESTRICTIONS: Readonly<Record<string, string>> = CONSTANTS.commons_restrictions;
+
+/** The licence's conditions and those of the file's own `Restrictions` (a `|` list), or `null`
+ *  when either is not known (`_conditions`). */
+export function commonsConditions(license: string | null, restrictions: unknown): string[] | null {
+  const conditions = licenseConditions(license);
+  if (restrictions != null && typeof restrictions !== 'string') return null;
+  const named = ((restrictions as string) || '').split('|').map((r) => r.trim().toLowerCase()).filter(Boolean);
+  if (conditions === null || !named.every((r) => Object.hasOwn(COMMONS_RESTRICTIONS, r))) return null;
+  return [...new Set([...conditions, ...named.map((r) => COMMONS_RESTRICTIONS[r]!)])];
+}
+
 /** The fields every Commons file carries, image or video (`_media_fields`): one extmetadata reading. */
 export function mediaFields(item: Json, query: string) {
   const info = ((item.imageinfo as Json[] | undefined) ?? [{}])[0] ?? {};
@@ -109,6 +122,7 @@ export function mediaFields(item: Json, query: string) {
     tags: [] as string[], // Commons categories are noisy/HTML; omitted at this layer
     license: emValue('License') || licenseShort,
     license_url: emValue('LicenseUrl'),
+    license_conditions: commonsConditions(emValue('License') || licenseShort, em.Restrictions?.value),
     attribution: wikimediaAttribution(
       stripHtml(emValue('Attribution')),
       stripHtml(artistHtml),

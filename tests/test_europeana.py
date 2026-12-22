@@ -345,4 +345,5 @@ def test_resolve_gives_the_hit_the_rights_of_the_file_it_plays(make_session, eur
     out = EuropeanaVideoSource(session=make_session(response=record)).resolve(cc)
     assert out.license_url == inc and out.license != cc.license and out.cacheable is False
     assert "In Copyright" in (out.attribution or "") and out.renditions == []
+    assert out.license_conditions is None  # not the old licence's
     assert license_allowlist([out], allow=DFLT_LICENSE_ALLOWLIST) == []

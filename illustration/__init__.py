@@ -134,7 +134,11 @@ from illustration.registry import (
     sources,
     unregister_source,
 )
-from illustration.licensing import display_license, normalize_license
+from illustration.licensing import (
+    LICENSE_CONDITIONS,
+    display_license,
+    normalize_license,
+)
 from illustration.schema import (
     MEDIA_RIGHTS_FIELDS,
     RIGHTS_FIELDS,
@@ -148,6 +152,7 @@ from illustration.schema import (
     license_allowlist,
     parse_media_result,
     require_image,
+    without_conditions,
     to_search_hit,
 )
 from illustration.translation import make_param_translator
@@ -174,6 +179,8 @@ __all__ = [
     "VIDEO_RIGHTS_FIELDS",
     "MEDIA_RIGHTS_FIELDS",
     "license_allowlist",
+    "without_conditions",
+    "LICENSE_CONDITIONS",
     "check_attributions",
     "normalize_license",
     "display_license",

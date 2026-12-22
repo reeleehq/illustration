@@ -105,6 +105,9 @@ class _CandidateRef(BaseModel):
     author: "str | None" = None
     author_url: "str | None" = None
     cacheable: "bool | None" = None
+    # What the licence asks beyond its name (LICENSE_CONDITION_FIELDS); `None` = not known,
+    # or a body written before it was recorded.
+    license_conditions: "list[str] | None" = None
     # --- the video half of the rights record (VIDEO_RIGHTS_FIELDS) ---
     # `None` = not recorded: always so for an image.
     editorial_only: "bool | None" = None

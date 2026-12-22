@@ -146,6 +146,16 @@ class FrameHit:
         return self.watch_url
 
     @property
+    def license_conditions(self) -> "list[str] | None":
+        """What the licence asks beyond its name (:func:`illustration.licensing.license_conditions`).
+
+        What a source marks on one file (a Commons ``Restrictions``) is not in the index.
+        """
+        from illustration.licensing import license_conditions
+
+        return license_conditions(self.license)
+
+    @property
     def rights(self) -> dict:
         """The rights record, by :data:`illustration.schema.RIGHTS_FIELDS`' names."""
         from illustration.schema import RIGHTS_FIELDS

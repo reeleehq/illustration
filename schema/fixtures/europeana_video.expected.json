@@ -17,6 +17,9 @@
       "height": null,
       "id": "/2021803/Beeld_en_Geluid_BG_1234",
       "license": "cc-by-sa-4.0",
+      "license_conditions": [
+        "no-implied-endorsement"
+      ],
       "license_url": "http://creativecommons.org/licenses/by-sa/4.0/",
       "media_type": "video",
       "moment": null,
@@ -79,6 +82,7 @@
       "height": null,
       "id": "/9200/InCopyright_77",
       "license": "rs-inc-edu-1.0",
+      "license_conditions": null,
       "license_url": "http://rightsstatements.org/vocab/InC-EDU/1.0/",
       "media_type": "video",
       "moment": null,
