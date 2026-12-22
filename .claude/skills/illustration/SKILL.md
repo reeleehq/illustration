@@ -39,6 +39,10 @@ DINOv2 caught all four engravings of the sitter while keeping her sister apart.
 (reranking), off for a bare metadata search, because telling subjects apart
 needs pixels. `select_sequence(signature=...)` applies it across beats.
 
+**The same film twice.** For video hits, `from illustration.video_duplicates import
+dedupe_videos`: it keeps the best copy of each film (`dedupe` is for images and refuses
+a video). `find_clip` says where an excerpt sits in a longer film.
+
 **Browse a category, don't guess a filename.** For Wikimedia, a category is
 curated by people who looked at the pictures; search matches filenames and
 descriptions. `search("Hamilton Grange")` returns a branch *library* of that

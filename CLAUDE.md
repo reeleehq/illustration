@@ -65,6 +65,7 @@ storyboard.
 | `persistence` | selections as `lacing` standoff annotations, OTIO export | `[persist]` |
 | `video` | `render_sequence_video` (burns), `to_walkthru_document` | `[video]` |
 | `frames` | text-to-frame search over a video corpus: `index_video_frames` (YouTube storyboards via `yb`), `search_frames` → `FrameHit` (video, t, licence) | `[frames]` + `[rerank]` |
+| `video_duplicates` | two uploads of one film, and a clip in a longer one: `dedupe_videos`, `group_duplicate_videos`, `find_clip` (sampled frames' pHash lined up in time; only films of about one length are read; `frames_of=` seam) (#87, #37) | `numpy`; `ffmpeg` or `[frames]` to read results |
 | `shots` | cut a video into shots as `TimeSpan`s: `detect_shots` (frames: pure histogram detector; a file: PySceneDetect; `detector=` seam) (#84, #37) | `numpy`; `[shots]` for files |
 | `cascade` | cheap-first relevance cascade for a video hit: `run_cascade(query, items, stages, budget=)` with `metadata_stage`, `poster_stage`, `keyframe_stage`, `judge_stage` (each paid scorer an injectable seam) (#85, #37) | none (stdlib); SigLIP via `[rerank]` |
 | `keyframes` | a few frames of a video hit without downloading it: `keyframes_of(result)` (provider previews, YouTube storyboard, or `ffmpeg` seeks into the smallest rendition; `sources=` seam) and `frame_scorer`, the defaults of `keyframe_stage` (#85, #37) | `ffmpeg`, `pillow`; SigLIP via `[rerank]` |
