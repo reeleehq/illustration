@@ -355,10 +355,14 @@ def group_duplicate_videos(
             max_distance=max_distance,
             min_coverage=min_coverage,
         )
-        return found is not None and (
-            abs(found.offset) <= max(
-            LENGTH_SLACK_S, _spacing(signatures[i][0]) / 2
-        )  # a storyboard and seeks read one film at times up to half a spacing apart
+        return (
+            found is not None
+            and (
+                abs(found.offset)
+                <= max(
+                    LENGTH_SLACK_S, _spacing(signatures[i][0]) / 2
+                )  # a storyboard and seeks read one film at times up to half a spacing apart
+            )
         )
 
     @functools.cache
@@ -375,9 +379,7 @@ def group_duplicate_videos(
     return [
         DuplicateGroup(
             tuple(
-                sorted(
-                    (r for i in g for r in repeats[i]), key=quality, reverse=True
-                )
+                sorted((r for i in g for r in repeats[i]), key=quality, reverse=True)
             ),
             "film",
         )

@@ -362,7 +362,10 @@ def rendition_frames(
 
     def frames_at(url: str) -> list[Keyframe]:
         if result.moment is not None:
-            start, duration = result.moment.start, result.moment.end - result.moment.start
+            start, duration = (
+                result.moment.start,
+                result.moment.end - result.moment.start,
+            )
         else:
             start, duration = 0.0, result.duration_s or probe(url)
         times = frame_times(duration, n, start=start) if duration else [start]
