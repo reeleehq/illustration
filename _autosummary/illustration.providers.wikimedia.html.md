@@ -84,14 +84,19 @@ metadata reading; only the filter, the extra `prop` and the result differ.
 Commons serves WebM/Ogg only (no H.264), so each rendition records its
 `mime_type` and codecs and a consumer is expected to transcode. `url` is the
 original upload (the best quality); `renditions` lists the derivatives.
+`has_audio` is read from the original’s own tracks (`_has_audio()`).
 
-#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives|metadata'}*
 
 Constant native params sent on every request (e.g. an API mode/format).
 
 #### info *: [SourceInfo](illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 49*
+
+Hard cap on results per page this provider allows.
 
 #### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
 

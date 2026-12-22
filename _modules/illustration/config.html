@@ -262,113 +262,112 @@ data-aria-dark="Switch to auto color mode">
 </span><span data-line="110">
 </span><span data-line="111"><span class="c1">#: Version token folded into every cache key, so a result-schema change</span>
 </span><span data-line="112"><span class="c1">#: invalidates the cache *structurally* (a new key) rather than by deletion.</span>
-</span><span data-line="113"><span class="n">SEARCH_CACHE_SCHEMA</span> <span class="o">=</span> <span class="p">(</span>
-</span><span data-line="114">    <span class="s2">"illustration.search/v2"</span>  <span class="c1"># v2: Wikimedia credits name the licence (#48)</span>
-</span><span data-line="115"><span class="p">)</span>
+</span><span data-line="113"><span class="c1">#: v2: Wikimedia credits name the licence (#48). v3: Commons video says ``has_audio`` (#88).</span>
+</span><span data-line="114"><span class="n">SEARCH_CACHE_SCHEMA</span> <span class="o">=</span> <span class="s2">"illustration.search/v3"</span>
+</span><span data-line="115">
 </span><span data-line="116">
-</span><span data-line="117">
-</span><span data-line="118"><span class="c1"># --- Directories ------------------------------------------------------------</span>
+</span><span data-line="117"><span class="c1"># --- Directories ------------------------------------------------------------</span>
+</span><span data-line="118">
 </span><span data-line="119">
-</span><span data-line="120">
-</span><span data-line="121"><span class="k">def</span><span class="w"> </span><span class="nf">_base_dir</span><span class="p">(</span><span class="n">env_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">xdg_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">home_subpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="122"><span class="w">    </span><span class="sd">"""Resolve a base dir: explicit env var &gt; XDG var &gt; ``~`` fallback."""</span>
-</span><span data-line="123">    <span class="n">explicit</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">env_var</span><span class="p">)</span>
-</span><span data-line="124">    <span class="k">if</span> <span class="n">explicit</span><span class="p">:</span>
-</span><span data-line="125">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">explicit</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
-</span><span data-line="126">    <span class="n">xdg</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xdg_var</span><span class="p">)</span>
-</span><span data-line="127">    <span class="k">if</span> <span class="n">xdg</span><span class="p">:</span>
-</span><span data-line="128">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">xdg</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"illustration"</span>
-</span><span data-line="129">    <span class="k">return</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="n">home_subpath</span> <span class="o">/</span> <span class="s2">"illustration"</span>
+</span><span data-line="120"><span class="k">def</span><span class="w"> </span><span class="nf">_base_dir</span><span class="p">(</span><span class="n">env_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">xdg_var</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">home_subpath</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="121"><span class="w">    </span><span class="sd">"""Resolve a base dir: explicit env var &gt; XDG var &gt; ``~`` fallback."""</span>
+</span><span data-line="122">    <span class="n">explicit</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">env_var</span><span class="p">)</span>
+</span><span data-line="123">    <span class="k">if</span> <span class="n">explicit</span><span class="p">:</span>
+</span><span data-line="124">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">explicit</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+</span><span data-line="125">    <span class="n">xdg</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">xdg_var</span><span class="p">)</span>
+</span><span data-line="126">    <span class="k">if</span> <span class="n">xdg</span><span class="p">:</span>
+</span><span data-line="127">        <span class="k">return</span> <span class="n">Path</span><span class="p">(</span><span class="n">xdg</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span> <span class="o">/</span> <span class="s2">"illustration"</span>
+</span><span data-line="128">    <span class="k">return</span> <span class="n">Path</span><span class="o">.</span><span class="n">home</span><span class="p">()</span> <span class="o">/</span> <span class="n">home_subpath</span> <span class="o">/</span> <span class="s2">"illustration"</span>
+</span><span data-line="129">
 </span><span data-line="130">
-</span><span data-line="131">
 <div class="viewcode-block" id="config_dir">
 <a class="viewcode-back" href="../../_autosummary/illustration.config.html#illustration.config_dir">[docs]</a>
-</span><span data-line="132"><span class="k">def</span><span class="w"> </span><span class="nf">config_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="133"><span class="w">    </span><span class="sd">"""Directory for durable configuration (e.g. registered sources)."""</span>
-</span><span data-line="134">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
-</span><span data-line="135">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_CONFIG_DIR"</span><span class="p">,</span> <span class="s2">"XDG_CONFIG_HOME"</span><span class="p">,</span> <span class="s2">".config"</span><span class="p">),</span> <span class="n">ensure</span>
-</span><span data-line="136">    <span class="p">)</span></div>
+</span><span data-line="131"><span class="k">def</span><span class="w"> </span><span class="nf">config_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="132"><span class="w">    </span><span class="sd">"""Directory for durable configuration (e.g. registered sources)."""</span>
+</span><span data-line="133">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
+</span><span data-line="134">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_CONFIG_DIR"</span><span class="p">,</span> <span class="s2">"XDG_CONFIG_HOME"</span><span class="p">,</span> <span class="s2">".config"</span><span class="p">),</span> <span class="n">ensure</span>
+</span><span data-line="135">    <span class="p">)</span></div>
 
+</span><span data-line="136">
 </span><span data-line="137">
-</span><span data-line="138">
 <div class="viewcode-block" id="data_dir">
 <a class="viewcode-back" href="../../_autosummary/illustration.config.html#illustration.data_dir">[docs]</a>
-</span><span data-line="139"><span class="k">def</span><span class="w"> </span><span class="nf">data_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="140"><span class="w">    </span><span class="sd">"""Directory for durable data."""</span>
-</span><span data-line="141">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
-</span><span data-line="142">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_DATA_DIR"</span><span class="p">,</span> <span class="s2">"XDG_DATA_HOME"</span><span class="p">,</span> <span class="s2">".local/share"</span><span class="p">),</span> <span class="n">ensure</span>
-</span><span data-line="143">    <span class="p">)</span></div>
+</span><span data-line="138"><span class="k">def</span><span class="w"> </span><span class="nf">data_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="139"><span class="w">    </span><span class="sd">"""Directory for durable data."""</span>
+</span><span data-line="140">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
+</span><span data-line="141">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_DATA_DIR"</span><span class="p">,</span> <span class="s2">"XDG_DATA_HOME"</span><span class="p">,</span> <span class="s2">".local/share"</span><span class="p">),</span> <span class="n">ensure</span>
+</span><span data-line="142">    <span class="p">)</span></div>
 
+</span><span data-line="143">
 </span><span data-line="144">
-</span><span data-line="145">
 <div class="viewcode-block" id="cache_dir">
 <a class="viewcode-back" href="../../_autosummary/illustration.config.html#illustration.cache_dir">[docs]</a>
-</span><span data-line="146"><span class="k">def</span><span class="w"> </span><span class="nf">cache_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="147"><span class="w">    </span><span class="sd">"""Directory for regenerable caches (the default search-result store)."""</span>
-</span><span data-line="148">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
-</span><span data-line="149">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_CACHE_DIR"</span><span class="p">,</span> <span class="s2">"XDG_CACHE_HOME"</span><span class="p">,</span> <span class="s2">".cache"</span><span class="p">),</span> <span class="n">ensure</span>
-</span><span data-line="150">    <span class="p">)</span></div>
+</span><span data-line="145"><span class="k">def</span><span class="w"> </span><span class="nf">cache_dir</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="146"><span class="w">    </span><span class="sd">"""Directory for regenerable caches (the default search-result store)."""</span>
+</span><span data-line="147">    <span class="k">return</span> <span class="n">_ensure</span><span class="p">(</span>
+</span><span data-line="148">        <span class="n">_base_dir</span><span class="p">(</span><span class="s2">"ILLUSTRATION_CACHE_DIR"</span><span class="p">,</span> <span class="s2">"XDG_CACHE_HOME"</span><span class="p">,</span> <span class="s2">".cache"</span><span class="p">),</span> <span class="n">ensure</span>
+</span><span data-line="149">    <span class="p">)</span></div>
 
+</span><span data-line="150">
 </span><span data-line="151">
-</span><span data-line="152">
-</span><span data-line="153"><span class="k">def</span><span class="w"> </span><span class="nf">_ensure</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
-</span><span data-line="154">    <span class="k">if</span> <span class="n">ensure</span><span class="p">:</span>
-</span><span data-line="155">        <span class="n">path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-</span><span data-line="156">    <span class="k">return</span> <span class="n">path</span>
+</span><span data-line="152"><span class="k">def</span><span class="w"> </span><span class="nf">_ensure</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">ensure</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+</span><span data-line="153">    <span class="k">if</span> <span class="n">ensure</span><span class="p">:</span>
+</span><span data-line="154">        <span class="n">path</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</span><span data-line="155">    <span class="k">return</span> <span class="n">path</span>
+</span><span data-line="156">
 </span><span data-line="157">
-</span><span data-line="158">
-</span><span data-line="159"><span class="c1"># --- Identity ---------------------------------------------------------------</span>
+</span><span data-line="158"><span class="c1"># --- Identity ---------------------------------------------------------------</span>
+</span><span data-line="159">
 </span><span data-line="160">
-</span><span data-line="161">
 <div class="viewcode-block" id="package_version">
 <a class="viewcode-back" href="../../_autosummary/illustration.config.html#illustration.package_version">[docs]</a>
-</span><span data-line="162"><span class="k">def</span><span class="w"> </span><span class="nf">package_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="163"><span class="w">    </span><span class="sd">"""The installed package version, or ``'0+unknown'`` if not installed.</span>
-</span><span data-line="164">
-</span><span data-line="165"><span class="sd">    &gt;&gt;&gt; isinstance(package_version(), str)</span>
-</span><span data-line="166"><span class="sd">    True</span>
-</span><span data-line="167"><span class="sd">    """</span>
-</span><span data-line="168">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="169">        <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"illustration"</span><span class="p">)</span>
-</span><span data-line="170">    <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
-</span><span data-line="171">        <span class="k">return</span> <span class="s2">"0+unknown"</span></div>
+</span><span data-line="161"><span class="k">def</span><span class="w"> </span><span class="nf">package_version</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="162"><span class="w">    </span><span class="sd">"""The installed package version, or ``'0+unknown'`` if not installed.</span>
+</span><span data-line="163">
+</span><span data-line="164"><span class="sd">    &gt;&gt;&gt; isinstance(package_version(), str)</span>
+</span><span data-line="165"><span class="sd">    True</span>
+</span><span data-line="166"><span class="sd">    """</span>
+</span><span data-line="167">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="168">        <span class="k">return</span> <span class="n">version</span><span class="p">(</span><span class="s2">"illustration"</span><span class="p">)</span>
+</span><span data-line="169">    <span class="k">except</span> <span class="n">PackageNotFoundError</span><span class="p">:</span>
+</span><span data-line="170">        <span class="k">return</span> <span class="s2">"0+unknown"</span></div>
 
+</span><span data-line="171">
 </span><span data-line="172">
-</span><span data-line="173">
 <div class="viewcode-block" id="user_agent">
 <a class="viewcode-back" href="../../_autosummary/illustration.config.html#illustration.user_agent">[docs]</a>
-</span><span data-line="174"><span class="k">def</span><span class="w"> </span><span class="nf">user_agent</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">contact</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="175"><span class="w">    </span><span class="sd">"""A policy-compliant User-Agent: ``name/version (contact) library/version``.</span>
-</span><span data-line="176">
-</span><span data-line="177"><span class="sd">    That is the shape Wikimedia's User-Agent policy documents.</span>
-</span><span data-line="178"><span class="sd">    ``upload.wikimedia.org`` refuses a bare library User-Agent outright (403</span>
-</span><span data-line="179"><span class="sd">    on every request, measured in #53); any form naming the project passed at a</span>
-</span><span data-line="180"><span class="sd">    polite serial rate. The contact is ``contact``, else the</span>
-</span><span data-line="181"><span class="sd">    :data:`CONTACT_ENV_VAR` environment variable (an operator's own email or</span>
-</span><span data-line="182"><span class="sd">    URL), else the project URL.</span>
-</span><span data-line="183">
-</span><span data-line="184"><span class="sd">    &gt;&gt;&gt; user_agent().startswith('illustration/')</span>
-</span><span data-line="185"><span class="sd">    True</span>
-</span><span data-line="186"><span class="sd">    &gt;&gt;&gt; user_agent(contact='ops@example.org')       # doctest: +ELLIPSIS</span>
-</span><span data-line="187"><span class="sd">    'illustration/... (https://github.com/reeleehq/illustration; ops@example.org) ...'</span>
-</span><span data-line="188"><span class="sd">    """</span>
-</span><span data-line="189">    <span class="n">operator</span> <span class="o">=</span> <span class="n">contact</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">CONTACT_ENV_VAR</span><span class="p">)</span>
-</span><span data-line="190">    <span class="c1"># A control character (a stray newline in an env var) makes `requests`</span>
-</span><span data-line="191">    <span class="c1"># refuse the header, which would fail every provider and every image fetch.</span>
-</span><span data-line="192">    <span class="n">operator</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">if</span> <span class="n">operator</span> <span class="k">else</span> <span class="n">operator</span>
-</span><span data-line="193">    <span class="n">contacts</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="n">PROJECT_URL</span><span class="p">,</span> <span class="n">operator</span><span class="p">)))</span>
-</span><span data-line="194">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"illustration/</span><span class="si">{</span><span class="n">package_version</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">contacts</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">_http_library_token</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span></div>
+</span><span data-line="173"><span class="k">def</span><span class="w"> </span><span class="nf">user_agent</span><span class="p">(</span><span class="o">*</span><span class="p">,</span> <span class="n">contact</span><span class="p">:</span> <span class="s2">"str | None"</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="174"><span class="w">    </span><span class="sd">"""A policy-compliant User-Agent: ``name/version (contact) library/version``.</span>
+</span><span data-line="175">
+</span><span data-line="176"><span class="sd">    That is the shape Wikimedia's User-Agent policy documents.</span>
+</span><span data-line="177"><span class="sd">    ``upload.wikimedia.org`` refuses a bare library User-Agent outright (403</span>
+</span><span data-line="178"><span class="sd">    on every request, measured in #53); any form naming the project passed at a</span>
+</span><span data-line="179"><span class="sd">    polite serial rate. The contact is ``contact``, else the</span>
+</span><span data-line="180"><span class="sd">    :data:`CONTACT_ENV_VAR` environment variable (an operator's own email or</span>
+</span><span data-line="181"><span class="sd">    URL), else the project URL.</span>
+</span><span data-line="182">
+</span><span data-line="183"><span class="sd">    &gt;&gt;&gt; user_agent().startswith('illustration/')</span>
+</span><span data-line="184"><span class="sd">    True</span>
+</span><span data-line="185"><span class="sd">    &gt;&gt;&gt; user_agent(contact='ops@example.org')       # doctest: +ELLIPSIS</span>
+</span><span data-line="186"><span class="sd">    'illustration/... (https://github.com/reeleehq/illustration; ops@example.org) ...'</span>
+</span><span data-line="187"><span class="sd">    """</span>
+</span><span data-line="188">    <span class="n">operator</span> <span class="o">=</span> <span class="n">contact</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">CONTACT_ENV_VAR</span><span class="p">)</span>
+</span><span data-line="189">    <span class="c1"># A control character (a stray newline in an env var) makes `requests`</span>
+</span><span data-line="190">    <span class="c1"># refuse the header, which would fail every provider and every image fetch.</span>
+</span><span data-line="191">    <span class="n">operator</span> <span class="o">=</span> <span class="s2">" "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">split</span><span class="p">())</span> <span class="k">if</span> <span class="n">operator</span> <span class="k">else</span> <span class="n">operator</span>
+</span><span data-line="192">    <span class="n">contacts</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">filter</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="p">(</span><span class="n">PROJECT_URL</span><span class="p">,</span> <span class="n">operator</span><span class="p">)))</span>
+</span><span data-line="193">    <span class="k">return</span> <span class="sa">f</span><span class="s2">"illustration/</span><span class="si">{</span><span class="n">package_version</span><span class="p">()</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">contacts</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">_http_library_token</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span></div>
 
+</span><span data-line="194">
 </span><span data-line="195">
-</span><span data-line="196">
-</span><span data-line="197"><span class="k">def</span><span class="w"> </span><span class="nf">_http_library_token</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-</span><span data-line="198"><span class="w">    </span><span class="sd">"""``python-requests/&lt;version&gt;``, the library token the policy asks for."""</span>
-</span><span data-line="199">    <span class="k">try</span><span class="p">:</span>
-</span><span data-line="200">        <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
-</span><span data-line="201">
-</span><span data-line="202">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"python-requests/</span><span class="si">{</span><span class="n">requests</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span>
-</span><span data-line="203">    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># requests is lazy and optional at import time</span>
-</span><span data-line="204">        <span class="k">return</span> <span class="s2">"python-urllib"</span>
+</span><span data-line="196"><span class="k">def</span><span class="w"> </span><span class="nf">_http_library_token</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+</span><span data-line="197"><span class="w">    </span><span class="sd">"""``python-requests/&lt;version&gt;``, the library token the policy asks for."""</span>
+</span><span data-line="198">    <span class="k">try</span><span class="p">:</span>
+</span><span data-line="199">        <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+</span><span data-line="200">
+</span><span data-line="201">        <span class="k">return</span> <span class="sa">f</span><span class="s2">"python-requests/</span><span class="si">{</span><span class="n">requests</span><span class="o">.</span><span class="n">__version__</span><span class="si">}</span><span class="s2">"</span>
+</span><span data-line="202">    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># requests is lazy and optional at import time</span>
+</span><span data-line="203">        <span class="k">return</span> <span class="s2">"python-urllib"</span>
 </span></pre></div>
         </article><button class="back-to-top" type="button">
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
@@ -396,7 +395,7 @@ data-aria-dark="Switch to auto color mode">
     </div>
   </div>
 </footer>
-      <script src="../../_static/documentation_options.js?v=eb4c61eb"></script>
+      <script src="../../_static/documentation_options.js?v=4f34e5f2"></script>
       <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>

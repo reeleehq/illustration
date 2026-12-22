@@ -1,4 +1,4 @@
-> built 2026-12-21 15:34 UTC from 5469d93 (main) · illustration 0.0.46. Details: build_info.json
+> built 2026-12-22 04:07 UTC from aa74c66 (main) · illustration 0.0.47. Details: build_info.json
 
 # index.html.md
 
@@ -2643,10 +2643,11 @@ unbounded `n` (or a misbehaving provider) can never loop forever.
 
 Where this project lives; the contact URL in the default User-Agent.
 
-### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v2'*
+### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v3'*
 
 Version token folded into every cache key, so a result-schema change
 invalidates the cache *structurally* (a new key) rather than by deletion.
+v2: Wikimedia credits name the licence (#48). v3: Commons video says `has_audio` (#88).
 
 ### illustration.config.WIKIMEDIA_FETCH_WIDTH *= 1280*
 
@@ -5381,14 +5382,19 @@ metadata reading; only the filter, the extra `prop` and the result differ.
 Commons serves WebM/Ogg only (no H.264), so each rendition records its
 `mime_type` and codecs and a consumer is expected to transcode. `url` is the
 original upload (the best quality); `renditions` lists the derivatives.
+`has_audio` is read from the original’s own tracks (`_has_audio()`).
 
-#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives|metadata'}*
 
 Constant native params sent on every request (e.g. an API mode/format).
 
 #### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 49*
+
+Hard cap on results per page this provider allows.
 
 #### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
 
@@ -6125,14 +6131,19 @@ metadata reading; only the filter, the extra `prop` and the result differ.
 Commons serves WebM/Ogg only (no H.264), so each rendition records its
 `mime_type` and codecs and a consumer is expected to transcode. `url` is the
 original upload (the best quality); `renditions` lists the derivatives.
+`has_audio` is read from the original’s own tracks (`_has_audio()`).
 
-#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives'}*
+#### fixed_params *: [Mapping](https://docs.python.org/3/library/typing.html#typing.Mapping)[[str](https://docs.python.org/3/builtins/stdtypes.html#str), [Any](https://docs.python.org/3/library/typing.html#typing.Any)]* *= {'action': 'query', 'format': 'json', 'formatversion': '2', 'generator': 'search', 'gsrnamespace': '6', 'iiprop': 'url|extmetadata|size|mime|user|mediatype', 'iiurlwidth': '320', 'origin': '\*', 'prop': 'imageinfo|videoinfo', 'viprop': 'derivatives|metadata'}*
 
 Constant native params sent on every request (e.g. an API mode/format).
 
 #### info *: [SourceInfo](_autosummary/illustration.base.html.md#illustration.base.SourceInfo)* *= SourceInfo(name='wikimedia_video', description='Free video files from Wikimedia Commons (WebM/Ogg); no key.', requires_key=False, homepage='https://commons.wikimedia.org', default_cacheable=True, license_note='Per-file license varies (CC/PD; some share-alike) — gate for commercial use.', rate_limit='etiquette-bound (descriptive User-Agent required)', tags=('open', 'historical', 'editorial', 'archival', 'no-key'), media_type='video')*
 
 Static metadata (a per-instance one is synthesized in \_\_init_\_ if unset).
+
+#### max_per_page *: [int](https://docs.python.org/3/builtins/functions.html#int)* *= 49*
+
+Hard cap on results per page this provider allows.
 
 #### name *: [str](https://docs.python.org/3/builtins/stdtypes.html#str)* *= 'wikimedia_video'*
 
@@ -7428,16 +7439,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 15:34 UTC** from commit 5469d93 on branch main, for **illustration 0.0.46** (from pyproject.toml).
+This documentation was built on **2026-12-22 04:07 UTC** from commit aa74c66 on branch main, for **illustration 0.0.47** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.47) is behind the latest release on PyPI (0.0.48): `pip install illustration` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 5469d9367e0ad204307a075e6b49284ebf8fb4bd |
+| Commit              | aa74c663e1e2f89e2fb908187228ba4535ec1eb8 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7448,9 +7461,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 50835122731                                                                   |
+| Run          | 50968815131                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 5469d9367e0ad204307a075e6b49284ebf8fb4bd (in the history of the built commit) |
+| Event commit | aa74c663e1e2f89e2fb908187228ba4535ec1eb8 (in the history of the built commit) |
 
 ## Tools
 
@@ -7475,13 +7488,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.46, the same as the documented version.
+Latest release: 0.0.48, newer than the documented version (0.0.47).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 5469d9367e0ad204307a075e6b49284ebf8fb4bd
+git checkout aa74c663e1e2f89e2fb908187228ba4535ec1eb8
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

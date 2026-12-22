@@ -115,10 +115,11 @@ unbounded `n` (or a misbehaving provider) can never loop forever.
 
 Where this project lives; the contact URL in the default User-Agent.
 
-### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v2'*
+### illustration.config.SEARCH_CACHE_SCHEMA *= 'illustration.search/v3'*
 
 Version token folded into every cache key, so a result-schema change
 invalidates the cache *structurally* (a new key) rather than by deletion.
+v2: Wikimedia credits name the licence (#48). v3: Commons video says `has_audio` (#88).
 
 ### illustration.config.WIKIMEDIA_FETCH_WIDTH *= 1280*
 
