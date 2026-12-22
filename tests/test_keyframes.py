@@ -547,19 +547,61 @@ def test_one_host_is_read_two_films_at_a_time():
     assert together("a.example", "b.example", "c.example", "d.example") > kf.HOST_CLIPS
 
 
+def _refusing(times, *, said=b"Server returned 4XX Client Error, x"):
+    """A ``grab`` that is refused ``times`` times at each moment, then served."""
+    asked: dict = {}
+
+    def grab(url, t):
+        asked[t] = asked.get(t, 0) + 1
+        if asked[t] <= times:
+            raise kf.ReadError(8, ["ffmpeg", "-i", url], stderr=said)
+        return url
+
+    return grab, asked
+
+
 @pytest.mark.parametrize(
-    "stderr, tries", [(b"Server returned 4XX Client Error, x", 3), (b"404 Not Found", 1)]
+    "times, said, got, tries",
+    [
+        (1, b"Server returned 4XX Client Error, x", 4, 2),
+        (9, b"Server returned 4XX Client Error, x", 0, 3),
+        (9, b"Server returned 404 Not Found", 0, 1),
+    ],
 )
-def test_a_refused_read_is_asked_again_after_a_wait(monkeypatch, stderr, tries):
-    asked, waits = [], []
-
-    def run(cmd, **kw):
-        asked.append(cmd)
-        raise kf.subprocess.CalledProcessError(8, cmd, stderr=stderr)
-
-    monkeypatch.setattr(kf.shutil, "which", lambda tool: tool)
-    monkeypatch.setattr(kf.subprocess, "run", run)
+def test_a_refused_read_is_asked_again_after_a_wait(
+    monkeypatch, times, said, got, tries
+):
+    waits: list = []
     monkeypatch.setattr(kf.time, "sleep", waits.append)
-    with pytest.raises(kf.ReadError):
-        kf.ffmpeg_frame("https://e.org/a.webm", 0.0)
-    assert len(asked) == tries and waits == list(kf.BACKOFF_S[: tries - 1])
+    grab, asked = _refusing(times, said=said)
+    clip = VideoResult(id="1", provider="p", url="https://w.example/a.webm", duration_s=8.0)
+    if got:
+        assert len(kf.rendition_frames(clip, got, grab=grab)) == got
+        assert sum(waits) == got * kf.BACKOFF_S[0] <= kf.MAX_WAIT_S
+    else:
+        with pytest.raises(kf.ReadError):
+            kf.rendition_frames(clip, 4, grab=grab)
+        assert waits == list(kf.BACKOFF_S[: tries - 1])
+    assert max(asked.values()) == tries
+
+
+def test_waiting_for_a_turn_is_not_reading(monkeypatch):
+    import threading
+
+    monkeypatch.setattr(kf, "READ_TIMEOUT", 0.2)
+    got: list = []
+
+    def grab(url, t):
+        time.sleep(0.05)
+        return url
+
+    def read():
+        clip = VideoResult(id="1", provider="p", url="https://q.example/a.webm", duration_s=8.0)
+        got.append(len(kf.rendition_frames(clip, 3, grab=grab)))
+
+    threads = [threading.Thread(target=read) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert got == [3] * 8
