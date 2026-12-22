@@ -9,8 +9,8 @@ reading a span) cost more per candidate than the search itself. A cascade runs t
 2. **poster frame** (:func:`poster_stage`): the SigLIP reranker's scorer on ``poster_url``: one image
    (default: the package's own scorer, the ``[rerank]`` extra, built on first use);
 3. **keyframes** (:func:`keyframe_stage`): a few frames per candidate, max-pooled ("any part matches").
-   Which frames, and a scorer that reads them, are the caller's (``frames_of=``, ``scorer=``): the
-   samplers of :mod:`illustration.frames` or a smallest-rendition grab fit;
+   By default :func:`illustration.keyframes.keyframes_of` finds them (the provider's previews, a
+   storyboard, or a few seeks into the smallest rendition) and SigLIP scores them; both are seams;
 4. **judge** (:func:`judge_stage`): a VLM on the top-k only; the judge is the caller's.
 
 Every stage is a :class:`Stage`: a scorer with the package's ``(query, items) -> scores`` shape, a
@@ -310,8 +310,8 @@ def _frames(frames_of: Callable[[Any], Sequence[Any] | None], result: Any) -> li
 
 
 def keyframe_stage(
-    frames_of: Callable[[Any], Sequence[Any]],
-    scorer: Scorer,
+    frames_of: Callable[[Any], Sequence[Any]] | None = None,
+    scorer: Scorer | None = None,
     *,
     keep: int | None = DFLT_KEEP["keyframes"],
     min_score: float | None = None,
@@ -322,7 +322,16 @@ def keyframe_stage(
     ``frames_of(result)``: the images to look at, as objects ``scorer`` reads (for instance copies of
     the result whose ``thumbnail_url`` is a frame); a result with none (or whose ``frames_of`` fails) scores ``None`` and drops. All
     frames of all results go to ``scorer`` in one call (the query is embedded once).
+
+    Without them, the frames are :func:`illustration.keyframes.keyframes_of`'s and the scorer
+    :func:`illustration.keyframes.frame_scorer`, which reads those: pass your own scorer with your own
+    ``frames_of``.
     """
+    if frames_of is None or scorer is None:
+        from illustration.keyframes import frame_scorer, keyframes_of
+
+        frames_of = frames_of or keyframes_of
+        scorer = scorer or frame_scorer()
 
     def score(query: str, items: Sequence[Any]) -> Sequence["float | None"]:
         per_result = [_frames(frames_of, r) for r in items]
