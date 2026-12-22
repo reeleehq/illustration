@@ -145,7 +145,10 @@ Only films of about the same length are read, a few seconds of each (`ffmpeg`, o
 ```python
 from illustration.frames_sources import file_sampler
 
-found = find_clip(file_sampler("clip.mp4", every_s=1).frames(), file_sampler("reel.mp4", every_s=0.5).frames())
+found = find_clip(
+    file_sampler("clip.mp4", every_s=1).frames(),
+    file_sampler("reel.mp4", every_s=0.5).frames(),
+)
 found.span  # the part of the reel it covers, or found is None
 ```
 
