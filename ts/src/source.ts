@@ -52,6 +52,8 @@ export interface SourceHooks {
   /** Native params the *next* page needs from this response, or `null` when it has none
    *  (cursor paging: Europeana's `nextCursor`). Absent = `{}`: nothing is carried. */
   nextPageParams?(response: Json): Record<string, unknown> | null;
+  /** Whether `page`, which held `nItems`, ends the results. Absent = it came back short. */
+  isLastPage?(query: string, page: number, nItems: number, perPage: number): boolean;
 }
 
 export interface RetrievalSource extends SourceHooks {
@@ -61,6 +63,7 @@ export interface RetrievalSource extends SourceHooks {
   queryParams(query: string, page: number, perPage: number): Record<string, unknown>;
   pageParams(page: number, perPage: number): Record<string, unknown>;
   nextPageParams?(response: Json): Record<string, unknown> | null;
+  isLastPage?(query: string, page: number, nItems: number, perPage: number): boolean;
 }
 
 /** The generated record for `name`, or throw: a provider module cannot exist
@@ -196,7 +199,7 @@ export async function searchSource(
         if (results.length >= n) break;
       }
     }
-    if (items.length < perPage) break; // last page
+    if (source.isLastPage ? source.isLastPage(query, page, items.length, perPage) : items.length < perPage) break;
     const next = source.nextPageParams ? source.nextPageParams(response) : {};
     if (next === null) break; // the response names no next page
     carry = next;

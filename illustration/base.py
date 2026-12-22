@@ -193,8 +193,10 @@ class RetrievalSource(ABC):
                     results.append(normalized)
                     if len(results) >= n:
                         break
-            if len(items) < per_page:
-                break  # last page
+            if self._is_last_page(
+                query, page=page, n_items=len(items), per_page=per_page
+            ):
+                break
             next_params = self._next_page_params(response)
             if next_params is None:
                 break  # the response names no next page
@@ -240,6 +242,13 @@ class RetrievalSource(ABC):
         """Native pagination params for a 1-based ``page``. Override for offset
         models (e.g. Wikimedia's ``gsroffset``). Default is page-number based."""
         return {self.page_param: page, self.per_page_param: per_page}
+
+    def _is_last_page(
+        self, query: str, *, page: int, n_items: int, per_page: int
+    ) -> bool:
+        """Whether ``page``, which held ``n_items``, ends the results. The default: it came
+        back short. Override it for a query whose pages are not of ``per_page`` items."""
+        return n_items < per_page
 
     def _next_page_params(self, response: Mapping[str, Any]) -> "dict | None":
         """Native params the *next* page needs from this ``response``, or ``None`` when it has none.

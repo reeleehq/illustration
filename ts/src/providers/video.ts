@@ -7,7 +7,7 @@
 import { CC_CODES, displayLicense, licenseFromUrl, licenseJurisdiction, normalizeLicense } from '../licensing';
 import { type Json, type MediaResult, defineSource, makeVideoResult, required } from '../source';
 import type { VideoResult } from '../generated/video-result';
-import { mediaFields, queryShape } from './wikimedia';
+import { isLastPage, mediaFields, queryShape } from './wikimedia';
 
 type Rendition = VideoResult['renditions'][number];
 
@@ -354,6 +354,7 @@ export const wikimediaVideo = defineSource('wikimedia_video', {
   paramMap: {},
   pageParams: (page, perPage) => ({ gsrlimit: perPage, gsroffset: (page - 1) * perPage }),
   queryParams: (query, page, perPage) => queryShape(query, page, perPage, 'video'),
+  isLastPage: (query, page, nItems, perPage) => isLastPage(query, page, nItems, perPage, 'video'),
   items(response) {
     const pages = ((response.query as Json | undefined)?.pages as Json[] | Record<string, Json> | undefined) ?? [];
     const items = Array.isArray(pages) ? pages : Object.values(pages);

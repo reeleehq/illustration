@@ -11,7 +11,7 @@
 
 import { decodeHTML } from 'entities';
 
-import { type Json, defineSource, makeResult, required } from '../source';
+import { type Json, defineSource, makeResult, required, sourceRecord } from '../source';
 import { CONSTANTS } from '../generated/constants';
 import { attributionNamesLicense, licenseConditions } from '../licensing';
 
@@ -32,8 +32,33 @@ function categoryTitle(query: string): string {
   return `Category:${query.trim().slice(CATEGORY_PREFIX.length).trim()}`;
 }
 
-function fileTitle(query: string): string {
-  return `File:${query.trim().slice(FILE_PREFIX.length).trim()}`;
+/** The canonical `File:Name` title, as Commons writes it: an underscore is a space, a run of
+ *  spaces is one, and the first letter is a capital (`_file_title`). */
+function fileTitle(title: string): string {
+  const trimmed = title.trim();
+  const bare = isFileTitle(trimmed) ? trimmed.slice(FILE_PREFIX.length) : trimmed;
+  const name = bare.replaceAll('_', ' ').split(/\s+/).filter(Boolean).join(' ');
+  const letter = [...name][0] ?? '';
+  const capital = letter.toUpperCase();
+  return `File:${[...capital].length === 1 ? capital + name.slice(letter.length) : name}`;
+}
+
+/** The distinct titles a `File:a|File:b` query names, in order (`_file_titles`). */
+function fileTitles(query: string): string[] {
+  return [...new Set(query.split('|').filter((part) => part.trim()).map(fileTitle))];
+}
+
+/** How many titles a lookup sends: as many as a request can hold, whatever was asked for,
+ *  because any of them may be missing. */
+const titlesPerPage = (mode: 'image' | 'video') =>
+  sourceRecord(mode === 'video' ? 'wikimedia_video' : 'wikimedia').max_per_page;
+
+/** Whether `page` ends the results (`_is_last_page`): a page of titles is short when Commons
+ *  merges two of them, and category members are asked for once. */
+export function isLastPage(query: string, page: number, nItems: number, perPage: number, mode: 'image' | 'video'): boolean {
+  if (isFileTitle(query)) return page * titlesPerPage(mode) >= fileTitles(query).length;
+  if (isCategory(query) && mode === 'image') return true;
+  return nItems < perPage;
 }
 
 function stripHtml(value: string | null | undefined): string | null {
@@ -153,11 +178,7 @@ export function queryShape(query: string, page: number, perPage: number, mode: '
   if (isFileTitle(query)) {
     return {
       generator: null, // removed by the request builder; this is a direct lookup
-      titles: query
-        .split('|')
-        .filter((part) => part.trim())
-        .map(fileTitle)
-        .join('|'),
+      titles: fileTitles(query).slice((page - 1) * titlesPerPage(mode), page * titlesPerPage(mode)).join('|'),
     };
   }
   const paging = { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
@@ -181,6 +202,7 @@ export const wikimedia = defineSource('wikimedia', {
     return { gsrlimit: perPage, gsroffset: (page - 1) * perPage };
   },
   queryParams: (query, page, perPage) => queryShape(query, page, perPage, 'image'),
+  isLastPage: (query, page, nItems, perPage) => isLastPage(query, page, nItems, perPage, 'image'),
   items: pageItems,
   normalize(item, query) {
     const info = ((item.imageinfo as Json[] | undefined) ?? [{}])[0] ?? {};

@@ -145,13 +145,30 @@ def _category_title(query: str) -> str:
     return "Category:" + query.strip()[len(_CATEGORY_PREFIX) :].strip()
 
 
-def _file_title(query: str) -> str:
-    """Normalise to the canonical ``File:Name`` title.
+def _file_title(title: str) -> str:
+    """Normalise to the canonical ``File:Name`` title, as Commons does: an underscore is a
+    space, a run of spaces is one, and the first letter is a capital.
 
-    >>> _file_title("file:  Alexander Hamilton.jpg ")
-    'File:Alexander Hamilton.jpg'
+    >>> _file_title("file:  alexander_Hamilton.jpg "), _file_title("Alexander Hamilton.jpg")
+    ('File:Alexander Hamilton.jpg', 'File:Alexander Hamilton.jpg')
     """
-    return "File:" + query.strip()[len(_FILE_PREFIX) :].strip()
+    title = title.strip()
+    if _is_file_title(title):
+        title = title[len(_FILE_PREFIX) :]
+    name = " ".join(title.replace("_", " ").split())
+    first = name[:1].upper()
+    return "File:" + (first + name[1:] if len(first) == 1 else name)
+
+
+def _file_titles(query: str) -> list[str]:
+    """The distinct titles a ``File:a|File:b`` query names, in order.
+
+    >>> _file_titles("File:A b.jpg|File:C.jpg||file:a_b.jpg")
+    ['File:A b.jpg', 'File:C.jpg']
+    """
+    return list(
+        dict.fromkeys(_file_title(part) for part in query.split("|") if part.strip())
+    )
 
 
 def _strip_html(value: "str | None") -> "str | None":
@@ -235,11 +252,14 @@ class WikimediaSource(RetrievalSource):
             # in the top hits for "Alexander Hamilton", because thousands of
             # files match that phrase better than one plainly-named one does.
             # A caller who already knows the file should not have to hope.
-            # Multiple titles may be pipe-separated, as the MediaWiki API takes them.
+            # Multiple titles may be pipe-separated, as the MediaWiki API takes them; a
+            # request holds as many as it can (`max_per_page`), whatever was asked for,
+            # because any of them may be missing.
+            size = self.max_per_page
             return {
                 "generator": None,  # dropped by _get; this is a direct lookup
                 "titles": "|".join(
-                    _file_title(part) for part in query.split("|") if part.strip()
+                    _file_titles(query)[(page - 1) * size : page * size]
                 ),
             }
         if not _is_category(query):
@@ -252,6 +272,17 @@ class WikimediaSource(RetrievalSource):
             # 50-scaled-image cap already bounds a page; ask once and stop.
             "gcmlimit": per_page,
         }
+
+    def _is_last_page(
+        self, query: str, *, page: int, n_items: int, per_page: int
+    ) -> bool:
+        if _is_file_title(query):  # a page is short when Commons merges two titles
+            return page * self.max_per_page >= len(_file_titles(query))
+        if _is_category(query):  # asked once: a second request would repeat the first
+            return True
+        return super()._is_last_page(
+            query, page=page, n_items=n_items, per_page=per_page
+        )
 
     def _items(self, response: Mapping[str, Any]) -> Iterable[Mapping[str, Any]]:
         pages = (response.get("query") or {}).get("pages") or []
@@ -357,8 +388,7 @@ class WikimediaVideoSource(WikimediaSource):
     name = "wikimedia_video"
     # `videoinfo` counts against the same 50 scaled images as `imageinfo`: a page of 50
     # spends them all on thumbnails and comes back with no `videoinfo` at all, so with no
-    # renditions and no `has_audio`. One short of it, every file has both (a `File:`
-    # lookup sends the titles it is given, however many).
+    # renditions and no `has_audio`. One short of it, every file has both.
     max_per_page = _SCALED_IMAGE_LIMIT - 1
     fixed_params = {
         **WikimediaSource.fixed_params,
@@ -379,6 +409,15 @@ class WikimediaVideoSource(WikimediaSource):
         tags=("open", "historical", "editorial", "archival", "no-key"),
         media_type="video",
     )
+
+    def _is_last_page(
+        self, query: str, *, page: int, n_items: int, per_page: int
+    ) -> bool:
+        if _is_category(query):  # searched inside, with offset paging (below)
+            return n_items < per_page
+        return super()._is_last_page(
+            query, page=page, n_items=n_items, per_page=per_page
+        )
 
     def _query_params(self, query: str, *, page: int, per_page: int) -> dict:
         if _is_category(query):

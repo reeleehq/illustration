@@ -127,6 +127,9 @@ QUERY_CASES: tuple[tuple[str, int, int], ...] = (
     ("stormy harbour", 3, 5),
     ("Category:Ships at dusk", 1, 20),
     ("File:Stormy Harbour.jpg|File:Dusk Pier.jpg", 1, 10),
+    ("file:stormy_harbour.jpg| Dusk  Pier.jpg |File:Stormy Harbour.jpg|", 1, 1),
+    ("|".join(f"File:Pier {k}.jpg" for k in range(60)), 1, 2),
+    ("|".join(f"File:Pier {k}.jpg" for k in range(60)), 2, 2),
 )
 
 #: ``n`` values whose per-page clamp every source records.
