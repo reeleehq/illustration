@@ -96,6 +96,36 @@ describe('search: media "video"', () => {
     expect(calls[0]!.url.searchParams.get('gsrsearch')).toBe('harbour filetype:video');
   });
 
+  it('reads has_audio from the tracks of the uploaded file, or leaves it unknown', () => {
+    const entries = (o: Record<string, unknown>) => Object.entries(o).map(([name, value]) => ({ name, value }));
+    const ogg = (...types: unknown[]) =>
+      entries({ version: 2, streams: types.map((type, i) => ({ name: i, value: entries({ type }) })) });
+    const picture = { fileformat: 'webm', video: entries({ dataformat: 'vp9' }) };
+    const cases: [unknown, boolean | null][] = [
+      [entries({ ...picture, audio: entries({ channels: 2 }) }), true],
+      [entries(picture), false],
+      [entries({ ...picture, audio: [] }), false],
+      [ogg('Theora'), false],
+      [ogg('Skeleton', 'Theora'), null], // a stream the reader never names
+      [[...entries({ fileformat: 'webm', video: entries({ dataformat: 'vp9' }), error: entries({ e: 'broke off' }) })], null],
+      [entries({ fileformat: 'webm', video: [], warning: [{ name: 0, value: 'Missing mandatory TrackUID for audio track' }] }), null],
+      [entries({ fileformat: 'matroska', video: [], warning: [{ name: 0, value: 'Unhandled seekhead element' }] }), false],
+      [ogg('Theora', 'Opus'), true],
+      [ogg('Theora', 'Dirac'), null],
+      [ogg(), null],
+      [entries({ fileformat: 'webm' }), null],
+      [entries({ fileformat: 'mpeg', video: [] }), null],
+      [[null, { value: 1 }, { name: ['x'] }], null],
+      ['0', null],
+      [undefined, null],
+    ];
+    for (const [metadata, expected] of cases) {
+      const item = { title: 'File:A.webm', pageid: 1, imageinfo: [{ mediatype: 'VIDEO', url: 'u', extmetadata: {} }], videoinfo: [{ derivatives: [], metadata }] };
+      const hit = getSource('wikimedia_video').normalize(item, 'q') as { has_audio: boolean | null };
+      expect(hit.has_audio, JSON.stringify(metadata)).toBe(expected);
+    }
+  });
+
   it('keeps images and videos apart: a source must serve the media asked for', async () => {
     const f = fakeFetch({}).fetch;
     await expect(search('x', { source: 'pexels_video', fetch: f })).rejects.toThrow(/serves video, not image/);
