@@ -368,7 +368,10 @@ def ffmpeg_film(
             "ffmpeg",
             *("-threads", "1", "-ss", str(start), *_http_args(url, timeout)),
             *("-an", "-sn", "-frames:v", str(len(times)), "-fps_mode", "passthrough"),
-            *("-vf", f"fps={_ONE_RUN_FPS},select='{pick}',scale='min({FRAME_WIDTH},iw)':-2"),
+            *(
+                "-vf",
+                f"fps={_ONE_RUN_FPS},select='{pick}',scale='min({FRAME_WIDTH},iw)':-2",
+            ),
             *("-f", "image2pipe", "-c:v", "png", "-"),
             timeout=timeout,
         )
