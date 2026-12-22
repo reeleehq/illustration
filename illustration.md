@@ -1,4 +1,4 @@
-> built 2026-12-22 19:35 UTC from 3c421a9 (main) · illustration 0.0.52. Details: build_info.json
+> built 2026-12-22 19:48 UTC from 58de039 (main) · illustration 0.0.53. Details: build_info.json
 
 # index.html.md
 
@@ -4442,8 +4442,10 @@ cascade runs end to end on a search’s results:
 **Time.** A read of the video is given up after `READ_TIMEOUT` seconds, and a preview when nothing
 has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
 never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
-a storyboard takes the time `yb` takes. The stage looks at `WORKERS` clips at once: its default 60,
-on a host that never answers, take two to four minutes.
+a storyboard takes the time `yb` takes. Video files are read `HOST_CLIPS` clips per host at a time,
+and a read the host refuses is asked again after `BACKOFF_S`, at most `MAX_WAIT_S` of waiting
+per clip. So 60 clips of one host that never answers take about eight minutes, and clips waiting for that
+host hold up the `WORKERS` that would read others.
 
 **Seams.** `sources=` is the list tried in order, each `(result, n) -> [Keyframe]`: add one, drop one,
 or bind another `grab` or `sampler` with `functools.partial`. The frames are looked at and thrown
@@ -7969,7 +7971,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 19:35 UTC** from commit 3c421a9 on branch main, for **illustration 0.0.52** (from pyproject.toml).
+This documentation was built on **2026-12-22 19:48 UTC** from commit 58de039 on branch main, for **illustration 0.0.53** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -7978,7 +7980,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3c421a9001f401ffea5210b6d66bee1d01a45e88 |
+| Commit              | 58de039b53543dd857c3c4c62a7f16436f697ecd |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -7989,9 +7991,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | reeleehq/illustration                                                         |
-| Run          | 51150227876                                                                   |
+| Run          | 51152980409                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3c421a9001f401ffea5210b6d66bee1d01a45e88 (in the history of the built commit) |
+| Event commit | 58de039b53543dd857c3c4c62a7f16436f697ecd (in the history of the built commit) |
 
 ## Tools
 
@@ -8016,13 +8018,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.52, the same as the documented version.
+Latest release: 0.0.53, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/reeleehq/illustration && cd illustration
-git checkout 3c421a9001f401ffea5210b6d66bee1d01a45e88
+git checkout 58de039b53543dd857c3c4c62a7f16436f697ecd
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

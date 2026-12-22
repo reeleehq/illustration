@@ -201,8 +201,10 @@ cascade runs end to end on a search’s results:</p>
 <p><strong>Time.</strong> A read of the video is given up after <code class="xref py py-data docutils literal notranslate"><span class="pre">READ_TIMEOUT</span></code> seconds, and a preview when nothing
 has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
 never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
-a storyboard takes the time <code class="docutils literal notranslate"><span class="pre">yb</span></code> takes. The stage looks at <code class="xref py py-data docutils literal notranslate"><span class="pre">WORKERS</span></code> clips at once: its default 60,
-on a host that never answers, take two to four minutes.</p>
+a storyboard takes the time <code class="docutils literal notranslate"><span class="pre">yb</span></code> takes. Video files are read <code class="xref py py-data docutils literal notranslate"><span class="pre">HOST_CLIPS</span></code> clips per host at a time,
+and a read the host refuses is asked again after <code class="xref py py-data docutils literal notranslate"><span class="pre">BACKOFF_S</span></code>, at most <code class="xref py py-data docutils literal notranslate"><span class="pre">MAX_WAIT_S</span></code> of waiting
+per clip. So 60 clips of one host that never answers take about eight minutes, and clips waiting for that
+host hold up the <code class="xref py py-data docutils literal notranslate"><span class="pre">WORKERS</span></code> that would read others.</p>
 <p><strong>Seams.</strong> <code class="docutils literal notranslate"><span class="pre">sources=</span></code> is the list tried in order, each <code class="docutils literal notranslate"><span class="pre">(result,</span> <span class="pre">n)</span> <span class="pre">-&gt;</span> <span class="pre">[Keyframe]</span></code>: add one, drop one,
 or bind another <code class="docutils literal notranslate"><span class="pre">grab</span></code> or <code class="docutils literal notranslate"><span class="pre">sampler</span></code> with <code class="docutils literal notranslate"><span class="pre">functools.partial</span></code>. The frames are looked at and thrown
 away, never stored, so nothing here depends on a clip’s <code class="docutils literal notranslate"><span class="pre">cacheable</span></code>.</p>
@@ -452,7 +454,7 @@ larger than <code class="xref py py-data docutils literal notranslate"><span cla
     </div>
   </div>
 </footer>
-      <script src="../_static/documentation_options.js?v=73f2ab08"></script>
+      <script src="../_static/documentation_options.js?v=d78a2f11"></script>
       <script src="../_static/doctools.js?v=fd6eb6e6"></script>
       <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
       <script src="../_static/clipboard.min.js?v=a7894cd8"></script>

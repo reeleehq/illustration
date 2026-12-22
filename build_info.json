@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T19:35:05Z",
+  "built_at": "2026-12-22T19:48:20Z",
   "package": {
     "name": "illustration",
-    "version": "0.0.52",
+    "version": "0.0.53",
     "display_name": "illustration",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "3c421a9001f401ffea5210b6d66bee1d01a45e88",
-    "short_commit": "3c421a9",
+    "commit": "58de039b53543dd857c3c4c62a7f16436f697ecd",
+    "short_commit": "58de039",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/reeleehq/illustration",
-    "commit_url": "https://github.com/reeleehq/illustration/commit/3c421a9001f401ffea5210b6d66bee1d01a45e88",
+    "commit_url": "https://github.com/reeleehq/illustration/commit/58de039b53543dd857c3c4c62a7f16436f697ecd",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "reeleehq/illustration",
-    "sha": "3c421a9001f401ffea5210b6d66bee1d01a45e88",
+    "sha": "58de039b53543dd857c3c4c62a7f16436f697ecd",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51150227876",
-    "run_url": "https://github.com/reeleehq/illustration/actions/runs/51150227876",
+    "run_id": "51152980409",
+    "run_url": "https://github.com/reeleehq/illustration/actions/runs/51152980409",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.52",
+    "latest": "0.0.53",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 3c421a9001f401ffea5210b6d66bee1d01a45e88\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/reeleehq/illustration && cd illustration\ngit checkout 58de039b53543dd857c3c4c62a7f16436f697ecd\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

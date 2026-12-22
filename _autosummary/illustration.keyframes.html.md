@@ -30,8 +30,10 @@ cascade runs end to end on a search’s results:
 **Time.** A read of the video is given up after `READ_TIMEOUT` seconds, and a preview when nothing
 has come for as long; neither source starts another once it has spent that on the clip. So a clip whose host
 never answers costs that long once, twice when it has previews. Looking up a page-only hit comes on top, and
-a storyboard takes the time `yb` takes. The stage looks at `WORKERS` clips at once: its default 60,
-on a host that never answers, take two to four minutes.
+a storyboard takes the time `yb` takes. Video files are read `HOST_CLIPS` clips per host at a time,
+and a read the host refuses is asked again after `BACKOFF_S`, at most `MAX_WAIT_S` of waiting
+per clip. So 60 clips of one host that never answers take about eight minutes, and clips waiting for that
+host hold up the `WORKERS` that would read others.
 
 **Seams.** `sources=` is the list tried in order, each `(result, n) -> [Keyframe]`: add one, drop one,
 or bind another `grab` or `sampler` with `functools.partial`. The frames are looked at and thrown
